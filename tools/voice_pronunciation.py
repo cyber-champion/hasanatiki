@@ -3,13 +3,17 @@ import re
 
 def compile_rules(entries):
     rules = []
-    for word, marked in entries.items():
+    for word, entry in entries.items():
+        marked = entry.get("marked") if isinstance(entry, dict) else entry
+        lengthen = entry.get("lengthen", []) if isinstance(entry, dict) else []
         if (
             not re.fullmatch(r"[а-яё]+(?:-[а-яё]+)*", word)
             or not isinstance(marked, str)
             or marked.replace("+", "") != word
             or "+" not in marked
             or re.search(r"\+(?![аеёиоуыэюя])", marked)
+            or not isinstance(lengthen, list)
+            or any(type(index) is not int or not 1 <= index <= marked.count("+") for index in lengthen)
         ):
             raise ValueError(f"Некорректное ударение для {word!r}: {marked!r}")
         # Match a whole word with or without marks added by the automatic accentor.
@@ -21,20 +25,19 @@ def compile_rules(entries):
         for part in parts[:-1]:
             offset += len(part)
             stress_positions.append(offset)
-        rules.append((pattern, stress_positions))
+        rules.append((pattern, stress_positions, set(lengthen)))
     return rules
 
 
 def apply_rules(text, rules):
-    for pattern, stress_positions in rules:
+    for pattern, stress_positions, lengthen in rules:
         def replace(match):
             word = match[0].replace("+", "").replace("\u0301", "")
-            parts = []
-            start = 0
-            for stress in stress_positions:
-                parts.append(word[start:stress])
-                start = stress
-            parts.append(word[start:])
+            parts = [word[:stress_positions[0]]]
+            ends = stress_positions[1:] + [len(word)]
+            for index, (start, end) in enumerate(zip(stress_positions, ends), 1):
+                part = word[start:end]
+                parts.append(part[0] + part if index in lengthen else part)
             return "+".join(parts)
 
         text = pattern.sub(replace, text)

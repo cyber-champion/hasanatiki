@@ -80,6 +80,7 @@ def normalize_small_parts(text):
         if number < 100:
             return TENS[number // 10] + (" " + SMALL[number % 10] if number % 10 else "")
         return " ".join(SMALL[int(d)] for d in m[0])
+    text = re.sub(r"\b(ма)\s+(ша)\s+(аллах)\b", r"\1, \2, \3", text, flags=re.IGNORECASE)
     text = re.sub(r"\s*№\s*", " номер ", text)
     text = re.sub(r"(?<=\d)\s*\+\s*(?=\d)", " плюс ", text)
     if not re.search(r"[а-яё]", text, re.I) or " номер " in text or " плюс " in text or re.fullmatch(r"В \d+", text):

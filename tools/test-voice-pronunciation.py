@@ -25,15 +25,17 @@ class PronunciationTest(unittest.TestCase):
         for marked in ("бухари", "б+у+хари", "б++ухари", "б+ухари+"):
             with self.subTest(marked=marked), self.assertRaises(ValueError):
                 compile_rules({"бухари": marked})
+        with self.assertRaises(ValueError):
+            compile_rules({"бухари": {"marked": "бух+ари", "lengthen": [2]}})
 
     def test_two_stresses_in_islamic_phrases(self):
         project = Path(__file__).resolve().parents[1]
         rules = compile_rules(json.loads((project / "voice-pronunciation.json").read_text(encoding="utf-8")))
         for before, after in [
-            ("АльхамдулиЛлях!", "Альх+амдулиЛл+ях!"),
-            ("Альхамдулилл+ах, правильно!", "Альх+амдулилл+ах, правильно!"),
-            ("Баракалл+аху фик!", "Б+аракалл+аху фик!"),
-            ("б+аракалл+аху фик", "б+аракалл+аху фик"),
+            ("АльхамдулиЛлях!", "Альх+аамдулиЛл+яях!"),
+            ("Альхамдулилл+ах, правильно!", "Альх+аамдулилл+аах, правильно!"),
+            ("Баракалл+аху фик!", "Б+ааракалл+ааху фик!"),
+            ("б+аракалл+аху фик", "б+ааракалл+ааху фик"),
         ]:
             with self.subTest(before=before):
                 self.assertEqual(apply_rules(before, rules), after)
