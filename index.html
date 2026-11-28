@@ -660,7 +660,7 @@ html[data-theme][data-tod=evening] body{background:#1B1A45}
 .abtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:rtl;margin:8px 0}
 @media(min-width:420px){.abtiles{grid-template-columns:repeat(5,1fr)}}
 .abt{border:0;border-radius:18px;padding:6px 2px 6px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:inherit;box-shadow:0 3px 0 rgba(0,0,0,.08);transition:transform .15s;background:var(--abc);color:var(--abt)}
-.abt:active{transform:scale(.92)}.abt .ar{font-size:38px;line-height:1.35;font-family:'Sch','Hafs',serif!important}.abt small{font-size:11px;font-weight:800;opacity:.8;direction:ltr}
+.abt:active{transform:scale(.92)}.abt .ar{font-size:38px;line-height:1.35;font-family:'Sch','Hafs',serif!important}.abt small{font-size:12px;font-weight:800;opacity:1;direction:ltr}
 .c0{--abc:#DBF2FF;--abt:#0369A1}.c1{--abc:#FFF0C2;--abt:#B35C00}.c2{--abc:#DDF7E3;--abt:#1E8A44}.c3{--abc:#DDEBFF;--abt:#2952CC}.c4{--abc:#EDE3FF;--abt:#6B3FD1}.c5{--abc:#D7F5F2;--abt:#0F7C73}.c6{--abc:#F3EBDD;--abt:#8A5A12}.c7{--abc:#FFEBD9;--abt:#C2410C}
 html[data-theme=dark] .c0{--abc:#12364A;--abt:#9AD8FF}html[data-theme=dark] .c1{--abc:#4A3A18;--abt:#FFD27A}html[data-theme=dark] .c2{--abc:#173F2A;--abt:#7DEBA3}html[data-theme=dark] .c3{--abc:#1D2F5E;--abt:#9DBBFF}html[data-theme=dark] .c4{--abc:#33245E;--abt:#C9B3FF}html[data-theme=dark] .c5{--abc:#123F3C;--abt:#6FE3D6}html[data-theme=dark] .c6{--abc:#3D3220;--abt:#E9C98B}html[data-theme=dark] .c7{--abc:#4A2A17;--abt:#FFB98A}
 .abcard{flex-wrap:wrap}.abcard .abl{border:0;cursor:pointer;background:var(--abc)!important;color:var(--abt);box-shadow:0 3px 0 rgba(0,0,0,.08);transition:transform .15s}.abcard .abl:active{transform:scale(.9) rotate(-4deg)}
@@ -668,7 +668,7 @@ html[data-theme=dark] .c0{--abc:#12364A;--abt:#9AD8FF}html[data-theme=dark] .c1{
 .abcard>.ab-listen{flex:none;white-space:nowrap;min-height:36px}
 .abf button{border:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;background:var(--abc,var(--card2));color:var(--abt,var(--tx));border-radius:14px;padding:4px 4px 6px;transition:transform .15s,box-shadow .15s}
 .abf button:active{transform:scale(.9)}.abf button.on{box-shadow:0 0 0 3px var(--abt);transform:translateY(-3px)}
-.abf i{font-style:normal;font-size:30px;line-height:1.5}.abf small{font-size:10px;opacity:.75;direction:ltr}
+.abf i{font-style:normal;font-size:30px;line-height:1.5}.abf small{font-size:11px;font-weight:800;opacity:1;direction:ltr}
 .abov{position:fixed;inset:0;z-index:200;background:var(--ovbg,rgba(10,15,40,.55));display:flex;align-items:center;justify-content:center;padding:16px;animation:fadein .2s}
 .abpop{position:relative;width:min(420px,100%);max-height:88vh;overflow:auto;background:var(--card);border-radius:26px;padding:18px 16px 16px;text-align:center;border:4px solid var(--abc);box-shadow:0 18px 50px rgba(0,0,0,.3);animation:popin .35s cubic-bezier(.2,1.5,.4,1)}
 @keyframes popin{from{transform:scale(.6);opacity:0}}@keyframes fadein{from{opacity:0}}
@@ -679,7 +679,7 @@ html[data-theme=dark] .c0{--abc:#12364A;--abt:#9AD8FF}html[data-theme=dark] .c1{
 .abinfo{text-align:left;background:var(--soft);border-radius:16px;padding:8px 12px;margin:10px 0;font-size:14px;display:grid;gap:4px}
 .abf.big{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:rtl}.abf.big button{--abc:inherit}
 .abx2{background:var(--abc);color:var(--abt);border-radius:14px;padding:8px 10px;font-size:14px;font-weight:800;margin:8px 0 0;animation:popin .3s}
-.abex{margin-top:10px}.abex small{color:var(--mut)}.abex .ar{font-size:36px!important;line-height:1.9!important;text-align:center}.abex em{font-style:normal;color:var(--abt);background:var(--abc);border-radius:8px}
+.abex{margin-top:10px}.abex small{color:var(--tx);opacity:.9;font-weight:700}.abex .ar{font-size:36px!important;line-height:1.9!important;text-align:center}.abex em{font-style:normal;color:var(--abt);text-shadow:0 0 14px var(--abt)}
 .wchip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-weight:900;font-size:14px;color:var(--tx);text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.05)}.wchip span{color:#0891B2}html[data-theme=dark] .wchip span{color:#67E8F9}.wchip b{animation:wob 1.4s ease infinite}
 .rwrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.rwd{background:#FEF3C7;color:#92400E;border-radius:999px;padding:6px 14px;font-weight:900;font-size:18px;animation:popin .5s cubic-bezier(.2,1.5,.4,1)}.rwd.p{background:#CFFAFE;color:#0E7490}.rwd.c{background:#FDE68A;color:#78350F}
 html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark] .rwd.p{background:#123F4A;color:#67E8F9}html[data-theme=dark] .rwd.c{background:#5a4718;color:#FDE68A}
@@ -3723,7 +3723,12 @@ var ABDOT={"ب":"1 точка снизу","ت":"2 точки сверху","ث":
 function abFN(F,k){return F.length===2?["одна","в конце"][k]:["одна","начало","середина","конец"][k]}
 var ABFX=["Так буква пишется отдельно — сама по себе.","В начале слова буква соединяется только со следующей буквой (слева от неё).","В середине слова буква соединяется с обеих сторон: и справа, и слева.","В конце слова буква соединяется только с предыдущей буквой (справа) и часто получает «хвостик»."];
 function abWord(c){if(typeof QD==="undefined"||!QD)return null;var best=null;Object.keys(QD).some(function(n){QD[n].ar.some(function(a){a.split(" ").forEach(function(w){var b=w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");if(b.indexOf(c)>-1&&b.length>=3&&b.length<=5&&(!best||b.length<best.b.length))best={w:w,b:b}})})});return best?best.w:null}
-function abHi(w,c){var h="",norm=function(ch){return ch.replace(/[أإآٱ]/,"ا").replace("ى","ي").replace("ة","ه")};var i=0;while(i<w.length){var j=i+1;while(j<w.length&&/[\u064B-\u065F\u0670\u06D6-\u06ED]/.test(w[j]))j++;var seg=w.slice(i,j);h+=norm(w[i])===c?'<em>'+esc(seg)+'</em>':esc(seg);i=j}return h}
+function abHi(w,c){var norm=function(ch){return ch.replace(/[أإآٱ]/,"ا").replace("ى","ي").replace("ة","ه")},seg=[],i=0;
+  while(i<w.length){var j=i+1;while(j<w.length&&/[\u064B-\u065F\u0670\u06D6-\u06ED]/.test(w[j]))j++;seg.push({t:w.slice(i,j),b:w[i],on:norm(w[i])===c});i=j}
+  // буквы, которые не соединяются со следующей; ZWJ на границе подсветки сохраняет правильную форму буквы (иначе Safari рисует её отдельно)
+  var AR=/[\u0620-\u064A\u0671-\u06D3]/,NOJ=/[\u0621-\u0625\u0627\u0629\u062F-\u0632\u0648\u0671\u0622]/,Z="\u200D";
+  var joins=function(a,b){return a&&b&&AR.test(a.b)&&!NOJ.test(a.b)&&AR.test(b.b)&&b.b!=="\u0621"};
+  return seg.map(function(x,k){var p=seg[k-1],n=seg[k+1],pre=p&&p.on!==x.on&&joins(p,x)?Z:"",post=n&&n.on!==x.on&&joins(x,n)?Z:"";var t=pre+esc(x.t)+post;return x.on?'<em>'+t+'</em>':t}).join("")}
 var AB_AUDIO=null;
 function abStop(){if(AB_AUDIO){AB_AUDIO.pause();AB_AUDIO=null}}
 function abSpeak(c){
