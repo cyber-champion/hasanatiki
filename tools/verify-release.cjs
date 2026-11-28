@@ -69,7 +69,9 @@ if(narration.size){
   assert.ok(Object.keys(voices.sab).length>0&&Object.keys(voices.asl).length>0);
   if(voices.sab_alt||voices.asl_alt){
     assert.equal(demos.length,4);
-    for(const role of ['sab','asl'])assert.deepEqual(new Set(Object.keys(voices[role])),new Set(Object.keys(voices[role+'_alt'])));
+    assert.deepEqual(new Set(Object.keys(voices.sab)),new Set(Object.keys(voices.sab_alt)));
+    // Асаль озвучивает и реплики Сабура (основной голос), запасной голос Асаль — только свои
+    for(const k of Object.keys(voices.asl_alt))assert.ok(Object.prototype.hasOwnProperty.call(voices.asl,k),'нет записи Асаль: '+k);
     for(const text of ['Найди букву Та','Как называется эта буква?','Собери слово из Корана'])assert.ok(voices.sab_alt[text],text);
   }
   assert.deepEqual(new Set(Object.values(voices).flatMap(entries=>Object.values(entries)).map(id=>'audio/voice/'+id+'.mp3')),narration);
