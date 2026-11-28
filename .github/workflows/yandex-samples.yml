@@ -1,0 +1,16 @@
+name: yandex-samples
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/yandex-samples.py
+        env:
+          YANDEX_API_KEY: ${{ secrets.YANDEX_API_KEY }}
+          YANDEX_FOLDER_ID: ${{ secrets.YANDEX_FOLDER_ID }}
+      - run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add samples/yandex && git commit -m "Пробные голоса Яндекса" && git pull --rebase && git push

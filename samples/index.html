@@ -1,0 +1,9 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Голоса Яндекса</title>
+<style>body{margin:0;background:#1e2147;color:#fff;font:17px/1.4 system-ui,sans-serif;padding:16px}h1{font-size:22px;text-align:center}h2{font-size:18px;margin:22px 0 8px}
+.v{display:flex;align-items:center;gap:12px;background:#2a2f63;border-radius:18px;padding:12px;margin-bottom:10px}.n{font-size:28px;font-weight:900;color:#34d399;width:44px;text-align:center}
+.m{flex:1}.m small{display:block;color:#b8bde6}button{border:0;border-radius:999px;background:#10b981;color:#fff;font:800 18px system-ui;padding:12px 20px}</style></head>
+<body><h1>🎧 Голоса Яндекса</h1><p style="text-align:center;color:#b8bde6">Нажимай ▶. Понравился — напиши номер.</p><div id="l">Загружаю…</div>
+<script>var A=new Audio(),R={neutral:"спокойный",good:"радостный",friendly:"дружелюбный",base:"обычный","":"обычный"};
+fetch("yandex/list.json?"+Date.now()).then(function(r){return r.json()}).then(function(L){var h="";[["m","👦 Для Сабура (мужские)"],["f","👧 Для Асаль (женские)"]].forEach(function(g){h+="<h2>"+g[1]+"</h2>";L.filter(function(x){return x.sex===g[0]}).forEach(function(x){h+='<div class="v"><span class="n">'+x.n+'</span><div class="m"><b>'+x.voice[0].toUpperCase()+x.voice.slice(1)+'</b><small>'+(R[x.role]||x.role)+'</small></div><button data-f="'+x.file+'">▶</button></div>'})});document.getElementById("l").innerHTML=h})
+.catch(function(){document.getElementById("l").textContent="Записей ещё нет."});
+document.addEventListener("click",function(e){var f=e.target.dataset&&e.target.dataset.f;if(f){A.pause();A=new Audio("yandex/"+f);A.play()}});</script></body></html>
