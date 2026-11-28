@@ -3103,7 +3103,7 @@ function lsHint(t){
   if(t.t==="sur")return "Подсказка: название суры начинается на «"+esc(NAMES[t.n].replace(/^(Аль|Ан|Ат|Аш|Ас|Аз|Ад|Ар|Ат-|Ан-)-?/,"").charAt(0))+"».";
   return "Попробуй ещё раз!"}
 function lsAyah(t){if(!LS||LS.n==null||LS.ab!=null||LS.gc!=null||LS.du||!t)return null;
-  if(t.t==="lis"||t.t==="mng"||t.t==="gap"||t.t==="wrd")return {n:LS.n,a:t.i+1};if(t.t==="sur")return {n:t.n,a:1};if(t.t==="ord")return {n:LS.n,a:1};return null}
+  if(t.t==="lis"||t.t==="mng"||t.t==="wrd")return {n:LS.n,a:t.i+1};if(t.t==="sur")return {n:t.n,a:1};if(t.t==="ord")return {n:LS.n,a:1};return null}
 function lsAyahPart(){if(!LS||LS.fb||LS.step==="intro"||LS.step==="res")return [];var x=lsAyah(lsCur());return x?[{src:plFile(String(x.n),x.a)}]:[]}
 function lsNext(){
   ttsStop();laStop();LS.fb=null;LS.k++;
@@ -3230,7 +3230,7 @@ function vLesson0(){
     h+=t.opts.map(function(i){return opt(i,esc(T[i]),false,i===t.i)}).join("");
   }else if(t.t==="gap"){
     var ws=A[t.i].split(" ");ws[t.j]='<span class="gap">'+(LS.fb?esc(t.w):"؟")+'</span>';
-    h+='<h3>Какое слово пропущено?</h3><div class="ar big2">'+ws.map(function(w,k){return k===t.j?w:esc(w)}).join(" ")+'</div><p class="mut sm" style="margin-bottom:10px">'+esc(T[t.i])+'</p>';
+    h+='<h3>Какое слово пропущено?</h3><div class="ar big2">'+ws.map(function(w,k){return k===t.j?w:esc(w)}).join(" ")+'</div><p class="mut sm" style="margin-bottom:6px">'+esc(T[t.i])+'</p><button class="btn sm" data-a="lplay" data-v="'+(t.i+1)+'" style="margin-bottom:10px">🔊 Послушать чтеца</button>';
     h+=t.opts.map(function(w,k){return opt(k,esc(w),true,w===t.w)}).join("");
   }else if(t.t==="par"){
     h+='<h3>Найди пару</h3><p class="mut sm">Нажми аят, потом его смысл.</p><div class="lpar"><div>'+t.L.map(function(i){var d=t.done.indexOf(i)>-1;return '<button class="lopt ar'+(d?" ok":"")+(t.sel===i?" sel":"")+'" data-a="lpl" data-v="'+i+'"'+(d?" disabled":"")+'>'+esc(A[i])+'</button>'}).join("")+'</div><div>'+t.Rr.map(function(i){var d=t.done.indexOf(i)>-1;return '<button class="lopt'+(d?" ok":"")+(LS.fb&&LS.fb.wrong===i?" bad":"")+'" data-a="lpr" data-v="'+i+'"'+(d?" disabled":"")+'>'+esc(T[i])+'</button>'}).join("")+'</div></div>';
