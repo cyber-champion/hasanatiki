@@ -139,6 +139,7 @@ textarea{min-height:170px;resize:vertical;font-size:14px;line-height:1.5}
 .lfb{margin:6px 0 10px;padding:10px 14px;border-radius:12px;font-weight:800}.lfb.ok{background:rgba(34,197,94,.16);color:var(--ok)}.lfb.bad{background:rgba(239,68,68,.14);color:var(--err)}
 .lord{min-height:20px;margin:8px 0;padding:6px 10px;border-radius:12px;background:rgba(34,197,94,.08)}.gap{color:var(--gold);border-bottom:2px dashed var(--gold);padding:0 6px}
 .lpar{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px}.lpar .lopt{font-size:13px;overflow-wrap:break-word}.lpar .lopt.ar{font-size:clamp(20px,4.9vw,26px);padding-inline:8px}
+.lpar-label{display:block;margin:0 0 6px;font-size:13px;color:var(--mut)}.lpar .lopt.pickwait{opacity:.72}.lpar .lopt.sel{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:-2px}
 .atab{border-collapse:collapse;font-size:13px;min-width:100%}.atab th{padding:4px 6px;color:var(--mut);font-weight:700;vertical-align:bottom}.atab td{padding:6px;text-align:center;border-top:1px solid var(--line)}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .pk{border:2px solid transparent;border-radius:999px;padding:6px 12px;background:var(--card2);cursor:pointer;font-weight:800;display:inline-flex;gap:6px;align-items:center}
@@ -837,6 +838,7 @@ function playArabicButton(text){
   return h+(entry.full?'<details class="sm"><summary>Текст полной записи</summary><p dir="rtl" lang="ar" class="ar">'+esc(entry.full)+'</p></details>':"");
 }
 function vOn(){return TTSOK&&store.get("voice",0)===1}
+function asalOn(){return TTSOK&&store.get("voice_asal",1)===1}
 function ttsVoice(role){
   if(TTSV[role])return TTSV[role];
   try{
@@ -850,7 +852,8 @@ function ttsVoice(role){
 if(TTSNATIVE)try{speechSynthesis.onvoiceschanged=function(){TTSV={}}}catch(e){}
 function ttsClean(t){t=String(t||"").replace(/ﷺ/g," саллаллаху алейхи ва саллям ").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&[a-z]+;/g," ");
   try{t=t.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,"")}catch(e){}
-  return t.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g," ").replace(/[«»"]/g,"").replace(/\s+/g," ").replace(/\s+([.,!?:;])/g,"$1").replace(/([.!?…])\.+/g,"$1").replace(/:\./g,":").trim()}
+  return t.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g," ").replace(/[«»"]/g,"").replace(/\s+/g," ").replace(/\s+([.,!?:;])/g,"$1").replace(/([.!?…])\.+/g,"$1").replace(/:\./g,":")
+    .replace(/(?<![а-яё])(альхамдулилл)(а)(х)(?![а-яё])/gi,function(_,base,vowel,end){return base+(vowel==="А"?"Я":"я")+end}).trim()}
 function ttsCancel(){
   TTSRUN++;
   if(TTSMEDIA){TTSMEDIA.onended=null;TTSMEDIA.onerror=null;TTSMEDIA.pause()}
@@ -858,25 +861,25 @@ function ttsCancel(){
 }
 function ttsStop(){ttsCancel();TTSLAST=""}
 function ttsRole(actor){return actor==="asl"||narrAll()?"asl":"sab"}
-function ttsClip(actor,text){
-  var role=ttsRole(actor);
+function ttsClip(actor,text,role){
+  role=role||ttsRole(actor);
   function id(clips){return clips&&Object.prototype.hasOwnProperty.call(clips,text)?clips[text]:""}
   var name=id(TTSPACK[selectedVoice(role)])||id(TTSPACK[role])||(role==="asl"&&actor!=="asl"?id(TTSPACK[selectedVoice("sab")])||id(TTSPACK.sab):"");
   return /^[0-9a-f]{24}$/.test(name)?"audio/voice/"+name+".mp3":"";
 }
 function ttsRead(parts){
-  var lines=parts.map(function(p){return {text:ttsClean(p.text),actor:p.actor,src:p.src,recorded:p.recorded}}).filter(function(p){return p.src||p.text});
+  var lines=parts.map(function(p){return {text:ttsClean(p.text),actor:p.actor,role:p.role,src:p.src,recorded:p.recorded}}).filter(function(p){return p.src||p.text});
   if(!lines.length)return;
   ttsCancel();abStop();kulievStop();
   var run=TTSRUN,cursor=0;
   function next(){
     if(run!==TTSRUN||cursor===lines.length)return;
-    var line=lines[cursor++],src=line.src||ttsClip(line.actor,line.text);
+    var line=lines[cursor++],src=line.src||ttsClip(line.actor,line.text,line.role);
     function nativeVoice(){
       if(run!==TTSRUN)return;
        if(!TTSNATIVE||!line.text||line.recorded){next();return}
       try{
-        var u=new SpeechSynthesisUtterance(line.text),v=ttsVoice(ttsRole(line.actor));
+        var u=new SpeechSynthesisUtterance(line.text),v=ttsVoice(line.role||ttsRole(line.actor));
         u.lang="ru-RU";if(v)u.voice=v;u.rate=.95;
         u.onend=next;u.onerror=next;speechSynthesis.speak(u);
       }catch(e){next()}
@@ -915,7 +918,11 @@ function ttsScreen(questionOnly){
     if(at&&at.t==="fnd"){var lc=at.opts[at.good];parts.push({text:"Найди букву",recorded:true});if(abClipSrc(lc))parts.push({src:abClipSrc(lc)});return parts}
     if(at&&at.t==="nam"){parts.push({text:"Как называется эта буква?",recorded:true});if(questionOnly)return parts;parts.push({text:"Варианты ответа.",recorded:true});at.opts.forEach(function(o,i){var c0=abByName(o);parts.push({text:(i+1)+".",recorded:true});if(abClipSrc(c0))parts.push({src:abClipSrc(c0)})});return parts}
   }
-  if(questionOnly){add(box.querySelector("h3"));return parts}
+  if(questionOnly){
+    var question=box.querySelector("h3");
+    if(question&&lsCur()?.t==="par")return [{text:question.textContent,actor:"sab",role:"sab",recorded:true}];
+    add(question);return parts;
+  }
   add(box.querySelector(".gpic b"));add(box.querySelector("h3"));
   if(box.classList.contains("abbox"))add(box.querySelector(".ab-instruction"));
   box.querySelectorAll(".say p").forEach(add);
@@ -938,13 +945,43 @@ function ttsAuto(){
     ttsRead(ttsScreen(lesson.step==="game").concat(lsAyahPart()));
   },250);
 }
+function lessonQuestionBox(){return app.querySelector(".lsnbox,.gcbox,.abbox")}
+function showQuestionReplay(){
+  if(!TTSOK||LS.step!=="game")return;
+  var box=lessonQuestionBox(),question=box&&box.querySelector("h3");
+  if(question)question.insertAdjacentHTML("afterend",'<button class="btn sm" style="margin:4px 0 10px" data-a="tts-question">🔊 Послушать вопрос</button>');
+}
+var ASAL_REPLIES={correct:"Верно!",retry:"Попробуй ещё раз!",wrong:"Правильный ответ выделен зелёным.",saved:"Ответ принят."};
+function queueAsalReply(kind,complete){LS.asalReply={task:lsCur(),kind:kind,complete:!!complete}}
+function ttsAsalFeedback(){
+  var reply=LS.asalReply;if(!reply)return;
+  LS.asalReply=null;
+  var task=lsCur();if(!asalOn()||LS.step!=="game"||task!==reply.task)return;
+  var box=lessonQuestionBox(),line=reply.complete&&box&&box.querySelector('.say[data-narrator="asl"] p');
+  var text=line?line.textContent:ASAL_REPLIES[reply.kind],lesson=LS;
+  if(!LA||LA.paused||LA.ended){speak(text,"asl");return}
+  var player=LA,run=TTSRUN;
+  function clear(){
+    player.removeEventListener("ended",finish);
+    player.removeEventListener("error",finish);
+    player.removeEventListener("pause",clear);
+  }
+  function finish(){
+    clear();
+    if(LS===lesson&&lsCur()===task&&TTSRUN===run&&asalOn())speak(text,"asl");
+  }
+  player.addEventListener("ended",finish);
+  player.addEventListener("error",finish);
+  player.addEventListener("pause",clear);
+}
 // режим «слушаю»: первое нажатие на вариант — прочитать его, второе — ответить
-document.addEventListener("click",function(e){if(!vOn())return;var o=e.target.closest&&e.target.closest(".lopt");if(o&&!o.classList.contains("ar")&&!o.disabled&&o.dataset.a!=="lord"){if(o.dataset.vs!=="1"){e.stopPropagation();e.preventDefault();app.querySelectorAll(".lopt.vsel").forEach(function(x){x.classList.remove("vsel");x.dataset.vs=""});o.classList.add("vsel");o.dataset.vs="1";var lc0=o.closest(".abbox")&&abByName(o.textContent);ttsRead([lc0&&abClipSrc(lc0)?{src:abClipSrc(lc0)}:{text:o.textContent,recorded:!!o.closest(".abbox")}])}return}
+document.addEventListener("click",function(e){if(!vOn())return;var o=e.target.closest&&e.target.closest(".lopt");if(o&&!o.classList.contains("ar")&&!o.disabled&&o.dataset.a!=="lord"&&o.dataset.a!=="lpr"){if(o.dataset.vs!=="1"){e.stopPropagation();e.preventDefault();app.querySelectorAll(".lopt.vsel").forEach(function(x){x.classList.remove("vsel");x.dataset.vs=""});o.classList.add("vsel");o.dataset.vs="1";var lc0=o.closest(".abbox")&&abByName(o.textContent);ttsRead([lc0&&abClipSrc(lc0)?{src:abClipSrc(lc0)}:{text:o.textContent,recorded:!!o.closest(".abbox")}])}return}
   var c=e.target.closest&&e.target.closest(".gcc");if(c&&!e.target.closest("[data-a=gcplay]")){var tt=[];c.querySelectorAll("b,p:not(.gcar)").forEach(function(x){tt.push({text:x.textContent})});ttsRead(tt)}},true);
-function vBtn(){if(!TTSOK)return "";var on=vOn();return '<button class="btn sm vtb'+(on?" pri":"")+'" data-a="vtog" aria-label="'+(on?"Не читать вслух":"Читать задания вслух")+'" title="'+(on?"Читаю задания вслух — нажми, чтобы выключить":"Читать задания вслух")+'">'+(on?"🔊":"🔈")+'</button>'+(on?'<button class="btn sm vtb" data-a="ttsall" aria-label="Прочитать ещё раз" title="Прочитать ещё раз">🔁</button>':"")}
+function vBtn(){if(!TTSOK)return "";var on=vOn();return '<button class="btn sm vtb'+(on?" pri":"")+'" data-a="vtog" aria-label="'+(on?"Не читать вслух":"Читать задания вслух")+'" title="'+(on?"Читаю задания вслух — нажми, чтобы выключить":"Читать задания вслух")+'">'+(on?"🔊":"🔈")+'</button>'+(on&&(!LS||LS.step!=="game")?'<button class="btn sm vtb" data-a="ttsall" aria-label="Прочитать ещё раз" title="Прочитать ещё раз">🔁</button>':"")}
 function sayS(k,html){return '<div class="say sm3" data-narrator="'+(k==="asl"?"asl":"sab")+'"><div class="who">'+mas(k,64)+'</div><p>'+html+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>'}
-var PRAISE=["Ма ша Аллах!","Баракаллаху фик! Так держать","Отлично! Ты молодец","Верно! Ещё шаг к цели","Альхамдулиллах, правильно!"];
+var PRAISE=["Ма ша Аллах!","Баракаллаху фик! Так держать","Отлично! Ты молодец","Верно! Ещё шаг к цели","АльхамдулиЛлях, правильно!"];
 function praise(){return PRAISE[rnd(PRAISE.length)]}
+function taskPraise(task){return task.praise||(task.praise=praise())}
 function say(k,html){return '<div class="say"><div class="who">'+(k==="duo"?mas("sab",96)+mas("asl",44,"bee"):mas(k,96))+'</div><p>'+html+'</p></div>'}
 var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;render()});
@@ -2536,7 +2573,7 @@ function render(){
   window.scrollTo(0,y);
   if(focusId){var el=document.getElementById(focusId);if(el){el.focus({preventScroll:true});try{if(selStart!=null)el.setSelectionRange(selStart,selStart)}catch(e){}}}
   plPos();
-  if(LS)ttsAuto();else TTSLAST="";
+  if(LS){showQuestionReplay();ttsAuto();ttsAsalFeedback()}else TTSLAST="";
   var lbx=app.querySelector(".lsfs>.box");if(lbx&&LS){var lk=LS.step+"|"+LS.k+"|"+(LS.li||0)+"|"+(LS.gc||LS.ab||LS.n||"");if(lk!==LSANIM){LSANIM=lk;lbx.classList.add(LS.step==="res"?"slres":"slin")}}else LSANIM="";
   // переход между экранами (вкладка, предмет, раздел): содержимое въезжает справа
   var pk=LS?"":R.view+"|"+(R.tab||"")+"|"+(UI.course||"")+"|"+(UI.lseg||"")+"|"+(UI.tseg||"")+"|"+(UI.tool||"");if(pk&&pk!==PGANIM){var first=PGANIM==="";PGANIM=pk;if(!first){app.classList.remove("pgin");void app.offsetWidth;app.classList.add("pgin");clearTimeout(PGT);PGT=setTimeout(function(){app.classList.remove("pgin")},450)}}
@@ -2853,6 +2890,7 @@ async function offDownload(){
 }
 function vVoices(){
   return topbar('<a class="lnk" href="#/offline">‹ Без интернета</a>')+'<div class="box"><h2>Голоса Хасанатиков</h2><p class="sm mut">Сравните голоса на одной фразе. Выбор сохраняется на этом устройстве.</p>'+'<h3>Кто читает задания</h3><div class="sjrow"><button class="btn sm'+(narrAll()?' pri':'')+'" data-a="narr" data-v="asl">Всё читает Асаль</button><button class="btn sm'+(narrAll()?'':' pri')+'" data-a="narr" data-v="both">Сабур и Асаль</button></div>'+
+    '<div class="sjrow"><button class="sw'+(asalOn()?" on":"")+'" role="switch" aria-checked="'+asalOn()+'" aria-label="Автоозвучка реплик Асаль" data-a="tts-asal-toggle"><i></i></button><b>Реплики Асаль вслух<small class="mut" style="display:block">Асаль коротко подсказывает после ответа</small></b></div>'+
     ["sab","asl"].map(function(role){
       return '<h3>'+(role==="sab"?"Сабур":"Асаль")+'</h3>'+VOICES[role].map(function(v){
         var on=selectedVoice(role)===v[0];
@@ -3098,8 +3136,9 @@ function laSync(){var k=LA&&!LA.paused&&!LA.ended?LA.cur:"";document.querySelect
 function laPlay(n,a){try{if(!LA){LA=new Audio();LA.addEventListener("play",laSync);LA.addEventListener("pause",laSync);LA.addEventListener("ended",laSync)}if(LA.cur===n+":"+a&&!LA.paused&&!LA.ended){LA.pause();return}ttsCancel();kulievStop();LA.pause();LAerr=false;LA.cur=n+":"+a;LA.src=plFile(String(n),a);LA.onerror=function(){LAerr=true;render()};var p=LA.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function laStop(){try{if(LA)LA.pause()}catch(e){}}
 function ordPlace(t,i,k){if(k<0||k==null||t.slot[k]!=null||t.slot.indexOf(i)>-1)return false;
-  ttsCancel();kulievStop();
-  if(t.ids[k]===i){t.slot[k]=i;LS.fb=null;if(LS.n!=null&&LS.ab==null&&LS.gc==null)laPlay(LS.n,i+1);if(t.slot.every(function(x){return x!=null}))LS.ok++}else{LS.err++;lsMiss(t);LS.fb={wrong:i,slot:k}}return true}
+  ttsCancel();laStop();kulievStop();
+  if(t.ids[k]===i){t.slot[k]=i;LS.fb=null;if(LS.n!=null&&LS.ab==null&&LS.gc==null)laPlay(LS.n,i+1);lessonStepCorrect(t.slot.every(function(x){return x!=null}))}
+  else lessonStepWrong(t,{wrong:i,slot:k});return true}
 var ORDD=null;
 document.addEventListener("pointerdown",function(e){var c=e.target.closest&&e.target.closest(".ordc");if(!c||!LS||ORDD||e.button!==0)return;var r=c.getBoundingClientRect();
   ORDD={el:c,pid:e.pointerId,i:+c.dataset.v,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,g:null,moved:false};try{c.setPointerCapture(e.pointerId)}catch(x){}});
@@ -3131,12 +3170,14 @@ window.addEventListener("blur",ordCancel);
 document.addEventListener("visibilitychange",function(){if(document.hidden)ordCancel()});
 document.addEventListener("click",function(e){if(window.__ordNoClick&&Date.now()-window.__ordNoClick<400&&e.target.closest&&e.target.closest(".ordc")){e.stopPropagation();e.preventDefault()}},true);
 function lsCur(){return LS&&LS.tasks?LS.tasks[LS.k]:null}
+function lessonStepCorrect(complete){if(complete)LS.ok++;queueAsalReply("correct",complete)}
+function lessonStepWrong(task,feedback){LS.err++;lsMiss(task);LS.fb=feedback;queueAsalReply("retry")}
 // ошибка → подсказка и вторая попытка; после второй ошибки показываем ответ
-function lsAnswer(ok,val){var t=lsCur();if(!t||LS.fb)return;if(LS.du){LS.du.answers[LS.k]=Number(val);LS.fb={pick:val};return}
-  if(ok){if(!t.miss)LS.ok++;LS.fb={ok:true,pick:val,praise:praise()};sfx("ok");return}
+function lsAnswer(ok,val){var t=lsCur();if(!t||LS.fb)return;if(LS.du){LS.du.answers[LS.k]=Number(val);LS.fb={pick:val};queueAsalReply("saved");return}
+  if(ok){if(!t.miss)LS.ok++;LS.fb={ok:true,pick:val,praise:praise()};sfx("ok");queueAsalReply("correct",true);return}
   sfx("no");LS.err++;lsMiss(t);t.miss=(t.miss||[]).concat([val]);
-  if(t.miss.length<2){if(LS.ab==null&&LS.gc==null)t.hint=lsHint(t);return}
-  LS.fb={ok:false,pick:val}}
+  if(t.miss.length<2){if(LS.ab==null&&LS.gc==null)t.hint=lsHint(t);queueAsalReply("retry");return}
+  LS.fb={ok:false,pick:val};queueAsalReply("wrong")}
 var LSQ={ord:"Порядок аятов",lis:"Какой аят звучит",mng:"Смысл аята",gap:"Пропущенное слово",par:"Найди пару: аят и смысл",sur:"Из какой суры аят",wrd:"Собери аят из слов"};
 function lsMiss(t){if(!t||t._ml||!LS||LS.du)return;t._ml=1;
   if(!CLOUD||!STOK||canEdit()||!G||navigator.onLine===false)return;
@@ -3261,14 +3302,14 @@ function vLesson0(){
     var done=t.slot.every(function(x){return x!=null});
     h+='<h3>Расставь аяты по порядку</h3><p class="mut sm">'+(done?"Готово!":"Нажми ▶, чтобы послушать аят, и перетащи его на своё место. Первый аят уже стоит.")+'</p><div class="ordsl">'+t.ids.map(function(i,k){var f=t.slot[k];return '<div class="ords'+(f!=null?" fill":"")+(LS.fb&&LS.fb.slot===k?" bad":"")+'" data-k="'+k+'"><span class="ordn">'+arn(i+1)+'</span>'+(f!=null?'<div class="ar sm2">'+esc(A[f])+'</div><button class="ib" data-a="lplay" data-v="'+(f+1)+'" aria-label="Послушать">'+ICPLAY+'</button>':'<em>сюда аят № '+(i+1)+'</em>')+'</div>'}).join("")+'</div>';
     if(!done)h+='<div class="ordpool">'+t.mix.filter(function(i){return t.slot.indexOf(i)<0}).map(function(i){var pl=LA&&!LA.paused&&!LA.ended&&LA.cur===n+":"+(i+1);return '<div class="ordw"><button class="ib ordp'+(pl?" on":"")+'" data-a="lplay" data-v="'+(i+1)+'" aria-label="Послушать этот аят">'+(pl?ICPAU:ICPLAY)+'</button><button class="lopt ar ordc'+(LS.fb&&LS.fb.wrong===i?" bad":"")+'" data-a="lord" data-v="'+i+'">'+esc(A[i])+'</button></div>'}).join("")+'</div>';
-    if(done)h+=sayS("asl",praise())+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
+    if(done)h+=sayS("asl",taskPraise(t))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
     else if(LS.fb&&LS.fb.wrong!=null){var ek=t.slot.indexOf(null);h+=sayS("sab","Этот аят не на своём месте. Послушай аят № "+(t.ids[ek]+1)+": <button class=\"btn sm\" data-a=\"lplay\" data-v=\""+(t.ids[ek]+1)+"\">🔊</button>")}
   }else if(t.t==="wrd"){
     var wdone=t.got.length===t.ws.length;
     h+='<h3>Собери аят из слов</h3><p class="mut sm">'+esc(T[t.i])+'</p><button class="btn sm" data-a="lplay" data-v="'+(t.i+1)+'" style="margin:6px 0 10px">🔊 Послушать аят</button>';
     h+='<div class="wrdline ar">'+t.ws.map(function(w,k){return k<t.got.length?'<span class="wrdw">'+esc(w)+'</span>':'<span class="wrdw emp'+(k===t.got.length?" cur":"")+'">&nbsp;</span>'}).join(" ")+'</div>';
     if(!wdone)h+='<div class="wrdpool">'+t.mix.map(function(wi,k){var used=t.got.indexOf(k)>-1;return used?"":'<button class="lopt ar wrdc'+(LS.fb&&LS.fb.wrong===k?" bad":"")+'" data-a="lwrd" data-v="'+k+'">'+esc(t.ws[wi])+'</button>'}).join("")+'</div>';
-    if(wdone)h+=sayS("asl",praise())+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
+    if(wdone)h+=sayS("asl",taskPraise(t))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
     else if(LS.fb&&LS.fb.wrong!=null)h+=sayS("sab","Это слово дальше. Какое идёт сейчас? Послушай аят ещё раз 🔊");
   }else if(t.t==="lis"){
     h+='<h3>Какой аят звучит?</h3><div class="btns" style="margin-bottom:10px"><button class="btn" data-a="lplay" data-v="'+(t.i+1)+'">🔊 Послушать ещё раз</button></div>'+(LAerr?'<p class="sm" style="color:var(--err)">Аудио не загрузилось — проверьте интернет.</p>':"");
@@ -3281,8 +3322,13 @@ function vLesson0(){
     h+='<h3>Какое слово пропущено?</h3><div class="ar big2">'+ws.map(function(w,k){return k===t.j?w:esc(w)}).join(" ")+'</div><p class="mut sm" style="margin-bottom:6px">'+esc(T[t.i])+'</p><button class="btn sm" data-a="lplay" data-v="'+(t.i+1)+'" style="margin-bottom:10px">🔊 Послушать чтеца</button>';
     h+=t.opts.map(function(w,k){return opt(k,esc(w),true,w===t.w)}).join("");
   }else if(t.t==="par"){
-    h+='<h3>Найди пару</h3><p class="mut sm">Нажми аят, потом его смысл.</p><div class="lpar"><div>'+t.L.map(function(i){var d=t.done.indexOf(i)>-1;return '<button class="lopt ar'+(d?" ok":"")+(t.sel===i?" sel":"")+'" data-a="lpl" data-v="'+i+'"'+(d?" disabled":"")+'>'+esc(A[i])+'</button>'}).join("")+'</div><div>'+t.Rr.map(function(i){var d=t.done.indexOf(i)>-1;return '<button class="lopt'+(d?" ok":"")+(LS.fb&&LS.fb.wrong===i?" bad":"")+'" data-a="lpr" data-v="'+i+'"'+(d?" disabled":"")+'>'+esc(T[i])+'</button>'}).join("")+'</div></div>';
-    if(t.done.length===t.ids.length)h+=sayS("asl","Все пары найдены! "+praise())+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
+    var pairDone=t.done.length===t.ids.length,chooseAyah=t.sel==null;
+    var pairStep=pairDone?"Все пары собраны.":chooseAyah?"Сначала нажми на арабский аят слева.":"Аят выбран. Теперь нажми на его перевод справа.";
+    h+='<h3>Найди пару</h3><p class="mut sm" role="status" style="margin:0 0 8px">'+pairStep+'</p><div class="lpar"><b class="lpar-label">1. Выбери аят</b><b class="lpar-label">2. Выбери перевод</b></div><div class="lpar"><div>';
+    h+=t.L.map(function(i){var done=t.done.indexOf(i)>-1,selected=t.sel===i;return '<button class="lopt ar'+(done?" ok":"")+(selected?" sel":"")+'" lang="ar" dir="rtl" aria-pressed="'+selected+'" data-a="lpl" data-v="'+i+'"'+(done?" disabled":"")+'>'+esc(A[i])+'</button>'}).join("");
+    h+='</div><div>';
+    h+=t.Rr.map(function(i){var done=t.done.indexOf(i)>-1;return '<button class="lopt'+(done?" ok":chooseAyah?" pickwait":"")+(LS.fb&&LS.fb.wrong===i?" bad":"")+'" data-a="lpr" data-v="'+i+'"'+(done||chooseAyah?" disabled":"")+'>'+esc(T[i])+'</button>'}).join("")+'</div></div>';
+    if(pairDone)h+=sayS("asl","Все пары найдены! "+taskPraise(t))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
     else if(LS.fb&&LS.fb.wrong!=null)h+=sayS("sab","Не подходит. Послушай выбранный аят и подумай ещё: <button class=\"btn sm\" data-a=\"lplay\" data-v=\""+(t.sel!=null?t.sel+1:1)+"\">🔊</button>");
   }else if(t.t==="sur"){
     h+='<h3>Из какой суры этот аят?</h3><div class="ar big2">'+esc(QD[t.n].ar[0])+'</div><button class="btn sm" data-a="lplay" data-v="1" style="margin-bottom:10px">🔊 Послушать</button>';
@@ -3299,7 +3345,7 @@ function lessonAct(a,v,k){
   switch(a){
     case"lopen":var lb=limBlock();if(lb){UI.limHit=lb;flash("⏱ На сегодня уроки закончились");return true}var lc=k==="ab"?"ab":k&&GC[k]?k:(+v>=67&&+v<=77?"q29":"q");if(!lsOk(lc,v)){flash("🔒 Учитель ещё не открыл этот урок");return true}if(k==="ab")abOpen(parseInt(v,10));else if(k&&GC[k])gcOpen(k,parseInt(v,10));else lsOpen(parseInt(v,10));return true;
     case"lbld":if(!t)return false;var bk=parseInt(v,10),bm=t.mix[bk];if(!bm||t.got.indexOf(bk)>-1)return false;
-      if(bm.c===t.seq[t.got.length]){t.got.push(bk);LS.fb=null;if(t.got.length===t.seq.length)LS.ok++}else{LS.err++;lsMiss(t);LS.fb={wrong:bk}}return true;
+      if(bm.c===t.seq[t.got.length]){t.got.push(bk);LS.fb=null;lessonStepCorrect(t.got.length===t.seq.length)}else lessonStepWrong(t,{wrong:bk});return true;
     case"lquit":laStop();ttsStop();kulievStop();UI.tjpop=null;try{if(GCP&&GCP.au){GCP.au.pause();GCP.on=false}}catch(e){}LS=null;window.scrollTo(0,0);return true;
     case"lplay":if(LS.ab!=null||LS.gc!=null)return false;var pn_=parseInt(v,10);laPlay(LS.step==="intro"||!t||t.t!=="sur"?LS.n:t.n,pn_);return false;
     case"abpop":UI.abpop=v;UI.abk=k!=null&&k!==""?+k:null;return true;
@@ -3319,13 +3365,13 @@ function lessonAct(a,v,k){
     case"lans":if(!t||LS.fb)return false;var val=parseInt(v,10);
       var good=LS.ab!=null||LS.gc!=null||LS.du?val===t.good:t.t==="gap"?t.opts[val]===t.w:t.t==="sur"?val===t.n:val===t.i;lsAnswer(good,val);return true;
     case"lord":var i=parseInt(v,10);if(!t)return false;var ek=t.slot.indexOf(null);return ordPlace(t,i,ek);
-    case"lpl":if(t)t.sel=parseInt(v,10);return true;
+    case"lpl":if(t){t.sel=parseInt(v,10);LS.fb=null}return true;
     case"lgord":if(!t||t.t!=="gord")return false;var gk=parseInt(v,10);if(t.got.indexOf(gk)>-1)return false;
-      if(t.steps[t.mix[gk]]===t.steps[t.got.length]){t.got.push(gk);LS.fb=null;if(t.got.length===t.steps.length)LS.ok++}else{LS.err++;lsMiss(t);LS.fb={wrong:gk}}return true;
+      if(t.steps[t.mix[gk]]===t.steps[t.got.length]){t.got.push(gk);LS.fb=null;lessonStepCorrect(t.got.length===t.steps.length)}else lessonStepWrong(t,{wrong:gk});return true;
     case"lwrd":if(!t||t.t!=="wrd")return false;var wk=parseInt(v,10);if(t.got.indexOf(wk)>-1)return false;
-      if(t.ws[t.mix[wk]]===t.ws[t.got.length]){t.got.push(wk);LS.fb=null;if(t.got.length===t.ws.length)LS.ok++}else{LS.err++;lsMiss(t);LS.fb={wrong:wk}}return true;
+      if(t.ws[t.mix[wk]]===t.ws[t.got.length]){t.got.push(wk);LS.fb=null;lessonStepCorrect(t.got.length===t.ws.length)}else lessonStepWrong(t,{wrong:wk});return true;
     case"lpr":if(!t||t.sel==null)return false;var r=parseInt(v,10);
-      if(r===t.sel){t.done.push(r);t.sel=null;LS.fb=null;if(t.done.length===t.ids.length)LS.ok++}else{LS.err++;lsMiss(t);LS.fb={wrong:r}}
+      if(r===t.sel){t.done.push(r);t.sel=null;LS.fb=null;lessonStepCorrect(t.done.length===t.ids.length)}else lessonStepWrong(t,{wrong:r});
       return true;
   }
   return null;
@@ -4108,7 +4154,7 @@ function vGc(){var c=LS.gc,C=GC[c],x=C.les[LS.i];
   if(t.t==="gord"){var gd=t.got.length===t.steps.length;
     h+='<h3>'+esc(t.q)+'</h3><p class="sm mut">Нажимай шаги по очереди, начиная с шага № '+t.from+'.</p><ol class="gordl" start="'+t.from+'">'+t.steps.map(function(x,k){return '<li class="'+(k<t.got.length?"ok":"")+'">'+(k<t.got.length?esc(x):"…")+'</li>'}).join("")+'</ol>';
     if(!gd)h+='<div class="gcopts">'+t.mix.map(function(si,k){return t.got.indexOf(k)>-1?"":'<button class="lopt'+(LS.fb&&LS.fb.wrong===k?" bad":"")+'" data-a="lgord" data-v="'+k+'">'+esc(t.steps[si])+'</button>'}).join("")+'</div>';
-    if(gd)h+=sayS("asl",praise())+'<button class="btn pri" data-a="lnext">Дальше ›</button>';else if(LS.fb&&LS.fb.wrong!=null)h+=sayS("sab","Не этот. Какой шаг идёт сейчас? Вспомни карточки урока.");
+    if(gd)h+=sayS("asl",taskPraise(t))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';else if(LS.fb&&LS.fb.wrong!=null)h+=sayS("sab","Не этот. Какой шаг идёт сейчас? Вспомни карточки урока.");
     return h+'</div>'}
   h+=(t.pic?'<div class="gpic"><span>'+t.pic+'</span><b>'+esc(t.picl)+'</b></div>':"")+'<h3>'+esc(t.q)+'</h3>'+(t.arh?'<div class="ar gcar">'+t.arh+'</div><p class="sm mut" style="margin:-4px 0 10px;text-align:right">'+esc(t.src)+'</p>':"")+'<div class="gcopts">';
   h+=t.opts.map(function(o,v){var cls="lopt",miss=t.miss&&t.miss.indexOf(v)>-1;if(LS.fb){if(v===t.good)cls+=" ok";else if(LS.fb.pick===v||miss)cls+=" bad"}else if(miss)cls+=" bad off";if(t.oar)cls+=" ar";return '<button class="'+cls+'" data-a="lans" data-v="'+v+'"'+(LS.fb||miss?" disabled":"")+(t.oar?' dir="rtl" lang="ar"':"")+'>'+esc(o)+'</button>'}).join("")+'</div>';
@@ -4825,6 +4871,8 @@ function act(a,b,e){
   if(a==="brand"){brandTap(b);return}
   if(a==="tts"){var sp=b.closest(".say,.hello");if(sp){var pp=sp.querySelector("p");ttsRead([{text:pp?pp.textContent:"",actor:ttsActor(sp),recorded:!!sp.closest(".abbox")}])}return}
   if(a==="ttsall"){ttsRead(ttsScreen());return}
+  if(a==="tts-question"&&LS&&LS.step==="game"){laStop();ttsRead(ttsScreen(true));return}
+  if(a==="tts-asal-toggle"){store.set("voice_asal",asalOn()?0:1);ttsCancel();render();return}
   if(a==="voice-demo"){var demo=voiceDemo(v);if(demo)ttsRead([{src:demo}]);return}
   if(a==="voice-choice"&&Object.prototype.hasOwnProperty.call(VOICES,k)&&VOICES[k].some(function(row){return row[0]===v})){ttsStop();store.set("voice_choice_"+k,v);render();return}
   if(a==="kuliev-play"){

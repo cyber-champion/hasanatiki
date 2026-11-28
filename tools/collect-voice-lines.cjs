@@ -58,6 +58,7 @@ const inventory = `window.collectVoices=function(){
     "Прошла неделя — повтори, чтобы закрепить знания.",
     "Хорошо! Я буду читать задания вслух. Нажми на ответ — я его прочитаю. Нажми ещё раз — чтобы ответить."]);
   texts("asl",PRAISE);PRAISE.forEach(function(m){add("asl","Все пары найдены! "+m)});
+  texts("asl",Object.values(ASAL_REPLIES));
   texts("asl",["Верно, со второй попытки! Молодец 👍","Ма ша Аллах! Ты собрал слово из Корана!"]);
   return Array.from(lines.values());
 };

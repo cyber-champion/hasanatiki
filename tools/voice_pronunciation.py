@@ -6,10 +6,14 @@ def compile_rules(entries):
     for word, entry in entries.items():
         marked = entry.get("marked") if isinstance(entry, dict) else entry
         lengthen = entry.get("lengthen", []) if isinstance(entry, dict) else []
+        spoken = entry.get("spoken", word) if isinstance(entry, dict) else word
         if (
             not re.fullmatch(r"[а-яё]+(?:-[а-яё]+)*", word)
             or not isinstance(marked, str)
-            or marked.replace("+", "") != word
+            or not isinstance(spoken, str)
+            or len(spoken) != len(word)
+            or not re.fullmatch(r"[а-яё]+(?:-[а-яё]+)*", spoken)
+            or marked.replace("+", "") != spoken
             or "+" not in marked
             or re.search(r"\+(?![аеёиоуыэюя])", marked)
             or not isinstance(lengthen, list)
@@ -25,14 +29,16 @@ def compile_rules(entries):
         for part in parts[:-1]:
             offset += len(part)
             stress_positions.append(offset)
-        rules.append((pattern, stress_positions, set(lengthen)))
+        rules.append((pattern, word, spoken, stress_positions, set(lengthen)))
     return rules
 
 
 def apply_rules(text, rules):
-    for pattern, stress_positions, lengthen in rules:
+    for pattern, spelling, spoken, stress_positions, lengthen in rules:
         def replace(match):
             word = match[0].replace("+", "").replace("\u0301", "")
+            if spoken != spelling:
+                word = "".join(char.upper() if original.isupper() else char for char, original in zip(spoken, word))
             parts = [word[:stress_positions[0]]]
             ends = stress_positions[1:] + [len(word)]
             for index, (start, end) in enumerate(zip(stress_positions, ends), 1):
