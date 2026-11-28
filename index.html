@@ -1510,7 +1510,7 @@ function vRating(){
 }
 // ---- общие части рейтинга: «я», пьедестал, список ----
 // баллы делятся на «в мечети» (ставит учитель) и «дома» (уроки в приложении и намазы, подтверждённые родителями)
-function homePts(id){var n=0;(S.log||[]).forEach(function(e){if(e.s===id&&e.t!=="f"&&e.v>0&&e.note&&(e.note.indexOf("🎓")===0||e.note.indexOf("подтвердил родитель")>-1))n+=e.v});return n}
+function homePts(id){var n=0;(S.log||[]).forEach(function(e){if(e.s===id&&e.t!=="f"&&e.v>0&&e.note&&(e.note.indexOf("🎓")===0||e.note.indexOf("🎧")===0||e.note.indexOf("подтвердил родитель")>-1))n+=e.v});return n}
 function rkSplit(s){var t=Math.max(0,tot(s)),hm=Math.min(t,homePts(s.id));return '<div class="rksp"><span>🕌 в мечети <b>'+(t-hm)+'</b></span><span>📱 дома <b>'+hm+'</b></span></div>'}
 function rkMe(L,sc,m,unit,split){var i=L.indexOf(m);if(i<0)return "";var v=sc(m),up=i>0?L[i-1]:null,d=up?sc(up)-v+1:0,pc=up?Math.max(6,Math.min(100,Math.round(v/Math.max(1,sc(up)+1)*100))):100;
   return '<div class="rkme" data-a="open" data-id="'+m.id+'" role="button" tabindex="0">'+avh(m,"l")+'<div class="rkmi"><small>Ты</small><b>'+(i+1)+'-е место</b><span>'+v+' '+esc(unit)+'</span>'+(split?rkSplit(m):"")+'</div><div class="rkmg">'+(up?'<small>до '+i+'-го места</small><b>'+d+'</b><div class="rkbar"><i style="width:'+pc+'%"></i></div>':'<small>ты впереди всех</small><b>👑</b>')+'</div></div>'}
