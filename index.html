@@ -807,6 +807,9 @@ var TTSNATIVE=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
 var TTSPACK=window.HASANATIKI_VOICES||{},TTSOK=TTSNATIVE||Object.keys(TTSPACK).length>0;
 var TTSV=null,TTSLAST="",TTSMEDIA=null,TTSRUN=0;
 var VOICES={sab:[["sab_alt","Александр","alexandr"],["sab","Дмитрий","dmitriy"]],asl:[["asl","Екатерина","ekaterina"],["asl_alt","Оксана","oksana"]]};
+function narrAll(){return store.get("narr","asl")==="asl"}
+function abClipSrc(c){return ABL[c]?"audio/ab/recorded/"+c.charCodeAt(0).toString(16).padStart(4,"0")+".wav":""}
+function abByName(n){n=String(n||"").trim();return ABALL.find(function(c){return abName(c)===n})||""}
 function selectedVoice(role){
   var fallback=VOICES[role][0][0],stored=store.get("voice_choice_"+role,fallback);
   return VOICES[role].some(function(v){return v[0]===stored})?stored:fallback;
@@ -833,7 +836,7 @@ function playArabicButton(text){
   return h+(entry.full?'<details class="sm"><summary>Текст полной записи</summary><p dir="rtl" lang="ar" class="ar">'+esc(entry.full)+'</p></details>':"");
 }
 function vOn(){return TTSOK&&store.get("voice",0)===1}
-function ttsVoice(){if(TTSV)return TTSV;try{var L=speechSynthesis.getVoices().filter(function(v){return /^ru/i.test(v.lang)});TTSV=L.filter(function(v){return /google|милена|milena|yandex|natural|neural/i.test(v.name)})[0]||L[0]||null}catch(e){}return TTSV}
+function ttsVoice(){if(TTSV)return TTSV;try{var L=speechSynthesis.getVoices().filter(function(v){return /^ru/i.test(v.lang)});var F=/milena|милена|katya|катя|ekaterina|екатерина|alena|алёна|алена|svetlana|светлана|irina|ирина|dariya|дария|daria|polina|полина|anna|анна|female|google/i;TTSV=L.filter(function(v){return F.test(v.name)&&/natural|neural|online|enhanced|premium/i.test(v.name)})[0]||L.filter(function(v){return F.test(v.name)})[0]||L[0]||null}catch(e){}return TTSV}
 if(TTSNATIVE)try{speechSynthesis.onvoiceschanged=function(){TTSV=null;ttsVoice()}}catch(e){}
 function ttsClean(t){t=String(t||"").replace(/ﷺ/g," саллаллаху алейхи ва саллям ").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&[a-z]+;/g," ");
   try{t=t.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,"")}catch(e){}
@@ -845,9 +848,9 @@ function ttsCancel(){
 }
 function ttsStop(){ttsCancel();TTSLAST=""}
 function ttsClip(actor,text){
-  var role=actor==="asl"?"asl":"sab";
+  var role=actor==="asl"||narrAll()?"asl":"sab";
   function id(clips){return clips&&Object.prototype.hasOwnProperty.call(clips,text)?clips[text]:""}
-  var name=id(TTSPACK[selectedVoice(role)])||id(TTSPACK[role]);
+  var name=id(TTSPACK[selectedVoice(role)])||id(TTSPACK[role])||(role==="asl"&&actor!=="asl"?id(TTSPACK[selectedVoice("sab")])||id(TTSPACK.sab):"");
   return /^[0-9a-f]{24}$/.test(name)?"audio/voice/"+name+".mp3":"";
 }
 function ttsRead(parts){
@@ -902,6 +905,10 @@ function ttsScreen(){
     tt.forEach(function(el,i){add(el);if(i===0&&rec)parts.push({src:rec})});
     return parts;
   }
+  if(box.classList.contains("abbox")&&LS&&LS.ab!=null&&!LS.fb){var at=lsCur();
+    if(at&&at.t==="fnd"){var lc=at.opts[at.good];parts.push({text:"Найди букву",recorded:true});if(abClipSrc(lc))parts.push({src:abClipSrc(lc)});return parts}
+    if(at&&at.t==="nam"){parts.push({text:"Как называется эта буква?",recorded:true});parts.push({text:"Варианты ответа.",recorded:true});at.opts.forEach(function(o,i){var c0=abByName(o);parts.push({text:(i+1)+".",recorded:true});if(abClipSrc(c0))parts.push({src:abClipSrc(c0)})});return parts}
+  }
   add(box.querySelector(".gpic b"));add(box.querySelector("h3"));
   if(box.classList.contains("abbox"))add(box.querySelector(".ab-instruction"));
   box.querySelectorAll(".say p").forEach(add);
@@ -915,7 +922,7 @@ function ttsScreen(){
 function ttsAuto(){if(!vOn()||!LS)return;var key=LS.step+"|"+(LS.gc||"")+"|"+(LS.i??LS.ab??LS.n)+"|"+(LS.li||0)+"|"+LS.k+"|"+(LS.fb?(LS.fb.ok?"ok":"no")+(LS.fb.wrong!=null?LS.fb.wrong:""):"q")+"|"+(lsCur()&&lsCur().miss?lsCur().miss.length:0);
   if(key===TTSLAST)return;TTSLAST=key;var run=TTSRUN;setTimeout(function(){if(run===TTSRUN&&key===TTSLAST&&LS&&vOn())ttsRead(ttsScreen())},250)}
 // режим «слушаю»: первое нажатие на вариант — прочитать его, второе — ответить
-document.addEventListener("click",function(e){if(!vOn())return;var o=e.target.closest&&e.target.closest(".lopt");if(o&&!o.classList.contains("ar")&&!o.disabled&&o.dataset.a!=="lord"){if(o.dataset.vs!=="1"){e.stopPropagation();e.preventDefault();app.querySelectorAll(".lopt.vsel").forEach(function(x){x.classList.remove("vsel");x.dataset.vs=""});o.classList.add("vsel");o.dataset.vs="1";ttsRead([{text:o.textContent,recorded:!!o.closest(".abbox")}])}return}
+document.addEventListener("click",function(e){if(!vOn())return;var o=e.target.closest&&e.target.closest(".lopt");if(o&&!o.classList.contains("ar")&&!o.disabled&&o.dataset.a!=="lord"){if(o.dataset.vs!=="1"){e.stopPropagation();e.preventDefault();app.querySelectorAll(".lopt.vsel").forEach(function(x){x.classList.remove("vsel");x.dataset.vs=""});o.classList.add("vsel");o.dataset.vs="1";var lc0=o.closest(".abbox")&&abByName(o.textContent);ttsRead([lc0&&abClipSrc(lc0)?{src:abClipSrc(lc0)}:{text:o.textContent,recorded:!!o.closest(".abbox")}])}return}
   var c=e.target.closest&&e.target.closest(".gcc");if(c&&!e.target.closest("[data-a=gcplay]")){var tt=[];c.querySelectorAll("b,p:not(.gcar)").forEach(function(x){tt.push({text:x.textContent})});ttsRead(tt)}},true);
 function vBtn(){if(!TTSOK)return "";var on=vOn();return '<button class="btn sm vtb'+(on?" pri":"")+'" data-a="vtog" aria-label="'+(on?"Не читать вслух":"Читать задания вслух")+'" title="'+(on?"Читаю задания вслух — нажми, чтобы выключить":"Читать задания вслух")+'">'+(on?"🔊":"🔈")+'</button>'+(on?'<button class="btn sm vtb" data-a="ttsall" aria-label="Прочитать ещё раз" title="Прочитать ещё раз">🔁</button>':"")}
 function sayS(k,html){return '<div class="say sm3" data-narrator="'+(k==="asl"?"asl":"sab")+'"><div class="who">'+mas(k,64)+'</div><p>'+html+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>'}
@@ -2817,7 +2824,7 @@ async function offDownload(){
   }
 }
 function vVoices(){
-  return topbar('<a class="lnk" href="#/offline">‹ Без интернета</a>')+'<div class="box"><h2>Голоса Хасанатиков</h2><p class="sm mut">Сравните голоса на одной фразе. Выбор сохраняется на этом устройстве.</p>'+
+  return topbar('<a class="lnk" href="#/offline">‹ Без интернета</a>')+'<div class="box"><h2>Голоса Хасанатиков</h2><p class="sm mut">Сравните голоса на одной фразе. Выбор сохраняется на этом устройстве.</p>'+'<h3>Кто читает задания</h3><div class="sjrow"><button class="btn sm'+(narrAll()?' pri':'')+'" data-a="narr" data-v="asl">Всё читает Асаль</button><button class="btn sm'+(narrAll()?'':' pri')+'" data-a="narr" data-v="both">Сабур и Асаль</button></div>'+
     ["sab","asl"].map(function(role){
       return '<h3>'+(role==="sab"?"Сабур":"Асаль")+'</h3>'+VOICES[role].map(function(v){
         var on=selectedVoice(role)===v[0];
@@ -4815,6 +4822,7 @@ function act(a,b,e){
   if(a==="gplogin"){gateLogin(true);return}
   if(a==="sout2"){studentOut();return}
   if(a==="pallout"){parentLogoutAll();return}
+  if(a==="narr"){store.set("narr",v);ttsStop();flash(v==="asl"?"Теперь всё читает Асаль":"Задания читает Сабур, хвалит Асаль");render();return}
   if(a==="pvsel"){UI.pvsel=k;render();return}
   if(a==="pnudge"||a==="pndel"){pnAct(a,k,v,b.dataset.id);return}
   if(a==="ptask"){var tv=val("ptask").trim();if(tv.length<2){flash("Напишите задание");render();return}pnAct(a,k,tv);return}

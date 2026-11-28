@@ -131,7 +131,8 @@ def main():
             marked = apply_rules(marked, pronunciation)
             if not any(v in marked.lower() for v in VOWELS):
                 raise ValueError("нет произносимых гласных")
-            for role in (actor, actor + "_alt"):
+            # Асаль озвучивает и реплики Сабура: по умолчанию в приложении всё читает она
+            for role in (actor, actor + "_alt") + (("asl",) if actor == "sab" else ()):
                 speaker = ACTORS[role]
                 key = clip_id(speaker, marked)
                 file = out / (key + ".mp3")
