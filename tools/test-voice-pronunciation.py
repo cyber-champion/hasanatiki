@@ -22,8 +22,21 @@ class PronunciationTest(unittest.TestCase):
                 self.assertEqual(apply_rules(before, rules), after)
 
     def test_invalid_entries_are_rejected(self):
-        with self.assertRaises(ValueError):
-            compile_rules({"бухари": "бу+хари"})
+        for marked in ("бухари", "б+у+хари", "б++ухари", "б+ухари+"):
+            with self.subTest(marked=marked), self.assertRaises(ValueError):
+                compile_rules({"бухари": marked})
+
+    def test_two_stresses_in_islamic_phrases(self):
+        project = Path(__file__).resolve().parents[1]
+        rules = compile_rules(json.loads((project / "voice-pronunciation.json").read_text(encoding="utf-8")))
+        for before, after in [
+            ("АльхамдулиЛлях!", "Альх+амдулиЛл+ях!"),
+            ("Альхамдулилл+ах, правильно!", "Альх+амдулилл+ах, правильно!"),
+            ("Баракалл+аху фик!", "Б+аракалл+аху фик!"),
+            ("б+аракалл+аху фик", "б+аракалл+аху фик"),
+        ]:
+            with self.subTest(before=before):
+                self.assertEqual(apply_rules(before, rules), after)
 
     def test_dobro_in_lessons_and_greeting(self):
         project = Path(__file__).resolve().parents[1]
