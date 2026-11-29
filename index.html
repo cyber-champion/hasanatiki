@@ -2875,25 +2875,30 @@ function kulievFile(sura,ayah){
   return "https://s2.musulmanin.com/quran-rus/quran-rus/"+sura.padStart(3,"0")+".mp3"+(range?"#t="+range.join(","):"");
 }
 function kulievStop(except){app.querySelectorAll("[data-kuliev-audio]").forEach(function(audio){if(audio!==except&&!audio.paused)audio.pause()})}
+function verseTranslationPlayer(sura,scope){
+  return KULIEV_VERSES[sura]?'<audio data-keep="verse-translation-'+sura+'-'+scope+'" data-kuliev-audio data-verse-translation hidden preload="none"></audio>':"";
+}
 function playVerseTranslation(sura,ayah){
   var n=String(sura),text=QD?.[n]?.ru?.[ayah-1];
   if(!text)return;
   laStop();
   if(PL&&(PL.playing||PL.wait))plToggle(false);
+  var src=ttsClip("sab",ttsClean(ruT(text)));
   var audio=app.querySelector("[data-verse-translation]");
-  if(audio&&kulievRange(n,ayah)){
-    ttsCancel();kulievStop();
+  if(audio&&kulievRange(n,ayah)&&(navigator.onLine||!src)){
+    ttsCancel();abStop();kulievStop();
+    var run=TTSRUN;
     audio.dataset.kulievSura=n;audio.dataset.kulievAyah=ayah;
     var source=kulievFile(n,ayah);
     if(audio.src!==source)audio.src=source;
     audio.play().catch(function(error){
-      if(error.name!=="AbortError"&&audio.isConnected&&audio.src===source){
-        flash("Запись перевода не открылась. Попробуйте ещё раз.");render();
+      if(error.name!=="AbortError"&&run===TTSRUN&&audio.isConnected&&audio.src===source){
+        if(src)ttsRead([{src:src}]);
+        else{flash("Запись перевода не открылась. Попробуйте ещё раз.");render()}
       }
     });
     return;
   }
-  var clean=ttsClean(ruT(text)),src=ttsClip("sab",clean);
   if(src)ttsRead([{src:src}]);
   else{ttsCancel();kulievStop();flash("Запись перевода пока недоступна.");render()}
 }
@@ -2911,8 +2916,10 @@ app.addEventListener("play",function(e){
   var audio=e.target;if(!audio.hasAttribute("data-kuliev-audio"))return;
   var range=kulievRange(audio.dataset.kulievSura,+audio.dataset.kulievAyah);
   if(range&&audio.readyState&&(audio.currentTime<range[0]||audio.currentTime>=range[1]))audio.currentTime=range[0];
-  kulievStop(audio);ttsCancel();abStop();laStop();
-  if(PL&&(PL.playing||PL.wait))plToggle(false);
+  if(!audio.hasAttribute("data-verse-translation")){
+    kulievStop(audio);ttsCancel();abStop();laStop();
+    if(PL&&(PL.playing||PL.wait))plToggle(false);
+  }
 },true);
 
 /* ================= материалы без интернета ================= */
@@ -2925,7 +2932,7 @@ function offCan(){return !!(window.isSecureContext&&window.caches&&siteWorker)}
 function offIsAudio(path){return /^audio\/(?:(?:h|hm)\/\d{6}\.mp3|ab\/recorded\/[a-f0-9]{4}\.wav|voice\/[a-f0-9]{24}\.mp3|voice-demo\/[a-z]+\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path)}
 function offMb(bytes){return Math.max(1,Math.round(bytes/1000000))+" МБ"}
 function offCatalogOk(data){
-  return data&&data.version===1&&Array.isArray(data.files)&&data.files.length>0&&data.files.length<10000&&
+  return data&&data.version===1&&Array.isArray(data.files)&&data.files.length>0&&data.files.length<20000&&
     data.files.every(function(f){return Array.isArray(f)&&typeof f[0]==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.\/-]*$/.test(f[0])&&!f[0].includes("..")&&Number.isSafeInteger(f[1])&&f[1]>=0})&&
     new Set(data.files.map(function(f){return f[0]})).size===data.files.length;
 }
@@ -3049,9 +3056,9 @@ function vOffline(){
   if(!QD){qdLoad();return top+qdWait()}
   var d=QD[n];
   if(!d)return top+'<p class="note">Текст суры не найден.</p>';
-  return top+'<section class="box lsnbox"><h2>'+esc(plTitle(n))+'</h2>'+tjLeg()+d.ar.map(function(a,i){
+  return top+'<section class="box lsnbox"><h2>'+esc(plTitle(n))+'</h2>'+verseTranslationPlayer(n,"offline")+tjLeg()+d.ar.map(function(a,i){
     return '<div class="ayah"><button class="ib" data-a="offayah" data-v="'+n+'" data-k="'+(i+1)+'" aria-label="Слушать аят '+(i+1)+'">'+ICPLAY+
-      '</button><div class="mid"><div class="ar">'+tjw(a,d.tj&&d.tj[i])+verseEnd(i+1)+'</div><div class="sm mut">'+esc(d.ru[i])+'</div></div></div>';
+      '</button><div class="mid"><div class="ar">'+tjw(a,d.tj&&d.tj[i])+verseEnd(i+1)+'</div><div class="sm mut">'+esc(d.ru[i])+'</div>'+vKuliev(n,"offline",i+1)+'</div></div>';
   }).join("")+'</section>'+vKuliev(n)+vTjPop();
 }
 
@@ -3431,7 +3438,7 @@ function vLesson0(){
   if(LS.ab!=null)return vAb();
   var n=LS.n,D=QD[n],A=D.ar,T=D.ru.map(ruT),N=A.length;
   var h='<div class="box lsnbox ls2">'+lsTop(LS.step==="intro"?'Сура «'+esc(NAMES[n])+'»':"");
-  if(KULIEV_VERSES[n])h+='<audio data-keep="verse-translation-'+n+'-'+LS.step+'-'+LS.k+'" data-kuliev-audio data-verse-translation hidden preload="none"></audio>';
+  h+=verseTranslationPlayer(n,LS.step+"-"+LS.k);
   if(LS.step==="intro"){
     h+=sayS("sab","Сначала послушай каждый аят ▶ и прочитай, что он означает. Потом сыграем — я буду подсказывать!");
     h+=vKuliev(n,"lesson");
@@ -3512,7 +3519,7 @@ function lessonAct(a,v,k){
     case"lstart":kulievStop();ttsStop();try{if(GCP&&GCP.au){GCP.au.pause();GCP.on=false}}catch(e){}LS.tasks=LS.gc!=null?gcBuild(LS.gc,LS.i):LS.ab!=null?abBuild(LS.ab):lsBuild(LS.n);LS.k=0;LS.err=0;LS.ok=0;LS.fb=null;LS.step="game";window.scrollTo(0,0);var t0=LS.tasks[0],a0=lsAyah(t0);if(a0&&!vOn())laPlay(a0.n,a0.a);return true;
     case"lnext":lsNext();window.scrollTo(0,0);return true;
     case"lans":if(!t||LS.fb)return false;var val=parseInt(v,10);
-      if(t.t==="mng"){delete t.translationPreview;ttsCancel();kulievStop()}
+      if(t.t==="mng")delete t.translationPreview;
       var good=LS.ab!=null||LS.gc!=null||LS.du?val===t.good:t.t==="gap"?t.opts[val]===t.w:t.t==="sur"?val===t.n:val===t.i;lsAnswer(good,val);return true;
     case"lord":var i=parseInt(v,10);if(!t)return false;var ek=t.slot.indexOf(null);return ordPlace(t,i,ek);
     case"lpl":if(t){t.sel=parseInt(v,10);LS.fb=null}return true;

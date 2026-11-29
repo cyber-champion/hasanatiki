@@ -18,10 +18,8 @@ const inventory = `window.collectVoices=function(quran){
     lines.set(actor+"|"+text,{actor:actor,text:text,marked:""});
   }
   function texts(actor,values){if(Array.isArray(values))values.forEach(function(t){add(actor,t)})}
-  Object.entries(quran).forEach(function(entry){
-    entry[1].ru.forEach(function(verse,index){
-      if(!kulievRange(entry[0],index+1))add("sab",ruT(verse));
-    });
+  Object.values(quran).forEach(function(sura){
+    sura.ru.forEach(function(verse){add("sab",ruT(verse))});
   });
   Object.values(GC).forEach(function(course){
     course.les.forEach(function(l){
