@@ -2771,10 +2771,27 @@ function vKuliev(n,scope){
   if(!scope){var choices=PLK.filter(function(k){return k!=="k"}).map(function(k){return '<option value="'+k+'"'+(k===n?' selected':'')+'>'+esc(plTitle(k))+'</option>'}).join("");picker='<label class="row">Сура <select class="mid" data-kuliev>'+choices+'</select></label>'}
   return '<details class="'+(scope?'kuliev':'box kuliev')+'" data-keep="'+esc("kuliev-"+(scope||"library")+"-"+n)+'" style="margin-top:8px"><summary><b>🎧 Перевод Кулиева</b></summary><p class="sm mut">Перевод всей суры читает Халаф Джафаров. Для записи нужна сеть.</p>'+picker+'<div class="btns"><button class="btn sm pri" data-a="kuliev-play" data-v="'+n+'">▶ Слушать перевод</button><a class="lnk" href="https://musulmanin.com/audiokniga-perevod-smyislov-korana-na-russkiy-yazyik.html" target="_blank" rel="noopener">Источник записи</a></div><audio data-kuliev-audio controls hidden preload="none" style="width:100%" aria-label="Перевод Корана по-русски"></audio></details>';
 }
+var KULIEV_RANGE={"1":[7.8,36.72]}; // от басмалы до объявления издателя
+function kulievFile(sura){
+  var range=KULIEV_RANGE[sura];
+  return "https://s2.musulmanin.com/quran-rus/quran-rus/"+sura.padStart(3,"0")+".mp3"+(range?"#t="+range.join(","):"");
+}
 function kulievStop(except){app.querySelectorAll("[data-kuliev-audio]").forEach(function(audio){if(audio!==except&&!audio.paused)audio.pause()})}
+function keepKulievRange(e){
+  var audio=e.target;if(!audio.hasAttribute("data-kuliev-audio")||!audio.readyState)return;
+  var range=KULIEV_RANGE[audio.dataset.kulievSura];if(!range)return;
+  if(audio.currentTime<range[0])audio.currentTime=range[0];
+  else if(audio.currentTime>=range[1]){
+    if(!audio.paused)audio.pause();
+    if(audio.currentTime>range[1])audio.currentTime=range[1];
+  }
+}
+["loadedmetadata","seeking","timeupdate"].forEach(function(name){app.addEventListener(name,keepKulievRange,true)});
 app.addEventListener("play",function(e){
-  if(!e.target.hasAttribute("data-kuliev-audio"))return;
-  kulievStop(e.target);ttsCancel();abStop();laStop();
+  var audio=e.target;if(!audio.hasAttribute("data-kuliev-audio"))return;
+  var range=KULIEV_RANGE[audio.dataset.kulievSura];
+  if(range&&audio.readyState&&(audio.currentTime<range[0]||audio.currentTime>=range[1]))audio.currentTime=range[0];
+  kulievStop(audio);ttsCancel();abStop();laStop();
   if(PL&&(PL.playing||PL.wait))plToggle(false);
 },true);
 
@@ -4879,7 +4896,8 @@ function act(a,b,e){
     var block=b.closest(".kuliev"),picker=block.querySelector("[data-kuliev]"),n=picker?picker.value:v,translation=block.querySelector("[data-kuliev-audio]");
     if(!PLN[n]||!/^\d{1,3}$/.test(n))return;
     translation.hidden=false;
-    var source="https://s2.musulmanin.com/quran-rus/quran-rus/"+n.padStart(3,"0")+".mp3";
+    translation.dataset.kulievSura=n;
+    var source=kulievFile(n);
     if(translation.src!==source)translation.src=source;
     translation.play().catch(function(error){if(error.name==="AbortError")return;flash("Не удалось открыть перевод. Проверьте связь или откройте источник записи.");render()});
     return;
