@@ -694,6 +694,7 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .oas{--tsk1:#BFE6FF;--tsk2:#FFF4DA}html[data-theme=dark] .oas{--tsk1:#1B2150;--tsk2:#3B3270}
 .oashead{display:flex;gap:8px;align-items:center}.oashead>div:last-child{flex:1;min-width:0}.oassab{width:110px;height:110px;flex-shrink:0;background:radial-gradient(circle,#FFF7E0,transparent 70%);border-radius:50%;animation:sabbreath 3.2s ease-in-out infinite;transform-origin:50% 90%}html[data-theme=dark] .oassab{background:radial-gradient(circle,#3B3270,transparent 70%)}
 .oasbal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.oasbal span{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:14px;padding:4px 2px;font-size:16px}.oasbal b{font-size:19px}.oasbal small{font-size:10px;color:var(--mut);font-weight:800}
+.writing{margin-top:10px}.writing h3{margin:6px 0}.writing-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.writing-level{min-width:0;min-height:56px;text-align:left;display:grid;align-content:center;gap:2px}.writing-level small{color:var(--mut);font-size:12px}.writing-reference{font:52px/1.25 Sch,serif;text-align:center;margin:2px 0 6px}.writing-pad{position:relative;width:100%;max-width:620px;aspect-ratio:15/7;margin:10px auto;border:2px solid #a9b7ce;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(#f7faff 0 38px,#c7d4ed 39px 40px)}.writing-pad canvas{position:absolute;inset:0;width:100%;height:100%}#write-model{pointer-events:none}#write-ink{touch-action:none;cursor:crosshair}.writing-feedback{font-weight:800;margin:10px 0;color:var(--tx)}@media(max-width:340px){.writing-levels{grid-template-columns:1fr}}
 .kid-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kid-start .btn{min-width:0;min-height:54px;display:grid;place-content:center;gap:2px;text-align:center;line-height:1.2}.kid-start small{font-size:12px;font-weight:600}.kid-home .home-tools{margin-top:12px}
 .oastabs{margin:6px 0 10px}.oastabs button{font-size:13px;padding-left:4px;padding-right:4px}
 .city-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:20px;background:#d5e6c1;margin:10px 0}.city-plot{aspect-ratio:1;min-width:0;border:0;border-radius:10px;background:#eaf5dc;color:#365034;display:grid;place-content:center;justify-items:center;gap:2px;font:inherit;cursor:pointer;padding:2px}.city-plot span{font-size:clamp(21px,7vw,35px);line-height:1}.city-plot small{font-weight:800;font-size:clamp(8px,2.35vw,11px);line-height:1;overflow-wrap:anywhere;text-align:center}.city-plot.empty{border:1px dashed #7e956f;background:#deebd0}.city-plot.road{background:#e9cf94}.city-plot[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:-3px}.city-status{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.city-status>span{background:var(--soft);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:800}.city-plan{background:var(--soft);border-radius:16px;padding:12px;margin:8px 0}.city-options{display:grid;gap:6px;margin:8px 0}.city-option{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px}.city-option b,.city-option small{display:block}.city-option small{color:var(--mut);line-height:1.25}.city-option .btn{min-width:78px;white-space:nowrap}.city-market{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.city-market .btns{margin:8px 0}.oastabs.city-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.oastabs.city-tabs button:last-child{grid-column:1/-1}html[data-theme=dark] .city-map{background:#31483e}html[data-theme=dark] .city-plot{background:#405948;color:#f2f6e9}html[data-theme=dark] .city-plot.empty{background:#263e34}html[data-theme=dark] .city-plot.road{background:#625747}
@@ -2626,6 +2627,7 @@ function render(){
   app.querySelectorAll("[data-keep]").forEach(function(el){var o=kept[el.dataset.keep];if(o&&o!==el)el.replaceWith(o)});
   var nsh=app.querySelector(".sheet");if(nsh&&same&&UI.sheet)nsh.scrollTop=sy;
   emify(app);
+  if(document.getElementById("write-model"))writingPaint();
   tjPaint();
   if(app.querySelector('.lsab'))sabPlace();
   if(app.querySelector('.lnode.big'))fitAb();
@@ -3308,6 +3310,8 @@ function vLessons(){
   var cs=en.indexOf(UI.course)>-1?UI.course:en[0]||"q";
   var h=kid?"":'<div class="tgrid">'+subjectTiles(subjects).map(function(t){var on=cs===TCM[t[0]];return '<button class="tile'+(t[5]?"":" soon")+'" style="--tc:'+t[3]+(t[5]&&!on?";opacity:.8":"")+(t[5]&&on?";outline:4px solid var(--brand);outline-offset:2px":"")+'"'+(t[5]?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"')+'><b>'+t[1]+'</b><small>'+(t[5]?t[2]:"скоро")+'</small><i>'+t[4]+'</i></button>'}).join("")+'</div>';
   if(teacher&&!canEdit())h+='<div class="note sm">Предпросмотр уроков. Для изменения настроек группы нужна связь с сервером.</div>';
+  if(cs==="ab"&&writingGet())return h+writingView();
+  if(cs==="ab")h+='<div class="box"><button class="btn pri wide" data-a="write-open">✍️ Прописи и диктанты</button></div>';
   if(!QD)return h+qdWait();
   if(canEdit())h+=vSubjCfg(subjects);
   if(kid&&en.length>1)h+='<div class="seg wide2 subj" style="margin-bottom:12px">'+en.map(function(c){return '<button class="'+(cs===c?"on":"")+'" data-a="course" data-v="'+c+'">'+(c==="q"?"📖 Джуз 30":c==="q29"?"📗 Джуз 29":c==="ab"?abIco(22)+" Алифба":GC[c].ic+" "+GC[c].n)+'</button>'}).join("")+'</div>';
@@ -3991,6 +3995,182 @@ function vAbPop(){if(!QD)qdLoad();var c=UI.abpop,k=UI.abk==null?-1:UI.abk;if(!c|
   if(w)h+='<div class="abex"><small>Пример из Корана:</small><div class="ar">'+abHi(w,c)+'</div></div>';
   return h+'</div></div>'}
 function abForms(c){var j=ABL[c][2];return j?[c,c+"ـ","ـ"+c+"ـ","ـ"+c]:[c,"ـ"+c]}
+
+/* ================= самостоятельная практика письма ================= */
+var WRITE_LEVELS=["Отдельные буквы","Буквы в начале","Буквы в середине","Буквы в конце","Слова из 2 букв","Слова из 3 букв","Слова из 4 букв","Диктант букв","Диктант слов по буквам","Письмо без контура"];
+var WRITE_WORDS=[
+  [["يد","рука"],["فم","рот"],["جد","дедушка"],["زر","пуговица"],["حب","любовь"]],
+  [["باب","дверь"],["بيت","дом"],["قلم","ручка"],["نور","свет"],["قمر","луна"],["شمس","солнце"],["جبل","гора"],["نجم","звезда"]],
+  [["كتاب","книга"],["سلام","мир"],["مسجد","мечеть"],["طريق","дорога"],["حصان","лошадь"],["غزال","газель"],["كبير","большой"],["صغير","маленький"]]
+];
+var WR=null,WR_SERIAL=0,WR_POINTER=null;
+function writingExercise(level,index,text,label,position,dictation){
+  var c=Array.from(text)[0],after=position===1||position===2,before=position===2||position===3;
+  var glyph=position==null?text:(before?"\u200D":"")+c+(after&&ABL[c][2]?"\u200D":"");
+  return {key:level+"|"+index,level:level,text:text,label:label,position:position,glyph:glyph,dictation:dictation};
+}
+function writingDeck(level){
+  if(level<=3)return ABALL.map(function(c,i){return writingExercise(level,i,c,abName(c),level,false)});
+  if(level<=6)return WRITE_WORDS[level-4].map(function(w,i){return writingExercise(level,i,w[0],w[1],null,false)});
+  if(level===7)return ABALL.map(function(c,i){return writingExercise(level,i,c,abName(c),0,true)});
+  if(level===8)return WRITE_WORDS.flat().map(function(w,i){return writingExercise(level,i,w[0],w[1],null,true)});
+  return WRITE_WORDS[1].concat(WRITE_WORDS[2]).map(function(w,i){return writingExercise(level,i,w[0],w[1],null,false)});
+}
+function writingGet(){
+  return WR&&WR.scope===lpScope()?WR:null;
+}
+function writingNewPad(w){
+  WR_POINTER=null;
+  w.serial=++WR_SERIAL;w.feedback="";w.checked=false;w.passed=false;
+  var item=w.run&&w.run[w.index];
+  w.guide=!!(item&&!w.test&&!item.dictation&&item.level<9);
+}
+function writingStart(level,test){
+  var w=writingGet();if(!w)return;
+  var deck=writingDeck(level);
+  if(test)deck=[0,1,2,3,4,5,6,7,8,9].map(function(l,i){var cards=writingDeck(l);return cards[(i*5+1)%cards.length]});
+  else{
+    var first=deck.findIndex(function(x){return !w.progress[x.key]});
+    if(first>0)deck=deck.slice(first).concat(deck.slice(0,first));
+  }
+  w.run=deck;w.index=0;w.test=test;w.results=[];w.done=false;writingNewPad(w);
+}
+function writingView(){
+  var w=writingGet(),h='<section class="box writing"><button class="lnk" data-a="write-close">‹ К Алифба</button><h2>✍️ Учусь писать</h2>';
+  if(!w.run){
+    return h+'<p class="sm mut">Пиши пальцем на экране. Начни с любого уровня или пройди короткий тест.</p><button class="btn pri" data-a="write-test">Узнать свой уровень</button><div class="writing-levels">'+WRITE_LEVELS.map(function(label,i){var deck=writingDeck(i),done=deck.filter(function(x){return w.progress[x.key]}).length;return '<button class="btn writing-level" data-a="write-level" data-v="'+i+'"><b>'+(i+1)+'. '+label+'</b><small>'+done+' из '+deck.length+'</small></button>'}).join("")+'</div><p class="sm mut">Проделанная практика сохраняется на этом устройстве.</p></section>';
+  }
+  if(w.done){
+    var passed=w.results.filter(Boolean).length,miss=w.results.indexOf(false);
+    var recommended=w.test?(miss<0?9:w.run[miss].level):Math.min(9,w.run[0].level+1);
+    return h+'<h3>'+(w.test?"Твой стартовый уровень":"Практика завершена")+'</h3><p class="sm mut">Удалось выполнить '+passed+' из '+w.run.length+' заданий.</p><p><b>'+(recommended+1)+'. '+WRITE_LEVELS[recommended]+'</b></p><div class="btns"><button class="btn pri" data-a="write-level" data-v="'+recommended+'">Открыть уровень</button><button class="btn" data-a="write-menu">Все уровни</button></div></section>';
+  }
+  var item=w.run[w.index],hide=item.dictation||w.test;
+  var prompt=hide?"Прослушай запись и напиши.":item.position!=null?"Напиши букву «"+item.label+"».":"Напиши слово «"+item.label+"» без огласовок.";
+  // В тесте письмо с образца отделено от диктанта.
+  if(w.test&&!item.dictation)prompt=item.position!=null?"Перепиши букву в этой форме.":"Перепиши слово без огласовок.";
+  var showReference=!item.dictation;
+  h+='<p class="sm mut">'+(w.test?"Входной тест":WRITE_LEVELS[item.level])+' · '+(w.index+1)+' из '+w.run.length+'</p><h3>'+esc(prompt)+'</h3>';
+  if(showReference)h+='<p class="writing-reference" dir="rtl" lang="ar">'+esc(item.glyph)+'</p>';
+  if(item.position!=null&&!item.dictation&&item.position!==0&&!ABL[item.text][2])h+='<p class="sm mut">Эта буква не соединяется с буквой слева. После неё оставь разрыв.</p>';
+  if(item.dictation)h+='<button class="btn sm" data-a="write-listen">🔊 '+(item.text.length>1?"Послушать буквы слова":"Послушать букву")+'</button>';
+  h+='<div class="writing-pad" data-keep="write-pad-'+w.serial+'"><canvas id="write-model" width="360" height="168" aria-hidden="true"></canvas><canvas id="write-ink" width="360" height="168" aria-label="Поле для письма от руки"></canvas></div>';
+  h+='<div class="btns"><button class="btn pri" data-a="write-check">Проверить</button><button class="btn sm" data-a="write-clear">Стереть</button>'+(!w.test?'<button class="btn sm" data-a="write-guide">'+(w.guide?"Скрыть контур":"Показать контур")+'</button>':"")+'</div>';
+  if(w.feedback)h+='<p class="writing-feedback" role="status">'+esc(w.feedback)+'</p>';
+  h+='<div class="btns"><button class="btn sm" data-a="write-menu">К уровневой карте</button><button class="btn sm" data-a="write-next">'+(w.checked?"Дальше ›":"Пропустить ›")+'</button></div>';
+  return h+'</section>';
+}
+function writingPaint(){
+  var w=writingGet(),canvas=document.getElementById("write-model");if(!w||!canvas)return;
+  canvas.style.opacity=w.guide?".25":"0";
+  if(canvas.dataset.paint)return;
+  var item=w.run[w.index];canvas.dataset.paint="loading";
+  function paint(){
+    if(!canvas.isConnected)return;
+    var ctx=canvas.getContext("2d"),size=125;
+    ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.direction="rtl";ctx.fillStyle="#64759e";
+    ctx.font=size+"px Sch";
+    var m=ctx.measureText(item.glyph);
+    var width=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+    var factor=Math.min(1,302/Math.max(1,width),130/Math.max(1,height));
+    ctx.font=(size*factor)+"px Sch";m=ctx.measureText(item.glyph);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillText(item.glyph,(canvas.width+(m.actualBoundingBoxLeft||0)-(m.actualBoundingBoxRight||0))/2,(canvas.height+(m.actualBoundingBoxAscent||95)-(m.actualBoundingBoxDescent||0))/2);
+    canvas.dataset.paint="ready";
+  }
+  if(document.fonts)document.fonts.load("125px Sch",item.glyph).then(paint,paint);else paint();
+}
+function writingMask(rgba,width,height){
+  var minX=width,minY=height,maxX=0,maxY=0,count=0;
+  for(var y=0;y<height;y++)for(var x=0;x<width;x++)if(rgba[(y*width+x)*4+3]>42){
+    minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);count++;
+  }
+  var mask=new Uint8Array(56*48);
+  if(!count)return {mask:mask,count:0};
+  var dx=maxX-minX+1,dy=maxY-minY+1,factor=Math.min(46/dx,38/dy);
+  var tailX=(56-dx*factor)/2,tailY=(48-dy*factor)/2;
+  for(var row=minY;row<=maxY;row++)for(var col=minX;col<=maxX;col++)if(rgba[(row*width+col)*4+3]>42){
+    var px=Math.floor((col-minX)*factor+tailX),py=Math.floor((row-minY)*factor+tailY);
+    mask[py*56+px]=1;
+  }
+  return {mask:mask,count:count};
+}
+function writingCoverage(actual,other,radius){
+  var total=0,near=0;
+  for(var i=0;i<actual.length;i++)if(actual[i]){
+    total++;var x=i%56,y=Math.floor(i/56),ok=false;
+    for(var dy=-radius;dy<=radius&&!ok;dy++)for(var dx=-radius;dx<=radius&&!ok;dx++){
+      var px=x+dx,py=y+dy;
+      if(px>=0&&px<56&&py>=0&&py<48&&dx*dx+dy*dy<=radius*radius&&other[py*56+px])ok=true;
+    }
+    if(ok)near++;
+  }
+  return total?near/total:0;
+}
+function writingCompare(model,ink){
+  if(ink.count<65||!model.count)return false;
+  return writingCoverage(model.mask,ink.mask,4)>=.66&&writingCoverage(ink.mask,model.mask,4)>=.68;
+}
+function writingCheck(w){
+  var model=document.getElementById("write-model"),ink=document.getElementById("write-ink");
+  if(!model||model.dataset.paint!=="ready"||!ink){w.feedback="Подождём, пока откроется образец.";return}
+  function read(canvas){return writingMask(canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height)}
+  var actual=read(ink);
+  if(actual.count<65){w.feedback="Сначала напиши что-нибудь на листе.";return}
+  if(w.test&&w.checked)return;
+  w.checked=true;w.passed=writingCompare(read(model),actual);
+  if(w.test){w.feedback="Ответ принят. Можно идти дальше.";return}
+  var item=w.run[w.index];
+  if(w.passed){
+    if(!item.dictation||!w.guide){w.progress[item.key]=true;store.set(lpKey("writing"),w.progress)}
+    w.feedback="Похоже! Проверь точки и соединения, затем попробуй дальше.";
+  }else w.feedback="Попробуй ещё раз. Посмотри на форму, точки и соединения.";
+}
+function writingAct(a,v){
+  if(a==="write-open"){
+    WR={scope:lpScope(),run:null,progress:store.get(lpKey("writing"),{})||{}};
+    window.scrollTo(0,0);return true;
+  }
+  var w=writingGet();if(!w)return false;
+  if(a==="write-close"){WR=null;WR_POINTER=null;ttsStop();return true}
+  if(a==="write-menu"){w.run=null;WR_POINTER=null;ttsStop();return true}
+  if(a==="write-test"){writingStart(0,true);return true}
+  if(a==="write-level"&&/^[0-9]$/.test(v)){writingStart(+v,false);return true}
+  if(!w.run||w.done)return false;
+  if(a==="write-clear"){if(!w.test||!w.checked)writingNewPad(w);return true}
+  if(a==="write-guide"&&!w.test){w.guide=!w.guide;return true}
+  if(a==="write-check"){writingCheck(w);return true}
+  if(a==="write-listen"){
+    ttsRead(Array.from(w.run[w.index].text).map(function(letter){return {src:abClipSrc(letter)}}).filter(function(x){return x.src}));return false;
+  }
+  if(a==="write-next"){
+    ttsStop();w.results.push(w.passed);w.index++;
+    if(w.index===w.run.length){w.done=true;WR_POINTER=null}
+    else writingNewPad(w);
+    return true;
+  }
+  return false;
+}
+function writingPoint(canvas,event){
+  var rect=canvas.getBoundingClientRect();
+  return {x:Math.max(0,Math.min(canvas.width,(event.clientX-rect.left)*canvas.width/rect.width)),y:Math.max(0,Math.min(canvas.height,(event.clientY-rect.top)*canvas.height/rect.height))};
+}
+document.addEventListener("pointerdown",function(e){
+  var canvas=e.target,w=writingGet();
+  if(canvas.id!=="write-ink"||!w||WR_POINTER||e.button>0||w.test&&w.checked)return;
+  var ctx=canvas.getContext("2d"),p=writingPoint(canvas,e);
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=8;ctx.strokeStyle="#223b87";ctx.fillStyle=ctx.strokeStyle;
+  ctx.beginPath();ctx.arc(p.x,p.y,4,0,2*Math.PI);ctx.fill();
+  WR_POINTER={id:e.pointerId,canvas:canvas,ctx:ctx,last:p};
+  try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+});
+document.addEventListener("pointermove",function(e){
+  var d=WR_POINTER;if(!d||e.pointerId!==d.id)return;
+  var p=writingPoint(d.canvas,e);
+  d.ctx.beginPath();d.ctx.moveTo(d.last.x,d.last.y);d.ctx.lineTo(p.x,p.y);d.ctx.stroke();d.last=p;
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(function(name){document.addEventListener(name,function(e){if(WR_POINTER&&WR_POINTER.id===e.pointerId)WR_POINTER=null})});
+
 var HAR=[["َ","а","фатха"],["ِ","и","кясра"],["ُ","у","дамма"]];
 function abRu(c){var r=ABL[c][1];return /^[а-яё]{1,2}$/.test(r)?r:{"ا":"","ث":"с","ح":"х","خ":"х","ذ":"з","ص":"с","ض":"д","ط":"т","ظ":"з","ع":"","غ":"г","ق":"к","ه":"х","و":"в"}[c]}
 function abSyl(c,h){return (abRu(c)||"")+HAR[h][1]}
@@ -5157,6 +5337,11 @@ function act(a,b,e){
   if(a==="audio-clip"&&offIsAudio(v)){ttsRead([{src:v}]);return}
   if(a==="read-daily"){ttsRead(dailyVoiceParts(b.closest(".dly"),false));return}
   if(a==="read-home"){ttsRead(homeVoiceParts(b.closest(".kid-home")));return}
+  if(/^write-/.test(a)){
+    if(a==="write-open"&&limBlock()){flash("На сегодня время занятий закончилось.");render();return}
+    if(writingAct(a,v))render();
+    return;
+  }
   if(a==="vtog"){var on=!vOn();store.set("voice",on?1:0);ttsStop();render();return}
   if(a==="netretry"){reconnect();return}
   if(a==="duretry"){duFinish();return}
