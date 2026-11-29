@@ -694,6 +694,7 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .oas{--tsk1:#BFE6FF;--tsk2:#FFF4DA}html[data-theme=dark] .oas{--tsk1:#1B2150;--tsk2:#3B3270}
 .oashead{display:flex;gap:8px;align-items:center}.oashead>div:last-child{flex:1;min-width:0}.oassab{width:110px;height:110px;flex-shrink:0;background:radial-gradient(circle,#FFF7E0,transparent 70%);border-radius:50%;animation:sabbreath 3.2s ease-in-out infinite;transform-origin:50% 90%}html[data-theme=dark] .oassab{background:radial-gradient(circle,#3B3270,transparent 70%)}
 .oasbal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.oasbal span{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:14px;padding:4px 2px;font-size:16px}.oasbal b{font-size:19px}.oasbal small{font-size:10px;color:var(--mut);font-weight:800}
+.asma-branch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}.asma-crown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;background:radial-gradient(ellipse at center,#d9edd2,#a8cfaf);padding:14px 10px;border-radius:48px 48px 31px 31px}.asma-leaf{position:relative;border:1px solid #73a48b;border-radius:30px 6px 30px 6px;background:#f3f9e7;color:#214e36;padding:7px 5px;min-width:0;min-height:61px;cursor:pointer;font:inherit;display:grid;align-content:center;gap:2px;text-align:center}.asma-leaf strong{font:clamp(22px,5.8vw,30px)/1.2 Sch,serif;overflow-wrap:anywhere}.asma-leaf span{font-size:12px;font-weight:800}.asma-leaf small{position:absolute;right:6px;top:4px;font-size:10px}.asma-leaf.learned{background:#c8ebcb}.asma-leaf[aria-pressed=true]{outline:3px solid #267851}.asma-trunk{width:24px;height:22px;margin:0 auto 9px;border-radius:0 0 8px 8px;background:#946947}.asma-card{padding:12px 14px;border:1px solid var(--line);border-radius:18px;margin-bottom:8px}.asma-card .ar{text-align:right;margin:2px 0}.asma-card .btns{margin-top:10px}html[data-theme=dark] .asma-crown{background:radial-gradient(ellipse at center,#325e45,#274632)}html[data-theme=dark] .asma-leaf{color:#ecf8ef;background:#264e3a}html[data-theme=dark] .asma-leaf.learned{background:#316148}html[data-theme=dark] .asma-leaf[aria-pressed=true]{outline-color:#93e5b5}@media(min-width:520px){.asma-crown{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .writing{margin-top:10px}.writing h3{margin:6px 0}.writing-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.writing-level{min-width:0;min-height:56px;text-align:left;display:grid;align-content:center;gap:2px}.writing-level small{color:var(--mut);font-size:12px}.writing-reference{font:52px/1.25 Sch,serif;text-align:center;margin:2px 0 6px}.writing-pad{position:relative;width:100%;max-width:620px;aspect-ratio:15/7;margin:10px auto;border:2px solid #a9b7ce;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(#f7faff 0 38px,#c7d4ed 39px 40px)}.writing-pad canvas{position:absolute;inset:0;width:100%;height:100%}#write-model{pointer-events:none}#write-ink{touch-action:none;cursor:crosshair}.writing-feedback{font-weight:800;margin:10px 0;color:var(--tx)}@media(max-width:340px){.writing-levels{grid-template-columns:1fr}}
 .kid-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kid-start .btn{min-width:0;min-height:54px;display:grid;place-content:center;gap:2px;text-align:center;line-height:1.2}.kid-start small{font-size:12px;font-weight:600}.kid-home .home-tools{margin-top:12px}
 .oastabs{margin:6px 0 10px}.oastabs button{font-size:13px;padding-left:4px;padding-right:4px}
@@ -1565,10 +1566,22 @@ function groupHeader(){
   return h;
 }
 function tagsOf(s){return '<div class="tags"><span class="tg tn">🕌 Намаз '+s.n+'</span><span class="tg tq">📖 Коран '+s.q+'</span><span class="tg tx">⭐ Доп. '+s.x+'</span><span class="tg ts">📜 Суры '+surCount(s)+'</span>'+(s.f?'<span class="tg tf">⚠️ −'+s.f+'</span>':"")+'</div>'}
+function vRankExplanation(mode){
+  var text={
+    s:"За сезон складываются баллы за намаз, Коран и дополнительные дела. Снятые баллы вычитаются. При равенстве выше ученик с большим опытом, затем места распределяются по имени.",
+    w:"С понедельника. Суммируются записи журнала за неделю, включая начисления, вычеты и отмеченные выученные суры. При равенстве сортировка по имени.",
+    d:"С начала сегодняшнего дня. Суммируются записи журнала, включая начисления, вычеты и отмеченные выученные суры. При равенстве сортировка по имени.",
+    l:"Места здесь зависят от общего числа заработанных фиников за всё время. При равенстве сортировка по имени.",
+    sur:"Места зависят от числа отмеченных выученных сур за всё время. При равном количестве выше ученик с отмеченным Аятом аль-Курси."
+  };
+  return '<details class="box rklog" data-keep="rank-explanation-'+mode+'"><summary><b>Как считается рейтинг?</b></summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p></details>';
+}
+
 function vRating(){
   var L=ranked(),dl=daysLeft(),h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
-  var rp=UI.rper||(isTeen()?"w":"s");if(isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🧠 Уроки"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var rp=UI.rper||(isTeen()?"w":"s");if(isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🌴 Финики"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+  h+=vRankExplanation(rp);
   if(duAllowed()){duLoad();var dd=duOk(),inc=dd&&dd.list.filter(function(x){return x.verified&&x.b===STOK.sid&&x.b_score==null})[0];if(inc){var io=by(inc.a);h+='<div class="gap1 duban">⚔️ '+esc(io?io.name:"")+' вызывает тебя на дуэль! <button class="btn pri sm" data-a="duplay" data-v="'+inc.id+'">Принять</button></div>'}}
   if(rp!=="s"&&L.length)return h+vRatingPerX(rp);
   if(!L.length)return h+'<div class="box cen"><div class="masbig">'+mas("sab",120)+'</div><h2>Пока нет учеников</h2><p class="mut">'+(canEdit()?"Добавьте ребят во вкладке «Учитель».":"Учитель скоро добавит ребят.")+'</p></div>';
@@ -1714,9 +1727,9 @@ function vWeekSum(){var w0=perStart("w"),D=7*864e5,a=weekScores(w0-D,w0),b=weekS
 function vRatingPer(k){var sc=perScores(k),f=function(s){return sc[s.id]||0},L=actS().slice().sort(function(a,b){return f(b)-f(a)||a.name.localeCompare(b.name,"ru")});
   var h=k==="w"&&new Date().getDay()!==0&&new Date().getDay()<4?vWeekSum():"",m=meStudent&&by(meStudent);
   if(k!=="l"&&L.every(function(s){return !f(s)}))return h+'<div class="box cen mut">'+(k==="w"?"На этой неделе ещё нет баллов. Кто будет первым?":"Сегодня ещё нет баллов. Кто будет первым?")+'</div>';
-  if(m)h+=rkMe(L,f,m,k==="l"?"фиников за уроки":k==="w"?"баллов за неделю":"баллов сегодня");
+  if(m)h+=rkMe(L,f,m,k==="l"?"заработанных фиников":k==="w"?"баллов за неделю":"баллов сегодня");
   h+=rkPodium(L,f)+rkList(L,f,3);
-  h+='<p class="rkhow">'+({w:"С понедельника. Каждую неделю — новый шанс стать первым!",d:"Только за сегодня.",l:"Финики за верные ответы в уроках приложения — за всё время."})[k]+'</p>';
+  h+='<p class="rkhow">'+({w:"С понедельника. Каждую неделю — новый шанс стать первым!",d:"Только за сегодня.",l:"Все заработанные финики за всё время."})[k]+'</p>';
   return h}
 function logList(list,del){
   if(!list.length)return '<p class="mut">Пока ничего нет</p>';
@@ -1733,6 +1746,7 @@ function vSur(){
 function vSurRating(){
   var L=actS().sort(function(a,b){return surCount(b)-surCount(a)||b.sur.length-a.sur.length}),total=0;L.forEach(function(s){total+=surCount(s)});
   var h='<div class="box cen"><div class="big">📜</div><h2>Рейтинг по сурам</h2><p class="mut" style="margin:6px auto 12px;max-width:44ch">Кто сколько сур выучил наизусть — за всё время. Не обнуляется с новым сезоном и не идёт в общую таблицу, но за суры есть свои значки.</p><span class="chip">Всего выучено: <b style="color:var(--s)">'+pn(total,"сура","суры","сур")+'</b></span></div>';
+  h+=vRankExplanation("sur");
   if(!L.length)return h;
   h+='<div class="box">';
   L.forEach(function(s,i){var j=juz(s);
@@ -4436,8 +4450,9 @@ function gcBuild(c,i){var L=GC[c].les[i];if(L.gen)return tjGen(L.gen,i===GC[c].l
   if(L.ord){var a=L.ord[0],b=L.ord[1],w=Math.min(6,b-a+1),st=a+rnd(b-a+2-w),stp=L.c.slice(st,st+w).map(function(k){return k[1].replace(/^\d+\.\s*/,"").replace(/\s*\((фард|про себя)\)/,"")}),mx=shuf(stp.map(function(_,k){return k}));
     out.push({t:"gord",q:"Расставь шаги по порядку",steps:stp,mix:mx,got:[],from:st+1})}
   return out}
-function gcMap(c){var C=GC[c],L=C.les,cur=null;L.forEach(function(_,i){if(cur==null&&!(LP&&LP[c+(i+1)])&&lsOk(c,i))cur=i});
+function gcMap(c){if(c==="an"&&UI.asmaTree)return asmaTreeView();var C=GC[c],L=C.les,cur=null;L.forEach(function(_,i){if(cur==null&&!(LP&&LP[c+(i+1)])&&lsOk(c,i))cur=i});
   var h='<div class="box gcbox" style="--gcc:'+C.col+'"><h2>'+C.ic+' '+C.n+' <small class="mut" style="font-size:14px">— '+C.sub+'</small></h2>';
+  if(c==="an")h+='<button class="btn pri" data-a="asma-open" style="margin-bottom:10px">🌿 Дерево имён Аллаха</button>';
   var tot=0;L.forEach(function(_,i){tot+=LP&&LP[c+(i+1)]||0});h+='<div class="sm" style="margin-bottom:10px">⭐ '+tot+' из '+L.length*3+'</div><div class="gcpath">';
   L.forEach(function(x,i){var b=LP&&LP[c+(i+1)]||0,ok=lsOk(c,i);h+='<button class="gcl c'+(i%8)+(i===cur?" cur":b?" done":"")+(ok?"":" lock")+'" data-a="lopen" data-k="'+c+'" data-v="'+i+'"><span class="gci">'+(ok?(x.ic.indexOf("fig:")===0?prayFig(x.ic.slice(4)):x.ic):"🔒")+'</span><span class="gct"><b>'+(i+1)+'. '+esc(x.t)+(canEdit()&&lsCfg().chk&&lsCfg().chk[c+"|"+i]?' <span class="chk1" title="Тексты проверены">✔</span>':"")+'</b><small>'+(ok?(b?[1,2,3].map(function(k){return k<=b?"⭐":"☆"}).join(""):i===cur?"Начни отсюда!":"Новый урок"):"Учитель ещё не открыл")+'</small></span>'+(i===cur?'<span class="gcs">'+mas("sab",52)+'</span>':"")+'</button>'});
   return h+'</div><p class="mut sm" style="margin-top:10px;font-size:12px">Фикх — по ханафитскому мазхабу, акыда — по учению ахлю-с-сунна валь-джамаа.</p></div>'}
@@ -4601,6 +4616,58 @@ GC.an={n:"99 имён Аллаха",sub:"Асма уль-Хусна",ic:"✨",co
     [0,2,4,6,8].forEach(function(k,m){if(!A[k])k=A.length-1;var x=A[k],o1=A[(k+3)%A.length],o2=A[(k+7)%A.length];
       q.push(m%2?["Как зовётся имя, которое значит «"+x[2]+"»?",[x[0],o1[0],o2[0]],0,"Посмотри карточки урока ещё раз."]:["Что значит имя «"+x[0]+"» ("+x[1]+")?",[x[2],o1[2],o2[2]],0,"Имя № "+(g*10+k+1)+"."])});
     L.push({t:"Имена "+(g*10+1)+"–"+(g*10+A.length)+": "+T[g],ic:E[g%5],tip:TIP[g],c:c,q:q})}return L})()};
+
+var ASMA_TREE=null;
+function asmaTreeState(){
+  var scope=lpScope();
+  if(!ASMA_TREE||ASMA_TREE.scope!==scope)ASMA_TREE={scope:scope,branch:0,selected:null,learned:store.get(lpKey("asmaTree"),{})||{}};
+  return ASMA_TREE;
+}
+function asmaTreeBranches(){
+  return GC.an.les.map(function(_,i){return i}).filter(function(i){return lsOk("an",i)});
+}
+function asmaTreeView(){
+  var state=asmaTreeState(),branches=asmaTreeBranches();
+  var h='<section class="box asma-tree"><button class="lnk" data-a="asma-close">‹ К урокам</button><h2>🌿 Дерево имён Аллаха</h2>';
+  if(!branches.length)return h+'<p class="mut">Листочки появятся, когда откроется первый урок.</p></section>';
+  if(branches.indexOf(state.branch)<0){state.branch=branches[0];state.selected=null}
+  var at=branches.indexOf(state.branch),start=state.branch*10,leaves=ASMA.slice(start,start+10);
+  var count=ASMA.filter(function(_,i){return state.learned[i]}).length;
+  h+='<div class="asma-branch"><button class="btn sm" data-a="asma-branch" data-v="-1" aria-label="Предыдущая ветвь"'+(!at?" disabled":"")+'>‹</button><b>Имена '+(start+1)+'–'+(start+leaves.length)+'</b><button class="btn sm" data-a="asma-branch" data-v="1" aria-label="Следующая ветвь"'+(at===branches.length-1?" disabled":"")+'>›</button></div>';
+  h+='<div class="asma-crown">'+leaves.map(function(name,i){
+    var index=start+i;
+    return '<button type="button" class="asma-leaf'+(state.learned[index]?' learned':'')+'" data-a="asma-leaf" data-v="'+index+'" aria-pressed="'+(state.selected===index)+'">'+(state.learned[index]?'<small aria-label="Запомнил">✓</small>':'')+'<strong lang="ar" dir="rtl">'+esc(name[1])+'</strong><span>'+esc(name[0])+'</span></button>';
+  }).join("")+'</div><div class="asma-trunk" aria-hidden="true"></div>';
+  var selected=state.selected,name=selected==null?null:ASMA[selected];
+  if(name){
+    var recording=arabicClip(name[1]);
+    h+='<div class="asma-card" aria-live="polite"><h3>'+esc(name[0])+'</h3><p class="ar" lang="ar" dir="rtl">'+esc(name[1])+'</p><p>'+esc(name[2])+'</p><div class="btns">'+(recording?'<button class="btn sm pri" data-a="audio-clip" data-v="'+esc(recording)+'">🔊 Послушать имя</button>':"")+'<button class="btn sm" data-a="asma-learn" aria-pressed="'+!!state.learned[selected]+'">'+(state.learned[selected]?"✓ Запомнил имя":"Я запомнил имя")+'</button></div></div>';
+  }else h+='<p class="cen sm mut">Нажми на листочек, чтобы открыть имя и его смысл.</p>';
+  return h+'<p class="cen sm mut">Запомнил имён '+count+' из '+ASMA.length+'</p></section>';
+}
+function asmaTreeAct(action,value){
+  if(action==="asma-open"){UI.asmaTree=true;window.scrollTo(0,0);return true}
+  if(action==="asma-close"){UI.asmaTree=false;ttsStop();return true}
+  if(!UI.asmaTree)return false;
+  var who=asmaTreeState(),branches=asmaTreeBranches(),i=branches.indexOf(who.branch);
+  if(action==="asma-branch"){
+    var branch=branches[i+(value==="-1"?-1:1)];
+    if(branch!=null){who.branch=branch;who.selected=null;ttsStop()}
+    return true;
+  }
+  if(action==="asma-leaf"){
+    var k=Number(value);
+    if(Number.isInteger(k)&&Math.floor(k/10)===who.branch&&branches.indexOf(who.branch)>=0&&ASMA[k]){who.selected=k;ttsStop()}
+    return true;
+  }
+  if(action==="asma-learn"&&who.selected!=null&&branches.indexOf(Math.floor(who.selected/10))>=0){
+    if(who.learned[who.selected])delete who.learned[who.selected];
+    else who.learned[who.selected]=true;
+    store.set(lpKey("asmaTree"),who.learned);return true;
+  }
+  return false;
+}
+
 GC.nm={n:"Намаз",sub:"шаг за шагом (ханафитский мазхаб)",ic:"🕋",col:"#6366F1",les:[
  {t:"Азан и икамат",ic:"📢",tip:"Азан зовёт на намаз — 7 фраз по порядку. Услышал азан — повторяй за муэдзином.",c:[
    ["1️⃣","Аллаху акбар — 4 раза","Аллах — Величайший.","اللَّهُ أَكْبَرُ"],
@@ -5337,6 +5404,7 @@ function act(a,b,e){
   if(a==="audio-clip"&&offIsAudio(v)){ttsRead([{src:v}]);return}
   if(a==="read-daily"){ttsRead(dailyVoiceParts(b.closest(".dly"),false));return}
   if(a==="read-home"){ttsRead(homeVoiceParts(b.closest(".kid-home")));return}
+  if(/^asma-/.test(a)){if(asmaTreeAct(a,v))render();return}
   if(/^write-/.test(a)){
     if(a==="write-open"&&limBlock()){flash("На сегодня время занятий закончилось.");render();return}
     if(writingAct(a,v))render();
