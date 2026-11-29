@@ -1907,6 +1907,7 @@ function vSheet(){
   var h='<div class="ov'+(shownSheet===UI.sheet?"":" anim")+'" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(s.name)+'"><div class="grab"></div><div class="shd">'+avh(s,"xl")+'<div class="mid"><div class="nm" style="font-size:24px">'+exName(s)+'</div><div class="lvl" style="color:'+l[4]+';font-size:17px">'+l[1]+" "+l[2]+'</div><div class="sm mut">'+place(s)+' место в сезоне'+(st?" · 🔥 "+pn(st,"неделя","недели","недель")+" подряд":"")+'</div></div><button class="close" data-a="close" aria-label="Закрыть">✕</button></div>';
   h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+s.xp+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего'+(s.f?" (−"+s.f+")":"")+'</span></div></div>';
+  if(canEdit()&&!s.hid)h+=cityStudentSetting(s);
   if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow&&((ow.items||[]).length||ow.mosque||ow.earned))h+='<div class="shoas">'+sabInline(ow.equip||{},64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small></div></div>'}
   if(duAllowed()&&s.id!==STOK.sid&&!s.hid)h+='<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="duel" data-v="'+s.id+'">⚔️ Вызвать на дуэль</button></div>';
   var aS=attOf(s);if(aS.n)h+='<p class="sm mut" style="margin:-4px 0 10px">📅 На уроках: <b style="color:var(--tx)">'+aS.p+' из '+aS.n+'</b> ('+Math.round(aS.p/aS.n*100)+'%)</p>';
@@ -4856,10 +4857,19 @@ var CITY_BUILDINGS={
   university:["🎓","Университет","Здесь изучают науку и готовят учителей"]
 };
 var CITY=null;
-function cityEnabled(){return !!(S&&S.city===true&&!R.practice)}
+function cityGroupEnabled(){return !!(S&&S.city===true)}
+function cityAllowedFor(s){return !!(s&&!s.hid&&(typeof s.city==="boolean"?s.city:cityGroupEnabled()))}
+function cityEnabled(){return !!(!R.practice&&S&&STOK&&cityAllowedFor(by(STOK.sid)))}
+function cityStudentSetting(s){
+  var mode=typeof s.city==="boolean"?(s.city?"on":"off"):"group";
+  var choices=[["group","Как в группе"],["on","Включить"],["off","Выключить"]];
+  return '<div class="city-plan"><b>🏙️ Мой город</b><p class="sm mut">'+(cityAllowedFor(s)?"Доступен этому ученику":"Скрыт для этого ученика")+' · в группе '+(cityGroupEnabled()?"включён":"выключен")+'</p><div class="seg" role="group" aria-label="Доступ ученика к городу">'+choices.map(function(option){
+    return '<button type="button" class="'+(mode===option[0]?"on":"")+'" aria-pressed="'+(mode===option[0])+'" data-a="city-student" data-id="'+esc(s.id)+'" data-v="'+option[0]+'">'+option[1]+'</button>';
+  }).join("")+'</div></div>';
+}
 function citySetting(){
-  var on=cityEnabled();
-  return '<div class="sjrow"><button class="sw'+(on?' on':'')+'" type="button" data-a="city-toggle" role="switch" aria-checked="'+on+'" aria-label="Мой город"><i></i></button><b>🏙️ Мой город<small class="mut" style="display:block;font-weight:600">Строительство и обмен в Оазисе для учеников этой группы</small></b></div>';
+  var on=cityGroupEnabled();
+  return '<div class="sjrow"><button class="sw'+(on?' on':'')+'" type="button" data-a="city-toggle" role="switch" aria-checked="'+on+'" aria-label="Мой город"><i></i></button><b>🏙️ Мой город<small class="mut" style="display:block;font-weight:600">Общая настройка. Можно задать доступ отдельно в карточке ученика.</small></b></div>';
 }
 function cityModel(){
   if(!cityEnabled()||!isKid())return null;
@@ -4911,6 +4921,8 @@ function vCity(){
   var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map" aria-label="Карта города">'+slots+'</div>';
   if(state.error)h+='<p class="note err" role="status">'+esc(state.error)+'</p>';
   var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
+  var life=!data.population?"Первые мусульманские семьи заселятся, когда в городе будут вода, дорога и жильё.":owned.indexOf("mosque")<0?"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.":"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.";
+  h+='<p class="sm mut city-life">👪 '+life+'</p>';
   var suggested=owned.indexOf("well")<0?["well"]:!data.population?["house"]:!data.specialty?["bakery","garden"]:["mosque","school"];
   if(taken){
     h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+'</b><div class="sm mut">'+taken[2]+'</div>'+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'</div>';
@@ -5078,7 +5090,19 @@ var skipRoute=false;
 function act(a,b,e){
   var id=b.dataset.id,s=id&&S?by(id):null,k=b.dataset.k,v=b.dataset.v;
   if(a==="city-toggle"){
-    if(canEdit()){var enabled=!cityEnabled();mut(function(){S.city=enabled});render()}
+    if(canEdit()){var enabled=!cityGroupEnabled();mut(function(){S.city=enabled});render()}
+    return;
+  }
+  if(a==="city-student"){
+    if(canEdit()&&s&&!s.hid&&(v==="group"||v==="on"||v==="off")){
+      mut(function(){
+        var student=by(id);
+        if(!student||student.hid)return;
+        if(v==="group")delete student.city;
+        else student.city=v==="on";
+      });
+      render();
+    }
     return;
   }
   if(a==="city-slot"||a==="city-catalog"||a==="city-action"){
