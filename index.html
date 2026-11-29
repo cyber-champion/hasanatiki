@@ -1229,7 +1229,9 @@ function apply(sid,t,v,g,note,d){
   if(t==="f"){var nf=Math.max(0,s.f+v),df=nf-s.f;if(!df)return;v=df;s.f=nf;s.xp=Math.max(0,s.xp-v)}
   else{var nv=Math.max(0,s[t]+v),dv=nv-s[t];if(!dv)return;v=dv;s[t]=nv;s.xp=Math.max(0,s.xp+v);
     if(t==="n"){var k=wkey(d||new Date());s.wk[k]=Math.max(0,(s.wk[k]||0)+v);if(!s.wk[k])delete s.wk[k]}}
-  logPush({s:s.id,t:t,v:v,g:g||uid(),note:note||"",d:d||""});
+  var entry={s:s.id,t:t,v:v,g:g||uid(),note:note||"",d:d||""};
+  if(v>0&&(t==="n"||t==="q"||t==="x"))entry.award=true;
+  logPush(entry);
   if(lvl(s)[0]>before)flash(s.name+" — новое звание «"+lvl(s)[2]+"» "+lvl(s)[1]);
 }
 function revert(id){
@@ -1271,6 +1273,7 @@ function save(){
   saving=true;render();
   var sent=Q.length,slug=G.slug;
   rpc("group_save",{p_token:TOK,p_slug:slug,p_data:S,p_version:G.version}).then(function(r){
+    if(r&&r.ok)kick();
     if(!G||G.slug!==slug)return;
     if(r&&r.ok){G.version=r.version;Q.splice(0,sent);lastSaved=Date.now();if(Q.length)stash();else store.set("pending_"+slug,null)}
     else if(r&&r.conflict){
@@ -1401,9 +1404,12 @@ function bellItems(){if(R.view==="parent")return parentBellItems();if(!G||!S)ret
     else if(me)HW.items.forEach(function(h){if(!h.my)out.push({k:"hw:"+h.id,t:h.created_at||"",ic:"📚",txt:"Новое задание: «"+h.title+"»",go:"#/g/"+slug+"/hw"});else if(h.my.status==="accepted")out.push({k:"ok:"+h.id,t:h.my.updated_at||"",ic:"✅",txt:"Учитель принял «"+h.title+"»",go:"#/g/"+slug+"/hw"});else if(h.my.status==="returned")out.push({k:"ret:"+h.id+":"+(h.my.updated_at||""),t:h.my.updated_at||"",ic:"↩️",txt:"«"+h.title+"» — нужно доделать",go:"#/g/"+slug+"/hw"})});
     if(HW.msg_unread)out.push({k:"msg:"+HW.msg_unread+":"+(S.log&&S.log[0]?S.log[0].id:""),t:new Date().toISOString(),ic:"💬",txt:pn(HW.msg_unread,"новое сообщение","новых сообщения","новых сообщений")+" в чате",go:"#/g/"+slug+"/hw",msg:1})}
   if(me&&KN&&KN.list&&KN.k===G.slug+":"+me.id)KN.list.forEach(function(n){out.push({k:"pn:"+n.id,t:n.at,ic:n.k==="task"?"📝":"💌",txt:(n.k==="task"?"Задание от родителей: «":"Родители: «")+n.txt+"»",go:"#/g/"+slug})});
-  var L=(S.log||[]).slice(0,40);
-  if(me)L.filter(function(e){return e.s===me.id}).slice(0,15).forEach(function(e){out.push({k:"log:"+e.id,t:e.d,ic:e.t==="f"?"➖":"⭐",txt:(e.t==="f"?"−":"+")+pn(Math.abs(e.v),"балл","балла","баллов")+(e.note?": "+e.note:""),go:"#/g/"+slug+"/rating"})});
-  else if(isParent()&&!canEdit()){var pk=PTOK&&PTOK.sid;if(pk)L.filter(function(e){return e.s===pk}).slice(0,15).forEach(function(e){out.push({k:"log:"+e.id,t:e.d,ic:"⭐",txt:(by(pk)||{}).name+": +"+e.v+(e.note?" — "+e.note:""),go:"#/g/"+slug+"/rating"})})}
+  var pointStudent=me||isParent()&&!canEdit()&&by(PTOK.sid);
+  if(pointStudent)(S.log||[]).filter(function(e){return e.s===pointStudent.id}).slice(0,15).forEach(function(e){
+    var points=e.t==="f"?-e.v:e.v;
+    var text=e.t==="s"?"Выучена сура"+(e.note?" «"+e.note+"»":""):(points<0?"−":"+")+pn(Math.abs(points),"балл","балла","баллов")+(e.note?": "+e.note:"");
+    out.push({k:"log:"+e.id,t:e.d,ic:e.t==="s"?"📜":points<0?"➖":"⭐",txt:(me?"":pointStudent.name+": ")+text,go:"#/g/"+slug+"/rating"});
+  });
   out.sort(function(a,b){return String(b.t).localeCompare(String(a.t))});return {list:out.slice(0,30),lvNow:lvNow}}
 function bellCount(){var r=bellItems();if(!r.list)return 0;var sk=bellSeen().k;return r.list.filter(function(x){return sk.indexOf(x.k)<0}).length}
 function bellTrackLevels(){if(!G||!S)return;var sd=bellSeen(),r=bellItems(),ch=false;sd.lv=sd.lv||{};sd.ups=sd.ups||[];
@@ -1846,7 +1852,7 @@ function vTeacher(){
     h+='<div class="btns"><button class="btn sm" data-a="selall">Выбрать всех</button><button class="btn sm" data-a="selno">Снять выбор</button><button class="btn sm" data-a="undo"'+(S.log.length?"":" disabled")+'>↩ Отменить последнее</button></div><div class="mark">';
     L.forEach(function(s){var on=UI.sel.indexOf(s.id)>-1;h+='<button class="mk'+(on?" on":"")+'" data-a="sel" data-id="'+s.id+'" aria-pressed="'+on+'">'+avh(s,"s")+'<span>'+esc(s.name)+'</span></button>'});
     h+='</div><div class="sticky"><div class="btns" style="align-items:center">'+S.cats.filter(function(c){return !c.off}).map(function(c){return '<button class="btn '+(c.k==="f"?"dng":"pri")+'" data-a="mass" data-k="'+c.k+'" data-v="'+c.id+'">'+(c.k==="f"?"−":"+")+c.pts+' '+esc(c.e)+' '+esc(c.name)+'</button>'}).join("")+'<span class="sm mut">Выбрано: <b style="color:var(--tx)">'+UI.sel.length+'</b></span></div></div>';
-    h+='<button class="btn sm" data-a="catgo" style="margin:4px 0 6px">⚙️ Настроить кнопки: за что и сколько баллов</button><div class="sec">Другое количество баллов</div><div class="grid2"><div class="field"><label for="amt">Сколько баллов</label><input id="amt" type="number" min="1" max="50" value="'+esc(UI.amt)+'"></div><div class="field"><label for="note">За что (необязательно)</label><input id="note" type="text" maxlength="60" placeholder="Например: рассказал хадис" value="'+esc(UI.note)+'"></div></div><div class="btns"><button class="btn" data-a="mass" data-k="x">⭐ Добавить доп. баллы</button><button class="btn dng" data-a="mass" data-k="f">⚠️ Снять штраф</button></div>';
+    h+='<button class="btn sm" data-a="catgo" style="margin:4px 0 6px">⚙️ Настроить кнопки: за что и сколько баллов</button><div class="sec">Другое количество баллов</div><div class="grid2"><div class="field"><label for="amt">Сколько баллов</label><input id="amt" type="number" min="1" max="50" value="'+esc(UI.amt)+'"></div><div class="field"><label for="note">За что (необязательно)</label><input id="note" type="text" maxlength="60" placeholder="Например: рассказал хадис" value="'+esc(UI.note)+'"></div></div><div class="btns"><button class="btn" data-a="mass" data-k="x">⭐ Добавить доп. баллы</button><button class="btn dng" data-a="mass" data-k="f">➖ Снять баллы</button></div>';
   }
   h+='</div>';
   var lg=UI.showAll?S.log.slice(0,60):S.log.slice(0,12);
@@ -5076,16 +5082,16 @@ function act(a,b,e){
     case"attday":var nd=new Date(attDay()+"T12:00:00");nd.setDate(nd.getDate()+(parseInt(v,10)||0));if(nd.getDay()!==0)nd=lastSunday(nd);if(ymd(nd)>ymd(lastSunday()))nd=lastSunday();UI.attDay=ymd(nd);UI.dropKeep=true;break;
     case"atttable":UI.attTable=!UI.attTable;break;
     case"sel":if(s){var j=UI.sel.indexOf(s.id);if(j>-1)UI.sel.splice(j,1);else UI.sel.push(s.id)}break;
-    case"selall":UI.sel=S.students.map(function(x){return x.id});break;
+    case"selall":UI.sel=actS().map(function(x){return x.id});break;
     case"selno":UI.sel=[];break;
     case"undo":if(S.log.length){var g0=S.log[0].g,ids=S.log.filter(function(x){return x.g===g0}).map(function(x){return x.id});mut(function(){ids.forEach(revert)});flash("Отменено: "+pn(ids.length,"запись","записи","записей"))}break;
     case"mass":
-      var sel=UI.sel.filter(function(x){return by(x)});if(!sel.length){flash("Сначала выберите учеников");break}
+      var sel=actS().filter(function(st){return UI.sel.indexOf(st.id)>-1}).map(function(st){return st.id});if(!sel.length){flash("Сначала выберите учеников");break}
       var cc=v?S.cats.filter(function(c){return c.id===v})[0]:null,gid=uid();
       var amt=cc?cc.pts:Math.max(1,Math.min(50,parseInt(UI.amt,10)||1)),note=cc?(cc.k==="n"||cc.k==="q"?"":cc.e+" "+cc.name):UI.note;
       var pdd=UI.pday&&UI.pday!==ymd(new Date())?new Date(UI.pday+"T12:00:00").toISOString():"";
-      mut(function(){sel.forEach(function(sid){apply(sid,k,amt,gid,note,pdd)})});
-      flash((k==="f"?"Штраф −":"+")+amt+" "+CAT[k][0]+" · "+pn(sel.length,"ученик","ученика","учеников")+(pdd?" · "+fdate(pdd):""),gid);
+      mut(function(){sel.forEach(function(sid){var st=by(sid);if(st&&!st.hid)apply(sid,k,amt,gid,note,pdd)})});
+      flash((k==="f"?(cc?cc.name+" −":"Баллы сняты: −"):"+")+amt+" "+CAT[k][0]+" · "+pn(sel.length,"ученик","ученика","учеников")+(pdd?" · "+fdate(pdd):""),gid);
       if(!cc&&(k==="x"||k==="f")){UI.note="";var ni=document.getElementById("note");if(ni)ni.value=""}break;
     case"inc":if(s)mut(function(){apply(id,k,1)});break;
     case"dec":if(s)mut(function(){apply(id,k,-1)});break;
@@ -5119,7 +5125,7 @@ function act(a,b,e){
     case"rev":if(S.log.some(function(x){return x.id===id})){mut(function(){revert(id)});flash("Запись отменена")}break;
     case"backup":download(slugify(APP)+"-"+G.slug+"-"+ymd(new Date())+".json",new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));flash("Копия скачана");break;
     case"restore":var f=document.getElementById("rfile");if(f){f.value="";f.click()}return;
-    case"dorestore":if(UI.restore){var nd=migrate(UI.restore);mut(function(){S=JSON.parse(JSON.stringify(nd))});UI.restore=null;UI.sel=[];UI.dropKeep=true;flash("Данные восстановлены")}break;
+    case"dorestore":if(UI.restore){var nd=migrate(UI.restore);nd.log.forEach(function(e){delete e.award});mut(function(){S=JSON.parse(JSON.stringify(nd))});UI.restore=null;UI.sel=[];UI.dropKeep=true;flash("Данные восстановлены")}break;
     case"norestore":UI.restore=null;break;
     case"mkcert":if(s){var cs=document.getElementById("certr");UI.certReason=cs?cs.value:certReasons(s)[0];makeCert(s,UI.certReason).then(function(c){UI.certFor=s.id;UI.certCanvas=c;UI.certImg=c.toDataURL("image/jpeg",.85);render()})}return;
     case"dlcert":if(UI.certCanvas&&s)UI.certCanvas.toBlob(function(bl){download("Грамота — "+s.name+".png",bl);flash("Грамота скачана");render()},"image/png");return;
