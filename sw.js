@@ -1,5 +1,7 @@
 // Хасанатики — материалы для офлайна и пуш-уведомления.
 var CACHE = "hs-v1";
+var SHELL_TIMEOUT = 20000;
+var NAV_CACHE_WAIT = 3500;
 var OFF_FILES = "hs-offline-files-v1";
 var OFF_AUDIO = "hs-offline-audio-v1";
 var CORE=["index.html","config.js","voice-pack.js","arabic-pack.js","q30.json","manifest.webmanifest","offline-pack.json",
@@ -15,7 +17,7 @@ self.addEventListener("install", function(e){
       var audio=await caches.open(OFF_AUDIO);
       await Promise.allSettled(CORE.concat(LETTERS).map(async function(path){
         var url=new URL(path,self.registration.scope).href;
-        var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort()},4500);
+        var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort()},path==="index.html"?SHELL_TIMEOUT:4500);
         try{
           var response=await fetch(url,{cache:"reload",signal:ctrl.signal});
           if(response.ok)await (LETTERS.indexOf(path)>=0?audio:cache).put(url,response);
@@ -64,9 +66,14 @@ self.addEventListener("fetch", function (e) {
   if (/\.(?:apk|mp3)$/i.test(path)) return;
   // Read only public site resources on this origin. Supabase requests bypass the worker.
   var fresh = r.mode === "navigate" || /\/$|\.html$|\.json$|sw\.js$|config\.js$/.test(url.pathname);
+  var shell=r.mode==="navigate"||path==="index.html";
   var controller=new AbortController();
-  var timer=setTimeout(function(){controller.abort()},r.mode==="navigate"?5500:9000);
+  var timer=setTimeout(function(){controller.abort()},shell?SHELL_TIMEOUT:9000);
   var network=fetch(r,{cache:fresh?"no-cache":r.cache,signal:controller.signal})
+    .then(async function(res){
+      if(shell&&res.ok)await res.clone().arrayBuffer();
+      return res;
+    })
     .finally(function(){clearTimeout(timer)});
   var cached=(async function(){
     try{
@@ -93,7 +100,7 @@ self.addEventListener("fetch", function (e) {
     var hit=await cached;
     var online=network.then(function(res){return res.status>=500?null:res},function(){return null});
     if(hit&&(r.mode==="navigate"||CORE.indexOf(path)>=0)){
-      var first=await Promise.race([online,new Promise(function(resolve){setTimeout(function(){resolve(null)},1200)})]);
+      var first=await Promise.race([online,new Promise(function(resolve){setTimeout(function(){resolve(null)},r.mode==="navigate"?NAV_CACHE_WAIT:1200)})]);
       return first||hit;
     }
     return await online||hit||Response.error();

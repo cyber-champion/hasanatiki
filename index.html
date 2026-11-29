@@ -1564,7 +1564,7 @@ function groupHeader(){
 }
 function tagsOf(s){return '<div class="tags"><span class="tg tn">🕌 Намаз '+s.n+'</span><span class="tg tq">📖 Коран '+s.q+'</span><span class="tg tx">⭐ Доп. '+s.x+'</span><span class="tg ts">📜 Суры '+surCount(s)+'</span>'+(s.f?'<span class="tg tf">⚠️ −'+s.f+'</span>':"")+'</div>'}
 function vRating(){
-  var L=ranked(),dl=daysLeft(),h=(R.offline?'<div class="box sm" style="border-color:rgba(251,191,36,.45);padding:10px 14px">📴 Нет интернета — показан последний загруженный рейтинг'+(R.offline>1?" ("+rel(new Date(R.offline).toISOString())+", "+new Date(R.offline).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})+")":"")+'</div>':"")+'<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
+  var L=ranked(),dl=daysLeft(),h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
   var rp=UI.rper||(isTeen()?"w":"s");if(isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🧠 Уроки"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(duAllowed()){duLoad();var dd=duOk(),inc=dd&&dd.list.filter(function(x){return x.verified&&x.b===STOK.sid&&x.b_score==null})[0];if(inc){var io=by(inc.a);h+='<div class="gap1 duban">⚔️ '+esc(io?io.name:"")+' вызывает тебя на дуэль! <button class="btn pri sm" data-a="duplay" data-v="'+inc.id+'">Принять</button></div>'}}
@@ -2553,12 +2553,17 @@ function nav(){
   if(STOK&&!teacher)return navStudent();
   // тот же порядок, что у ученика: [своё главное] · Уроки · Рейтинг · Задания (у родителя — Чат) · остальное
   var nb=hwBadge(),t=(teacher?[["t","🧑‍🏫","Учитель"]]:[]).concat([["s","🎓","Уроки"],["r","🏆","Рейтинг"]]).concat(isParent()?[["c","💬","Чат"]]:[["d","📚","Задания"]]).concat(S&&S.hall&&S.hall.length?[["h","🏛️","Зал славы"]]:[]).concat([["p","❓","Правила"]]);
-  return '<nav class="nav"><div>'+t.map(function(x){return '<button class="'+(R.tab===x[0]?"on":"")+'" data-a="tab" data-v="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+((x[0]==="d"||x[0]==="c")&&nb?'<b>'+nb+'</b>':"")+'</button>'}).join("")+'</div></nav>';
+  return '<nav class="nav"'+(R.offline?' data-noem':'')+'><div>'+t.map(function(x){return '<button class="'+(R.tab===x[0]?"on":"")+'" data-a="tab" data-v="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+((x[0]==="d"||x[0]==="c")&&nb?'<b>'+nb+'</b>':"")+'</button>'}).join("")+'</div></nav>';
 }
 function vCeleb(){
   if(!celeb||!S)return"";var s=by(celeb.id);if(!s){celeb=null;return""}
   var l=lvl(s);
   return '<div class="ov'+(celebShown?"":" anim")+'" data-a="closecel" style="align-items:center"><div class="sheet" style="border-radius:26px;max-width:420px;margin:16px"><div class="cel"><div style="display:flex;justify-content:center">'+avh(s,"xl")+'</div><h2>'+(celeb.lv?"Новое звание!":"Новый значок!")+'</h2><p style="font-size:18px">'+(celeb.lv?"Теперь ты <b style=\"color:"+l[4]+"\">"+l[2]+" "+l[1]+"</b>":"")+(celeb.b?'<br>'+celeb.b.map(function(b){return b.e+" "+b.n}).join(" · "):"")+'</p>'+say("sab","Ма ша Аллах! Так держать — я горжусь тобой!")+'<button class="btn pri" data-a="closecel" style="margin-top:16px">Ура!</button></div></div></div>';
+}
+function groupOfflineNotice(){
+  var stamp=R.offline>1?new Date(R.offline):null;
+  var when=stamp&&!isNaN(stamp)?' · '+rel(stamp.toISOString())+', '+stamp.toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"}):"";
+  return '<div class="note sm" role="status">📴 Нет связи с сервером. Показана сохранённая копия'+esc(when)+'.</div>';
 }
 function vGroup(){
   if(!S&&GATE&&G)return vGate();
@@ -2580,7 +2585,7 @@ function vGroup(){
   var body=({r:vRating,d:vHw,s:vSur,h:vHall,p:vRules,t:vTeacher,m:vMe,c:vChat,o:vHome2,w:vOasis}[R.tab]||vRating)();
   bellTrackLevels();if(UI.bell)body+=vBellPanel();
   if(UI.lockmsg)body+='<div class="abov" data-a="lockok"><div class="abpop" data-a="abnop" style="text-align:center"><div style="display:flex;justify-content:center">'+mas("sab",110)+'</div><div class="abnm">🔒 '+esc(UI.lockmsg.t)+'</div><p style="margin:8px 0 14px;font-weight:700">'+esc(UI.lockmsg.m)+'</p><button class="btn pri" data-a="lockok">Понятно</button></div></div>';
-  return groupHeader()+(R.offline?'<div class="note sm">Показана сохранённая копия группы. Скачанные уроки доступны без сети.</div>':"")+body+'<input id="hwfile" type="file" multiple hidden><input id="avfile" type="file" accept="image/*" hidden>'+nav()+(UI.sheet?vSheet():"")+vCeleb();
+  return groupHeader()+(R.offline?groupOfflineNotice():"")+body+'<input id="hwfile" type="file" multiple hidden><input id="avfile" type="file" accept="image/*" hidden>'+nav()+(UI.sheet?vSheet():"")+vCeleb();
 }
 
 /* ================= отрисовка ================= */
@@ -2591,11 +2596,15 @@ var EMH={},EM3={};(["1f305", "1f307", "1f30a", "1f30d", "1f319", "1f31e", "1f31f
 var EMRE=null;try{EMRE=new RegExp("\\p{Extended_Pictographic}(?:\\uFE0F|\\u200D\\p{Extended_Pictographic}\\uFE0F?)*|[0-9#*]\\uFE0F?\\u20E3","gu")}catch(e){}
 function emKey(e){var a=[];for(var i=0;i<e.length;){var c=e.codePointAt(i);i+=c>0xffff?2:1;if(c!==0xfe0f)a.push(c.toString(16))}var k=a.join("-");return EMH[k]?k:EMA[k]&&EMH[EMA[k]]?EMA[k]:null}
 var EMSKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,OPTION:1,SELECT:1,INPUT:1,svg:1,text:1,TITLE:1};
+function emojiFallback(){
+  if(this.srcset&&this.currentSrc&&this.currentSrc!==this.src){this.removeAttribute("srcset");this.src=this.src;return}
+  this.replaceWith(document.createTextNode(this.alt));
+}
 function emify(root){if(!EMRE||!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),L=[],n;
   while((n=w.nextNode())){EMRE.lastIndex=0;if(EMRE.test(n.nodeValue))L.push(n)}
   L.forEach(function(t){var p=t.parentNode,q=p,skip=false;while(q&&q!==root){if(EMSKIP[q.nodeName]||q.hasAttribute&&q.hasAttribute("data-noem")){skip=true;break}q=q.parentNode}if(skip)return;
     var s=t.nodeValue,f=document.createDocumentFragment(),last=0,m;EMRE.lastIndex=0;
-    while((m=EMRE.exec(s))){var k=emKey(m[0]);if(!k)continue;if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));var im=document.createElement("img");im.className="em";im.alt=m[0];im.draggable=false;if(EM3[k]){im.src="em3/"+k+".png";im.srcset="em3/"+k+".png 1x, em3h/"+k+".webp 2x";im.onerror=function(){if(this.srcset){this.removeAttribute("srcset");this.src=this.src}}}else im.src="em/"+k+".svg";f.appendChild(im);last=m.index+m[0].length}
+    while((m=EMRE.exec(s))){var k=emKey(m[0]);if(!k)continue;if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));var im=document.createElement("img");im.className="em";im.alt=m[0];im.draggable=false;if(EM3[k]){im.src="em3/"+k+".png";im.srcset="em3/"+k+".png 1x, em3h/"+k+".webp 2x"}else im.src="em/"+k+".svg";im.onerror=emojiFallback;f.appendChild(im);last=m.index+m[0].length}
     if(!last)return;if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));p.replaceChild(f,t)})}
 function render(){
   ordCancel();
@@ -3746,7 +3755,7 @@ function vGoalSug(){
 function navStudent(){
   var nb=hwBadge(),t=[["o","🏠","Главная"],["s","🎓","Уроки"],["r","🏆","Рейтинг"],["d","📚","Задания"],["m","😊","Я"]];
   var me=STOK&&by(STOK.sid);
-  return '<nav class="nav"><div>'+t.map(function(x){return '<button class="'+(R.tab===x[0]||(x[0]==="m"&&R.tab==="p")?"on":"")+'" data-a="tab" data-v="'+x[0]+'"><span'+(x[0]==="m"&&me?' class="navav"':"")+'>'+(x[0]==="m"&&me?avh(me,"s"):x[1])+'</span>'+x[2]+(x[0]==="d"&&nb?'<b>'+nb+'</b>':"")+'</button>'}).join("")+'</div></nav>';
+  return '<nav class="nav"'+(R.offline?' data-noem':'')+'><div>'+t.map(function(x){return '<button class="'+(R.tab===x[0]||(x[0]==="m"&&R.tab==="p")?"on":"")+'" data-a="tab" data-v="'+x[0]+'"><span'+(x[0]==="m"&&me?' class="navav"':"")+'>'+(x[0]==="m"&&me?avh(me,"s"):x[1])+'</span>'+x[2]+(x[0]==="d"&&nb?'<b>'+nb+'</b>':"")+'</button>'}).join("")+'</div></nav>';
 }
 var TCM={q:"q",j:"q29",a:"ab",f:"fq",k:"aq",x:"ax",h:"hd",t:"tj",s:"si",n:"an",m:"nm",4:"h4",u:"du"};
 var TILES=[["q","Джуз 30","Коран: суры 78–114","#22C55E","📖",1],["j","Джуз 29","Коран: Табарак","#16A34A","📗",1],["a","Алифба","буквы и чтение","#3B6CF6",'<svg viewBox="0 0 120 100" width="78" height="65" aria-hidden="true"><g transform="rotate(-8 30 70)"><rect x="8" y="48" width="44" height="44" rx="10" fill="#FFC93C"/><rect x="8" y="48" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="30" y="82" font-size="34" text-anchor="middle" fill="#7A4A06" style="font-family:Hafs,Sch,serif">ب</text></g><g transform="rotate(7 84 72)"><rect x="62" y="50" width="44" height="44" rx="10" fill="#38BDF8"/><rect x="62" y="50" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="84" y="84" font-size="34" text-anchor="middle" fill="#fff" style="font-family:Hafs,Sch,serif">ت</text></g><g transform="rotate(-3 58 28)"><rect x="36" y="6" width="44" height="44" rx="10" fill="#22C55E"/><rect x="36" y="6" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="58" y="42" font-size="36" text-anchor="middle" fill="#fff" style="font-family:Hafs,Sch,serif">ا</text></g><path d="M102 12l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fff"/></svg>',1],["f","Фикх","намаз и омовение","#FF8A00","🕌",1],["k","Акыда","во что мы верим","#7C3AED","💎",1],["x","Ахляк","как поступить правильно","#0E7490","🤝",1],["h","Хадисы","избранные хадисы","#0EA5E9","📜",1],["t","Таджвид","тренажёр правил","#10B981","🎨",1],["s","Сира","жизнь Пророка ﷺ","#B45309","🐪",1],["n","99 имён Аллаха","Асма уль-Хусна","#F59E0B","✨",1],["m","Намаз","шаг за шагом","#6366F1","🕋",1],["4","40 хадисов","ан-Навави","#0284C7","📘",1],["u","Дуа","на каждый день","#0D9488","🤲",1]];
@@ -5473,7 +5482,10 @@ restoreTeacher(TOK).then(function(){
   if(R.local||R.view==="offline"||R.view==="parent")return;
   if(R.view==="group"&&G&&S){poll();render()}else route();
 }).catch(function(){splashOff()});
-window.addEventListener("online",reconnect);
+window.addEventListener("online",function(){
+  reconnect();
+  if(siteWorker)siteWorker.then(function(reg){if(reg)return reg.update()}).catch(function(){});
+});
 window.addEventListener("offline",function(){ME_LIVE=false;if(R.view==="group")R.offline=true;render()});
 setInterval(function(){
   if(TOK&&!ME_LIVE&&!document.hidden&&navigator.onLine!==false&&!R.local&&R.view!=="offline")reconnect();
