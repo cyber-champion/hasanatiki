@@ -694,6 +694,7 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .oas{--tsk1:#BFE6FF;--tsk2:#FFF4DA}html[data-theme=dark] .oas{--tsk1:#1B2150;--tsk2:#3B3270}
 .oashead{display:flex;gap:8px;align-items:center}.oashead>div:last-child{flex:1;min-width:0}.oassab{width:110px;height:110px;flex-shrink:0;background:radial-gradient(circle,#FFF7E0,transparent 70%);border-radius:50%;animation:sabbreath 3.2s ease-in-out infinite;transform-origin:50% 90%}html[data-theme=dark] .oassab{background:radial-gradient(circle,#3B3270,transparent 70%)}
 .oasbal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.oasbal span{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:14px;padding:4px 2px;font-size:16px}.oasbal b{font-size:19px}.oasbal small{font-size:10px;color:var(--mut);font-weight:800}
+.kid-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kid-start .btn{min-width:0;min-height:54px;display:grid;place-content:center;gap:2px;text-align:center;line-height:1.2}.kid-start small{font-size:12px;font-weight:600}.kid-home .home-tools{margin-top:12px}
 .oastabs{margin:6px 0 10px}.oastabs button{font-size:13px;padding-left:4px;padding-right:4px}
 .oash{margin:14px 0 6px;font-size:16px}
 .chests{display:flex;justify-content:center;gap:6px;margin:10px 0;flex-wrap:wrap}.chest{animation:wob 2s ease-in-out infinite}.chest.off{filter:grayscale(1);opacity:.45;animation:none}
@@ -3834,11 +3835,13 @@ function vHome2(){
   var todo=(HW&&HW.items||[]).filter(function(x){return !x.my||x.my.status==="returned"}).length,st=0,next=null;
   LMOD.list.forEach(function(n){var b=LP&&LP["s"+n]||0;st+=b;if(!next&&b<3)next=n});
   var line=[];if(todo)line.push("заданий: "+todo);if(next)line.push("урок по суре «"+NAMES[next]+"»");
-  var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div><div class="btns"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
+  var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>';
+  var base="#/g/"+encodeURIComponent(G.slug);
+  h+='<div class="kid-start"><a class="btn pri" href="'+base+'/suras">🎓 Открыть уроки</a><a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>Шатёр и мечеть</small></a></div>';
   h+=vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
-  var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools();
+  var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
   return h+'</section>';
 }
 var REPD=7*864e5;
@@ -4837,8 +4840,11 @@ function oasisAct(a,v,k){
 
 /* --- экраны --- */
 function walOwn(){if(WAL&&WAL._k!==G.slug+":"+STOK.sid)WAL=null}
-function walChip(){if(!isKid()||isTeen())return "";walOwn();if(!WAL){walLoad();return ""}
-  return '<a class="wchip" href="#/g/'+encodeURIComponent(G.slug)+'/oasis" aria-label="Мой оазис"><i class=dti></i> '+WAL.dates+' <span>💎 '+WAL.pearls+'</span>'+(WAL.chests||WAL.offer?' <b>🎁</b>':"")+'</a>'}
+function walChip(){
+  if(!isKid()||isTeen())return "";
+  walOwn();if(!WAL)walLoad();
+  return '<a class="wchip" href="#/g/'+encodeURIComponent(G.slug)+'/oasis" aria-label="Мой оазис">🏝️ Оазис'+(WAL?' <i class=dti aria-hidden="true"></i> '+WAL.dates:"")+(WAL&&(WAL.chests||WAL.offer)?' <b>🎁</b>':"")+'</a>';
+}
 function rewardHtml(rw){if(!rw)return "";var p=[];if(rw.dates)p.push('<span class="rwd">+'+rw.dates+' <i class=dti></i></span>');if(rw.pearls)p.push('<span class="rwd p">+'+rw.pearls+' 💎</span>');if(rw.chest)p.push('<span class="rwd c">🎁 Сундук!</span>');
   return p.length?'<div class="rwrow">'+p.join("")+'</div>'+(rw.streak?'<p class="sm" style="margin:4px 0 0;color:var(--gold)">🔥 Серия '+pn(rw.streak,"день","дня","дней")+' подряд — бонус +'+rw.sdates+' <i class=dti></i></p>':"")+(rw.chest?'<a class="btn pri" href="#/g/'+encodeURIComponent(G.slug)+'/oasis">🎁 Открыть сундук</a>':""):""}
 function tentSvg(items,eq){var has=function(x){return items.indexOf(x)>-1};
