@@ -696,6 +696,7 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .oasbal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.oasbal span{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:14px;padding:4px 2px;font-size:16px}.oasbal b{font-size:19px}.oasbal small{font-size:10px;color:var(--mut);font-weight:800}
 .kid-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kid-start .btn{min-width:0;min-height:54px;display:grid;place-content:center;gap:2px;text-align:center;line-height:1.2}.kid-start small{font-size:12px;font-weight:600}.kid-home .home-tools{margin-top:12px}
 .oastabs{margin:6px 0 10px}.oastabs button{font-size:13px;padding-left:4px;padding-right:4px}
+.city-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:20px;background:#d5e6c1;margin:10px 0}.city-plot{aspect-ratio:1;min-width:0;border:0;border-radius:10px;background:#eaf5dc;color:#365034;display:grid;place-content:center;justify-items:center;gap:2px;font:inherit;cursor:pointer;padding:2px}.city-plot span{font-size:clamp(21px,7vw,35px);line-height:1}.city-plot small{font-weight:800;font-size:clamp(8px,2.35vw,11px);line-height:1;overflow-wrap:anywhere;text-align:center}.city-plot.empty{border:1px dashed #7e956f;background:#deebd0}.city-plot.road{background:#e9cf94}.city-plot[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:-3px}.city-status{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.city-status>span{background:var(--soft);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:800}.city-plan{background:var(--soft);border-radius:16px;padding:12px;margin:8px 0}.city-options{display:grid;gap:6px;margin:8px 0}.city-option{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px}.city-option b,.city-option small{display:block}.city-option small{color:var(--mut);line-height:1.25}.city-option .btn{min-width:78px;white-space:nowrap}.city-market{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.city-market .btns{margin:8px 0}.oastabs.city-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.oastabs.city-tabs button:last-child{grid-column:1/-1}html[data-theme=dark] .city-map{background:#31483e}html[data-theme=dark] .city-plot{background:#405948;color:#f2f6e9}html[data-theme=dark] .city-plot.empty{background:#263e34}html[data-theme=dark] .city-plot.road{background:#625747}
 .oash{margin:14px 0 6px;font-size:16px}
 .chests{display:flex;justify-content:center;gap:6px;margin:10px 0;flex-wrap:wrap}.chest{animation:wob 2s ease-in-out infinite}.chest.off{filter:grayscale(1);opacity:.45;animation:none}
 .btn.big{font-size:18px;padding:12px 22px}
@@ -1041,7 +1042,7 @@ function rpc(fn,args){
   if(!CLOUD)return DEMO.call(fn,args||{});
   if(navigator.onLine===false)return Promise.reject(err("network"));
   var reads=/^(?:me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
-  var ctrl=reads.test(fn)?new AbortController():null;
+  var ctrl=reads.test(fn)||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort()},4200):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
   if(/^eyJ/.test(CFG.supabaseKey))h.Authorization="Bearer "+CFG.supabaseKey;
@@ -1361,6 +1362,7 @@ var toastUndo=null;
 function flash(m,undo){if(replaying)return;toastMsg=m;toastUndo=undo||null;if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastMsg="";toastUndo=null;render()},undo?6000:2800)}
 var TABS={r:"rating",d:"hw",s:"suras",h:"hall",p:"rules",t:"teacher",m:"me",c:"pchat",o:"home",w:"oasis"},TABN={rating:"r",hw:"d",suras:"s",hall:"h",rules:"p",teacher:"t",me:"m",pchat:"c",home:"o",oasis:"w"};
 function parseHash(){var h=location.hash.replace(/^#\/?/,"").split("/");
+  if(h[0]==="g"&&h[1]&&h[2]==="oasis"&&h[3]==="city")return{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:"w",ex:true,city:true};
   if(h[0]==="g"&&h[1]&&h[2]==="practice")return{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:"s",ex:true,practice:true};
   if(h[0]==="g"&&h[1])return h[2]==="chat"?{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:"d",chat:true,chatSid:h[3]?decodeURIComponent(h[3]):null}:{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:TABN[h[2]]||"r",ex:!!h[2]};
   if(h[0]==="login")return{view:"login"};
@@ -3837,7 +3839,7 @@ function vHome2(){
   var line=[];if(todo)line.push("заданий: "+todo);if(next)line.push("урок по суре «"+NAMES[next]+"»");
   var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>';
   var base="#/g/"+encodeURIComponent(G.slug);
-  h+='<div class="kid-start"><a class="btn pri" href="'+base+'/suras">🎓 Открыть уроки</a><a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>Шатёр и мечеть</small></a></div>';
+  h+='<div class="kid-start"><a class="btn pri" href="'+base+'/suras">🎓 Открыть уроки</a><a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
   h+=vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
@@ -4289,6 +4291,7 @@ function lsOk(c,id){if(canEdit())return true;var lk=c==="q"||c==="q29"?"s"+id:c=
 function chkN(c){var k=lsCfg().chk;if(!k)return 0;var n=0;Object.keys(k).forEach(function(x){if(k[x]&&x.indexOf(c+"|")===0)n++});return n}
 function subjLessons(c){if(c==="q29")return LM29.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="q")return LM30.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="ab")return ABLES.map(function(x,i){return [String(i),(i+1)+". "+x.t]});return GC[c]?GC[c].les.map(function(x,i){return [String(i),(i+1)+". "+x.t]}):[]}
 function vSubjCfg(subjects){var cf=lsCfg(),h='<div class="box"><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(isTeen()?" on":"")+'" data-a="teenon" aria-label="Подростковый режим"><i></i></button><b>🧑 Группа подростков (13–15)<small class="mut" style="display:block;font-weight:600">Взрослый стиль без мультяшек, недельные лиги</small></b></div><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(duelsOn()?" on":"")+'" data-a="duelson" aria-label="Дуэли"'+(isTeen()?" disabled":"")+'><i></i></button><b>⚔️ Дуэли между учениками<small class="mut" style="display:block;font-weight:600">'+(isTeen()?"В группе подростков включены всегда":"Ребята вызывают друг друга: 6 вопросов, победителю +10 фиников")+'</small></b></div><h3 style="margin-top:8px">👀 Что видят ученики</h3><p class="sm mut" style="margin:-4px 0 8px">Стрелки ↑ и ↓ меняют порядок предметов у всей группы. Выключенный предмет можно показать с замочком или скрыть. Закрытые уроки отмечены замочком, пройденные остаются открытыми.</p>';
+  h+=citySetting();
   subjects.forEach(function(x,i){var c=x[0],on=subjOn(c),op=cf.open&&cf.open[c],L=subjLessons(c),n=op?op.length:L.length;
     h+='<div class="sjrow sj-subject'+(on?"":" sj-off")+'" data-subject="'+c+'"><button class="sw'+(on?" on":"")+'" data-a="sjon" data-v="'+c+'" aria-label="Показывать предмет"><i></i></button><b>'+x[1]+' '+x[2]+'</b><div class="sj-move">'+subjectArrow(c,x[2],-1,i===0)+subjectArrow(c,x[2],1,i===subjects.length-1)+'</div><div class="sj-controls">'+(on?'<button class="btn sm" data-a="sjx" data-v="'+c+'">Открыто: '+(op?n+" из "+L.length:"все")+' ▾</button>':'<span class="seg mini"><button class="'+(subjHid(c)?"":"on")+'" data-a="sjhide" data-v="'+c+'" data-k="0">🔒 С замочком</button><button class="'+(subjHid(c)?"on":"")+'" data-a="sjhide" data-v="'+c+'" data-k="1">🙈 Скрыть</button></span><label class="sjat">📅 открыть с <input type="date" class="sjatd" data-c="'+c+'" value="'+esc(cf.at&&cf.at[c]||"")+'" min="'+ymd(new Date())+'"></label>')+'</div>'+(GC[c]&&chkN(c)?'<small class="chkn">✔ проверено '+chkN(c)+' из '+GC[c].les.length+'</small>':"")+'</div>';
     if(on&&UI.sjx===c){h+='<div class="sjl"><div class="btns" style="margin-bottom:6px"><button class="btn sm" data-a="sjall" data-v="'+c+'" data-k="all">Открыть все</button><button class="btn sm" data-a="sjall" data-v="'+c+'" data-k="none">Закрыть все</button></div>'+L.map(function(l){var o=!op||op.indexOf(l[0])>-1,la=cf.lat&&cf.lat[c+"|"+l[0]],ck=cf.chk&&cf.chk[c+"|"+l[0]];return '<div class="sjlr"><button class="tg'+(o?" on":"")+'" data-a="sjl" data-v="'+c+'" data-k="'+l[0]+'">'+(o?"✅ ":"🔒 ")+esc(l[1])+(ck?' <span class="chk1" title="Тексты проверены">✔</span>':"")+'</button>'+(o?"":'<label class="sjat sm">📅 <input type="date" class="sjlatd" data-c="'+c+'" data-k="'+l[0]+'" value="'+esc(la||"")+'" min="'+ymd(new Date())+'"></label>')+'</div>'}).join("")+'<p class="sm mut" style="margin:6px 0 0">📅 Дата у закрытого урока — он откроется сам в этот день.</p></div>'}});
@@ -4826,7 +4829,7 @@ function walDo(fn,args,ok){if(UI.wbusy)return;if(navigator.onLine===false){flash
 function peekLoad(){if(PEEK&&PEEK.slug===G.slug&&Date.now()-PEEK.at<60000)return;PEEK={slug:G.slug,at:Date.now(),d:PEEK&&PEEK.slug===G.slug?PEEK.d:null};
   rpc("wallet_peek",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null}).then(function(d){PEEK.d=d||{};render()}).catch(function(){PEEK.d=PEEK.d||{}})}
 function oasisAct(a,v,k){
-  if(a==="wtab"){UI.wtab=v;UI.wtry=null;return true}
+  if(a==="wtab"){UI.wtab=v;UI.wtry=null;if(v==="city")cityRequest("view");return true}
   if(a==="wopen"){walDo("chest_open",{});return false}
   if(a==="wpick"){var o=WAL&&WAL.offer&&WAL.offer[+v];walDo("chest_pick",{p_idx:+v},function(){if(o)UI.wgot=o;setTimeout(function(){UI.wgot=null;render()},2600)});return false}
   if(a==="wtry"){UI.wtry=UI.wtry===v?null:v;return true}
@@ -4837,6 +4840,108 @@ function oasisAct(a,v,k){
   if(a==="wguest"){UI.wguest=UI.wguest===v?null:v;return true}
   if(a==="wtin"){UI.tin=v||null;TSX=180;return true}
   return false}
+
+/* --- город --- */
+var CITY_BUILDINGS={
+  well:["🪣","Колодец","Вода для 12 жителей"],
+  house:["🏠","Дом","Жильё для 4 человек"],
+  road:["🛤️","Дорога","Доступ к домам для 12 жителей"],
+  mosque:["🕌","Мечеть","Место для намаза и изучения Корана"],
+  garden:["🌴","Финиковый сад","Здесь выращивают финики"],
+  bakery:["🍞","Пекарня","Здесь пекут хлеб"],
+  school:["🏫","Школа","Здесь дети учатся и читают"],
+  park:["🌳","Парк","Место для отдыха и прогулок"],
+  clinic:["🏥","Больница","Здесь лечат жителей"],
+  tower:["🏢","Многоэтажка","Жильё для 12 человек"],
+  university:["🎓","Университет","Здесь изучают науку и готовят учителей"]
+};
+var CITY=null;
+function cityEnabled(){return !!(S&&S.city===true&&!R.practice)}
+function citySetting(){
+  var on=cityEnabled();
+  return '<div class="sjrow"><button class="sw'+(on?' on':'')+'" type="button" data-a="city-toggle" role="switch" aria-checked="'+on+'" aria-label="Мой город"><i></i></button><b>🏙️ Мой город<small class="mut" style="display:block;font-weight:600">Строительство и обмен в Оазисе для учеников этой группы</small></b></div>';
+}
+function cityModel(){
+  if(!cityEnabled()||!isKid())return null;
+  var key=G.slug+":"+STOK.sid,token=STOK.t;
+  if(!CITY||CITY.key!==key||CITY.token!==token)CITY={key:key,token:token,slot:null,all:false,data:null,error:"",busy:false};
+  return CITY;
+}
+function cityGood(key,n){
+  return key==="bread"?pn(n,"буханка хлеба","буханки хлеба","буханок хлеба"):pn(n,"финик","финика","фиников");
+}
+function cityRequest(action,code){
+  var state=cityModel();
+  if(!state||state.busy||!CLOUD||R.offline||navigator.onLine===false)return;
+  state.busy=true;state.error="";
+  if(action!=="view")render();
+  rpc("oasis_city",{p_slug:G.slug,p_stoken:state.token,p_action:action,p_code:code||null,p_slot:action==="build"?state.slot:null})
+    .then(function(data){
+      if(cityModel()!==state)return;
+      state.data=data;
+      if(WAL)WAL.dates=data.balance;
+      if(action==="build")state.slot=null;
+      var message={build:"Построено!",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"}[action];
+      if(message)flash(message);
+    }).catch(function(e){
+      if(cityModel()!==state)return;
+      var message={city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников."};
+      state.error=message[e.code]||emsg(e);
+    }).finally(function(){
+      state.busy=false;
+      if(cityModel()===state&&R.tab==="w"&&UI.wtab==="city")render();
+    });
+}
+function cityButton(action,label,disabled,code){
+  return '<button class="btn sm'+(action==="build"?' pri':'')+'" data-a="city-action" data-k="'+action+'"'+(code?' data-v="'+esc(code)+'"':"")+(disabled?' disabled':'')+'>'+label+'</button>';
+}
+function vCity(){
+  var state=cityModel(),off=navigator.onLine===false||R.offline,data=state.data;
+  if(!data){
+    if(!state.error&&!state.busy&&!off)cityRequest("view");
+    return '<h3 class="oash">🏙️ Мой город</h3>'+(off?'<p class="sm mut">Город откроется, когда появится интернет.</p>':state.error?'<p class="note err">'+esc(state.error)+'</p>'+cityButton("view","Попробовать снова",false):beeWait("Открываем город…"));
+  }
+  var plots=data.plots,firstEmpty=null,slots="";
+  for(var i=0;i<20;i++)if(!plots[i]){firstEmpty=i;break}
+  if(state.slot===null)state.slot=firstEmpty;
+  for(var j=0;j<20;j++){
+    var code=plots[j],description=CITY_BUILDINGS[code],name=description?description[1]:"Свободный участок";
+    slots+='<button class="city-plot '+(description?code:"empty")+'" data-a="city-slot" data-v="'+j+'" aria-label="'+name+', участок '+(j+1)+'" aria-pressed="'+(state.slot===j)+'"><span aria-hidden="true">'+(description?description[0]:"＋")+'</span>'+(description?'<small>'+name+'</small>':"")+'</button>';
+  }
+  var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map" aria-label="Карта города">'+slots+'</div>';
+  if(state.error)h+='<p class="note err" role="status">'+esc(state.error)+'</p>';
+  var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
+  var suggested=owned.indexOf("well")<0?["well"]:!data.population?["house"]:!data.specialty?["bakery","garden"]:["mosque","school"];
+  if(taken){
+    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+'</b><div class="sm mut">'+taken[2]+'</div>'+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'</div>';
+  }else if(firstEmpty!==null){
+    h+='<div class="city-plan"><b>'+(suggested[0]==="well"?"Построй колодец, чтобы у жителей была вода":!data.population?"Построй дом, и в город приедут первые жители":!data.specialty?"Выбери, что будет производить твой город":"Строй город дальше")+'</b><div class="city-options">';
+    var choices=state.all?Object.keys(CITY_BUILDINGS):suggested;
+    choices.forEach(function(key){
+      var b=CITY_BUILDINGS[key],offer=data.catalog[key],missing=Math.max(0,offer.lessons-data.lessons);
+      h+='<div class="city-option"><div><b>'+b[0]+' '+b[1]+'</b><small>'+b[2]+(missing?' · ещё '+pn(missing,"урок","урока","уроков"):"")+'</small></div>'+cityButton("build",'🔨 '+offer.cost+' <i class=dti></i>',busy||!!missing||data.balance<offer.cost,key)+'</div>';
+    });
+    h+='</div><div class="btns"><button class="btn sm" data-a="city-catalog">'+(state.all?"Свернуть список":"Все постройки")+'</button><a class="btn sm" href="'+path+'">К урокам</a></div></div>';
+  }
+  if(data.specialty||data.market.length){
+    h+='<div class="city-market"><h3 class="oash">🤝 Обмен с соседями</h3><div class="city-status"><span>🍞 Хлеб '+data.bread+'</span><span>🌴 Урожай фиников '+data.fruit+'</span></div>';
+    if(data.specialty){
+      var other=data.specialty==="bread"?"fruit":"bread";
+      h+='<p class="sm mut">Каждый завершённый урок даёт твоему городу '+cityGood(data.specialty,2)+'. Урожай хранится отдельно от фиников для покупок.</p><div class="btns">';
+      h+=cityButton("harvest",data.ready?"Собрать "+cityGood(data.specialty,data.ready):"Собрать после урока",busy||!data.ready);
+      h+=data.offering?cityButton("cancel","Отменить предложение",busy):cityButton("offer","Предложить обмен",busy||data[data.specialty]<2);
+      h+='</div>'+(data.offering?'<p class="sm">На рынке: '+cityGood(data.specialty,2)+' за '+cityGood(other,2)+'.</p>':"");
+    }
+    if(!data.market.length)h+='<p class="sm mut">Пока нет предложений от соседей.</p>';
+    data.market.forEach(function(o){
+      var neighbor=by(o.student),ask=o.good==="bread"?"fruit":"bread";
+      if(!neighbor)return;
+      h+='<div class="city-option"><div><b>Город ученика '+esc(neighbor.name)+'</b><small>'+cityGood(o.good,2)+' за '+cityGood(ask,2)+'</small></div>'+cityButton("trade","Обменять",busy||data[ask]<2,o.student)+'</div>';
+    });
+    h+='<div class="btns">'+cityButton("view","Обновить рынок",busy)+cityButton("meal","Угостить жителей",busy||data.bread<2||data.fruit<2)+'</div><p class="sm mut">'+(data.meals?'Общих угощений: '+data.meals+'. ':"")+'Для угощения нужны 2 буханки хлеба и 2 финика.</p></div>';
+  }
+  return h;
+}
 
 /* --- экраны --- */
 function walOwn(){if(WAL&&WAL._k!==G.slug+":"+STOK.sid)WAL=null}
@@ -4878,9 +4983,13 @@ function vOasis(){
     return '<div class="box cen mut">'+(WALfailure&&WALfailure.scope===lpScope()&&!WALbusy?esc(WALfailure.message):beeWait("Открываем оазис…"))+'</div>';
   }
   var w=WAL,tab=UI.wtab||(w.chests||w.offer?"c":"s"),eq=w.equip||{},items=w.items||[];
+  if(tab==="city"&&!cityEnabled())tab=UI.wtab=w.chests||w.offer?"c":"s";
   var h='<div class="box oas"><div class="oashead"><div class="oassab">'+sabInline(UI.wtry&&shopItem(UI.wtry)&&shopItem(UI.wtry).slot!=="tent"?(function(){var e=JSON.parse(JSON.stringify(eq));e[shopItem(UI.wtry).slot]=UI.wtry;return e})():eq,110)+'</div><div><h2 style="margin:0 0 6px">Мой оазис</h2><div class="oasbal"><span><i class=dti></i> <b>'+w.dates+'</b><small>финики</small></span><span>💎 <b>'+w.pearls+'</b><small>жемчужины</small></span><span>🔥 <b>'+(w.streak||0)+'</b><small>дней подряд</small></span></div></div></div>';
   h+='<p class="sm mut" style="margin:8px 0"><i class=dti></i> Финики — за каждый верный ответ в уроках. 💎 Жемчужины — за каждые 5 уроков и каждые 3 дня подряд. 🎁 Сундук — за каждые 3 урока.</p>';
-  h+='<div class="seg wide2 oastabs">'+[["c","🎁 Сундуки"],["s","🐪 Сабур"],["t","⛺ Шатёр"],["m","🕌 Мечеть"]].map(function(x){return '<button class="'+(tab===x[0]?"on":"")+'" data-a="wtab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var tabs=[["c","🎁 Сундуки"],["s","🐪 Сабур"],["t","⛺ Шатёр"],["m","🕌 Мечеть"]];
+  if(cityEnabled())tabs.push(["city","🏙️ Мой город"]);
+  h+='<div class="seg wide2 oastabs'+(cityEnabled()?' city-tabs':'')+'">'+tabs.map(function(x){return '<button class="'+(tab===x[0]?"on":"")+'" data-a="wtab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+  if(tab==="city")return h+vCity()+'</div>';
   if(tab==="c"){
     if(UI.wgot)h+='<div class="chgot">'+offerCard(UI.wgot,-1)+'<b>Это твоё! 🎉</b></div>';
     else if(w.offer){h+='<h3 class="cen">Выбери один подарок</h3><div class="offers">'+w.offer.map(function(o,i){return offerCard(o,i)}).join("")+'</div>'}
@@ -4968,6 +5077,16 @@ function setTab(t){R.tab=t;var h="#/g/"+encodeURIComponent(G.slug)+(t==="r"?"":"
 var skipRoute=false;
 function act(a,b,e){
   var id=b.dataset.id,s=id&&S?by(id):null,k=b.dataset.k,v=b.dataset.v;
+  if(a==="city-toggle"){
+    if(canEdit()){var enabled=!cityEnabled();mut(function(){S.city=enabled});render()}
+    return;
+  }
+  if(a==="city-slot"||a==="city-catalog"||a==="city-action"){
+    var city=cityModel();if(!city||UI.wtab!=="city")return;
+    if(a==="city-action")cityRequest(k,v);
+    else{if(a==="city-slot")city.slot=+v;else city.all=!city.all;render()}
+    return;
+  }
   if(a==="bell"){var sd=bellSeen();UI.bellPrev=sd.k.slice();var r=bellItems();sd.k=r.list.map(function(x){return x.k}).concat(sd.k).slice(0,300);store.set(bellKey(),sd);UI.bell=1;if(R.view==="parent")parentHomeworkLoad();render();return}
   if(a==="bellx"){UI.bell=0;render();return}
   if(a==="bellgo"){UI.bell=0;if(b.hash===location.hash)render();return}
@@ -5242,6 +5361,7 @@ function route(){
   UI.dupick=null;UI.sheet=null;UI.confirm=null;UI.form=null;UI.formErr="";UI.dropKeep=true;UI.newG="";celeb=null;
   if(r.view==="group"&&r.chat){UI.seg="chat";UI.chat=r.chatSid;CH=null;THR=null}
   if(r.view==="group"){
+    if(r.city)UI.wtab="city";
     if(G&&G.slug===r.slug&&S&&!!R.practice===!!r.practice){
       r.offline=R.offline;R=r;if(R.tab==="t"&&!canEdit())R.tab="r";render();window.scrollTo(0,0);
       if(!R.practice&&(R.tab==="d"||!HW))hwLoad();lessonFlush();return
