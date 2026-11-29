@@ -5,10 +5,11 @@ const { chromium } = require(process.env.HASANATIKI_PLAYWRIGHT || 'playwright');
 
 const stage = path.resolve(__dirname,'..');
 const document = fs.readFileSync(path.join(stage,'index.html'),'utf8').replace(/\r\n/g,'\n');
+const quran = JSON.parse(fs.readFileSync(path.join(stage,'q30.json'),'utf8'));
 const init = document.indexOf('/* ================= старт ================= */');
 assert.ok(init>0,'Не найдена точка запуска приложения');
 
-const inventory = `window.collectVoices=function(){
+const inventory = `window.collectVoices=function(quran){
   var lines=new Map();
   function add(actor,text){
     if(typeof text!=="string")return;
@@ -17,6 +18,11 @@ const inventory = `window.collectVoices=function(){
     lines.set(actor+"|"+text,{actor:actor,text:text,marked:""});
   }
   function texts(actor,values){if(Array.isArray(values))values.forEach(function(t){add(actor,t)})}
+  Object.entries(quran).forEach(function(entry){
+    entry[1].ru.forEach(function(verse,index){
+      if(!kulievRange(entry[0],index+1))add("sab",ruT(verse));
+    });
+  });
   Object.values(GC).forEach(function(course){
     course.les.forEach(function(l){
       add("sab",l.tip);
@@ -84,7 +90,7 @@ async function run(){
       return route.fulfill({status:404});
     });
     await page.goto('http://127.0.0.1/index.html',{waitUntil:'domcontentloaded'});
-    const collected=await page.evaluate(()=>window.collectVoices());
+    const collected=await page.evaluate(quran=>window.collectVoices(quran),quran);
     assert.ok(collected.length>100,'Не удалось собрать тексты уроков');
     // Include literal prompts that are addressed to a character in the lesson.
     const prompts=await page.evaluate(doc=>{
