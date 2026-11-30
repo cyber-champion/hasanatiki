@@ -2685,6 +2685,7 @@ function plGapStop(){if(plT){clearTimeout(plT);plT=null}if(plTick){clearInterval
 function plName(n){return n==="k"?AYAT:NAMES[n]}
 function plTitle(n){return n==="k"?AYAT:n+". "+NAMES[n]}
 function plCount(n){return n==="k"?1:PLN[n]}
+function plVerseNumber(P){return P.k==="k"?255:P.a}
 function p3(x){x=String(x);while(x.length<3)x="0"+x;return x}
 function plFile(n,a){return "audio/"+PLDIR+"/"+(a===0?"001001":n==="k"?"002255":p3(n)+p3(a))+".mp3"}
 // найти суру по названию (из списка сур или из названия задания)
@@ -2737,8 +2738,8 @@ function plStart(k,o){
   var from=o.ayah||1,to=o.ayah||c;
   var credit=R.view==="group"&&G&&STOK&&!canEdit()?{slug:G.slug,token:STOK.t}:null;
   PL={k:k,from:from,to:to,a:o.ayah||plFirst(k),credit:credit,cnt:0,rep:old?old.rep:1,times:o.times||(old&&!old.hw?old.times:1),heard:0,sent:0,hw:o.hw||null,clean:true,rate:old?old.rate:1,gap:store.get("plgap",0),wait:0,hold:false,playing:false,err:"",msg:""};
-  PL.translate=k!=="k"&&!!store.get("pltranslate",false);
-  if(PL.translate)qdLoad();
+  PL.translate=!!store.get("pltranslate",false);
+  if(PL.translate&&k!=="k")qdLoad();
   plGapStop();plPlay();
 }
 function plPlay(){
@@ -2747,7 +2748,7 @@ function plPlay(){
   var pr=plA.play();if(pr&&pr.catch)pr.catch(function(){if(PL===P){P.playing=false;plRender()}});
   // заранее подгружаем следующий аят
   var nx=P.a===0?P.from:P.a+1;if(nx<=P.to){plPre=new Audio();plPre.preload="auto";plPre.src=plFile(P.k,nx)}
-  if("mediaSession" in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:plTitle(P.k)+(P.a?" — аят "+P.a:" — басмала"),artist:"Махмуд Халиль аль-Хусари",album:APP,artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
+  if("mediaSession" in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:plTitle(P.k)+(P.a?" — аят "+plVerseNumber(P):" — басмала"),artist:"Махмуд Халиль аль-Хусари",album:APP,artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
   plRender();
 }
 function plEnded(){
@@ -2788,8 +2789,9 @@ function plTranslationError(P,translation){
 function plNext(afterTranslation){
   var P=PL;if(!P)return;
   if(!afterTranslation&&P.translate&&P.cnt+1>=P.rep){
-    var range=navigator.onLine!==false&&kulievRange(P.k,P.a);
-    if(range)return plPlayTranslation(P,kulievFile(P.k,P.a),range);
+    var sura=P.k==="k"?"2":P.k,ayah=plVerseNumber(P);
+    var range=navigator.onLine!==false&&kulievRange(sura,ayah);
+    if(range)return plPlayTranslation(P,kulievFile(sura,ayah),range);
     var source=plRecordedTranslation(P);
     if(source)return plPlayTranslation(P,source);
     P.translationWarning="Запись перевода пока недоступна.";
@@ -2850,12 +2852,12 @@ function plRender(){
   var status;
   if(P.err)status='<span style="color:var(--err)">'+esc(P.err)+'</span>';
   else if(P.done)status="Прослушано ✓ Нажмите ▶, чтобы ещё раз";
-  else if(P.translation)status="Перевод аята "+P.a+" · "+(P.translation.range?"Халяф Джафаров":"Сабур");
+  else if(P.translation)status="Перевод аята "+plVerseNumber(P)+" · "+(P.translation.range?"Халяф Джафаров":"Сабур");
   else{
     if(P.hold)status="⏸ Пауза. Нажмите ▶, чтобы продолжить";
     else if(P.wait)status="💬 Повтори аят "+P.a+"… "+Math.max(1,Math.ceil((P.wait-Date.now())/1000))+" с";
     else if(P.a===0)status="Бисмиллях…";
-    else status="Аят "+P.a+" из "+c+(P.rep>1?" · повтор "+(P.cnt+1)+" из "+P.rep:"");
+    else status=(P.k==="k"?"Аят "+plVerseNumber(P):"Аят "+P.a+" из "+c)+(P.rep>1?" · повтор "+(P.cnt+1)+" из "+P.rep:"");
     status+=" · аль-Хусари";
   }
   h+='<div class="t2">'+status+'</div>';
@@ -2874,7 +2876,7 @@ function plRender(){
   h+='<div class="opt"><span class="sm mut">Пауза после аята:</span><select data-p="gap" aria-label="Пауза после аята, чтобы повторить">';
   PLGAPS.forEach(function(g){h+='<option value="'+g[0]+'"'+(P.gap===g[0]?" selected":"")+'>'+g[1]+'</option>'});
   h+='</select></div>';
-  if(P.k!=="k")h+='<label class="chk"><input type="checkbox" data-p="translate"'+(P.translate?' checked':'')+'> Перевод после каждого аята</label>';
+  h+='<label class="chk"><input type="checkbox" data-p="translate"'+(P.translate?' checked':'')+'> Перевод после каждого аята</label>';
   h+='<div class="opt"><span class="sm mut">Каждый аят:</span><select data-p="rep" aria-label="Сколько раз повторять аят">';
   [1,2,3,5,10].forEach(function(n){h+='<option value="'+n+'"'+(P.rep===n?" selected":"")+'>'+(n===1?"1 раз":n+" раз"+(n<5?"а":""))+'</option>'});
   h+='</select>';
@@ -2898,7 +2900,7 @@ document.getElementById("pl").addEventListener("click",function(e){
 });
 document.getElementById("pl").addEventListener("change",function(e){
   var t=e.target;if(!PL||!t.dataset||!t.dataset.p)return;var v=parseInt(t.value,10)||1,P=PL;
-  if(t.dataset.p==="translate"){P.translate=t.checked;P.translationWarning="";store.set("pltranslate",P.translate);if(P.translate)qdLoad();return}
+  if(t.dataset.p==="translate"){P.translate=t.checked;P.translationWarning="";store.set("pltranslate",P.translate);if(P.translate&&P.k!=="k")qdLoad();return}
   if(t.dataset.p==="rep"){P.rep=v;P.cnt=0;plRender();return}
   if(t.dataset.p==="gap"){P.gap=parseFloat(t.value)||0;store.set("plgap",P.gap);if(P.wait&&!P.gap){plGapStop();plNext()}else plRender();return}
   if(t.dataset.p==="times"){P.times=parseInt(t.value,10)||0;P.heard=0;P.done=false;plRender();return}
@@ -2930,6 +2932,7 @@ function vKuliev(n,scope,ayah){
   return '<details class="'+(scope?'kuliev':'box kuliev')+'" data-keep="'+esc("kuliev-"+(scope||"library")+"-"+n)+'" style="margin-top:8px"><summary><b>🎧 '+(scope==="meaning"?"Перевод всей суры":"Перевод Кулиева")+'</b></summary><p class="sm mut">Перевод всей суры читает Халяф Джафаров. Для записи нужна сеть.</p>'+picker+'<div class="btns"><button class="btn sm pri" data-a="kuliev-play" data-v="'+n+'">▶ Слушать перевод</button><a class="lnk" href="https://musulmanin.com/audiokniga-perevod-smyislov-korana-na-russkiy-yazyik.html" target="_blank" rel="noopener">Источник записи</a></div><audio data-kuliev-audio controls hidden preload="none" style="width:100%" aria-label="Перевод Корана по-русски"></audio></details>';
 }
 var KULIEV_RANGE={"1":[7.8,36.72]};
+var KULIEV_AYAT_AL_KURSI=[4474.24,4512.03];
 var KULIEV_VERSES={
   "1":[[7.8,12.33],[12.33,15.78],[15.78,19.05],[19.05,22.12],[22.12,27.16],[27.16,30.03],[30.03,36.72]],
   "67":[[10.94,15.45],[16.18,27.99],[28.74,42.25],[43.02,50.73],[51.5,63.07],[63.84,73.43],[74.22,79.79],[80.56,93.61],[94.36,110.11],[110.9,119.73],[120.46,126.03],[126.8,136.33],[137.06,145.07],[145.78,153.27],[154.04,164.91],[165.66,173.65],[174.4,183.97],[184.68,190.93],[191.72,205.69],[206.48,215.65],[216.5,227.33],[228.08,238.17],[239.08,249.09],[249.88,256.17],[256.92,262.53],[263.26,272.09],[272.8,283.25],[283.98,296.25],[297.04,308.59],[309.32,318.07]],
@@ -2982,6 +2985,7 @@ var KULIEV_VERSES={
   "114":[[11.62,15.77],[16.52,18.01],[18.78,20.35],[21.26,26.25],[26.98,29.81],[30.5,32.93]]
 };
 function kulievRange(sura,ayah){
+  if(sura==="2"&&ayah===255)return KULIEV_AYAT_AL_KURSI;
   return ayah?KULIEV_VERSES[sura]?.[ayah-1]:KULIEV_RANGE[sura];
 }
 function kulievFile(sura,ayah){

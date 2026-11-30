@@ -29,6 +29,8 @@ assert.ok(sw.includes('Content-Range'));
 const counts=JSON.parse(html.match(/^var PLN=(.*);$/m)[1]);
 const translationRanges=JSON.parse(html.match(/^var KULIEV_VERSES=(\{[\s\S]*?^\});/m)[1]);
 assert.deepEqual(Object.keys(translationRanges),Object.keys(quran));
+const kursiRange=JSON.parse(html.match(/^var KULIEV_AYAT_AL_KURSI=(.*);$/m)[1]);
+assert.ok(kursiRange.length===2&&kursiRange.every(Number.isFinite)&&kursiRange[0]>0&&kursiRange[1]>kursiRange[0],'Границы перевода аята 2:255');
 assert.equal(pack.version,1);
 const files=new Map(pack.files);
 assert.equal(files.size,pack.files.length,'Повтор в офлайн-пакете');
