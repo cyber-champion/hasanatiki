@@ -27,6 +27,8 @@ assert.ok(!html.includes('rpc("duel_create"'));
 assert.ok(sw.includes('hs-offline-audio-v1'));
 assert.ok(sw.includes('Content-Range'));
 const counts=JSON.parse(html.match(/^var PLN=(.*);$/m)[1]);
+const translationRanges=JSON.parse(html.match(/^var KULIEV_VERSES=(\{[\s\S]*?^\});/m)[1]);
+assert.deepEqual(Object.keys(translationRanges),Object.keys(quran));
 assert.equal(pack.version,1);
 const files=new Map(pack.files);
 assert.equal(files.size,pack.files.length,'Повтор в офлайн-пакете');
@@ -35,6 +37,13 @@ for(const [sura,d] of Object.entries(quran)){
   assert.equal(counts[sura],d.ar.length,sura);
   assert.equal(d.ar.length,d.ru.length,sura);
   assert.equal(d.ar.length,d.tj.length,sura);
+  const ranges=translationRanges[sura];
+  assert.equal(ranges.length,d.ar.length,'Таймкоды перевода суры '+sura);
+  let lastTranslationEnd=0;
+  for(const [start,end] of ranges){
+    assert.ok(Number.isFinite(start)&&Number.isFinite(end)&&start>=lastTranslationEnd&&end>start,'Границы перевода суры '+sura);
+    lastTranslationEnd=end;
+  }
   d.ar.forEach((verse,i)=>{
     let prev=0;
     for(const [start,end,rule] of d.tj[i]){
