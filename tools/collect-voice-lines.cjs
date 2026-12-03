@@ -63,6 +63,8 @@ const inventory = `window.collectVoices=function(quran){
     "Хорошо! Я буду читать задания вслух. Нажми на ответ — я его прочитаю. Нажми ещё раз — чтобы ответить."]);
   texts("asl",PRAISE);PRAISE.forEach(function(m){add("asl","Все пары найдены! "+m)});
   texts("asl",Object.values(ASAL_REPLIES));
+  texts("sab",familyVoiceLines());
+  add("asl","Готово! Ты получил звезду.");
   texts("asl",["Верно, со второй попытки! Молодец 👍","Ма ша Аллах! Ты собрал слово из Корана!"]);
   return Array.from(lines.values());
 };
@@ -83,6 +85,9 @@ async function run(){
       const url=new URL(route.request().url());
       if(url.pathname==='/index.html')return route.fulfill({
         contentType:'text/html; charset=utf-8',body:document.slice(0,init)+inventory+document.slice(init)
+      });
+      if(url.pathname==='/family-lessons.js')return route.fulfill({
+        contentType:'text/javascript',path:path.join(stage,'family-lessons.js')
       });
       if(url.pathname.endsWith('.js'))return route.fulfill({contentType:'text/javascript',body:''});
       return route.fulfill({status:404});
