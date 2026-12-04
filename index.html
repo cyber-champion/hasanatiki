@@ -834,7 +834,8 @@ var LSANIM="",PGANIM="",PGT=null;
 var TTSNATIVE=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
 var TTSPACK=window.HASANATIKI_VOICES||{},TTSOK=TTSNATIVE||Object.keys(TTSPACK).length>0;
 var TTSV={},TTSLAST="",TTSMEDIA=null,TTSRUN=0;
-var VOICES={sab:[["sab_alt","Александр","alexandr"],["sab","Дмитрий","dmitriy"]],asl:[["asl","Екатерина","ekaterina"],["asl_alt","Оксана","oksana"]]};
+var bogdanInstalled=window.HASANATIKI_VOICE_SPEAKERS?.sab_alt==="ru_bogdan";
+var VOICES={sab:[["sab_alt",bogdanInstalled?"Богдан":"Александр",bogdanInstalled?"bogdan":"alexandr"],["sab","Дмитрий","dmitriy"]],asl:[["asl","Екатерина","ekaterina"],["asl_alt","Оксана","oksana"]]};
 var ASAL_ALT_FULL=!!TTSPACK.asl&&Object.keys(TTSPACK.asl).length>0&&
   Object.keys(TTSPACK.asl).every(function(line){return Object.hasOwn(TTSPACK.asl_alt||{},line)});
 function narrAll(){return store.get("narr","both")==="asl"}
@@ -904,13 +905,18 @@ function ttsRead(parts){
   function next(){
     if(run!==TTSRUN||cursor===lines.length)return;
     var line=lines[cursor++],src=line.src||ttsClip(line.actor,line.text,line.role);
+    function nextPhrase(){
+      var punctuation=line.text.match(/([,!?.…:;])[»”"')\]]*$/)?.[1];
+      var delay=cursor<lines.length&&punctuation?(",;:".includes(punctuation)?140:290):0;
+      if(delay)setTimeout(next,delay);else next();
+    }
     function nativeVoice(){
       if(run!==TTSRUN)return;
        if(!TTSNATIVE||!line.text||line.recorded){next();return}
       try{
         var u=new SpeechSynthesisUtterance(line.text),v=ttsVoice(line.role||ttsRole(line.actor));
         u.lang="ru-RU";if(v)u.voice=v;u.rate=.95;
-        u.onend=next;u.onerror=next;speechSynthesis.speak(u);
+        u.onend=nextPhrase;u.onerror=next;speechSynthesis.speak(u);
       }catch(e){next()}
     }
     if(!src){nativeVoice();return}
@@ -919,7 +925,7 @@ function ttsRead(parts){
     function advance(success){
       if(!waiting||run!==TTSRUN)return;
       waiting=false;player.onended=null;player.onerror=null;
-      if(success)next();
+      if(success)nextPhrase();
       else if(line.src){
         if(lines.length===1){flash("Запись недоступна. Подключитесь к интернету или скачайте материалы.");render()}
         next();

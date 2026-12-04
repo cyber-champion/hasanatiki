@@ -2,10 +2,22 @@ import json
 import unittest
 from pathlib import Path
 
-from voice_pronunciation import apply_rules, compile_rules
+from voice_pronunciation import apply_rules, compile_rules, speech_markup
 
 
 class PronunciationTest(unittest.TestCase):
+    def test_pauses_follow_punctuation_inside_a_clip(self):
+        self.assertEqual(
+            speech_markup("Да, Саб+ур. Начнём ур+ок!"),
+            '<speak>Да,<break time="340ms"/>Саб+ур.<break time="690ms"/>Начнём ур+ок!</speak>',
+        )
+        self.assertEqual(
+            speech_markup("Он сказ+ал: «Сл+ушай». Повтор+и."),
+            '<speak>Он сказ+ал:<break time="340ms"/>«Сл+ушай».<break time="690ms"/>Повтор+и.</speak>',
+        )
+        self.assertIsNone(speech_markup("М+ожно зам+едлить до 0,75."))
+        self.assertIsNone(speech_markup("П+ервый."))
+
     def test_ruku_and_hand_are_distinguished(self):
         for before, after in [
             ("Р+уку‘ и суджуд", "Рук+уу и суджуд"),

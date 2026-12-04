@@ -1,8 +1,28 @@
 import re
+from xml.sax.saxutils import escape
 
 RUKU_TERM = re.compile(
     r"(?<!\w)\+?р\+?у\u0301?\+?к\+?у\u0301?['‘’ʻʿ](?!\w)", re.IGNORECASE
 )
+
+# Punctuation itself stays in the text so Silero can retain the intonation
+# before the break. A decimal or a punctuation mark at the end needs no SSML.
+CLAUSE_END = re.compile(r"""([.!?…,:;]+(?:[»”"'’)\]]*))(\s+)(?=\S)""")
+
+
+def speech_markup(text):
+    chunks = []
+    start = 0
+    for match in CLAUSE_END.finditer(text):
+        punctuation = match[1][0]
+        milliseconds = 340 if punctuation in ",;:" else 690
+        chunks.append(escape(text[start:match.end(1)]))
+        chunks.append(f'<break time="{milliseconds}ms"/>')
+        start = match.end()
+    if not chunks:
+        return None
+    chunks.append(escape(text[start:]))
+    return "<speak>" + "".join(chunks) + "</speak>"
 
 
 def compile_rules(entries):

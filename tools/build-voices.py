@@ -16,11 +16,11 @@ for folder in (LOCAL / "runtime", LOCAL / "runtime-extra"):
 
 import lameenc
 import torch
-from voice_pronunciation import apply_rules, compile_rules
+from voice_pronunciation import apply_rules, compile_rules, speech_markup
 
 MODEL_HASH = "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761"
-ACTORS = {"sab": "ru_dmitriy", "sab_alt": "ru_alexandr", "asl": "ru_ekaterina", "asl_alt": "ru_oksana"}
-DEMOS = {"sab": "dmitriy", "sab_alt": "alexandr", "asl": "ekaterina", "asl_alt": "oksana"}
+ACTORS = {"sab": "ru_dmitriy", "sab_alt": "ru_bogdan", "asl": "ru_ekaterina", "asl_alt": "ru_oksana"}
+DEMOS = {"sab": "dmitriy", "sab_alt": "bogdan", "asl": "ekaterina", "asl_alt": "oksana"}
 SAMPLE_RATE = 24000
 NUMBERS = ["", "П+ервый.", "Втор+ой.", "Тр+етий.", "Четв+ёртый.", "П+ятый.", "Шест+ой."]
 SMALL = ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять",
@@ -52,11 +52,12 @@ def to_mp3(samples):
     return bytes(encoder.encode((samples * 32767).to(torch.int16).numpy().tobytes()) + encoder.flush())
 
 
-def write_audio(model, speaker, marked, file):
-    if file.exists() and file.stat().st_size > 512:
+def write_audio(model, speaker, marked, file, markup=None, *, replace=False):
+    if not replace and file.exists() and file.stat().st_size > 512:
         return
+    speech = {"ssml_text": markup} if markup else {"text": marked}
     with torch.inference_mode():
-        samples = model.apply_tts(text=marked, speaker=speaker, sample_rate=SAMPLE_RATE)
+        samples = model.apply_tts(**speech, speaker=speaker, sample_rate=SAMPLE_RATE)
     audio = to_mp3(samples)
     assert len(audio) > 512, "слишком короткая запись"
     tmp = file.with_suffix(".writing")
@@ -64,8 +65,9 @@ def write_audio(model, speaker, marked, file):
     tmp.replace(file)
 
 
-def clip_id(speaker, marked):
-    return hashlib.sha256(f"{MODEL_HASH}|{speaker}|{SAMPLE_RATE}|mp3/48|{marked}".encode("utf-8")).hexdigest()[:24]
+def clip_id(speaker, marked, markup=None):
+    content = f"ssml|{markup}" if markup else marked
+    return hashlib.sha256(f"{MODEL_HASH}|{speaker}|{SAMPLE_RATE}|mp3/48|{content}".encode("utf-8")).hexdigest()[:24]
 
 
 def normalize_small_parts(text):
@@ -108,7 +110,7 @@ def main():
     demos.mkdir(parents=True, exist_ok=True)
     probe = data(root, "voice-probes.json")[0]["marked"]
     for role, speaker in ACTORS.items():
-        write_audio(model, speaker, probe, demos / (DEMOS[role] + ".mp3"))
+        write_audio(model, speaker, probe, demos / (DEMOS[role] + ".mp3"), speech_markup(probe), replace=True)
     if args.preview:
         print("Готовы 4 пробы голосов.", flush=True)
         return
@@ -121,7 +123,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     available = {actor: {} for actor in ACTORS}
     offline = data(root, "offline-pack.json")
-    entries = {name: size for name, size in offline["files"] if not name.startswith("audio/voice/")}
+    entries = {name: size for name, size in offline["files"] if not name.startswith(("audio/voice/", "audio/voice-demo/"))}
     missing = []
     report = []
     for i, row in enumerate(data(root, "voice-lines.json"), 1):
@@ -132,13 +134,14 @@ def main():
             marked = apply_rules(marked, pronunciation)
             if not any(v in marked.lower() for v in VOWELS):
                 raise ValueError("нет произносимых гласных")
+            markup = speech_markup(marked)
             # Оба голоса Асаль читают инструкции в режиме «Всё читает Асаль».
             roles = tuple(ACTORS) if actor == "sab" else ("asl", "asl_alt")
             for role in roles:
                 speaker = ACTORS[role]
-                key = clip_id(speaker, marked)
+                key = clip_id(speaker, marked, markup)
                 file = out / (key + ".mp3")
-                write_audio(model, speaker, marked, file)
+                write_audio(model, speaker, marked, file, markup)
                 available[role][text] = key
                 entries["audio/voice/" + file.name] = file.stat().st_size
                 report.append({"actor": role, "text": text, "marked": marked, "id": key})
@@ -148,6 +151,7 @@ def main():
             print("Обработано:", i, "пропусков:", len(missing), flush=True)
     assert all(available.values()), "в пакете должен быть хотя бы один клип каждого персонажа"
     script = "window.HASANATIKI_VOICES=" + json.dumps(available, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    script += "window.HASANATIKI_VOICE_SPEAKERS=" + json.dumps(ACTORS, separators=(",", ":")) + ";\n"
     (root / "voice-pack.js").write_text(script, encoding="utf-8")
     entries["voice-pack.js"] = len(script.encode("utf-8"))
     for name in DEMOS.values():

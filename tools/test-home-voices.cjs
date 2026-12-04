@@ -10,6 +10,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/\r\
 const sounds = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'voice-pack.js'), 'utf8'), sounds);
 const actual = sounds.window.HASANATIKI_VOICES;
+const speakers = sounds.window.HASANATIKI_VOICE_SPEAKERS || {};
+const saburDemo = speakers.sab_alt === 'ru_bogdan' ? 'bogdan.mp3' : 'alexandr.mp3';
 const prompt = 'Найди букву';
 const praise = 'Отлично! Ты молодец';
 if (process.env.HASANATIKI_VOICE_STAGE) {
@@ -22,7 +24,7 @@ const voices = {
   asl: { [praise]: actual.asl?.[praise] || '2'.repeat(24) },
 };
 const exampleFiles = new Map([
-  ['audio/voice/' + voices.sab_alt[prompt] + '.mp3', 'audio/voice-demo/alexandr.mp3'],
+  ['audio/voice/' + voices.sab_alt[prompt] + '.mp3', 'audio/voice-demo/' + saburDemo],
   ['audio/voice/' + voices.asl[praise] + '.mp3', 'audio/voice-demo/ekaterina.mp3'],
 ]);
 const hook = `
@@ -54,7 +56,8 @@ const server = http.createServer((req, res) => {
   if (file === 'index.html' || file === 'config.js' || file === 'voice-pack.js') {
     res.setHeader('Content-Type', file === 'index.html' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8');
     return res.end(file === 'index.html' ? html.slice(0, end) + hook + html.slice(end)
-      : file === 'config.js' ? 'window.APP_CONFIG={};' : 'window.HASANATIKI_VOICES=' + JSON.stringify(voices));
+      : file === 'config.js' ? 'window.APP_CONFIG={};' : 'window.HASANATIKI_VOICES=' + JSON.stringify(voices)
+        + ';window.HASANATIKI_VOICE_SPEAKERS=' + JSON.stringify(speakers));
   }
   let full = path.resolve(root, file);
   if (!full.startsWith(root + path.sep)) return res.writeHead(404).end();
@@ -97,7 +100,7 @@ async function main() {
       assert.equal(await page.locator('[data-a=voice-choice][data-v=' + voice + ']').getAttribute('aria-pressed'), 'true');
     }
     await page.locator('[data-a=voice-demo][data-v=sab_alt]').click();
-    await page.waitForFunction(() => audioSeen.some(src => src.endsWith('/alexandr.mp3')));
+    await page.waitForFunction(file => audioSeen.some(src => src.endsWith('/' + file)), saburDemo);
     await page.locator('[data-a=voice-choice][data-v=sab]').click();
     await page.reload();
     assert.equal(await page.locator('[data-a=voice-choice][data-v=sab]').getAttribute('aria-pressed'), 'true');
