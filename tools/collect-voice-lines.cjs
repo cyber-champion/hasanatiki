@@ -13,7 +13,7 @@ const inventory = `window.collectVoices=function(quran){
   var lines=new Map();
   function add(actor,text){
     if(typeof text!=="string")return;
-    text=ttsClean(text);
+    text=ttsSpeechText(text);
     if(!/[а-яё0-9]/i.test(text))return;
     lines.set(actor+"|"+text,{actor:actor,text:text,marked:""});
   }
@@ -68,7 +68,7 @@ const inventory = `window.collectVoices=function(quran){
   texts("asl",["Верно, со второй попытки! Молодец 👍","Ма ша Аллах! Ты собрал слово из Корана!"]);
   return Array.from(lines.values());
 };
-window.cleanVoiceLine=ttsClean;
+window.cleanVoiceLine=ttsSpeechText;
 window.arabicVoiceLines=function(){
   return {
     names:ASMA.map(function(a){return {title:a[0],arabic:a[1]}}),

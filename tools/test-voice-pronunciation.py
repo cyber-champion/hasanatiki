@@ -13,10 +13,24 @@ class PronunciationTest(unittest.TestCase):
         )
         self.assertEqual(
             speech_markup("Он сказ+ал: «Сл+ушай». Повтор+и."),
-            '<speak>Он сказ+ал:<break time="340ms"/>«Сл+ушай».<break time="690ms"/>Повтор+и.</speak>',
+            '<speak>Он сказ+ал:<break time="360ms"/>Сл+ушай.<break time="690ms"/>Повтор+и.</speak>',
         )
         self.assertIsNone(speech_markup("М+ожно зам+едлить до 0,75."))
         self.assertIsNone(speech_markup("П+ервый."))
+
+    def test_quoted_letter_and_word_get_a_pause_on_both_sides(self):
+        expected = '<speak>Найд+и б+укву<break time="360ms"/>б+а<break time="360ms"/>сред+и б+укв.</speak>'
+        for opening, closing in [("«", "»"), ('"', '"'), ("“", "”"), ("„", "“")]:
+            with self.subTest(opening=opening):
+                self.assertEqual(
+                    speech_markup(f"Найд+и б+укву {opening}б+а{closing} сред+и б+укв."),
+                    expected,
+                )
+        self.assertEqual(
+            speech_markup("Сравн+и «ба», «та» и «са»."),
+            '<speak>Сравн+и<break time="360ms"/>ба,<break time="360ms"/>та'
+            '<break time="360ms"/>и<break time="360ms"/>са.</speak>',
+        )
 
     def test_ruku_and_hand_are_distinguished(self):
         for before, after in [

@@ -880,10 +880,33 @@ function ttsVoice(role){
   return TTSV[role];
 }
 if(TTSNATIVE)try{speechSynthesis.onvoiceschanged=function(){TTSV={}}}catch(e){}
-function ttsClean(t){t=String(t||"").replace(/ﷺ/g," саллаллаху алейхи ва саллям ").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&[a-z]+;/g," ");
+function ttsClean(t,quotes){t=String(t||"").replace(/ﷺ/g," саллаллаху алейхи ва саллям ").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&[a-z]+;/g," ");
   try{t=t.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,"")}catch(e){}
-  return t.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g," ").replace(/[«»"]/g,"").replace(/\s+/g," ").replace(/\s+([.,!?:;])/g,"$1").replace(/([.!?…])\.+/g,"$1").replace(/:\./g,":")
+  if(!quotes)t=t.replace(/[«»"]/g,"");
+  return t.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g," ").replace(/«\s*»|“\s*”|"\s*"/g,"").replace(/\s+/g," ").replace(/\s+([.,!?:;])/g,"$1").replace(/([.!?…])\.+/g,"$1").replace(/:\./g,":")
     .replace(/(?<![а-яё])(альхамдулилл)(а)(х)(?![а-яё])/gi,function(_,base,vowel,end){return base+(vowel==="А"?"Я":"я")+end}).trim()}
+var LETTER_SPEECH=null,LETTER_LIST=null,LETTER_LABEL=null;
+function ttsSpeechText(text){
+  var clean=ttsClean(text,true);
+  if(!clean||!/[а-яё]/i.test(clean))return clean;
+  if(!LETTER_SPEECH){
+    var names=ABALL.map(abName).sort(function(a,b){return b.length-a.length})
+      .map(function(name){return name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|");
+    LETTER_LABEL=new RegExp("(?<![а-яё])(?:"+names+")(?![а-яё])","gi");
+    LETTER_LIST=new RegExp("^(?:"+names+")(?:\\s*(?:,| и )\\s*(?:"+names+"))+[.!?]?$","i");
+    LETTER_SPEECH=new RegExp("(?<![а-яё])(букв(?:а|ы|у|е|ой|ою|ам|ами|ах)?|найди)(\\s+)("+names+")(?![а-яё])","gi");
+  }
+  if(LETTER_LIST.test(clean))return clean.replace(LETTER_LABEL,function(name){return "«"+name+"»"});
+  return clean.replace(LETTER_SPEECH,function(_,context,space,name){return context+space+"«"+name+"»"});
+}
+function ttsPause(left,right){
+  if(!right)return 0;
+  var punctuation=left.text.match(/([,!?.…:;])[»”"')\]]*$/)?.[1];
+  var pause=punctuation?(",;:".includes(punctuation)?140:290):0;
+  var letter=function(p){return /^audio\/ab\/recorded\//.test(p.src||"")};
+  if(letter(left)||letter(right)||/[»”"][,.!?…:;]*$/.test(left.text)||/^[«“„"]/.test(right.text))pause=Math.max(pause,220);
+  return pause;
+}
 function ttsCancel(){
   TTSRUN++;
   if(TTSMEDIA){TTSMEDIA.onended=null;TTSMEDIA.onerror=null;TTSMEDIA.pause()}
@@ -893,8 +916,12 @@ function ttsStop(){ttsCancel();TTSLAST=""}
 function ttsRole(actor){return actor==="asl"||narrAll()?"asl":"sab"}
 function ttsClip(actor,text,role){
   role=role||ttsRole(actor);
-  function id(clips){return clips&&Object.prototype.hasOwnProperty.call(clips,text)?clips[text]:""}
-  var name=id(TTSPACK[selectedVoice(role)])||id(TTSPACK[role])||(role==="asl"&&actor!=="asl"?id(TTSPACK[selectedVoice("sab")])||id(TTSPACK.sab):"");
+  var plain=ttsClean(text),marked=ttsSpeechText(text);
+  function find(clips){
+    if(clips&&Object.prototype.hasOwnProperty.call(clips,marked))return clips[marked];
+    return clips&&Object.prototype.hasOwnProperty.call(clips,plain)?clips[plain]:"";
+  }
+  var name=find(TTSPACK[selectedVoice(role)])||find(TTSPACK[role])||(role==="asl"&&actor!=="asl"?find(TTSPACK[selectedVoice("sab")])||find(TTSPACK.sab):"");
   return /^[0-9a-f]{24}$/.test(name)?"audio/voice/"+name+".mp3":"";
 }
 function asmaVoiceParts(line){
@@ -913,7 +940,7 @@ function asmaVoiceParts(line){
   return [line];
 }
 function ttsRead(parts){
-  var lines=parts.flatMap(asmaVoiceParts).map(function(p){return {text:ttsClean(p.text),actor:p.actor,role:p.role,src:p.src,recorded:p.recorded}}).filter(function(p){return p.src||p.text});
+  var lines=parts.flatMap(asmaVoiceParts).map(function(p){return {text:ttsSpeechText(p.text),actor:p.actor,role:p.role,src:p.src,recorded:p.recorded}}).filter(function(p){return p.src||p.text});
   if(!lines.length)return;
   ttsCancel();abStop();kulievStop();
   var run=TTSRUN,cursor=0;
@@ -921,18 +948,30 @@ function ttsRead(parts){
     if(run!==TTSRUN||cursor===lines.length)return;
     var line=lines[cursor++],src=line.src||ttsClip(line.actor,line.text,line.role);
     function nextPhrase(){
-      var punctuation=line.text.match(/([,!?.…:;])[»”"')\]]*$/)?.[1];
-      var delay=cursor<lines.length&&punctuation?(",;:".includes(punctuation)?140:290):0;
+      var delay=ttsPause(line,lines[cursor]);
       if(delay)setTimeout(next,delay);else next();
     }
     function nativeVoice(){
       if(run!==TTSRUN)return;
        if(!TTSNATIVE||!line.text||line.recorded){next();return}
-      try{
-        var u=new SpeechSynthesisUtterance(line.text),v=ttsVoice(line.role||ttsRole(line.actor));
-        u.lang="ru-RU";if(v)u.voice=v;u.rate=.95;
-        u.onend=nextPhrase;u.onerror=next;speechSynthesis.speak(u);
-      }catch(e){next()}
+      var fragments=line.text.split(/(«[^«»]+»|“[^“”]+”|„[^„“]+“|"[^"]+")/g)
+        .map(function(text){return {text:text.trim()}}).filter(function(part){return ttsClean(part.text)});
+      var at=0;
+      function speakFragment(){
+        if(run!==TTSRUN)return;
+        if(at===fragments.length){nextPhrase();return}
+        var part=fragments[at++];
+        try{
+          var utterance=new SpeechSynthesisUtterance(ttsClean(part.text)),voice=ttsVoice(line.role||ttsRole(line.actor));
+          utterance.lang="ru-RU";if(voice)utterance.voice=voice;utterance.rate=.95;
+          utterance.onend=function(){
+            var pause=ttsPause(part,fragments[at]);
+            if(pause)setTimeout(speakFragment,pause);else speakFragment();
+          };
+          utterance.onerror=next;speechSynthesis.speak(utterance);
+        }catch(e){next()}
+      }
+      speakFragment();
     }
     if(!src){nativeVoice();return}
     if(!TTSMEDIA)TTSMEDIA=new Audio();
@@ -2838,7 +2877,7 @@ function plPlayTranslation(P,source,range){
 }
 function plRecordedTranslation(P){
   var text=QD?.[P.k]?.ru?.[P.a-1];
-  return text?ttsClip("sab",ttsClean(ruT(text)),"sab"):"";
+  return text?ttsClip("sab",ruT(text),"sab"):"";
 }
 function plTranslationError(P,translation){
   if(PL!==P||P.translation!==translation)return;
@@ -3087,7 +3126,7 @@ function playVerseTranslation(sura,ayah){
   if(!text)return;
   laStop();
   if(PL&&(PL.playing||PL.wait))plToggle(false);
-  var src=ttsClip("sab",ttsClean(ruT(text)));
+  var src=ttsClip("sab",ruT(text));
   var audio=app.querySelector("[data-verse-translation]");
   if(audio&&kulievRange(n,ayah)&&(navigator.onLine||!src)){
     ttsCancel();abStop();kulievStop();

@@ -8,20 +8,41 @@ RUKU_TERM = re.compile(
 # Punctuation itself stays in the text so Silero can retain the intonation
 # before the break. A decimal or a punctuation mark at the end needs no SSML.
 CLAUSE_END = re.compile(r"""([.!?…,:;]+(?:[»”"'’)\]]*))(\s+)(?=\S)""")
+QUOTED = [re.compile(pattern) for pattern in (
+    r"«[^«»]+»", r"“[^“”]+”", r"„[^„“]+“", r'"[^"]+"',
+)]
+QUOTES = str.maketrans("", "", '«»“”„"')
 
 
 def speech_markup(text):
+    pauses = {}
+    for match in CLAUSE_END.finditer(text):
+        pauses[match.end()] = 340 if match[1][0] in ",;:" else 690
+
+    def pause_at(offset):
+        while offset < len(text) and text[offset].isspace():
+            offset += 1
+        if 0 < offset < len(text):
+            pauses[offset] = max(pauses.get(offset, 0), 360)
+
+    for pattern in QUOTED:
+        for match in pattern.finditer(text):
+            pause_at(match.start())
+            tail = re.match(r"[.!?…,:;»”\]\)]*", text[match.end():])
+            pause_at(match.end() + tail.end())
+    if not pauses:
+        return None
+
     chunks = []
     start = 0
-    for match in CLAUSE_END.finditer(text):
-        punctuation = match[1][0]
-        milliseconds = 340 if punctuation in ",;:" else 690
-        chunks.append(escape(text[start:match.end(1)]))
+    for offset, milliseconds in sorted(pauses.items()):
+        clause = text[start:offset].translate(QUOTES).strip()
+        if not clause:
+            continue
+        chunks.append(escape(clause))
         chunks.append(f'<break time="{milliseconds}ms"/>')
-        start = match.end()
-    if not chunks:
-        return None
-    chunks.append(escape(text[start:]))
+        start = offset
+    chunks.append(escape(text[start:].translate(QUOTES)))
     return "<speak>" + "".join(chunks) + "</speak>"
 
 
