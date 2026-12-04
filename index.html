@@ -1470,14 +1470,12 @@ function demoNote(){return CLOUD?"":'<div class="note" style="margin:6px 0 14px"
 
 function vHome(){
   var h=topbar()+'<header class="top">'+(ICON?'<img class="logo" alt="" src="'+esc(ICON)+'">':"")+brand()+'</header>'+demoNote();
-  h+='<div class="box"><a class="btn pri" href="#/family/little/ba">Попробовать первый урок · буква Ба</a> <a class="btn" href="#/family/listen/fatiha">Послушать Аль-Фатиху</a></div>';
   if(INFO&&INFO.has_admin===false)return h+vSetup();
   if(CLOUD&&(navigator.onLine===false||INFO&&INFO.offline))h+='<p class="note sm">Без интернета доступны сохранённые группы и учебные материалы.</p>';
   h+=say("duo",'Ассаляму алейкум! Я верблюжонок <b style="color:var(--gold)">Сабур</b>, а это моя помощница — пчёлка <b style="color:var(--gold)">Асаль</b>. Открывай свою группу — будем вместе собирать хасанаты!');
   h+='<div class="box"><h2>Открыть свою группу</h2><p class="mut sm" style="margin:-6px 0 10px">Код группы даёт учитель. Он же есть в ссылке, которую прислали в чат.</p>'+
     '<div class="btns" style="flex-wrap:nowrap"><input id="code" type="text" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="k7m2qa" style="font-size:20px;letter-spacing:2px;text-transform:lowercase"><button class="btn pri" data-a="opencode">Открыть</button></div>'+
     (UI.formErr?'<p class="note err" style="margin-top:10px">'+esc(UI.formErr)+'</p>':"")+'</div>';
-  h+=familyLink();
   h+='<a class="box row" href="#/parent" style="display:flex"><span style="font-size:30px">🏡</span><div class="mid"><b>Кабинет родителя</b><div class="sm mut">Баллы, посещения, задания и замечания учителя о вашем ребёнке</div></div><span class="mut">›</span></a>';
   var mine=store.get("recent",[]);
   if(mine.length)h+='<div class="box"><h2>Недавно открытые</h2>'+mine.map(function(g){return '<a class="row" href="#/g/'+encodeURIComponent(g.slug)+'"><span style="font-size:26px">🕌</span><div class="mid"><div style="font-weight:800">'+esc(g.name)+'</div></div><span class="mut">›</span></a>'}).join("")+'</div>';
