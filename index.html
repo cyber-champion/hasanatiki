@@ -1141,7 +1141,7 @@ function medal(i){return["🥇","🥈","🥉"][i]||String(i+1)}
 var TR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya","ә":"a","ө":"o","ү":"u","җ":"zh","ң":"n","һ":"h"};
 function slugify(s){return String(s||"").toLowerCase().split("").map(function(c){return TR[c]!=null?TR[c]:c}).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 function err(code){var e=new Error(code);e.code=code;return e}
-var ERR={update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
+var ERR={student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
 function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
 
 /* ================= связь с базой ================= */
@@ -1273,14 +1273,14 @@ function migrate(o){
     ["n","q","x","f","xp"].forEach(function(k){s[k]=Math.max(0,s[k]|0)});
     if(s.hid)s.hid=true;else delete s.hid;
   });
-  o.log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&CAT[e.t]&&!isNaN(new Date(e.d))}).slice(0,400);
+  o.log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&CAT[e.t]&&!isNaN(new Date(e.d))}).slice(0,Math.max(400,Number(o.logKeep)||0));
   o.log.forEach(function(e){e.id=cid(e.id);e.s=cid(e.s);e.g=cid(e.g);e.v=e.v|0;e.note=String(e.note||"").slice(0,80);if(e.lid)e.lid=cid(e.lid);else delete e.lid});
   o.hall=(Array.isArray(o.hall)?o.hall:[]).filter(function(h){return h&&typeof h==="object"});
   o.hall.forEach(function(h){h.name=String(h.name||"Сезон");if(!/^\d{4}-\d{2}-\d{2}$/.test(h.end||""))h.end="2026-01-01";h.total=h.total|0;h.target=h.target|0;h.prize=String(h.prize||"");
     h.w=(Array.isArray(h.w)?h.w:[]).slice(0,10).map(function(w){var o={name:String(w.name||""),av:AVM[w.av]?w.av:(OLD_EMOJI[w.av]||"n-star"),p:w.p|0};if(w.id)o.id=cid(w.id);return o});
     var b={};["n","q","x"].forEach(function(k){var x=h.best&&h.best[k];if(x)b[k]={name:String(x.name||""),v:x.v|0}});h.best=b});
   // посещения: att["ГГГГ-ММ-ДД"][id ученика] = {st:"p"|"e"|"a", lid: запись журнала с баллом}
-  var att={};if(o.att&&typeof o.att==="object")Object.keys(o.att).sort().slice(-80).forEach(function(d){
+  var att={};if(o.att&&typeof o.att==="object")Object.keys(o.att).sort().slice(-Math.max(80,Number(o.attKeep)||0)).forEach(function(d){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!o.att[d]||typeof o.att[d]!=="object")return;var m={};
     Object.keys(o.att[d]).forEach(function(id){var x=o.att[d][id];if(x&&/^[pea]$/.test(x.st))m[cid(id)]={st:x.st,lid:x.lid?cid(x.lid):""}});att[d]=m});
   // за что баллы: настраивает учитель. k: n — намаз, q — Коран, x — доп. баллы, f — штраф
@@ -1320,7 +1320,7 @@ function badges(s){
 }
 var ATB=[[5,"📅","Постоянство"],[15,"🛡️","Железная воля"],[30,"🌙","Верный ученик"]];
 // места ученика в прошлых сезонах (0 — первое место)
-function hallPlaces(s){var r=[];(S.hall||[]).forEach(function(h){(h.w||[]).forEach(function(w,i){if(w.id?w.id===s.id:w.name===s.name)r.push(i)})});return r}
+function hallPlaces(s){var best=Number(s.seasonBest),r=best>=1&&best<=10?[best-1]:[];(S.hall||[]).forEach(function(h){(h.w||[]).forEach(function(w,i){if(w.id?w.id===s.id:w.name===s.name)r.push(i)})});return r}
 function earned(s){return badges(s).filter(function(b){return b.ok})}
 var PH={},PHRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 function phLoad(){if(!CLOUD||!G)return;var slug=G.slug;rpc("avatars_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug)return;PH={};Object.keys(r||{}).forEach(function(k){if(PHRE.test(r[k]))PH[k]=r[k]});render()}).catch(function(){})}
@@ -1334,7 +1334,7 @@ var Q=[],saving=false,saveTimer=null,replaying=false,saveErr=null,lastSaved=0;
 function mut(fn){fn();if(!G)return;Q.push(fn);saveErr=null;schedule();}
 function schedule(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(save,1200);stash()}
 function stash(){if(G&&Q.length)store.set("pending_"+G.slug,{v:G.version,data:S})}
-function logPush(e){e.id=uid();e.d=e.d||new Date().toISOString();S.log.unshift(e);if(S.log.length>400)S.log.length=400}
+function logPush(e){e.id=uid();e.d=e.d||new Date().toISOString();S.log.unshift(e);var keep=Math.max(400,Number(S.logKeep)||0);if(S.log.length>keep)S.log.length=keep}
 function apply(sid,t,v,g,note,d){
   var s=by(sid);if(!s)return;var before=lvl(s)[0];
   if(t==="f"){var nf=Math.max(0,s.f+v),df=nf-s.f;if(!df)return;v=df;s.f=nf;s.xp=Math.max(0,s.xp-v)}
@@ -2039,7 +2039,7 @@ function vSheet(){
   h+='<div class="sec">Значки · '+bs.filter(function(b){return b.ok}).length+' из '+bs.length+'</div><div class="bgrid">'+bs.map(function(b){return '<div class="bd'+(b.ok?"":" off")+'"><i>'+b.e+'</i><b>'+b.n+'</b><span>'+(b.ok?"получен":b.r)+'</span></div>'}).join("")+'</div>';
   h+='<div class="sec">Суры · '+surCount(s)+(s.sur.indexOf(AYAT)>-1?" + Аят аль-Курси":"")+'</div>'+(s.sur.length?'<div class="tags">'+s.sur.map(function(x){return '<span class="tg ts">'+esc(x)+'</span>'}).join("")+'</div>':'<p class="mut sm">Пока нет выученных сур</p>');
   h+='<div class="sec">Последние баллы</div>'+logList(S.log.filter(function(e){return e.s===s.id}).slice(0,8),false);
-  if(canEdit())h+=teacherSheet(s);
+  if(canEdit())h+=vMoveArchive(moveHistory(G.slug,s.id,"p_token",TOK))+teacherSheet(s);
   else if(STOK&&STOK.sid===s.id)h+='<div class="sec" style="color:var(--gold)">Моя аватарка</div><p class="mut sm" style="margin-bottom:6px">Выбери персонажа или загрузи свою картинку.</p>'+avPicker(s);
   return h+'</div></div>';
 }
@@ -2057,9 +2057,51 @@ function teacherSheet(s){
   h+='<div class="sec">Имя</div><div class="btns" style="flex-wrap:nowrap;margin-bottom:10px"><input id="rename" type="text" maxlength="30" value="'+esc(s.name)+'"><button class="btn" data-a="rename" data-id="'+s.id+'">Сохранить</button></div>';
   h+='<div class="sec">Грамота</div><div class="field"><label for="certr">За что</label><select id="certr">'+certReasons(s).map(function(r){return '<option'+(r===UI.certReason?" selected":"")+'>'+esc(r)+'</option>'}).join("")+'</select></div><div class="btns"><button class="btn" data-a="mkcert" data-id="'+s.id+'">🖼️ Сделать грамоту</button></div>';
   if(UI.certImg&&UI.certFor===s.id)h+='<img class="certimg" alt="Грамота" src="'+UI.certImg+'"><div class="btns"><button class="btn pri" data-a="dlcert" data-id="'+s.id+'">⬇️ Скачать картинку</button></div>';
+  h+=vMoveStudent(s);
   h+='<div class="sec">Ушёл из группы</div><p class="mut sm" style="margin:-2px 0 8px">Скрытый ученик пропадёт из рейтинга и списков, но всё его сохранится. Вернуть — во вкладке «🧒 Ученики».</p><div class="btns"><button class="btn sm" data-a="'+(s.hid?"unhide":"hide")+'" data-id="'+s.id+'">'+(s.hid?"↩ Вернуть в группу":"🙈 Скрыть ученика")+'</button></div>';
   h+='<div class="sec">Удаление</div>'+confirmBtn("del"+s.id,"🗑 Удалить ученика навсегда","delst",s.id);
   return h;
+}
+function moveTargets(){return CLOUD&&canEdit()?ME.groups.filter(function(g){return g.slug!==G.slug}):[]}
+function vMoveStudent(s){
+  var targets=moveTargets();
+  if(s.ex||!targets.length)return "";
+  var h='<div class="sec">Перенос в другую группу</div>';
+  if(UI.moveSid!==s.id)return h+'<button class="btn sm" data-a="move-open" data-id="'+s.id+'">Перенести ученика</button>';
+  var busy=UI.moveBusy?' disabled':"";
+  return h+'<p class="sm mut">Будет перенесён профиль «'+esc(s.name)+'» со всеми баллами, уроками и Оазисом. Для входа по новой ссылке семья использует прежние PIN-коды.</p>'+
+    '<div class="field"><label for="move-target">Новая группа</label><select id="move-target"'+busy+'><option value="">Выберите группу</option>'+
+    targets.map(function(g){return '<option value="'+esc(g.slug)+'">'+esc(g.name)+' · '+esc(g.slug)+'</option>'}).join("")+'</select></div>'+
+    '<div class="btns"><button class="btn pri" data-a="move-submit" data-id="'+s.id+'"'+busy+'>'+(busy?"Переносим…":"Подтвердить перенос")+'</button>'+
+    '<button class="btn" data-a="move-cancel"'+busy+'>Отмена</button></div>';
+}
+async function moveStudent(s){
+  if(!s||UI.moveSid!==s.id||UI.moveBusy)return;
+  var target=moveTargets().find(function(g){return g.slug===val("move-target")});
+  if(!target){flash("Выберите новую группу");return}
+  if(Q.length||saving){save();flash("Дождитесь сохранения изменений и повторите перенос");return}
+  var origin=G.slug,teacherToken=TOK;
+  UI.moveBusy=true;render();
+  try{
+    await rpc("student_move_group",{p_token:teacherToken,p_from:origin,p_to:target.slug,p_student:s.id});
+    MOVE_HISTORY.delete(moveHistoryKey(target.slug,s.id,"p_token",teacherToken));
+    if(G&&G.slug===origin&&TOK===teacherToken){
+      UI.sheet=null;UI.moveSid=null;
+      UI.sel=UI.sel.filter(function(id){return id!==s.id});
+      if(meStudent===s.id){meStudent=null;store.set("me_"+origin,null)}
+      UI.moveNotice={origin:origin,slug:target.slug,group:target.name,name:s.name};
+      await refreshGroup();
+    }
+  }catch(e){flash(e.code==="not_found"?"Ученик или группа больше не найдены":emsg(e))}
+  finally{UI.moveBusy=false;render()}
+}
+function vMoveNotice(){
+  var n=UI.moveNotice;
+  if(!n||!canEdit()||G.slug!==n.origin)return "";
+  return '<div class="box" role="status"><b>'+esc(n.name)+' · новая группа «'+esc(n.group)+'»</b>'+
+    '<p class="sm mut">Отправьте семье новую ссылку. Оба PIN-кода прежние.</p><div class="btns">'+
+    '<button class="btn sm pri" data-a="move-link">Скопировать ссылку</button>'+
+    '<button class="btn sm" data-a="move-dismiss">Закрыть</button></div></div>';
 }
 function surPick(s){var q=UI.surq.trim().toLowerCase();return SUR.filter(function(x){return!q||x.toLowerCase().indexOf(q)>-1||String(NUM[x]||"")===q}).map(function(x){var ask=UI.confirm==="sur"+s.id+x;return '<button class="pk'+(s.sur.indexOf(x)>-1?" on":"")+'" data-a="sur" data-id="'+s.id+'" data-v="'+esc(x)+'"'+(ask?' style="background:var(--err);color:#fff"':"")+'>'+(ask?"Убрать «"+esc(x)+"»?":(NUM[x]?'<span class="sm mut">'+NUM[x]+'.</span> ':"")+esc(x))+'</button>'}).join("")}
 function certReasons(s){
@@ -2210,6 +2252,7 @@ function vHw(){
   if(!CLOUD)return '<div class="box cen"><div class="big">📚</div><h2>Домашние задания</h2><p class="mut">В демо-режиме задания не работают: для файлов нужна база. На настоящем сайте здесь будут задания учителя, ответы учеников и личный кабинет.</p></div>';
   var role=hwRole(),h="";
   if(role!=="teacher")h+=vStudentCab();
+  if(role==="student"&&UI.seg!=="chat")h+=vMoveArchive(moveHistory(G.slug,STOK.sid,"p_stoken",STOK.t));
   if(role==="teacher"||role==="student"){var mu=HW&&HW.msg_unread||0;h+='<div class="seg wide2" role="tablist" style="margin-bottom:14px"><button class="'+(UI.seg!=="chat"?"on":"")+'" data-a="seg" data-v="hw">📚 Задания</button><button class="'+(UI.seg==="chat"?"on":"")+'" data-a="seg" data-v="chat">💬 '+(role==="teacher"?"Сообщения":"Чат с учителем")+(mu?' <b class="cnt">'+mu+'</b>':"")+'</button></div>'}
   h+=pushBox();
   if(UI.seg==="chat"&&(role==="teacher"||role==="student"))return h+vChat();
@@ -2700,6 +2743,7 @@ function vGroup(){
   if(R.tab==="d"&&isParent())R.tab="r";
   if(R.tab==="c"&&!isParent())R.tab="r";
   if(R.tab==="w"&&!isKid())R.tab="r";
+  if(CLOUD&&STOK&&by(STOK.sid)&&!teacherContext()&&!R.offline)moveHistory(G.slug,STOK.sid,"p_stoken",STOK.t);
   if(UI.proj&&canEdit())return vProj();
   // урок — на весь экран, без шапки и меню, как отдельная страница; каждое задание появляется с переходом
   if(LS&&R.tab==="s"&&(UI.lseg||"l")==="l"){
@@ -2714,7 +2758,7 @@ function vGroup(){
   var body=({r:vRating,d:vHw,s:vSur,h:vHall,p:vRules,t:vTeacher,m:vMe,c:vChat,o:vHome2,w:vOasis}[R.tab]||vRating)();
   bellTrackLevels();if(UI.bell)body+=vBellPanel();
   if(UI.lockmsg)body+='<div class="abov" data-a="lockok"><div class="abpop" data-a="abnop" style="text-align:center"><div style="display:flex;justify-content:center">'+mas("sab",110)+'</div><div class="abnm">🔒 '+esc(UI.lockmsg.t)+'</div><p style="margin:8px 0 14px;font-weight:700">'+esc(UI.lockmsg.m)+'</p><button class="btn pri" data-a="lockok">Понятно</button></div></div>';
-  return groupHeader()+(R.offline?groupOfflineNotice():"")+body+'<input id="hwfile" type="file" multiple hidden><input id="avfile" type="file" accept="image/*" hidden>'+nav()+(UI.sheet?vSheet():"")+vCeleb();
+  return groupHeader()+(R.offline?groupOfflineNotice():"")+vMoveNotice()+body+'<input id="hwfile" type="file" multiple hidden><input id="avfile" type="file" accept="image/*" hidden>'+nav()+(UI.sheet?vSheet():"")+vCeleb();
 }
 
 /* ================= отрисовка ================= */
@@ -2744,6 +2788,7 @@ function render(){
   if(!UI.dropKeep)app.querySelectorAll("input[id],select[id],textarea[id]").forEach(function(el){if(el.type==="file"||el.readOnly)return;keep[el.id]=el.type==="checkbox"?el.checked:el.value});
   UI.dropKeep=false;
   var osh=app.querySelector(".sheet"),sy=osh?osh.scrollTop:0,same=shownSheet===UI.sheet;
+  var opened=new Set(Array.from(app.querySelectorAll("[data-open-key][open]"),function(e){return e.dataset.openKey}));
   var kept={};app.querySelectorAll("[data-keep]").forEach(function(el){kept[el.dataset.keep]=el});
   if(!duAllowed()){UI.dupick=null;if(LS&&LS.du)LS=null}
   if(lpScope()!==LP_SCOPE){LP=null;LP_SCOPE=lpScope()}
@@ -2753,6 +2798,7 @@ function render(){
   app.innerHTML=html+(toastMsg?'<div class="toast" role="status">'+esc(toastMsg)+(toastUndo?' <button class="btn sm" data-a="undog" data-v="'+esc(toastUndo)+'" style="margin-left:8px;padding:6px 12px">↩ Отменить</button>':"")+'</div>':"");
   Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=keep[id];else el.value=keep[id]});
   app.querySelectorAll("[data-keep]").forEach(function(el){var o=kept[el.dataset.keep];if(o&&o!==el)el.replaceWith(o)});
+  app.querySelectorAll("[data-open-key]").forEach(function(e){if(opened.has(e.dataset.openKey))e.open=true});
   var nsh=app.querySelector(".sheet");if(nsh&&same&&UI.sheet)nsh.scrollTop=sy;
   emify(app);
   if(document.getElementById("write-model"))writingPaint();
@@ -3588,6 +3634,82 @@ function lessonEntries(account){
   }}catch(e){}
   return rows.sort(function(a,b){return a.value.at-b.value.at});
 }
+var MOVE_HISTORY=new Map();
+function moveHistoryKey(slug,sid,role,token){return JSON.stringify([slug,sid,role,token])}
+function moveHistory(slug,sid,role,token){
+  if(!CLOUD||!token||navigator.onLine===false)return null;
+  var key=moveHistoryKey(slug,sid,role,token),current=MOVE_HISTORY.get(key);
+  if(current&&(current.loading||current.data||Date.now()-current.at<10000))return current.data;
+  var request={loading:true,at:Date.now()},args={p_slug:slug,p_student:sid};
+  args[role]=token;MOVE_HISTORY.set(key,request);
+  rpc("student_move_history",args).then(function(data){
+    if(MOVE_HISTORY.get(key)!==request)return;
+    request.data=data;
+    var account=lessonAccount();
+    if(role==="p_stoken"&&account&&account.slug===slug&&account.sid===sid&&account.token===token)
+      mergeMovedProgress(account,data.origins||[]);
+    render();
+  }).catch(function(){}).finally(function(){request.loading=false;request.at=Date.now()});
+  return null;
+}
+function mergeMovedProgress(account,origins){
+  if(!origins.length)return;
+  var oldScopes=origins.map(function(slug){return encodeURIComponent(slug)+":student:"+encodeURIComponent(account.sid)});
+  ["lp:v2:","lpd:v2:","writing:v2:","asmaTree:v2:","family-stars-v2:"].forEach(function(prefix){
+    var key=prefix+account.scope,value=store.get(key,{})||{};
+    oldScopes.forEach(function(scope){
+      var old=store.get(prefix+scope,{})||{};
+      Object.keys(old).forEach(function(k){
+        if(prefix==="lp:v2:")value[k]=Math.max(value[k]||0,old[k]||0);
+        else if(prefix==="lpd:v2:"){
+          var item=old[k],now=value[k];
+          if(item&&(!now||Number(item.last||item.t)>Number(now.last||now.t)))value[k]=item;
+        }else if(old[k])value[k]=true;
+      });
+    });
+    store.set(key,value);
+    if(prefix==="lp:v2:"&&LP&&LP_SCOPE===account.scope)Object.keys(value).forEach(function(k){LP[k]=Math.max(LP[k]||0,value[k])});
+    if(prefix==="writing:v2:"&&WR&&WR.scope===account.scope)Object.assign(WR.progress,value);
+    if(prefix==="asmaTree:v2:"&&ASMA_TREE&&ASMA_TREE.scope===account.scope)Object.assign(ASMA_TREE.learned,value);
+  });
+  oldScopes.forEach(function(scope){lessonEntries({scope:scope}).forEach(function(entry){
+    var id=entry.value.args.p_completion;if(!id)return;
+    var key="lesson_q:v1:"+account.scope+":"+id;
+    if(!store.get(key,null))store.set(key,entry.value);
+    if(store.get(key,null))store.set(entry.key,null);
+  })});
+  lessonFlush();
+}
+function vMoveArchive(data,parent){
+  if(!data||!((data.homework||[]).length||(data.achievements||[]).length))return "";
+  var h='<section class="box"><h3>Архив из прежних групп</h3>';
+  (data.homework||[]).forEach(function(x){
+    h+='<details class="parent-hw" data-open-key="archive-'+esc(x.id)+'" style="padding:8px 0;border-bottom:1px solid var(--line)"><summary>'+esc(x.title)+' '+hwSt(x)+'</summary>'+
+      '<small class="mut">'+esc(x.group_name)+(x.at?' · '+fdate(x.at):"")+'</small>'+
+      (x.body?'<p class="hwb">'+esc(x.body)+'</p>':"")+(x.note?'<p class="hwb">'+esc(x.note)+'</p>':"")+
+      (x.teacher_note?'<p class="sm mut">Отзыв учителя: '+esc(x.teacher_note)+'</p>':"");
+    if(parent)h+=(x.files||[]).map(function(f){
+      return '<button class="btn sm" data-a="move-parent-file" data-k="'+esc(pvKey(parent))+'" data-id="'+esc(f.id)+'">Скачать '+esc(f.name)+'</button>';
+    }).join("");
+    else h+=filesBlock(x.files,false);
+    h+='</details>';
+  });
+  if((data.achievements||[]).length)h+='<details class="parent-hw" data-open-key="archive-results" style="padding:8px 0"><summary>Результаты сезонов и дуэлей</summary><ul>'+
+    data.achievements.map(function(x){
+      var result=x.kind==="season"?esc(x.name)+' · '+Number(x.place)+' место · '+pn(Number(x.points),"балл","балла","баллов"):
+        'Дуэль · '+({win:"победа",draw:"ничья",loss:"поражение"}[x.result]||"")+' · '+pn(Number(x.score),"балл","балла","баллов");
+      return '<li class="sm">'+result+'<small class="mut"> · '+esc(x.group_name)+(x.at?' · '+fdate(x.at):"")+'</small></li>';
+    }).join("")+'</ul></details>';
+  return h+'</section>';
+}
+function moveParentFile(key,id){
+  var p=parentsList().find(function(p){return pvKey(p)===key});if(!p)return;
+  rpc("student_move_file",{p_slug:p.slug,p_id:id,p_ptoken:p.t}).then(function(r){
+    return fetch(surl(r.path),{headers:shead()}).then(function(x){
+      if(!x.ok)throw err("no_file");return x.blob();
+    }).then(function(b){download(r.name,b)});
+  }).catch(function(e){flash(emsg(e))});
+}
 function lessonSave(args,result){
   var account=lessonAccount();
   if(!account){result.practice=true;return}
@@ -4325,6 +4447,7 @@ function vParent(){
     })}
     var lg=S.log.filter(function(e){return e.s===s.id}).slice(0,6);if(lg.length)h+='<div class="sec">Последние баллы</div>'+logList(lg,false);
     var trOn=subjOn("tr");S=S0;
+    h+=vMoveArchive(moveHistory(p.slug,p.sid,"p_ptoken",p.t),p);
     h+=vParLim(p);if(trOn)h+=vParPray(p);
     h+='<div class="btns" style="margin-top:12px"><a class="btn sm pri" href="#/g/'+encodeURIComponent(p.slug)+'/pchat">💬 Чат с учителем'+(d.unread?' <b class="ub" style="position:static">'+d.unread+'</b>':"")+'</a><a class="btn sm" href="#/g/'+encodeURIComponent(p.slug)+'">🏆 Рейтинг группы</a><button class="btn sm" data-a="pvout" data-k="'+esc(k)+'">Выйти</button></div></div>';
   });
@@ -4448,7 +4571,7 @@ function vHome2(){
   var base="#/g/"+encodeURIComponent(G.slug);
   var primary=todo?'<a class="btn pri" href="'+base+'/hw">Открыть задание учителя</a>':next?'<button class="btn pri" data-a="repgo" data-v="'+next+'">Продолжить «'+esc(NAMES[next])+'»</button>':'<a class="btn pri" href="'+base+'/suras">Открыть уроки</a>';
   h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
-  h+=familyLink()+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
+  h+=(lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
   var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
@@ -5077,8 +5200,8 @@ function chkN(c){var k=lsCfg().chk;if(!k)return 0;var n=0;Object.keys(k).forEach
 function subjLessons(c){if(c==="q29")return LM29.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="q")return LM30.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="ab")return ABLES.map(function(x,i){return [String(i),(i+1)+". "+x.t]});return GC[c]?GC[c].les.map(function(x,i){return [String(i),(i+1)+". "+x.t]}):[]}
 function vSubjCfg(subjects){var cf=lsCfg(),h='<div class="box"><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(isTeen()?" on":"")+'" data-a="teenon" aria-label="Подростковый режим"><i></i></button><b>🧑 Группа подростков (13–15)<small class="mut" style="display:block;font-weight:600">Взрослый стиль без мультяшек, недельные лиги</small></b></div><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(duelsOn()?" on":"")+'" data-a="duelson" aria-label="Дуэли"'+(isTeen()?" disabled":"")+'><i></i></button><b>⚔️ Дуэли между учениками<small class="mut" style="display:block;font-weight:600">'+(isTeen()?"В группе подростков включены всегда":"Ребята вызывают друг друга: 6 вопросов, победителю +10 фиников")+'</small></b></div><h3 style="margin-top:8px">👀 Что видят ученики</h3><p class="sm mut" style="margin:-4px 0 8px">Стрелки ↑ и ↓ меняют порядок предметов у всей группы. Выключенный предмет можно показать с замочком или скрыть. Закрытые уроки отмечены замочком, пройденные остаются открытыми.</p>';
   h+=citySetting();
-  h+='<h3>Занятия дома</h3>'+["arabic","print"].map(function(section){
-    var on=cf.family?.[section]!==false,label=FAMILY_SECTIONS[section][0];
+  h+='<h3>Занятия дома</h3>'+["home","arabic","print"].map(function(section){
+    var on=cf.family?.[section]!==false,label=section==="home"?"Показывать «Занятия дома» на главной":FAMILY_SECTIONS[section][0];
     return '<div class="sjrow"><button type="button" class="sw'+(on?' on':'')+'" data-a="family-setting" data-v="'+section+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(label)+'"><i></i></button><b>'+esc(label)+'</b></div>';
   }).join("");
   subjects.forEach(function(x,i){var c=x[0],on=subjOn(c),op=cf.open&&cf.open[c],L=subjLessons(c),n=op?op.length:L.length;
@@ -6021,6 +6144,7 @@ function act(a,b,e){
   if(a==="plhw"){var hx=HW&&HW.items?HW.items.filter(function(q){return q.id===id})[0]:null,hk=hx&&plFind(hx.sura||hx.title);
     if(hk){var left=hx.listen?Math.max(1,hx.listen-(hx.my_listens||0)):1;plStart(hk,{times:left,hw:hx.id})}return}
   if(chatAct(a,b))return;
+  if(a==="move-parent-file"){moveParentFile(b.dataset.k,b.dataset.id);return}
   if(S&&G&&hwAct(a,b))return;
   if(/^(l(open|quit|play|playall|start|next|ans|ord|pl|pr|bld|wrd|gord|nx|pv|grid|nextl)|ab(pop|close|nop|say)|tj(tog|r|close))$/.test(a)){if(a!=="lopen"&&!LS)return;var lr=lessonAct(a,v,k);if(lr)render();return}
   if(a==="lseg"){UI.lseg=v;if(v!=="l"){laStop();LS=null}window.scrollTo(0,0);render();return}
@@ -6035,7 +6159,7 @@ function act(a,b,e){
     }
     a="repgo";
   }
-  if(a==="family-setting"&&canEdit()&&(v==="arabic"||v==="print")){
+  if(a==="family-setting"&&canEdit()&&(v==="home"||v==="arabic"||v==="print")){
     mut(function(){if(!S.lsn)S.lsn={};if(!S.lsn.family)S.lsn.family={};S.lsn.family[v]=S.lsn.family[v]===false;});render();return;
   }
   if(a==="hw-preview"){showHomeworkPreview();return}
@@ -6083,9 +6207,9 @@ function act(a,b,e){
     case"tdel":rpc("admin_teacher_delete",{p_token:TOK,p_id:v}).then(function(r){ADM=r;UI.form=null;UI.confirm=null;flash("Учитель удалён");render()}).catch(function(x){UI.formErr=emsg(x);render()});return;
     /* ---- группа ---- */
     case"tab":setTab(v);UI.sheet=null;UI.confirm=null;window.scrollTo(0,0);if(v==="d")poll();break;
-    case"open":if(s){UI.sheet=s.id;UI.surq="";UI.certImg=null;UI.confirm=null;UI.certReason="";UI.showAllAv=false}break;
-    case"close":UI.sheet=null;break;
-    case"closebg":if(e.target===b)UI.sheet=null;else return;break;
+    case"open":if(s){UI.moveSid=null;UI.sheet=s.id;UI.surq="";UI.certImg=null;UI.confirm=null;UI.certReason="";UI.showAllAv=false}break;
+    case"close":if(!UI.moveBusy)UI.sheet=null;break;
+    case"closebg":if(e.target===b&&!UI.moveBusy)UI.sheet=null;else return;break;
     case"closecel":if(e.target===b||b.tagName==="BUTTON")celeb=null;else return;break;
     case"isme":meStudent=id;store.set("me_"+G.slug,id);LP=null;setTimeout(actPing,500);if(s)store.set("seen_"+G.slug+"_"+s.id,seenOf(s));flash("Готово! Теперь это твой персонаж");break;
     case"notme":meStudent=null;store.set("me_"+G.slug,null);LP=null;break;
@@ -6139,6 +6263,11 @@ function act(a,b,e){
     case"undog":var ug=v,uids=S.log.filter(function(x){return x.g===ug}).map(function(x){return x.id});if(uids.length){mut(function(){uids.forEach(revert)});flash("Отменено")}break;
     case"conf":UI.confirm=k;break;
     case"noconf":UI.confirm=null;break;
+    case"move-open":if(s&&moveTargets().length)UI.moveSid=s.id;break;
+    case"move-cancel":if(!UI.moveBusy)UI.moveSid=null;break;
+    case"move-submit":moveStudent(s);return;
+    case"move-link":if(UI.moveNotice&&canEdit())copy(groupLink(UI.moveNotice.slug),"Ссылка скопирована");return;
+    case"move-dismiss":UI.moveNotice=null;break;
     case"delst":if(s){mut(function(){S.students=S.students.filter(function(x){return x.id!==id});S.log=S.log.filter(function(x){return x.s!==id})});UI.sel=UI.sel.filter(function(x){return x!==id});if(meStudent===id){meStudent=null;store.set("me_"+G.slug,null)}UI.sheet=null;UI.confirm=null;flash("Ученик удалён")}break;
     case"endseason":UI.confirm=null;UI.dropKeep=true;mut(endSeason);flash("Сезон завершён. Победители в Зале славы 🏛️");break;
     case"saveseason":
