@@ -33,6 +33,7 @@ window.testHome=function(){
   G={slug:"qa",name:"Тест",version:1};
   S=migrate({students:[{id:"test",name:"Ученик"}],lsn:{on:{an:true,h4:true,du:true}}});
   STOK={sid:"test",t:"test"};
+  LS=null;
   dayIdx=function(n){
     if(n===ASMA.length)return ASMA.findIndex(function(x){return /Бади/.test(x[0])});
     if(n===15)return GC.du.les.flatMap(function(x){return x.c}).filter(function(c){return c[3]}).findIndex(function(c){return c[1]==="Входя в мечеть"});
@@ -45,6 +46,10 @@ window.testAlphabet=function(){
   LS={ab:0,step:"game",k:0,ok:0,err:0,fb:null,tasks:[
     {t:"fnd",say:"Та",opts:["ا","ب","ت"],good:2},{t:"fnd",say:"Ба",opts:["ا","ب","ت"],good:1}
   ]};
+  render();
+};
+window.testNames=function(){
+  gcOpen("an",0);
   render();
 };
 `;
@@ -111,7 +116,7 @@ async function main() {
     await page.evaluate(async paths => {
       const cache=await caches.open('hs-offline-audio-v1');
       await cache.addAll(paths);
-    }, [...exampleFiles.keys(),'audio/arabic/asma/badi.mp3','audio/arabic/dua/20.mp3']);
+    }, [...exampleFiles.keys(),'audio/arabic/asma/rahman.mp3','audio/arabic/asma/badi.mp3','audio/arabic/dua/20.mp3']);
     await ctx.setOffline(true);
     await page.reload();
     await page.evaluate(() => testAlphabet());
@@ -130,6 +135,13 @@ async function main() {
     assert.match(await page.locator('.abbox').innerText(), /Найди букву «Ба»/);
     assert.ok(!(await page.evaluate(() => nativeReads)).some(line => /Найди букву/.test(line)));
 
+    await page.evaluate(() => { audioSeen.length=0; nativeReads.length=0; testNames(); });
+    await page.waitForFunction(() => audioSeen.some(src => src.endsWith('/asma/rahman.mp3')));
+    await page.getByRole('button', {name:'Прочитать ещё раз'}).click();
+    await page.waitForFunction(() => audioSeen.filter(src => src.endsWith('/asma/rahman.mp3')).length>=2);
+    assert.ok((await page.evaluate(() => audioSeen)).every(src => src.includes('/audio/arabic/asma/')));
+    assert.deepEqual(await page.evaluate(() => nativeReads), []);
+
     await page.evaluate(() => testHome());
     await page.getByRole('button', {name:/Прочитать главную/}).waitFor();
     assert.equal(await page.locator('.kid-home a[href="#/offline"]').count(), 1);
@@ -140,7 +152,7 @@ async function main() {
     await page.waitForFunction(() => audioSeen.some(src => src.endsWith('/dua/20.mp3')));
     assert.match(await page.locator('.dly details').innerText(), /Текст полной записи/);
     assert.deepEqual(errors, []);
-    console.log('Проверены выбор голосов, Алифба с кнопкой «Дальше» и записи на главной без сети.');
+    console.log('Проверены выбор голосов, Алифба, арабские имена и записи на главной без сети.');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => { server.close(resolve);server.closeAllConnections(); });

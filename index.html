@@ -861,10 +861,10 @@ function arabicEntry(text){
   return entry&&/^audio\/arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4)$/.test(entry.src)?entry:null;
 }
 function arabicClip(text){var entry=arabicEntry(text);return entry?entry.src:""}
-function playArabicButton(text){
+function playArabicButton(text,label){
   var entry=arabicEntry(text);
   if(!entry)return "";
-  var h='<button class="btn sm" data-a="audio-clip" data-v="'+esc(entry.src)+'">🔊 '+(entry.full?"Полная арабская запись":"По-арабски")+'</button>';
+  var h='<button class="btn sm" data-a="audio-clip" data-v="'+esc(entry.src)+'">🔊 '+(entry.full?"Полная арабская запись":label||"По-арабски")+'</button>';
   return h+(entry.full?'<details class="sm"><summary>Текст полной записи</summary><p dir="rtl" lang="ar" class="ar">'+esc(entry.full)+'</p></details>':"");
 }
 function vOn(){return TTSOK&&store.get("voice",0)===1}
@@ -897,8 +897,23 @@ function ttsClip(actor,text,role){
   var name=id(TTSPACK[selectedVoice(role)])||id(TTSPACK[role])||(role==="asl"&&actor!=="asl"?id(TTSPACK[selectedVoice("sab")])||id(TTSPACK.sab):"");
   return /^[0-9a-f]{24}$/.test(name)?"audio/voice/"+name+".mp3":"";
 }
+function asmaVoiceParts(line){
+  if(line.src||!line.text||(LS?.gc!=="an"&&LS?.du?.course!=="an"))return [line];
+  var text=line.text.trim();
+  var nameQuestion=text.match(/^Что значит имя «[^»]+» \(([\u0600-\u06ff\s]+)\)\?$/);
+  if(nameQuestion)return [{text:"Что значит это имя?",actor:line.actor},{src:arabicClip(nameQuestion[1])}];
+  var label=text.replace(/^\d+\.\s*/,"");
+  var lesson=LS.gc==="an"?GC.an.les[LS.i]:GC.an.les.find(function(l){return l.q.some(function(q){return q[0]===lsCur()?.q})});
+  if(lesson){
+    var card=lesson.c.find(function(c){return c[1].replace(/^\d+\.\s*/,"")===label});
+    if(card)return [{src:arabicClip(card[3])}];
+  }
+  var names=ASMA.filter(function(name){return name[0]===label});
+  if(names.length)return names.length===1?[{src:arabicClip(names[0][1])}]:[];
+  return [line];
+}
 function ttsRead(parts){
-  var lines=parts.map(function(p){return {text:ttsClean(p.text),actor:p.actor,role:p.role,src:p.src,recorded:p.recorded}}).filter(function(p){return p.src||p.text});
+  var lines=parts.flatMap(asmaVoiceParts).map(function(p){return {text:ttsClean(p.text),actor:p.actor,role:p.role,src:p.src,recorded:p.recorded}}).filter(function(p){return p.src||p.text});
   if(!lines.length)return;
   ttsCancel();abStop();kulievStop();
   var run=TTSRUN,cursor=0;
@@ -942,6 +957,10 @@ function speak(t,actor){ttsRead([{text:t,actor:actor}])}
 function ttsActor(el){var narrator=el&&el.closest("[data-narrator]");return narrator&&narrator.dataset.narrator==="asl"?"asl":"sab"}
 // Авточтение озвучивает вопрос; по кнопке повтора доступны и варианты ответа.
 function ttsScreen(questionOnly){
+  if(LS?.gc==="an"&&LS.step==="learn"){
+    var card=GC.an.les[LS.i].c[LS.li];
+    return [{src:arabicClip(card[3])}];
+  }
   var box=app.querySelector(".lsnbox,.gcbox,.abbox")||app.querySelector(".lsfs")||app,parts=[],tt=box.querySelectorAll("[data-tts]");
   function add(el){if(el)parts.push({text:el.textContent,actor:ttsActor(el),recorded:box.classList.contains("abbox")})}
   if(tt.length){
@@ -1035,7 +1054,9 @@ document.addEventListener("click",function(e){if(!vOn())return;var o=e.target.cl
       playVerseTranslation(LS.n,+o.dataset.v+1);return
     }
     var lc0=o.closest(".abbox")&&abByName(o.textContent);ttsRead([lc0&&abClipSrc(lc0)?{src:abClipSrc(lc0)}:{text:o.textContent,recorded:!!o.closest(".abbox")}])}return}
-  var c=e.target.closest&&e.target.closest(".gcc");if(c&&!e.target.closest("[data-a=gcplay]")){var tt=[];c.querySelectorAll("b,p:not(.gcar)").forEach(function(x){tt.push({text:x.textContent})});ttsRead(tt)}},true);
+  var c=e.target.closest&&e.target.closest(".gcc");if(c&&!e.target.closest("[data-a=gcplay]")){
+    if(LS?.gc==="an"){ttsRead([{src:arabicClip(c.querySelector(".gcar")?.textContent)}]);return}
+    var tt=[];c.querySelectorAll("b,p:not(.gcar)").forEach(function(x){tt.push({text:x.textContent})});ttsRead(tt)}},true);
 function vBtn(){if(!TTSOK)return "";var on=vOn();return '<button class="btn sm vtb'+(on?" pri":"")+'" data-a="vtog" aria-label="'+(on?"Не читать вслух":"Читать задания вслух")+'" title="'+(on?"Читаю задания вслух — нажми, чтобы выключить":"Читать задания вслух")+'">'+(on?"🔊":"🔈")+'</button>'+(on&&(!LS||LS.step!=="game")?'<button class="btn sm vtb" data-a="ttsall" aria-label="Прочитать ещё раз" title="Прочитать ещё раз">🔁</button>':"")}
 function sayS(k,html){return '<div class="say sm3" data-narrator="'+(k==="asl"?"asl":"sab")+'"><div class="who">'+mas(k,64)+'</div><p>'+html+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>'}
 var PRAISE=["Ма ша Аллах!","Баракаллаху фик! Так держать","Отлично! Ты молодец","Верно! Ещё шаг к цели","АльхамдулиЛлях, правильно!"];
@@ -4423,7 +4444,7 @@ function dailyCard(kind,icon,label,title,body,arabic,meaning){
     '<b data-daily-title>'+esc(title)+'</b>'+
     (arabic?'<div class="ar" lang="ar" dir="rtl" data-daily-arabic style="font-size:26px">'+esc(arabic)+'</div>':'')+
     '<p class="sm" data-daily-body'+(meaning?' data-say="'+esc(meaning)+'"':'')+'>'+esc(body)+'</p>'+
-    '<div class="btns">'+playArabicButton(arabic)+'<button class="btn sm" data-a="read-daily">🔊 '+(arabic?'По-русски':'Послушать')+'</button></div></article>';
+    '<div class="btns">'+playArabicButton(arabic,kind==="name"?"Послушать имя":"")+'<button class="btn sm" data-a="read-daily">🔊 '+(arabic?'По-русски':'Послушать')+'</button></div></article>';
 }
 function dailyVoiceParts(card,full){
   if(!card)return [];
@@ -4967,8 +4988,8 @@ function vGc(){var c=LS.gc,C=GC[c],x=C.les[LS.i];
   var h='<div class="box gcbox ls2" style="--gcc:'+C.col+'">'+lsTop(LS.step==="learn"||LS.step==="intro"?(x.ic.indexOf("fig:")===0?"":x.ic+' ')+esc(x.t):"");
   if(LS.step==="learn"){var k=x.c[LS.li],last=LS.li>=x.c.length-1;
     h+='<div class="lscard">'+(LS.li===0&&x.tip?'<p class="lstip">'+esc(x.tip)+'</p>':"")+'<div class="lspic">'+(k[5]?prayFig(k[5]):'<span class="lsem">'+k[0]+'</span>')+'</div><h3 class="lsh" data-tts="1">'+esc(k[1])+'</h3>'+(k[3]?'<p class="lsar" dir="rtl" lang="ar">'+esc(k[3])+'</p>':"")+(k[4]?'<button class="btn lsplay'+(GCP&&GCP.k===k[4]&&GCP.on?" on":"")+'" data-a="gcplay" data-v="'+k[4]+'">'+(GCP&&GCP.k===k[4]&&GCP.on?"⏸ Стоп":"▶ Слушать")+'</button>':"")+'</div>';
-    h+=playArabicButton(k[3]);
-    h+='<div class="say lsay"><div class="who">'+mas("sab",84)+'</div><p data-tts="1">'+esc(k[2])+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>';
+    h+=playArabicButton(k[3],c==="an"?"Послушать имя":"");
+    h+='<div class="say lsay"><div class="who">'+mas("sab",84)+'</div><p data-tts="1">'+esc(k[2])+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="'+(c==="an"?"Послушать значение по-русски":"Прочитать вслух")+'">🔊</button>':"")+'</div>';
     if(canEdit()){var ck0=c+"|"+LS.i,cd0=lsCfg().chk&&lsCfg().chk[ck0];h+='<div class="chkbar"><button class="btn sm'+(cd0?" pri":"")+'" data-a="chk" data-v="'+ck0+'">'+(cd0?"✔ Тексты проверены":"☐ Отметить: тексты проверены")+'</button><button class="btn sm" data-a="lgrid">📋 Все карточки</button></div>'}
     return h+'<div class="lsbtns">'+(LS.li>0?'<button class="btn lsback" data-a="lpv" aria-label="Назад">←</button>':"")+'<button class="btn pri lsgo" data-a="lnx">'+(last?"Проверь себя →":"Понятно! →")+'</button></div></div>'}
   if(LS.step==="intro"&&x.gen&&!QD){qdLoad();return h+'<p class="mut">Загрузка аятов…</p></div>'}
