@@ -2659,6 +2659,7 @@ function emify(root){if(!EMRE||!root)return;var w=document.createTreeWalker(root
     while((m=EMRE.exec(s))){var k=emKey(m[0]);if(!k)continue;if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));var im=document.createElement("img");im.className="em";im.alt=m[0];im.draggable=false;if(EM3[k]){im.src="em3/"+k+".png";im.srcset="em3/"+k+".png 1x, em3h/"+k+".webp 2x"}else im.src="em/"+k+".svg";im.onerror=emojiFallback;f.appendChild(im);last=m.index+m[0].length}
     if(!last)return;if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));p.replaceChild(f,t)})}
 function render(){
+  UI.coursePickerOpen=!!app.querySelector(".course-picker[open]");
   ordCancel();
   var y=window.scrollY,ae=document.activeElement,focusId=ae&&ae.id,selStart=null;
   try{if(focusId&&ae.selectionStart!=null)selStart=ae.selectionStart}catch(e){}
@@ -3749,7 +3750,7 @@ function vLessons(){
   var teacher=teacherContext(),kid=isKid(),subjects=orderedSubjects();
   var en=subjects.filter(function(x){return R.local||teacher||subjOn(x[0])}).map(function(x){return x[0]});
   var cs=en.indexOf(UI.course)>-1?UI.course:en[0]||"q";
-  var h=kid?"":'<details class="course-picker"><summary>Выбрать предмет · '+esc(cs==="q"?"Джуз 30":cs==="q29"?"Джуз 29":cs==="ab"?"Алифба":GC[cs].n)+'</summary><div class="tgrid">' +subjectTiles(subjects).map(function(t){var on=cs===TCM[t[0]];if(!en.includes(TCM[t[0]]))return "";return '<button class="tile'+(t[5]?"":" soon")+'" style="--tc:'+t[3]+(t[5]&&!on?";opacity:.8":"")+(t[5]&&on?";outline:4px solid var(--brand);outline-offset:2px":"")+'"'+(t[5]?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"')+'><b>'+t[1]+'</b><small>'+(t[5]?t[2]:"скоро")+'</small><i>'+t[4]+'</i></button>'}).join("")+'</div></details>';
+  var h=kid?"":'<details class="course-picker"'+(UI.coursePickerOpen?" open":"")+'><summary>Выбрать предмет · '+esc(cs==="q"?"Джуз 30":cs==="q29"?"Джуз 29":cs==="ab"?"Алифба":GC[cs].n)+'</summary><div class="tgrid">' +subjectTiles(subjects).map(function(t){var on=cs===TCM[t[0]];if(!en.includes(TCM[t[0]]))return "";return '<button class="tile'+(t[5]?"":" soon")+'" style="--tc:'+t[3]+(t[5]&&!on?";opacity:.8":"")+(t[5]&&on?";outline:4px solid var(--brand);outline-offset:2px":"")+'"'+(t[5]?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"')+'><b>'+t[1]+'</b><small>'+(t[5]?t[2]:"скоро")+'</small><i>'+t[4]+'</i></button>'}).join("")+'</div></details>';
   if(teacher&&!canEdit())h+='<div class="note sm">Предпросмотр уроков. Для изменения настроек группы нужна связь с сервером.</div>';
   if(cs==="ab"&&writingGet())return h+writingView();
   if(cs==="ab")h+='<div class="box btns"><button class="btn pri" data-a="write-open">✍️ Прописи и диктанты</button>'+(familyEnabled("arabic")?'<a class="btn" href="'+familyPath()+'/arabic">Арабский по ступеням</a>':'')+(familyEnabled("print")?'<a class="btn" href="'+familyPath()+'/print">Листы для печати</a>':'')+'</div>';
@@ -5921,7 +5922,7 @@ function act(a,b,e){
   if(a==="hw-preview"){showHomeworkPreview();return}
   if(a==="preview-read"){speak([val("hw_title"),val("hw_body")].filter(Boolean).join(". "),"sab");return}
   if(a==="repgo"){var rc=k||(+v>=67&&+v<=77?"q29":"q");UI.course=rc;UI.lseg="l";LS=null;if(R.tab!=="s")setTab("s");lessonAct("lopen",v,k||"");render();return}
-  if(a==="course"){if(R.local)window.scrollTo(0,0);UI.course=v;LS=null;UI.lseg="l";if(R.tab!=="s"){go("#/g/"+encodeURIComponent(G.slug)+"/suras")}render();setTimeout(function(){var on=app.querySelector(".seg.subj button.on");if(on)try{on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}catch(e){}var c=app.querySelector(".seg.subj");if(c){var y=c.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY<y-40||window.scrollY>y+40)window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}},60);return}
+  if(a==="course"){var picker=b.closest(".course-picker");if(picker)picker.open=false;if(R.local)window.scrollTo(0,0);UI.course=v;LS=null;UI.lseg="l";if(R.tab!=="s"){go("#/g/"+encodeURIComponent(G.slug)+"/suras")}render();setTimeout(function(){var on=app.querySelector(".seg.subj button.on");if(on)try{on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}catch(e){}var c=app.querySelector(".seg.subj");if(c){var y=c.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY<y-40||window.scrollY>y+40)window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}},60);return}
   if(a==="soon"){var lockd=b.dataset.k==="lock",m=lockd?"Этот предмет пока закрыт. Учитель откроет его, когда придёт время, иншаАллах!":"Этот предмет скоро появится, иншаАллах!";UI.lockmsg={t:(b.querySelector("b")||{}).textContent||"",m:m};render();if(vOn())speak(m);return}
   if(a==="lockok"){UI.lockmsg=null;render();return}
   if(a==="theme"){var nd=TODS[(TODS.indexOf(tod())+1)%4];setTheme(nd);flash(TODI[nd]+" "+TODN[nd]+" — до следующей смены времени суток");render();return}
