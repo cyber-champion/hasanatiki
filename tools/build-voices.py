@@ -20,7 +20,7 @@ from voice_pronunciation import apply_rules, compile_rules, speech_markup
 
 MODEL_HASH = "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761"
 ACTORS = {"sab": "ru_dmitriy", "sab_alt": "ru_bogdan", "asl": "ru_ekaterina", "asl_alt": "ru_oksana"}
-DEMOS = {"sab": "dmitriy", "sab_alt": "bogdan", "asl": "ekaterina", "asl_alt": "oksana"}
+DEMOS = {"sab": "dmitriy-salam", "sab_alt": "bogdan-salam", "asl": "ekaterina-salam", "asl_alt": "oksana-salam"}
 SAMPLE_RATE = 24000
 NUMBERS = ["", "П+ервый.", "Втор+ой.", "Тр+етий.", "Четв+ёртый.", "П+ятый.", "Шест+ой."]
 SMALL = ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять",

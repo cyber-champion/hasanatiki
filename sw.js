@@ -10,17 +10,20 @@ var CORE=["index.html","config.js","voice-pack.js","arabic-pack.js","family-less
 var LETTERS=Array.from("ابتثجحخدذرزسشصضطظعغفقكلمنهوي",function(c){
   return "audio/ab/recorded/"+c.charCodeAt(0).toString(16).padStart(4,"0")+".wav";
 });
+var START_AUDIO=LETTERS.concat(["bogdan","dmitriy","ekaterina","oksana"].map(function(name){
+  return "audio/voice-demo/"+name+"-salam.mp3";
+}));
 self.addEventListener("install", function(e){
   e.waitUntil((async function(){
     try{
       var cache=await caches.open(CACHE);
       var audio=await caches.open(OFF_AUDIO);
-      await Promise.allSettled(CORE.concat(LETTERS).map(async function(path){
+      await Promise.allSettled(CORE.concat(START_AUDIO).map(async function(path){
         var url=new URL(path,self.registration.scope).href;
         var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort()},path==="index.html"?SHELL_TIMEOUT:4500);
         try{
           var response=await fetch(url,{cache:"reload",signal:ctrl.signal});
-          if(response.ok)await (LETTERS.indexOf(path)>=0?audio:cache).put(url,response);
+          if(response.ok)await (START_AUDIO.indexOf(path)>=0?audio:cache).put(url,response);
         }finally{clearTimeout(timer)}
       }));
     }finally{await self.skipWaiting()}
@@ -59,7 +62,7 @@ self.addEventListener("fetch", function (e) {
   var r = e.request, url = new URL(r.url), scope = self.registration.scope;
   if (r.method !== "GET" || url.origin !== self.location.origin || !url.href.startsWith(scope)) return;
   var path = url.pathname.slice(new URL(scope).pathname.length);
-  if (/^audio\/(?:(?:(?:h|hm)\/\d{6}|voice\/[a-f0-9]{24}|voice-demo\/[a-z]+)\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path) || LETTERS.indexOf(path)>=0) {
+  if (/^audio\/(?:(?:(?:h|hm)\/\d{6}|voice\/[a-f0-9]{24}|voice-demo\/[a-z]+(?:-salam)?)\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path) || LETTERS.indexOf(path)>=0) {
     e.respondWith(audioResponse(r));
     return;
   }

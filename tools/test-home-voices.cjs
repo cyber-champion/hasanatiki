@@ -11,7 +11,7 @@ const sounds = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'voice-pack.js'), 'utf8'), sounds);
 const actual = sounds.window.HASANATIKI_VOICES;
 const speakers = sounds.window.HASANATIKI_VOICE_SPEAKERS || {};
-const saburDemo = speakers.sab_alt === 'ru_bogdan' ? 'bogdan.mp3' : 'alexandr.mp3';
+const saburDemo = speakers.sab_alt === 'ru_bogdan' ? 'bogdan-salam.mp3' : 'alexandr.mp3';
 const prompt = 'Найди букву';
 const praise = 'Отлично! Ты молодец';
 if (process.env.HASANATIKI_VOICE_STAGE) {
@@ -25,7 +25,7 @@ const voices = {
 };
 const exampleFiles = new Map([
   ['audio/voice/' + voices.sab_alt[prompt] + '.mp3', 'audio/voice-demo/' + saburDemo],
-  ['audio/voice/' + voices.asl[praise] + '.mp3', 'audio/voice-demo/ekaterina.mp3'],
+  ['audio/voice/' + voices.asl[praise] + '.mp3', 'audio/voice-demo/ekaterina-salam.mp3'],
 ]);
 const hook = `
 window.testHome=function(){
@@ -110,6 +110,12 @@ async function main() {
     await page.reload();
     assert.equal(await page.locator('[data-a=voice-choice][data-v=sab]').getAttribute('aria-pressed'), 'true');
     await page.locator('[data-a=voice-choice][data-v=sab_alt]').click();
+
+    await ctx.setOffline(true);
+    await page.evaluate(() => { audioSeen.length=0; });
+    await page.locator('[data-a=voice-demo][data-v=sab_alt]').click();
+    await page.waitForFunction(file => audioSeen.some(src => src.endsWith('/' + file)), saburDemo);
+    await ctx.setOffline(false);
 
     await page.goto(url + '#/practice');
     await page.locator('.course-picker summary').waitFor();
