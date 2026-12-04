@@ -782,6 +782,7 @@ html[data-theme=dark] .c0{--pc:#DBF2FF;--pt:#0369A1}html[data-theme=dark] .c1{--
 <script src="voice-pack.js"></script>
 <script src="arabic-pack.js"></script>
 <script src="family-lessons.js"></script>
+<script src="lesson-date.js"></script>
 <script>
 (function(){
 "use strict";
@@ -827,6 +828,7 @@ function narrAll(){return store.get("narr","both")==="asl"}
 function abClipSrc(c){return ABL[c]?"audio/ab/recorded/"+c.charCodeAt(0).toString(16).padStart(4,"0")+".wav":""}
 function abByName(n){n=String(n||"").trim();return ABALL.find(function(c){return abName(c)===n})||""}
 function selectedVoice(role){
+  if(role==="asl"&&narrAll())return "asl";
   var fallback=VOICES[role][0][0],stored=store.get("voice_choice_"+role,fallback);
   return VOICES[role].some(function(v){return v[0]===stored})?stored:fallback;
 }
@@ -934,7 +936,7 @@ function ttsScreen(questionOnly){
   }
   if(questionOnly){
     var question=box.querySelector("h3");
-    if(question&&lsCur()?.t==="par")return [{text:question.textContent,actor:"sab",role:"sab",recorded:true}];
+    if(question&&lsCur()?.t==="par")return [{text:question.textContent,actor:"sab",recorded:true}];
     if(question&&lsCur()?.t==="ord")return [{text:question.textContent,actor:ttsActor(question),recorded:true}];
     add(question);return parts;
   }
@@ -950,7 +952,7 @@ function ttsScreen(questionOnly){
   return parts;
 }
 function ttsAuto(){
-  if(!vOn()||!LS||LS.step==="res"||LS.fb||lsCur()?.miss?.length)return;
+  if(!vOn()||!LS||LS.step==="res"||LS.step==="reviewDone"||LS.fb||lsCur()?.miss?.length)return;
   var lesson=LS,key=[lesson.step,lesson.gc,lesson.i??lesson.ab??lesson.n,lesson.li||0,lesson.k].join("|");
   if(key===TTSLAST)return;
   TTSLAST=key;
@@ -960,6 +962,13 @@ function ttsAuto(){
     laStop();
     ttsRead(ttsScreen(lesson.step==="game").concat(lsAyahPart()));
   },250);
+}
+function offlineQuestionAudio(){
+  if(navigator.onLine!==false||!window.caches||LS.step!=="game")return;
+  var part=lsAyahPart()[0],box=lessonQuestionBox();if(!part||!box)return;
+  caches.match(new URL(part.src,document.baseURI).href).then(function(file){
+    if(box.isConnected){var p=document.createElement("p");p.className="sm mut";p.textContent=file?"Запись аята сохранена на устройстве.":"Запись аята нужно скачать в разделе «Без интернета».";box.appendChild(p)}
+  }).catch(function(){});
 }
 function lessonQuestionBox(){return app.querySelector(".lsnbox,.gcbox,.abbox")}
 function showQuestionReplay(){
@@ -1062,7 +1071,7 @@ var ADMIN_STATUS="";
 function rpc(fn,args){
   if(!CLOUD)return DEMO.call(fn,args||{});
   if(navigator.onLine===false)return Promise.reject(err("network"));
-  var reads=/^(?:me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
+  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
   var ctrl=reads.test(fn)||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort()},4200):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
@@ -1384,6 +1393,7 @@ function flash(m,undo){if(replaying)return;toastMsg=m;toastUndo=undo||null;if(to
 var TABS={r:"rating",d:"hw",s:"suras",h:"hall",p:"rules",t:"teacher",m:"me",c:"pchat",o:"home",w:"oasis"},TABN={rating:"r",hw:"d",suras:"s",hall:"h",rules:"p",teacher:"t",me:"m",pchat:"c",home:"o",oasis:"w"};
 function parseHash(){var h=location.hash.replace(/^#\/?/,"").split("/");
   if(h[0]==="family")return{view:"family",section:h[1]||"",item:h[2]||""};
+  if(h[0]==="g"&&h[1]&&h[2]==="family")return{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:"family",ex:true,section:h[3]||"",item:h[4]||""};
   if(h[0]==="g"&&h[1]&&h[2]==="oasis"&&h[3]==="city")return{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:"w",ex:true,city:true};
   if(h[0]==="g"&&h[1]&&h[2]==="practice")return{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:"s",ex:true,practice:true};
   if(h[0]==="g"&&h[1])return h[2]==="chat"?{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:"d",chat:true,chatSid:h[3]?decodeURIComponent(h[3]):null}:{view:"group",slug:decodeURIComponent(h[1]).toLowerCase(),tab:TABN[h[2]]||"r",ex:!!h[2]};
@@ -1458,7 +1468,7 @@ function demoNote(){return CLOUD?"":'<div class="note" style="margin:6px 0 14px"
 
 function vHome(){
   var h=topbar()+'<header class="top">'+(ICON?'<img class="logo" alt="" src="'+esc(ICON)+'">':"")+brand()+'</header>'+demoNote();
-  h+=offLink();
+  h+='<div class="box"><a class="btn pri" href="#/family/little/ba">Попробовать первый урок · буква Ба</a> <a class="btn" href="#/family/listen/fatiha">Послушать Аль-Фатиху</a></div>';
   if(INFO&&INFO.has_admin===false)return h+vSetup();
   if(CLOUD&&(navigator.onLine===false||INFO&&INFO.offline))h+='<p class="note sm">Без интернета доступны сохранённые группы и учебные материалы.</p>';
   h+=say("duo",'Ассаляму алейкум! Я верблюжонок <b style="color:var(--gold)">Сабур</b>, а это моя помощница — пчёлка <b style="color:var(--gold)">Асаль</b>. Открывай свою группу — будем вместе собирать хасанаты!');
@@ -1470,7 +1480,7 @@ function vHome(){
   var mine=store.get("recent",[]);
   if(mine.length)h+='<div class="box"><h2>Недавно открытые</h2>'+mine.map(function(g){return '<a class="row" href="#/g/'+encodeURIComponent(g.slug)+'"><span style="font-size:26px">🕌</span><div class="mid"><div style="font-weight:800">'+esc(g.name)+'</div></div><span class="mut">›</span></a>'}).join("")+'</div>';
   if(ME&&ME.groups.length)h+='<div class="box"><h2>Мои группы (учитель)</h2>'+ME.groups.map(function(g){return '<a class="row" href="#/g/'+encodeURIComponent(g.slug)+'/teacher"><span style="font-size:24px">🧑‍🏫</span><div class="mid"><div style="font-weight:800">'+esc(g.name)+'</div><div class="sm mut">код: '+esc(g.slug)+'</div></div><span class="mut">›</span></a>'}).join("")+'</div>';
-  return h+installBox()+'<p class="cen sm" style="margin:18px 0"><a class="lnk" href="#/privacy">🔒 Конфиденциальность и данные детей</a></p>';
+  return h+offLink()+installBox()+'<p class="cen sm" style="margin:18px 0"><a class="lnk" href="#/privacy">🔒 Конфиденциальность и данные детей</a></p>';
 }
 function vSetup(){
   return '<div class="box"><h2>Первый запуск</h2><p class="mut" style="margin:-4px 0 12px">Создайте аккаунт администратора. Это можно сделать только один раз — дальше учителей добавляете вы в кабинете.</p>'+
@@ -2168,12 +2178,17 @@ function hwCardS(x,role){
   return h+'</div>';
 }
 /* ---- учитель ---- */
+function showHomeworkPreview(){
+  var card=document.getElementById("homework-preview"),F=UI.hwForm;if(!card||!F)return;
+  card.innerHTML=hwHead({title:val("hw_title")||"Задание",body:val("hw_body"),sura:val("hw_sura"),due:val("hw_due"),points:+val("hw_pts"),listen:+val("hw_listen"),files:F.files||[]})+
+    '<button class="btn sm" data-a="preview-read">▶ Послушать инструкцию</button>';card.hidden=false;
+}
 function vHwForm(x){
   var F=UI.hwForm;
   if(!x&&!(F&&!F.id0))return '<div class="box"><button class="btn pri wide" data-a="hwnew">+ Новое задание</button></div>';
   if(!F)return"";
   return '<div class="'+(x?"form":"box")+'">'+(x?"":'<h2>Новое задание</h2>')+'<div class="field"><label for="hw_title">Название</label><input id="hw_title" type="text" maxlength="120" placeholder="Например: выучить суру Аль-Ихлас" value="'+esc(F.title)+'"></div><div class="field"><label for="hw_body">Что нужно сделать</label><textarea id="hw_body" maxlength="4000" style="min-height:110px" placeholder="Опишите задание. Можно вставить ссылку.">'+esc(F.body)+'</textarea></div><div class="field"><label for="hw_sura">Выучить суру (необязательно) — при приёме она засчитается сама</label><select id="hw_sura"><option value="">— без суры —</option>'+SUR.map(function(n){return '<option value="'+esc(n)+'"'+(F.sura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n))+'</option>'}).join("")+'</select></div><div class="field"><label for="hw_listen">🎧 Сколько раз прослушать суру в плеере (необязательно)</label><input id="hw_listen" type="number" min="0" max="500" placeholder="Например: 33" value="'+(F.listen?esc(F.listen):"")+'"><p class="mut sm" style="margin-top:4px">Ученик слушает чтение аль-Хусари в приложении, а вы видите, сколько раз он прослушал суру целиком.</p></div><div class="grid2"><div class="field"><label for="hw_due">Сдать до (необязательно)</label><input id="hw_due" type="date" value="'+esc(F.due)+'"></div><div class="field"><label for="hw_pts">Баллов за выполнение</label><input id="hw_pts" type="number" min="0" max="50" value="'+esc(F.points)+'"></div></div>'+
-    (x?filesBlock(x.files,true):"")+pickedBlock(F)+'<p class="mut sm" style="margin-bottom:10px">Аудио, PDF, Word, фото, видео — до 25 МБ каждый файл.</p>'+(F.err?'<p class="note err" style="margin-bottom:10px">'+esc(F.err)+'</p>':"")+
+    (x?filesBlock(x.files,true):"")+pickedBlock(F)+'<p><button class="btn" data-a="hw-preview">Как увидит ученик</button></p><article class="box hw" id="homework-preview" hidden></article><p class="mut sm" style="margin-bottom:10px">Аудио, PDF, Word, фото, видео — до 25 МБ каждый файл.</p>'+(F.err?'<p class="note err" style="margin-bottom:10px">'+esc(F.err)+'</p>':"")+
     '<div class="btns"><button class="btn pri" data-a="hwsave"'+(F.busy?" disabled":"")+'>'+(F.busy?esc(F.prog||"Сохраняю…"):x?"Сохранить":"Опубликовать задание")+'</button>'+(F.busy?"":'<button class="btn" data-a="hwclose">Отмена</button>')+(x&&!F.busy?confirmBtn("hwdel"+x.id,"🗑 Удалить задание","hwdel",x.id):"")+'</div></div>';
 }
 function hwCardT(x){
@@ -2615,9 +2630,10 @@ function vGroup(){
     var scn=lsScene(),art=sceneSvg(scn);
     return '<div class="lsfs sc-'+scn+'">'+(art?'<div class="lsscn" aria-hidden="true">'+art+'</div>':"")+vLesson()+'</div>'+(UI.sheet?vSheet():"")+vCeleb();
   }
+  if(familyInGroup())return vFamily();
   if(R.practice)return topbar(R.local?'<a class="lnk" href="#/offline">‹ Без интернета</a>':'<a class="lnk" href="#/parent">‹ Кабинет родителя</a>')+
     '<header class="top"><div class="gname">Самостоятельная практика</div></header>'+
-    '<p class="box sm">Занятия и звёзды сохраняются на этом устройстве. Баллы ребёнка остаются в его кабинете.</p>'+vRepeat()+vSur()+vTjPop();
+    '<p class="box sm">Занятия и звёзды сохраняются на этом устройстве. Баллы ребёнка остаются в его кабинете.'+(guestDates()?' Поймано фиников на этом устройстве: '+guestDates()+'.':'')+'</p>'+vRepeat()+vSur()+vTjPop();
   var body=({r:vRating,d:vHw,s:vSur,h:vHall,p:vRules,t:vTeacher,m:vMe,c:vChat,o:vHome2,w:vOasis}[R.tab]||vRating)();
   bellTrackLevels();if(UI.bell)body+=vBellPanel();
   if(UI.lockmsg)body+='<div class="abov" data-a="lockok"><div class="abpop" data-a="abnop" style="text-align:center"><div style="display:flex;justify-content:center">'+mas("sab",110)+'</div><div class="abnm">🔒 '+esc(UI.lockmsg.t)+'</div><p style="margin:8px 0 14px;font-weight:700">'+esc(UI.lockmsg.m)+'</p><button class="btn pri" data-a="lockok">Понятно</button></div></div>';
@@ -2670,7 +2686,7 @@ function render(){
   if(R.view==="parent"&&R.homework&&!R.homeworkScrolled){var activeHomework=app.querySelector(".parent-hw[data-target]");if(activeHomework){R.homeworkScrolled=true;activeHomework.scrollIntoView({block:"start"})}}
   if(focusId){var el=document.getElementById(focusId);if(el){el.focus({preventScroll:true});try{if(selStart!=null)el.setSelectionRange(selStart,selStart)}catch(e){}}}
   plPos();
-  if(LS){showQuestionReplay();ttsAuto();ttsAsalFeedback()}else TTSLAST="";
+  if(LS){showQuestionReplay();ttsAuto();ttsAsalFeedback();offlineQuestionAudio()}else TTSLAST="";
   var lbx=app.querySelector(".lsfs>.box");if(lbx&&LS){var lk=LS.step+"|"+LS.k+"|"+(LS.li||0)+"|"+(LS.gc||LS.ab||LS.n||"");if(lk!==LSANIM){LSANIM=lk;lbx.classList.add(LS.step==="res"?"slres":"slin")}}else LSANIM="";
   // переход между экранами (вкладка, предмет, раздел): содержимое въезжает справа
   var pk=LS?"":R.view+"|"+(R.tab||"")+"|"+(UI.course||"")+"|"+(UI.lseg||"")+"|"+(UI.tseg||"")+"|"+(UI.tool||"");if(pk&&pk!==PGANIM){var first=PGANIM==="";PGANIM=pk;if(!first){app.classList.remove("pgin");void app.offsetWidth;app.classList.add("pgin");clearTimeout(PGT);PGT=setTimeout(function(){app.classList.remove("pgin")},450)}}
@@ -3028,8 +3044,41 @@ function playVerseTranslation(sura,ayah){
   if(src)ttsRead([{src:src}]);
   else{ttsCancel();kulievStop();flash("Запись перевода пока недоступна.");render()}
 }
+function bonusContext(){
+  if(document.hidden||UI.sheet||UI.confirm||UI.tjpop)return null;
+  var task="";
+  if((R.view==="family"||familyInGroup())&&R.section==="listen"&&R.item==="fatiha"&&fatihaRun&&!fatihaRun.done)task="fatiha:"+fatihaRun.step;
+  else if((R.view==="family"||familyInGroup())&&familyRun&&!familyRun.done&&R.item)task=[R.section,R.item,familyRun.step].join(":");
+  else if(R.view==="group"&&LS&&LS.step==="game")task=[LS.gc,LS.n,LS.ab,LS.i,LS.k].join(":");
+  else if(R.view==="group"&&R.tab==="s"&&writingGet()?.run&&!WR.done&&document.getElementById("write-ink"))task="write:"+WR.serial;
+  else if(R.view==="group"&&R.tab==="d"&&app.querySelector(".hw .form"))task="homework";
+  if(!task||teacherContext()||PTOK&&!STOK)return null;
+  var pupil=R.view==="group"&&G&&S&&STOK&&by(STOK.sid)&&!R.practice;
+  if(pupil&&(!CLOUD||navigator.onLine===false))return null;
+  return {task:task,scope:pupil?lpScope():"guest",slug:pupil?G.slug:null,token:pupil?STOK.t:null};
+}
+function guestDates(){return store.get("local-bonus-dates",0)}
+async function collectDate(ctx,ticket){
+  var message;
+  if(ctx.token){
+    var args={p_slug:ctx.slug,p_stoken:ctx.token,p_ticket:ticket};
+    try{
+      var received;
+      try{received=await rpc("lesson_date_claim",args)}
+      catch(first){if(first.code!=="network")throw first;received=await rpc("lesson_date_claim",args)}
+      message=received?"Пойманный финик в Оазисе! +1":"Время финика уже истекло.";
+      if(received&&STOK?.t===ctx.token&&WAL)WAL._at=0;
+    }catch(e){message="Не удалось подтвердить финик. Проверь кошелёк после подключения."}
+  }else{
+    store.set("local-bonus-dates",guestDates()+1);
+    message="Финик пойман! В копилке на этом устройстве: "+guestDates()+".";
+  }
+  if(ctx.token&&STOK?.t!==ctx.token)return;
+  var notice=document.createElement("p");notice.className="lesson-date-notice";notice.setAttribute("role","status");
+  notice.textContent=message;document.body.appendChild(notice);setTimeout(function(){notice.remove()},2600);
+}
 /* ================= занятия дома ================= */
-var FAMILY=window.HASANATIKI_FAMILY,familyRun=null;
+var FAMILY=window.HASANATIKI_FAMILY,familyRun=null,fatihaRun=null;
 var FAMILY_SECTIONS={
   little:["Малыши 2–5 лет","Буквы, первые слова и привычки вместе со взрослым","🌱"],
   print:["Листы для печати","Арабские буквы, задания и пластилин","✏️"],
@@ -3037,10 +3086,17 @@ var FAMILY_SECTIONS={
   stories:["Истории пророков","Короткие рассказы с озвучкой и вопросами","📖"],
   listen:["Слушать перевод Корана","Все 114 сур в чтении Халяфа Джафарова","🎧"]
 };
-function familyLink(){
-  return '<a class="box row family-link" href="#/family"><span aria-hidden="true">🌿</span><div class="mid"><b>Занятия дома</b><small>Малыши, арабский, истории и задания для печати</small></div><span aria-hidden="true">›</span></a>';
+function familyInGroup(){return R.view==="group"&&R.tab==="family"}
+function familyPath(){return R.view==="group"&&G&&!R.practice?"#/g/"+encodeURIComponent(G.slug)+"/family":"#/family"}
+function familyEnabled(section){
+  if(section!=="arabic"&&section!=="print")return true;
+  return !(G&&S&&R.view==="group"&&!R.practice&&!teacherContext()&&lsCfg().family?.[section]===false);
 }
-function familyStars(){return store.get("family-stars-v1",{})||{}}
+function familyLink(){
+  return '<a class="box row family-link" href="'+familyPath()+'"><span aria-hidden="true">🌿</span><div class="mid"><b>Занятия дома</b><small>Буквы, рассказы и задания вместе со взрослым</small></div><span aria-hidden="true">›</span></a>';
+}
+function familyStarsKey(){return familyInGroup()&&G&&STOK&&!teacherContext()?"family-stars-v2:"+lpScope():"family-stars-v1"}
+function familyStars(){return store.get(familyStarsKey(),{})||{}}
 function familyKey(section,id){return section+":"+id}
 function familyVoiceLines(){
   if(!FAMILY)return [];
@@ -3062,15 +3118,17 @@ function familyTile(href,title,description,icon,star){
 }
 function vFamily(){
   var section=Object.prototype.hasOwnProperty.call(FAMILY_SECTIONS,R.section)?R.section:"";
-  var head=topbar('<a class="lnk" href="'+(section?"#/family":"#/")+'">‹ '+(section?"Занятия дома":"Главная")+'</a>');
+  var head=topbar('<a class="lnk" href="'+(section?familyPath():familyInGroup()?"#/g/"+encodeURIComponent(G.slug)+"/home":"#/")+'">‹ '+(section?"Занятия дома":"Главная")+'</a>');
   if(!FAMILY)return head+'<section class="box"><h2>Занятия дома</h2><p>Материалы не загрузились. Обновите страницу при подключении к интернету.</p></section>';
-  var base="#/family/"+section;
+  var base=familyPath()+"/"+section;
   if(!section)return head+'<section class="family-intro"><div><h1>Занятия дома</h1><p>Исламские уроки для детей и родителей</p></div>'+mas("asl",100)+'</section><div class="family-grid">'+
-    familyTile("#/family/little/ba","Первое занятие вместе","Послушайте букву «ба» и слепите её вместе с ребёнком.","ب",false)+
-    Object.entries(FAMILY_SECTIONS).map(function(entry){var d=entry[1];return familyTile("#/family/"+entry[0],d[0],d[1],d[2],false)}).join("")+
+    familyTile(familyPath()+"/little/ba","Первое занятие вместе","Послушайте букву «ба» и слепите её вместе с ребёнком.","ب",false)+
+    Object.entries(FAMILY_SECTIONS).filter(function(entry){return familyEnabled(entry[0])}).map(function(entry){var d=entry[1];return familyTile(familyPath()+"/"+entry[0],d[0],d[1],d[2],false)}).join("")+
     '</div><div class="family-links"><a class="btn" href="#/practice">Все самостоятельные уроки</a><a class="btn" href="#/parent">Кабинет родителя</a></div>';
+  if(!familyEnabled(section))return head+'<section class="box"><p>Этот раздел выключен учителем для вашей группы.</p><a class="btn" href="'+familyPath()+'">К занятиям дома</a></section>';
   var info=FAMILY_SECTIONS[section],title='<section class="family-intro"><div><h1>'+info[0]+'</h1><p>'+info[1]+'</p></div></section>';
-  if(section==="listen")return head+title+vKuliev(kulievHasSura(R.item)?R.item:1,"library");
+  if(section==="listen"&&R.item==="fatiha")return head+fatihaPractice();
+  if(section==="listen")return head+title+'<p><a class="btn pri" href="'+familyPath()+'/listen/fatiha">«Аль-Фатиха» · послушать и понять аят</a></p>'+vKuliev(kulievHasSura(R.item)?R.item:1,"library");
   if(section==="print"){
     return head+title+'<section class="box family-print"><p>На каждом листе можно обвести букву, найти её в слове и слепить из пластилина. Откройте нужную страницу или скачайте весь комплект. Если учитель дал это задание, фото готовой работы можно прикрепить к ответу.</p><div class="btns"><a class="btn pri" href="print/alifba-a4.pdf" download>Скачать PDF · 28 листов</a></div><div class="family-letters">'+
       ABALL.map(function(letter,i){return '<a class="btn" href="print/alifba-a4.pdf#page='+(i+1)+'" target="_blank" rel="noopener" aria-label="Лист для печати: '+esc(abName(letter))+'">'+familySymbol(letter,true)+'<small>'+esc(abName(letter))+'</small></a>'}).join("")+'</div></section>';
@@ -3086,10 +3144,16 @@ function vFamily(){
   return topbar('<a class="lnk" href="'+base+'">‹ '+info[0]+'</a>')+vFamilyLesson(section,lesson);
 }
 function vFamilyLesson(section,lesson){
-  var run=familyRun,base="#/family/"+section;
+  var run=familyRun,base=familyPath()+"/"+section;
   var h='<section class="box family-lesson"><h1>'+esc(lesson.title)+'</h1>';
   if(section==="little"){
+    if(lesson.id==="ba"&&run.round!=null&&!run.done){
+      h+='<p>Послушай название и выбери букву.</p><button class="btn pri" data-a="ba-listen">▶ Послушать букву</button>';
+      h+='<div class="family-choices family-pictures">'+run.options.map(function(c){return '<button class="btn" data-a="ba-pick" data-v="'+esc(c)+'" '+(run.heard?'':'disabled')+' aria-label="'+esc(abName(c))+'">'+familySymbol(c,true)+'</button>'}).join("")+'</div>';
+      return h+'<p role="status">'+esc(run.tip||"")+'</p></section>';
+    }
     if(lesson.goal)h+='<p>'+esc(lesson.goal)+'</p>';
+    if(lesson.id==="ba"&&run.done)return h+'<p role="status">★ Ты различил «ба» и «та» на слух!</p><p>'+esc(lesson.home)+'</p>'+(familyEnabled("print")?'<a class="btn pri" href="'+esc(lesson.sheet)+'" target="_blank" rel="noopener">Открыть лист «Ба» · 1 страница</a> ':'')+'<button class="btn" data-a="family-restart">Повторить</button></section>';
     if(lesson.phrase)h+='<p class="family-phrase" lang="ar" dir="rtl">'+esc(lesson.phrase)+'</p>';
     else if(lesson.letter)h+='<div class="family-spot">'+familySymbol(lesson.letter,true)+'</div>';
     h+='<div class="btns">';
@@ -3101,16 +3165,17 @@ function vFamilyLesson(section,lesson){
       var label=lesson.letter?abName(choice):({"🥣":"Миска","🤝":"Приветствие","🧸":"Игрушка","👋":"Взмах рукой","🤧":"Ребёнок чихнул","🌙":"Месяц","⭐":"Звезда","🕋":"Кааба","▱":"Коврик для намаза"})[choice];
       return '<button class="btn '+(run.choice===i?(run.done?"family-correct":"family-retry"):"")+'" data-a="family-answer" data-v="'+i+'" aria-label="'+esc(label||choice)+'"'+(run.done?' disabled':'')+'>'+familySymbol(choice,!!lesson.letter)+'</button>';
     }).join("")+'</div>';
-    if(run.choice!=null)h+='<p class="family-feedback" role="status">'+(run.done?"★ Ты получил звезду!":"Попробуй ещё раз!")+'</p>';
+    if(run.choice!=null)h+='<p class="family-feedback" role="status">'+(run.done?"★ Звезда за занятие!":"Попробуй ещё раз!")+'</p>';
     h+='<details class="family-guide"><summary>Для взрослого</summary><p>'+esc(lesson.guide)+'</p></details>';
-    if(lesson.home)h+='<h2>Теперь вместе со взрослым</h2><p>'+esc(lesson.home)+'</p>';
-    if(lesson.letter){
+    if(run.done&&lesson.id==="shahada")h+='<p>Для взрослого: послушайте, как ребёнок повторяет слова вместе с вами.</p>';
+    if(lesson.home)h+='<details class="family-guide"><summary>Продолжить на бумаге</summary><p>'+esc(lesson.home)+'</p></details>';
+    if(lesson.letter&&familyEnabled("print")){
       var sheet=lesson.sheet||("print/alifba-a4.pdf#page="+(ABALL.indexOf(lesson.letter)+1));
       h+='<a class="btn" href="'+esc(sheet)+'" target="_blank" rel="noopener">'+(lesson.sheet?'Открыть лист «'+esc(lesson.title)+'» · 1 страница':'Лист для печати')+'</a>';
     }
     return h+'</section>';
   }
-  if(run.done)return h+'<p class="family-feedback" role="status">'+(familyStars()[familyKey(section,lesson.id)]?"★ Звезда получена. ":"")+'Верных ответов: '+run.correct+' из '+lesson.questions.length+'.</p><div class="btns"><button class="btn" data-a="family-restart">Повторить</button><a class="btn pri" href="'+base+'">К списку занятий</a></div></section>';
+  if(run.done)return h+'<p class="family-feedback" role="status">'+(familyStars()[familyKey(section,lesson.id)]?"★ Звезда получена. ":"")+'Самостоятельно с первой попытки: '+run.correct+' из '+lesson.questions.length+'.</p><div class="btns"><button class="btn" data-a="family-restart">Повторить</button><a class="btn pri" href="'+base+'">К списку занятий</a></div></section>';
   if(run.step<0){
     h+='<div class="btns"><button class="btn pri" data-a="family-play" data-v="lesson">▶ '+(section==="stories"?"Послушать историю":"Послушать объяснение")+'</button></div>';
     if(section==="stories"){
@@ -3131,16 +3196,50 @@ function vFamilyLesson(section,lesson){
     var cls=run.choice==null?"":i===q[2]?" family-correct":i===run.choice?" family-retry":"";
     return '<button class="btn'+cls+'" data-a="family-answer" data-v="'+i+'"'+(run.choice!=null?' disabled':'')+'>'+familySymbol(choice,!!q[3])+'</button>';
   }).join("")+'</div>';
-  if(run.choice!=null)h+='<p class="family-feedback" role="status">'+(run.choice===q[2]?"Верно!":"Верный вариант выделен.")+'</p><button class="btn pri" data-a="family-next">Дальше</button>';
+  if(run.choice!=null&&run.choice!==q[2])return h+'<p class="family-feedback" role="status">'+esc(familyExplain(section,lesson,run.step))+'</p><button class="btn pri" data-a="family-retry">Попробовать ещё раз</button></section>';
+  if(run.choice!=null)h+='<p class="family-feedback" role="status">Верно!</p><button class="btn pri" data-a="family-next">Дальше</button>';
   return h+'</section>';
 }
+function fatihaPractice(){
+  if(!QD){qdLoad();return qdWait()}
+  if(!fatihaRun)fatihaRun={step:0,index:0,done:false,heard:false,note:"",order:shuf([1,2])};
+  var r=fatihaRun,verse=QD[1];
+  var h='<section class="box family-lesson"><h1>Аль-Фатиха</h1>';
+  if(r.done)return h+'<p>Ты потренировался узнавать смысл двух аятов на слух.</p><p>На занятии попробуй прочитать их учителю без записи.</p><a class="btn" href="'+familyPath()+'">К семейным занятиям</a></section>';
+  if(!r.step)h+='<p>Послушай второй и третий аяты и прочитай перевод каждого.</p>'+[1,2].map(function(i){return '<p lang="ar" dir="rtl" class="family-phrase">'+esc(verse.ar[i])+'</p><p>'+esc(ruT(verse.ru[i]))+'</p><button class="btn" data-a="fatiha-act" data-v="play'+i+'">▶ Аят '+(i+1)+'</button>'}).join("")+'<p><button class="btn pri" data-a="fatiha-act" data-v="start">Узнать на слух</button></p>';
+  else h+='<p>Чтец прочитает один аят. Какой у него смысл?</p><button class="btn pri" data-a="fatiha-act" data-v="listen">▶ Послушать аят</button><div class="family-choices">'+r.options.map(function(i){return '<button class="btn" data-a="fatiha-act" data-v="pick'+i+'" '+(r.heard?'':'disabled')+'>'+esc(ruT(verse.ru[i]))+'</button>'}).join("")+'</div>';
+  return h+'<p role="status">'+esc(r.note)+'</p></section>';
+}
+function fatihaAction(v){
+  var r=fatihaRun;if(!r||r.done||R.item!=="fatiha")return;
+  if(v==="start"){ttsStop();r.step=1;r.options=shuf([1,2]);render();return}
+  var target=r.order[r.index];
+  if(v==="listen"||/^play[12]$/.test(v)){
+    ttsRead([{src:plFile("1",(v==="listen"?target:Number(v.slice(4)))+1)}]);
+    if(v==="listen"&&TTSMEDIA)TTSMEDIA.addEventListener("playing",function(){if(r===fatihaRun&&r.order[r.index]===target){r.heard=true;render()}},{once:true});
+    return;
+  }
+  if(!r.heard||!/^pick[12]$/.test(v))return;
+  ttsStop();
+  if(Number(v.slice(4))!==target){r.note=target===1?"Обрати внимание на слова восхваления Аллаха.":"В этом аяте говорится о милости Аллаха.";r.heard=false}
+  else if(++r.index===2)r.done=true;
+  else{r.note="Верно. Теперь послушай следующий пример.";r.options=shuf([1,2]);r.heard=false}
+  render();
+}
+function familyExplain(section,lesson,step){
+  if(section==="stories"){
+    var indices={nuh:[0,0,2],ibrahim:[0,1,2],yusuf:[0,1,2],yunus:[0,1,2]};
+    var card=lesson.cards[(indices[lesson.id]||[])[step]];if(card)return card[1];
+  }
+  return lesson.text||"Вспомни пример из урока.";
+}
 function familyAct(action,value){
-  if(R.view!=="family"||!familyRun)return;
+  if((R.view!=="family"&&!familyInGroup())||!familyRun||!familyEnabled(R.section))return;
   var section=R.section,lesson=FAMILY?.[section]?.find(function(item){return item.id===R.item}),run=familyRun;
   if(!lesson)return;
   var little=section==="little",q=lesson.questions?.[run.step];
   function recordStar(){
-    var stars=familyStars();stars[familyKey(section,lesson.id)]=true;store.set("family-stars-v1",stars);
+    var stars=familyStars();stars[familyKey(section,lesson.id)]=true;store.set(familyStarsKey(),stars);
   }
   if(action==="family-play"){
     if(value==="example"){
@@ -3152,20 +3251,25 @@ function familyAct(action,value){
     return;
   }
   ttsStop();
+  if(action==="family-retry"&&q&&run.choice!=null&&run.choice!==q[2]){run.assisted=true;run.choice=null;render();return}
   if(action==="family-restart"){familyRun=null;render();return}
   if(action==="family-answer"){
     var picked=+value,choices=little?lesson.choices:q?.[1];
     if(!choices||!Number.isInteger(picked)||picked<0||picked>=choices.length||run.done||(!little&&run.choice!=null))return;
     run.choice=picked;
     if(little){
-      run.done=picked===lesson.answer;if(run.done)recordStar();
-      ttsRead([{text:run.done?"Готово! Ты получил звезду.":"Попробуй ещё раз!",actor:"asl",recorded:true}]);
+      run.done=picked===lesson.answer;if(run.done&&lesson.id==="ba"){
+        run.done=false;run.round=0;run.targets=shuf(["ب","ت"]);run.options=shuf(["ب","ت"]);run.heard=false;run.choice=null;
+        render();return;
+      }
+      if(run.done)recordStar();
+      if(asalOn())ttsRead([{text:run.done?"Готово! Ты получил звезду.":"Попробуй ещё раз!",actor:"asl",recorded:true}]);
     }else if(picked===q[2]){
-      run.correct++;ttsRead([{text:"Верно!",actor:"asl",recorded:true}]);
+      if(!run.assisted)run.correct++;if(asalOn())ttsRead([{text:"Верно!",actor:"asl",recorded:true}]);
     }
   }
   if(action==="family-next"&&!little&&!run.done&&(run.step<0||run.choice!=null)){
-    run.step++;run.choice=null;
+    run.step++;run.choice=null;run.assisted=false;
     if(run.step===lesson.questions.length){
       run.done=true;if(run.correct===lesson.questions.length)recordStar();
     }
@@ -3307,9 +3411,9 @@ function vVoices(){
     '<div class="sjrow"><button class="sw'+(asalOn()?" on":"")+'" role="switch" aria-checked="'+asalOn()+'" aria-label="Автоозвучка реплик Асаль" data-a="tts-asal-toggle"><i></i></button><b>Реплики Асаль вслух<small class="mut" style="display:block">Асаль коротко подсказывает после ответа</small></b></div>'+
     ["sab","asl"].map(function(role){
       return '<h3>'+(role==="sab"?"Сабур":"Асаль")+'</h3>'+VOICES[role].map(function(v){
-        var on=selectedVoice(role)===v[0];
+        var on=selectedVoice(role)===v[0],limited=role==="asl"&&narrAll()&&v[0]==="asl_alt";
         return '<div class="sjrow"><b>'+v[1]+'</b><button class="btn sm" data-a="voice-demo" data-v="'+v[0]+'" aria-label="Послушать: '+v[1]+'">🔊 Послушать</button>'+
-          '<button class="btn sm'+(on?' pri':'')+'" data-a="voice-choice" data-v="'+v[0]+'" data-k="'+role+'" aria-pressed="'+on+'">'+(on?"Выбран":"Выбрать")+'</button></div>';
+          '<button class="btn sm'+(on?' pri':'')+'" data-a="voice-choice" '+(limited?'disabled ':'')+'data-v="'+v[0]+'" data-k="'+role+'" aria-pressed="'+on+'">'+(limited?"Только короткие реплики":on?"Выбран":"Выбрать")+'</button></div>';
       }).join("");
     }).join("")+'</div>';
 }
@@ -3615,6 +3719,11 @@ function lsNext(){
   ttsStop();laStop();kulievStop();LS.fb=null;LS.k++;
   if(LS.du&&LS.k>=LS.tasks.length){duFinish();return}
   if(LS.k<LS.tasks.length){var t=lsCur(),ay=lsAyah(t);if(ay&&!vOn())setTimeout(function(){if(lsCur()===t)laPlay(ay.n,ay.a)},250);return}
+  if(LS.reviewKey){
+    var saved=store.get(lpKey("lpd"),{}),entry=saved[LS.reviewKey];
+    if(entry){entry.review=LS.originalTasks.filter(function(_,i){return LS.tasks[i]._ml||LS.tasks[i].miss});entry.m=entry.review.length;store.set(lpKey("lpd"),saved)}
+    LS.step="reviewDone";return;
+  }
   var stars=LS.err===0?3:LS.err<=2?2:1;LS.step="res";sfx("win");limAdd("l",1);LS.res={stars:stars,pts:null};
   var isAb=LS.ab!=null,isGc=LS.gc!=null;
   var key=isGc?LS.gc+(LS.i+1):isAb?"a"+(LS.ab+1):"s"+LS.n;
@@ -3624,6 +3733,7 @@ function lsNext(){
   if(!rx)rx={t:Date.now(),c:isGc?LS.gc:isAb?"ab":"",v:isGc?LS.i:isAb?LS.ab:LS.n};
   else if(!rx.r&&Date.now()-rx.t>=REPD){rx.r=Date.now();LS.res.rep=true}
   rx.m=LS.err;rx.last=Date.now();
+  rx.review=(LS.originalTasks||[]).filter(function(_,i){return LS.tasks[i]._ml||LS.tasks[i].miss}).slice(0,3);
   rx.hints=Array.from(new Set(LS.tasks.filter(function(t){return t._ml}).map(function(t){
     return String(t.q||LSQ[t.t]||"Упражнение").replace(/<[^>]*>/g,"").slice(0,64);
   }))).slice(0,2);
@@ -3637,24 +3747,31 @@ function vLessons(){
   qdLoad();if(!LP)lpLoad();
   if(LS)return vLesson();
   var teacher=teacherContext(),kid=isKid(),subjects=orderedSubjects();
-  var en=subjects.filter(function(x){return teacher||subjOn(x[0])}).map(function(x){return x[0]});
+  var en=subjects.filter(function(x){return R.local||teacher||subjOn(x[0])}).map(function(x){return x[0]});
   var cs=en.indexOf(UI.course)>-1?UI.course:en[0]||"q";
-  var h=kid?"":'<div class="tgrid">'+subjectTiles(subjects).map(function(t){var on=cs===TCM[t[0]];return '<button class="tile'+(t[5]?"":" soon")+'" style="--tc:'+t[3]+(t[5]&&!on?";opacity:.8":"")+(t[5]&&on?";outline:4px solid var(--brand);outline-offset:2px":"")+'"'+(t[5]?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"')+'><b>'+t[1]+'</b><small>'+(t[5]?t[2]:"скоро")+'</small><i>'+t[4]+'</i></button>'}).join("")+'</div>';
+  var h=kid?"":'<details class="course-picker"><summary>Выбрать предмет · '+esc(cs==="q"?"Джуз 30":cs==="q29"?"Джуз 29":cs==="ab"?"Алифба":GC[cs].n)+'</summary><div class="tgrid">' +subjectTiles(subjects).map(function(t){var on=cs===TCM[t[0]];if(!en.includes(TCM[t[0]]))return "";return '<button class="tile'+(t[5]?"":" soon")+'" style="--tc:'+t[3]+(t[5]&&!on?";opacity:.8":"")+(t[5]&&on?";outline:4px solid var(--brand);outline-offset:2px":"")+'"'+(t[5]?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"')+'><b>'+t[1]+'</b><small>'+(t[5]?t[2]:"скоро")+'</small><i>'+t[4]+'</i></button>'}).join("")+'</div></details>';
   if(teacher&&!canEdit())h+='<div class="note sm">Предпросмотр уроков. Для изменения настроек группы нужна связь с сервером.</div>';
   if(cs==="ab"&&writingGet())return h+writingView();
-  if(cs==="ab")h+='<div class="box btns"><button class="btn pri" data-a="write-open">✍️ Прописи и диктанты</button><a class="btn" href="#/family/arabic">Арабский по ступеням</a><a class="btn" href="#/family/print">Листы для печати</a></div>';
+  if(cs==="ab")h+='<div class="box btns"><button class="btn pri" data-a="write-open">✍️ Прописи и диктанты</button>'+(familyEnabled("arabic")?'<a class="btn" href="'+familyPath()+'/arabic">Арабский по ступеням</a>':'')+(familyEnabled("print")?'<a class="btn" href="'+familyPath()+'/print">Листы для печати</a>':'')+'</div>';
   if(!QD)return h+qdWait();
   if(canEdit())h+=vSubjCfg(subjects);
+  if(!kid&&!teacher&&(!writingGet()||cs!=="ab")){
+    var suras=cs==="q29"?LM29.list:LM30.list;
+    var ids=cs==="ab"?ABLES.map(function(_,i){return i}):GC[cs]?GC[cs].les.map(function(_,i){return i}):suras;
+    var first=ids.find(function(id){var key=cs==="ab"?"a"+(id+1):GC[cs]?cs+(id+1):"s"+id;return lsOk(cs,id)&&!(LP&&LP[key]>=3)});
+    if(first!=null){var label=cs==="ab"?ABLES[first].t:GC[cs]?GC[cs].les[first].t:NAMES[first];
+      h+='<div class="box lesson-start"><button class="btn pri" data-a="lopen" data-v="'+first+'" data-k="'+(GC[cs]||cs==="ab"?cs:"")+'">Начать · '+esc(label)+'</button></div>'}
+  }
   if(kid&&en.length>1)h+='<div class="seg wide2 subj" style="margin-bottom:12px">'+en.map(function(c){return '<button class="'+(cs===c?"on":"")+'" data-a="course" data-v="'+c+'">'+(c==="q"?"📖 Джуз 30":c==="q29"?"📗 Джуз 29":c==="ab"?abIco(22)+" Алифба":GC[c].ic+" "+GC[c].n)+'</button>'}).join("")+'</div>';
   if(kid&&!en.length)return h+'<div class="box cen mut">Учитель пока не открыл уроки.</div>';
   if(isKid()&&WAL&&Date.now()-(WAL._at||0)>60000){WAL._at=Date.now();walLoad(true)}
   var lbk=limBlock();if(lbk)h+=vLimit(lbk);else if(isKid()){var lc0=limCfg(),lo=limGet();if(lc0.les||lc0.min)h+='<div class="limbar">⏱ Сегодня: '+(lc0.les?"уроков "+lo.l+" из "+lc0.les:"")+(lc0.les&&lc0.min?" · ":"")+(lc0.min?"минут "+Math.floor(lo.s/60)+" из "+lc0.min:"")+'</div>'}
   if(GC[cs])return h+gcMap(cs);
   if(cs==="ab"){var at=0;ABLES.forEach(function(x,i){at+=LP&&LP["a"+(i+1)]||0});h+=abLink();
-    return h+'<div class="box"><h2>'+abIco(34)+' Алифба — буквы и чтение</h2><p class="mut sm" style="margin:-6px 0 8px">Узнаём все 28 букв, их формы в начале, середине и конце слова, огласовки и собираем слова из Корана. За каждую звезду — +1 балл в рейтинг.</p><div class="sm" style="margin-bottom:10px">⭐ '+at+' из '+ABLES.length*3+'</div>'+'<div class="lmapbg">'+'<div class="hive" aria-hidden="true"><svg viewBox="0 0 100 100" width="84" height="84"><path d="M50 4v10" stroke="#8B5A2B" stroke-width="3"/><path d="M20 18Q50 8 80 18" stroke="#6B8E23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 14C30 14 22 28 22 34C14 38 12 50 16 56C10 62 12 74 20 80L80 80C88 74 90 62 84 56C88 50 86 38 78 34C78 28 70 14 50 14Z" fill="#F7B733"/><g stroke="#D98E04" stroke-width="3" fill="none" stroke-linecap="round"><path d="M28 34Q50 28 72 34"/><path d="M19 47Q50 40 81 47"/><path d="M17 60Q50 53 83 60"/><path d="M20 72Q50 66 80 72"/></g><path d="M38 80Q38 64 50 64Q62 64 62 80Z" fill="#5B3410"/><rect x="12" y="78" width="76" height="8" rx="4" fill="#A0522D"/><circle cx="84" cy="88" r="4" fill="#F472B6"/><circle cx="84" cy="88" r="1.6" fill="#FDE68A"/><circle cx="14" cy="90" r="3.4" fill="#FB923C"/><circle cx="14" cy="90" r="1.3" fill="#FDE68A"/></svg><b class="zz">Z z z</b></div><div class="fbee" data-keep="bee" aria-hidden="true"><i>'+mas("asl",44)+'<svg class="lids" viewBox="0 0 200 200"><circle cx="85" cy="78" r="11" fill="#fcd34d"/><circle cx="115" cy="78" r="11" fill="#fcd34d"/><path d="M76 78q9 8 18 0M106 78q9 8 18 0" stroke="#5b3a1a" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg></i><b>Ж-ж-ж!</b></div>'+vAbMap()+'</div>'+'<p class="mut sm" style="margin-top:10px;font-size:12px">Буквы показаны шрифтом мединского мусхафа — такими же их увидишь в Коране.</p></div>'}
+    return h+'<div class="box"><h2>'+abIco(34)+' Алифба — буквы и чтение</h2><p class="mut sm" style="margin:-6px 0 8px">Узнаём все 28 букв, их формы в начале, середине и конце слова, огласовки и собираем слова из Корана. '+(R.local?'Звёзды практики сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="sm" style="margin-bottom:10px">⭐ '+at+' из '+ABLES.length*3+'</div>'+'<div class="lmapbg">'+'<div class="hive" aria-hidden="true"><svg viewBox="0 0 100 100" width="84" height="84"><path d="M50 4v10" stroke="#8B5A2B" stroke-width="3"/><path d="M20 18Q50 8 80 18" stroke="#6B8E23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 14C30 14 22 28 22 34C14 38 12 50 16 56C10 62 12 74 20 80L80 80C88 74 90 62 84 56C88 50 86 38 78 34C78 28 70 14 50 14Z" fill="#F7B733"/><g stroke="#D98E04" stroke-width="3" fill="none" stroke-linecap="round"><path d="M28 34Q50 28 72 34"/><path d="M19 47Q50 40 81 47"/><path d="M17 60Q50 53 83 60"/><path d="M20 72Q50 66 80 72"/></g><path d="M38 80Q38 64 50 64Q62 64 62 80Z" fill="#5B3410"/><rect x="12" y="78" width="76" height="8" rx="4" fill="#A0522D"/><circle cx="84" cy="88" r="4" fill="#F472B6"/><circle cx="84" cy="88" r="1.6" fill="#FDE68A"/><circle cx="14" cy="90" r="3.4" fill="#FB923C"/><circle cx="14" cy="90" r="1.3" fill="#FDE68A"/></svg><b class="zz">Z z z</b></div><div class="fbee" data-keep="bee" aria-hidden="true"><i>'+mas("asl",44)+'<svg class="lids" viewBox="0 0 200 200"><circle cx="85" cy="78" r="11" fill="#fcd34d"/><circle cx="115" cy="78" r="11" fill="#fcd34d"/><path d="M76 78q9 8 18 0M106 78q9 8 18 0" stroke="#5b3a1a" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg></i><b>Ж-ж-ж!</b></div>'+vAbMap()+'</div>'+'<p class="mut sm" style="margin-top:10px;font-size:12px">Буквы показаны шрифтом мединского мусхафа — такими же их увидишь в Коране.</p></div>'}
   LMOD=cs==="q29"?LM29:LM30;
   var tot=0;LMOD.list.forEach(function(n){tot+=LP&&LP["s"+n]||0});
-  h+='<div class="box"><h2>📖 '+esc(LMOD.name)+'</h2><p class="mut sm" style="margin:-6px 0 8px">Слушай, читай и пойми смысл каждой суры. Игры: порядок аятов, угадай аят на слух, смысл аята, пропущенное слово, найди пару. За каждую звезду — +1 балл в рейтинг.</p>';
+  h+='<div class="box"><h2>📖 '+esc(LMOD.name)+'</h2><p class="mut sm" style="margin:-6px 0 8px">Слушай, читай и пойми смысл каждой суры. Игры: порядок аятов, угадай аят на слух, смысл аята, пропущенное слово, найди пару. '+(R.local?'Звёзды практики сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p>';
   h+='<div class="sm" style="margin-bottom:10px">⭐ '+tot+' из '+LMOD.list.length*3+'</div>';
   if(!STOK&&!canEdit()&&!R.practice)h+='<p class="sm" style="background:var(--xbg);padding:8px 12px;border-radius:12px;margin-bottom:10px">Играть можно и так, но баллы получают только те, кто вошёл в свой кабинет по PIN-коду (вкладка «Задания»).</p>';
   h+='<div class="lmapbg">'+'<div class="hive" aria-hidden="true"><svg viewBox="0 0 100 100" width="84" height="84"><path d="M50 4v10" stroke="#8B5A2B" stroke-width="3"/><path d="M20 18Q50 8 80 18" stroke="#6B8E23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 14C30 14 22 28 22 34C14 38 12 50 16 56C10 62 12 74 20 80L80 80C88 74 90 62 84 56C88 50 86 38 78 34C78 28 70 14 50 14Z" fill="#F7B733"/><g stroke="#D98E04" stroke-width="3" fill="none" stroke-linecap="round"><path d="M28 34Q50 28 72 34"/><path d="M19 47Q50 40 81 47"/><path d="M17 60Q50 53 83 60"/><path d="M20 72Q50 66 80 72"/></g><path d="M38 80Q38 64 50 64Q62 64 62 80Z" fill="#5B3410"/><rect x="12" y="78" width="76" height="8" rx="4" fill="#A0522D"/><circle cx="84" cy="88" r="4" fill="#F472B6"/><circle cx="84" cy="88" r="1.6" fill="#FDE68A"/><circle cx="14" cy="90" r="3.4" fill="#FB923C"/><circle cx="14" cy="90" r="1.3" fill="#FDE68A"/></svg><b class="zz">Z z z</b></div><div class="fbee" data-keep="bee" aria-hidden="true"><i>'+mas("asl",44)+'<svg class="lids" viewBox="0 0 200 200"><circle cx="85" cy="78" r="11" fill="#fcd34d"/><circle cx="115" cy="78" r="11" fill="#fcd34d"/><path d="M76 78q9 8 18 0M106 78q9 8 18 0" stroke="#5b3a1a" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg></i><b>Ж-ж-ж!</b></div>'+vMap()+'</div>';if(0)h+='<div class="lgrid">'+LMOD.list.map(function(n){var b=LP&&LP["s"+n]||0;return '<button class="lcard'+(b?" done":"")+'" data-a="lopen" data-v="'+n+'"><b>'+esc(NAMES[n])+'</b><small>'+n+' · '+pn(QD[n].ar.length,"аят","аята","аятов")+'</small><i>'+[1,2,3].map(function(k){return k<=b?"⭐":"☆"}).join("")+'</i></button>'}).join("")+'</div>';
@@ -3671,11 +3788,16 @@ function vLessonRes(){var r=LS.res,me=STOK&&by(STOK.sid),nl=lsNextLesson(),rw=r.
     if(r.pts===0&&r.stars)h+='<p class="lsnote">За эту попытку новых баллов нет.</p>';
     if(r.sync)h+='<p class="lsnote" role="status">'+esc(r.sync)+'</p>';
     if(rw.pearls||rw.chest)h+=rewardHtml({pearls:rw.pearls,chest:rw.chest})}
+  if(!LS.du)h+='<p class="lsnote">Самостоятельно с первой попытки: '+LS.tasks.filter(function(t){return !t._ml&&!t.miss}).length+' из '+LS.tasks.length+'.</p>';
   if(r.practice)h+='<p class="lsnote">Звёзды за самостоятельную практику сохранены на этом устройстве.</p>';
   if(r.rep)h+='<p class="lsnote ok">🔁 Повторил через неделю — так знания запоминаются надолго!</p>';
   h+='<div class="say lsay"><div class="who">'+mas("sab",84)+'</div><p data-tts="1">'+(r.stars===3?"Без ошибок! Завтра повторим — и выучишь надолго.":r.stars===2?"Почти без ошибок! Пройди ещё раз — получишь три звезды.":"Каждый повтор помогает запомнить. Попробуем ещё раз?")+'</p></div>';
+  if(isKid())h+='<p><a class="btn sm" href="#/g/'+encodeURIComponent(G.slug)+'/oasis">Посмотреть финики в Оазисе</a></p>';
   return h+'<div class="lsbtns"><button class="btn lsback2" data-a="lstart">Ещё раз</button>'+(nl?'<button class="btn pri lsgo" data-a="lnextl">Дальше →</button>':'<button class="btn pri lsgo" data-a="lquit">К урокам →</button>')+'</div></div>'}
-function vLesson(){return vLesson0()+vTjPop()}
+function vLesson(){
+  if(LS.step==="reviewDone")return '<div class="box"><h2>Повторение завершено</h2><p>'+(!LS.err?'Получилось самостоятельно.':'К трудным примерам можно вернуться.')+'</p><button class="btn pri" data-a="lquit">К урокам</button></div>';
+  return vLesson0()+vTjPop()
+}
 /* ======== новый урок: верхняя полоса, сцены, звуки ======== */
 function lsTotal(){return (LS.ln||0)+(LS.tasks?LS.tasks.length:0)}
 function lsPos(){return LS.step==="learn"?LS.li:LS.step==="game"?(LS.ln||0)+LS.k:LS.step==="res"?lsTotal():0}
@@ -3703,7 +3825,7 @@ function lsNextLesson(){if(!LS)return null;if(LS.gc!=null){var c=LS.gc,i=LS.i+1;
   if(LS.ab!=null){var j=LS.ab+1;return j<ABLES.length&&lsOk("ab",j)?{k:"ab",v:j}:null}
   if(LS.n!=null){var L=LMOD.list,x=L.indexOf(LS.n);for(var q=x+1;q<L.length;q++){var cc=L[q]>=67&&L[q]<=77?"q29":"q";if(lsOk(cc,L[q]))return {k:"",v:L[q]}}}return null}
 function vLesson0(){
-  if(LS.du)return vDuel();
+  if(LS.du)return '<p class="mut sm cen">Дуэль · ответы сравним после раунда</p>'+vDuel();
   if(LS.gc!=null)return vGc();
   if(LS.ab!=null)return vAb();
   var n=LS.n,D=QD[n],A=D.ar,T=D.ru.map(ruT),N=A.length;
@@ -3711,6 +3833,7 @@ function vLesson0(){
   h+=verseTranslationPlayer(n,LS.step+"-"+LS.k);
   if(LS.step==="intro"){
     h+=sayS("sab","Сначала послушай каждый аят ▶ и прочитай, что он означает. Потом сыграем — я буду подсказывать!");
+    h+='<button class="btn pri" data-a="lstart">Перейти к заданиям</button>';
     h+=vKuliev(n,"lesson");
     h+=tjLeg();A.forEach(function(a,i){var pl=LA&&!LA.paused&&!LA.ended&&LA.cur===n+":"+(i+1);h+='<div class="ayah'+(pl||plIs(n,i+1)?" play":"")+'" data-ay="'+(i+1)+'"><button class="ib'+(pl?" on":"")+'" data-a="lplay" data-ic="1" data-v="'+(i+1)+'" aria-label="Слушать аят '+(i+1)+'">'+(pl?ICPAU:ICPLAY)+'</button><div class="mid"><div class="ar">'+tjw(a,D.tj&&D.tj[i])+verseEnd(i+1)+'</div><div class="sm mut">'+esc(T[i])+'</div>'+vKuliev(n,"lesson",i+1)+'</div></div>'});
     if(isKid()&&!HW&&!HWerr)hwLoad();var rh=isKid()&&HW&&HW.items?HW.items.filter(function(x){return plFind(x.sura||x.title)===String(n)&&!(x.my&&x.my.status==="accepted")})[0]:null;
@@ -3760,7 +3883,7 @@ function vLesson0(){
     h+=t.opts.map(function(x){return opt(x,esc(lsName(x)),false,x===t.n)}).join("");
   }
   if(!LS.fb&&t.hint)h+=sayS("sab",t.hint);
-  if(LS.fb&&t.t!=="ord"&&t.t!=="par"&&t.t!=="wrd")h+=(LS.fb.ok?sayS("asl",t.miss?"Верно, со второй попытки! Молодец 👍":LS.fb.praise):sayS("sab","Ничего страшного! Правильный ответ отмечен зелёным — запомни его, он ещё встретится."))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
+  if(LS.fb&&t.t!=="ord"&&t.t!=="par"&&t.t!=="wrd")h+=(LS.fb.ok?sayS("asl",t.miss?"Верно, со второй попытки! Молодец 👍":LS.fb.praise):sayS("asl",ASAL_REPLIES.wrong))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
   if(t.t==="mng"){if(LS.fb)h+=vKuliev(n,"meaning",t.i+1)}
   else if(t.t!=="sur"||LS.fb)h+=vKuliev(t.t==="sur"?t.n:n,"lesson");
   return h+'<p class="mut sm" style="margin-top:10px;text-align:right">'+(LS.k+1)+' из '+L+'</p></div>';
@@ -3786,7 +3909,7 @@ function lessonAct(a,v,k){
     case"lgrid":LS.step="intro";return true;
     case"lnextl":var nl=lsNextLesson();if(!nl)return lessonAct("lquit");LS=null;return lessonAct("lopen",String(nl.v),nl.k);
     case"lplayall":laStop();plStart(String(LS.n),{});return true;
-    case"lstart":kulievStop();ttsStop();try{if(GCP&&GCP.au){GCP.au.pause();GCP.on=false}}catch(e){}LS.tasks=LS.gc!=null?gcBuild(LS.gc,LS.i):LS.ab!=null?abBuild(LS.ab):lsBuild(LS.n);LS.k=0;LS.err=0;LS.ok=0;LS.fb=null;LS.step="game";window.scrollTo(0,0);var t0=LS.tasks[0],a0=lsAyah(t0);if(a0&&!vOn())laPlay(a0.n,a0.a);return true;
+    case"lstart":kulievStop();ttsStop();try{if(GCP&&GCP.au){GCP.au.pause();GCP.on=false}}catch(e){}LS.tasks=LS.gc!=null?gcBuild(LS.gc,LS.i):LS.ab!=null?abBuild(LS.ab):lsBuild(LS.n);LS.originalTasks=JSON.parse(JSON.stringify(LS.tasks));LS.k=0;LS.err=0;LS.ok=0;LS.fb=null;LS.step="game";window.scrollTo(0,0);var t0=LS.tasks[0],a0=lsAyah(t0);if(a0&&!vOn())laPlay(a0.n,a0.a);return true;
     case"lnext":lsNext();window.scrollTo(0,0);return true;
     case"lans":if(!t||LS.fb)return false;var val=parseInt(v,10);
       if(t.t==="mng")delete t.translationPreview;
@@ -3996,7 +4119,7 @@ function vParentWeekly(d){
   if(toReview.length)h+='<b class="sm">Что повторить</b><ul class="sm">'+toReview.map(function(x){
     var m=String(x.lesson).match(/\d+$/),n=m?Number(m[0]):0;
     var c=x.course,key=c==="q29"||c==="q30"?"":c;
-    return '<li>'+esc(n?repLabel({c:key,v:key?n-1:n}):"Урок")+'</li>';
+    return '<li>'+esc(n?repLabel({c:key,v:key?n-1:n}):"Урок")+' — '+(key==="ab"?"послушайте название и попросите показать букву.":!key?"послушайте аят и попросите ребёнка повторить.":"попросите привести один пример из урока.")+'</li>' ;
   }).join("")+'</ul>';
   else h+='<p class="sm mut">'+(rows.length?"По свежим результатам всё получается.":"Как только ребёнок пройдёт урок, здесь появится результат.")+'</p>';
   return h+'</section>';
@@ -4085,7 +4208,7 @@ function vParent(){
     h+=vParLim(p);if(trOn)h+=vParPray(p);
     h+='<div class="btns" style="margin-top:12px"><a class="btn sm pri" href="#/g/'+encodeURIComponent(p.slug)+'/pchat">💬 Чат с учителем'+(d.unread?' <b class="ub" style="position:static">'+d.unread+'</b>':"")+'</a><a class="btn sm" href="#/g/'+encodeURIComponent(p.slug)+'">🏆 Рейтинг группы</a><button class="btn sm" data-a="pvout" data-k="'+esc(k)+'">Выйти</button></div></div>';
   });
-  h+='<div class="box"><h2>➕ '+(L.length?"Добавить ещё ребёнка":"Войти")+'</h2><p class="mut sm" style="margin:-6px 0 10px">Введите код группы (он есть в ссылке от учителя), затем выберите «Я родитель».</p><div class="btns" style="flex-wrap:nowrap"><input id="pcode" type="text" maxlength="12" autocapitalize="off" autocomplete="off" placeholder="код группы" style="font-size:18px;letter-spacing:2px;text-transform:lowercase"><button class="btn pri" data-a="pcode">Дальше</button></div></div>';
+  h+='<div class="box"><h2>➕ '+(L.length?"Добавить ещё ребёнка":"Войти")+'</h2><p class="mut sm" style="margin:-6px 0 10px">Сначала введите код группы из ссылки учителя. Затем выберите «Я родитель» и введите свой шестизначный код родителя.</p><div class="btns" style="flex-wrap:nowrap"><input id="pcode" type="text" maxlength="12" autocapitalize="off" autocomplete="off" placeholder="код группы" style="font-size:18px;letter-spacing:2px;text-transform:lowercase"><button class="btn pri" data-a="pcode">Дальше</button></div></div>';
   return h;
 }
 // «Предложить цель»: средний темп группы за последние 4 недели × оставшиеся недели × 1,2
@@ -4199,12 +4322,13 @@ function vHome2(){
   if(UI.tool&&subjOn(UI.tool))return vTool();
   qdLoad();if(!LP)lpLoad();
   var todo=(HW&&HW.items||[]).filter(function(x){return !x.my||x.my.status==="returned"}).length,st=0,next=null;
-  LMOD.list.forEach(function(n){var b=LP&&LP["s"+n]||0;st+=b;if(!next&&b<3)next=n});
+  LMOD.list.forEach(function(n){var b=LP&&LP["s"+n]||0;st+=b;if(!next&&b<3&&subjOn(LMOD.id==="q29"?"q29":"q")&&lsOk(LMOD.id==="q29"?"q29":"q",n))next=n});
   var line=[];if(todo)line.push("заданий: "+todo);if(next)line.push("урок по суре «"+NAMES[next]+"»");
   var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>';
   var base="#/g/"+encodeURIComponent(G.slug);
-  h+='<div class="kid-start"><a class="btn pri" href="'+base+'/suras">🎓 Открыть уроки</a><a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
-  h+=vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
+  var primary=todo?'<a class="btn pri" href="'+base+'/hw">Открыть задание учителя</a>':next?'<button class="btn pri" data-a="repgo" data-v="'+next+'">Продолжить «'+esc(NAMES[next])+'»</button>':'<a class="btn pri" href="'+base+'/suras">Открыть уроки</a>';
+  h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
+  h+=familyLink()+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
   var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
@@ -4225,7 +4349,7 @@ function vRepeat(){
   var focused=l.some(function(x){return x.m>0});
   return '<div class="box rep"><h3>🔁 '+(focused?"Повторить трудные задания":"Пора повторить")+'</h3><p class="sm mut">'+
     (focused?"Начни с уроков, где в прошлый раз были ошибки.":"Прошла неделя — повтори, чтобы закрепить знания.")+'</p>'+
-    l.slice(0,3).map(function(x){return '<div><button class="btn sm" style="margin:0 6px 6px 0" data-a="repgo" data-v="'+x.v+'"' +
+    l.slice(0,3).map(function(x){return '<div><button class="btn sm" style="margin:0 6px 6px 0" data-a="weak-review" data-v="'+x.v+'"' +
       (x.c?' data-k="'+x.c+'"':"")+'>'+esc(repLabel(x))+'</button>'+
       (x.m&&x.hints&&x.hints.length?'<small class="mut">'+esc(x.hints.join(" · "))+'</small>':"")+'</div>'}).join("")+'</div>';
 }
@@ -4461,7 +4585,7 @@ function writingCheck(w){
   if(w.passed){
     if(!item.dictation||!w.guide){w.progress[item.key]=true;store.set(lpKey("writing"),w.progress)}
     w.feedback="Похоже! Проверь точки и соединения, затем попробуй дальше.";
-  }else w.feedback="Попробуй ещё раз. Посмотри на форму, точки и соединения.";
+  }else w.feedback="Попробуй ещё раз. "+(item.position!=null&&ABDOT[item.text]?"У буквы "+abName(item.text)+" "+ABDOT[item.text]+". Сравни с образцом.":"Сравни изгиб и соединения с образцом.");
 }
 function writingAct(a,v){
   if(a==="write-open"){
@@ -4574,7 +4698,7 @@ function vAb(){
     else if(LS.fb&&LS.fb.wrong!=null)h+=sayS("sab","Не та буква. Посмотри на слово: какая буква идёт "+(t.got.length?"следующей":"первой — справа")+"?");
   }
   if(!LS.fb&&t.hint&&t.miss)h+=sayS("sab",t.hint);
-  if(LS.fb&&t.t!=="bld")h+=(LS.fb.ok?sayS("asl",t.miss?"Верно, со второй попытки! Молодец 👍":LS.fb.praise):sayS("sab","Ничего страшного! Правильный ответ отмечен зелёным — запомни его."))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
+  if(LS.fb&&t.t!=="bld")h+=(LS.fb.ok?sayS("asl",t.miss?"Верно, со второй попытки! Молодец 👍":LS.fb.praise):sayS("asl",ASAL_REPLIES.wrong))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
   return h+'<p class="mut sm" style="margin-top:10px;text-align:right">'+(LS.k+1)+' из '+L+'</p></div>';
 }
 var MAPC=['#22C55E','#3B6CF6','#F59E0B','#EC4899','#8B5CF6','#06B6D4','#EF4444','#14B8A6','#F97316'];
@@ -4802,7 +4926,7 @@ function vGc(){var c=LS.gc,C=GC[c],x=C.les[LS.i];
   h+=(t.pic?'<div class="gpic"><span>'+t.pic+'</span><b>'+esc(t.picl)+'</b></div>':"")+'<h3>'+esc(t.q)+'</h3>'+(t.arh?'<div class="ar gcar">'+t.arh+'</div><p class="sm mut" style="margin:-4px 0 10px;text-align:right">'+esc(t.src)+'</p>':"")+'<div class="gcopts">';
   h+=t.opts.map(function(o,v){var cls="lopt",miss=t.miss&&t.miss.indexOf(v)>-1;if(LS.fb){if(v===t.good)cls+=" ok";else if(LS.fb.pick===v||miss)cls+=" bad"}else if(miss)cls+=" bad off";if(t.oar)cls+=" ar";return '<button class="'+cls+'" data-a="lans" data-v="'+v+'"'+(LS.fb||miss?" disabled":"")+(t.oar?' dir="rtl" lang="ar"':"")+'>'+esc(o)+'</button>'}).join("")+'</div>';
   if(!LS.fb&&t.miss)h+=sayS("sab","Подумай ещё: "+esc(t.hint));
-  if(LS.fb)h+=(LS.fb.ok?sayS("asl",t.miss?"Верно, со второй попытки! Молодец 👍":LS.fb.praise):sayS("sab","Ничего страшного! Правильный ответ отмечен зелёным — запомни его."))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
+  if(LS.fb)h+=(LS.fb.ok?sayS("asl",t.miss?"Верно, со второй попытки! Молодец 👍":LS.fb.praise):sayS("asl",ASAL_REPLIES.wrong))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
   return h+'</div>'}
 
 /* ---- что видят ученики: предметы и открытые уроки (выбирает учитель) ---- */
@@ -4833,6 +4957,10 @@ function chkN(c){var k=lsCfg().chk;if(!k)return 0;var n=0;Object.keys(k).forEach
 function subjLessons(c){if(c==="q29")return LM29.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="q")return LM30.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="ab")return ABLES.map(function(x,i){return [String(i),(i+1)+". "+x.t]});return GC[c]?GC[c].les.map(function(x,i){return [String(i),(i+1)+". "+x.t]}):[]}
 function vSubjCfg(subjects){var cf=lsCfg(),h='<div class="box"><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(isTeen()?" on":"")+'" data-a="teenon" aria-label="Подростковый режим"><i></i></button><b>🧑 Группа подростков (13–15)<small class="mut" style="display:block;font-weight:600">Взрослый стиль без мультяшек, недельные лиги</small></b></div><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(duelsOn()?" on":"")+'" data-a="duelson" aria-label="Дуэли"'+(isTeen()?" disabled":"")+'><i></i></button><b>⚔️ Дуэли между учениками<small class="mut" style="display:block;font-weight:600">'+(isTeen()?"В группе подростков включены всегда":"Ребята вызывают друг друга: 6 вопросов, победителю +10 фиников")+'</small></b></div><h3 style="margin-top:8px">👀 Что видят ученики</h3><p class="sm mut" style="margin:-4px 0 8px">Стрелки ↑ и ↓ меняют порядок предметов у всей группы. Выключенный предмет можно показать с замочком или скрыть. Закрытые уроки отмечены замочком, пройденные остаются открытыми.</p>';
   h+=citySetting();
+  h+='<h3>Занятия дома</h3>'+["arabic","print"].map(function(section){
+    var on=cf.family?.[section]!==false,label=FAMILY_SECTIONS[section][0];
+    return '<div class="sjrow"><button type="button" class="sw'+(on?' on':'')+'" data-a="family-setting" data-v="'+section+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(label)+'"><i></i></button><b>'+esc(label)+'</b></div>';
+  }).join("");
   subjects.forEach(function(x,i){var c=x[0],on=subjOn(c),op=cf.open&&cf.open[c],L=subjLessons(c),n=op?op.length:L.length;
     h+='<div class="sjrow sj-subject'+(on?"":" sj-off")+'" data-subject="'+c+'"><button class="sw'+(on?" on":"")+'" data-a="sjon" data-v="'+c+'" aria-label="Показывать предмет"><i></i></button><b>'+x[1]+' '+x[2]+'</b><div class="sj-move">'+subjectArrow(c,x[2],-1,i===0)+subjectArrow(c,x[2],1,i===subjects.length-1)+'</div><div class="sj-controls">'+(on?'<button class="btn sm" data-a="sjx" data-v="'+c+'">Открыто: '+(op?n+" из "+L.length:"все")+' ▾</button>':'<span class="seg mini"><button class="'+(subjHid(c)?"":"on")+'" data-a="sjhide" data-v="'+c+'" data-k="0">🔒 С замочком</button><button class="'+(subjHid(c)?"on":"")+'" data-a="sjhide" data-v="'+c+'" data-k="1">🙈 Скрыть</button></span><label class="sjat">📅 открыть с <input type="date" class="sjatd" data-c="'+c+'" value="'+esc(cf.at&&cf.at[c]||"")+'" min="'+ymd(new Date())+'"></label>')+'</div>'+(GC[c]&&chkN(c)?'<small class="chkn">✔ проверено '+chkN(c)+' из '+GC[c].les.length+'</small>':"")+'</div>';
     if(on&&UI.sjx===c){h+='<div class="sjl"><div class="btns" style="margin-bottom:6px"><button class="btn sm" data-a="sjall" data-v="'+c+'" data-k="all">Открыть все</button><button class="btn sm" data-a="sjall" data-v="'+c+'" data-k="none">Закрыть все</button></div>'+L.map(function(l){var o=!op||op.indexOf(l[0])>-1,la=cf.lat&&cf.lat[c+"|"+l[0]],ck=cf.chk&&cf.chk[c+"|"+l[0]];return '<div class="sjlr"><button class="tg'+(o?" on":"")+'" data-a="sjl" data-v="'+c+'" data-k="'+l[0]+'">'+(o?"✅ ":"🔒 ")+esc(l[1])+(ck?' <span class="chk1" title="Тексты проверены">✔</span>':"")+'</button>'+(o?"":'<label class="sjat sm">📅 <input type="date" class="sjlatd" data-c="'+c+'" data-k="'+l[0]+'" value="'+esc(la||"")+'" min="'+ymd(new Date())+'"></label>')+'</div>'}).join("")+'<p class="sm mut" style="margin:6px 0 0">📅 Дата у закрытого урока — он откроется сам в этот день.</p></div>'}});
@@ -5579,7 +5707,7 @@ function mosqueSvg(n){var s='<svg viewBox="0 0 360 240" class="tent" aria-hidden
   if(n>=7)s+='<g transform="translate(40 206)"><rect x="-26" y="-22" width="52" height="22" rx="3" fill="#E7E5E4"/><g fill="#38BDF8"><circle cx="-14" cy="-26" r="3"/><circle cx="0" cy="-28" r="3"/><circle cx="14" cy="-26" r="3"/></g><path d="M-14-22v-6M0-22v-8M14-22v-6" stroke="#94A3B8" stroke-width="2"/></g>';
   return s+'</svg>'}
 function vOasis(){
-  if(isKid())walOwn();
+  if(isKid()){walOwn();if(WAL&&WAL._at===0)walLoad(true)}
   if(!isKid())return '<div class="box cen mut">Оазис есть у каждого ученика в его кабинете.</div>';
   if(!WAL){
     if(navigator.onLine===false)return '<div class="box cen mut">Оазис откроется, когда появится интернет.</div>';
@@ -5713,7 +5841,19 @@ function act(a,b,e){
   if(a==="tts-asal-toggle"){store.set("voice_asal",asalOn()?0:1);ttsCancel();render();return}
   if(a==="voice-demo"){var demo=voiceDemo(v);if(demo)ttsRead([{src:demo}]);return}
   if(a==="voice-choice"&&Object.prototype.hasOwnProperty.call(VOICES,k)&&VOICES[k].some(function(row){return row[0]===v})){ttsStop();store.set("voice_choice_"+k,v);render();return}
-  if(/^family-(answer|next|restart|play)$/.test(a)){familyAct(a,v);return}
+  if(a==="ba-listen"&&familyRun?.round!=null){
+    var run=familyRun;abSpeak(run.targets[run.round]);
+    if(AB_AUDIO)AB_AUDIO.addEventListener("playing",function(){if(familyRun===run&&!run.heard){run.heard=true;render()}},{once:true});return;
+  }
+  if(a==="ba-pick"&&familyRun?.heard&&!familyRun.done){
+    abStop();
+    var run=familyRun;if(v!==run.targets[run.round]){run.tip="У ба одна точка снизу. У та две сверху. Послушай ещё раз.";run.heard=false}
+    else if(run.round===0){run.round++;run.options=shuf(["ب","ت"]);run.heard=false;run.tip="Теперь послушай вторую букву."}
+    else{run.done=true;run.choice=1;var stars=familyStars();stars["little:ba"]=true;store.set(familyStarsKey(),stars);if(asalOn())speak("Готово! Ты получил звезду.","asl")}
+    render();return;
+  }
+  if(a==="fatiha-act"){fatihaAction(v);return}
+  if(/^family-(answer|next|restart|play|retry)$/.test(a)){familyAct(a,v);return}
   if(a==="verse-translation"){playVerseTranslation(v,+k);return}
   if(a==="kuliev-play"){
     var block=b.closest(".kuliev"),picker=block.querySelector("[data-kuliev]"),n=picker?picker.value:v,translation=block.querySelector("[data-kuliev-audio]");
@@ -5765,8 +5905,23 @@ function act(a,b,e){
   if(/^(l(open|quit|play|playall|start|next|ans|ord|pl|pr|bld|wrd|gord|nx|pv|grid|nextl)|ab(pop|close|nop|say)|tj(tog|r|close))$/.test(a)){if(a!=="lopen"&&!LS)return;var lr=lessonAct(a,v,k);if(lr)render();return}
   if(a==="lseg"){UI.lseg=v;if(v!=="l"){laStop();LS=null}window.scrollTo(0,0);render();return}
   if(a==="actre"){ACTD=null;render();return}
-  if(a==="repgo"){var rc=k||(+v>=67&&+v<=77?"q29":"q");UI.course=rc;UI.lseg="l";LS=null;if(R.tab!=="s")go("#/g/"+encodeURIComponent(G.slug)+"/suras");lessonAct("lopen",v,k||"");render();return}
-  if(a==="course"){UI.course=v;LS=null;UI.lseg="l";if(R.tab!=="s"){go("#/g/"+encodeURIComponent(G.slug)+"/suras")}render();setTimeout(function(){var on=app.querySelector(".seg.subj button.on");if(on)try{on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}catch(e){}var c=app.querySelector(".seg.subj");if(c){var y=c.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY<y-40||window.scrollY>y+40)window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}},60);return}
+  if(a==="weak-review"){
+    var key=k?k+(Number(v)+1):"s"+v,row=store.get(lpKey("lpd"),{})[key];
+    if(row&&Array.isArray(row.review)&&row.review.length&&QD){
+      UI.course=k||(+v>=67&&+v<=77?"q29":"q");if(!lsOk(UI.course,v)||limBlock())return;
+      if(R.tab!=="s")setTab("s");
+      lessonAct("lopen",v,k||"");if(!LS)return;
+      LS.tasks=JSON.parse(JSON.stringify(row.review));LS.originalTasks=row.review;LS.reviewKey=key;LS.step="game";LS.k=0;render();return;
+    }
+    a="repgo";
+  }
+  if(a==="family-setting"&&canEdit()&&(v==="arabic"||v==="print")){
+    mut(function(){if(!S.lsn)S.lsn={};if(!S.lsn.family)S.lsn.family={};S.lsn.family[v]=S.lsn.family[v]===false;});render();return;
+  }
+  if(a==="hw-preview"){showHomeworkPreview();return}
+  if(a==="preview-read"){speak([val("hw_title"),val("hw_body")].filter(Boolean).join(". "),"sab");return}
+  if(a==="repgo"){var rc=k||(+v>=67&&+v<=77?"q29":"q");UI.course=rc;UI.lseg="l";LS=null;if(R.tab!=="s")setTab("s");lessonAct("lopen",v,k||"");render();return}
+  if(a==="course"){if(R.local)window.scrollTo(0,0);UI.course=v;LS=null;UI.lseg="l";if(R.tab!=="s"){go("#/g/"+encodeURIComponent(G.slug)+"/suras")}render();setTimeout(function(){var on=app.querySelector(".seg.subj button.on");if(on)try{on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}catch(e){}var c=app.querySelector(".seg.subj");if(c){var y=c.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY<y-40||window.scrollY>y+40)window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}},60);return}
   if(a==="soon"){var lockd=b.dataset.k==="lock",m=lockd?"Этот предмет пока закрыт. Учитель откроет его, когда придёт время, иншаАллах!":"Этот предмет скоро появится, иншаАллах!";UI.lockmsg={t:(b.querySelector("b")||{}).textContent||"",m:m};render();if(vOn())speak(m);return}
   if(a==="lockok"){UI.lockmsg=null;render();return}
   if(a==="theme"){var nd=TODS[(TODS.indexOf(tod())+1)%4];setTheme(nd);flash(TODI[nd]+" "+TODN[nd]+" — до следующей смены времени суток");render();return}
@@ -5775,7 +5930,7 @@ function act(a,b,e){
   if(a==="gplogin"){gateLogin(true);return}
   if(a==="sout2"){studentOut();return}
   if(a==="pallout"){parentLogoutAll();return}
-  if(a==="narr"){store.set("narr",v);ttsStop();flash(v==="asl"?"Теперь всё читает Асаль":"Задания читает Сабур, хвалит Асаль");render();return}
+  if(a==="narr"){store.set("narr",v);ttsStop();flash(v==="asl"?"Инструкции и подсказки читает Асаль (Екатерина)":"Задания читает Сабур, подсказывает Асаль");render();return}
   if(a==="pvsel"){R.homework=null;UI.pvsel=k;render();return}
   if(a==="pnudge"||a==="pndel"){pnAct(a,k,v,b.dataset.id);return}
   if(a==="ptask"){var tv=val("ptask").trim();if(tv.length<2){flash("Напишите задание");render();return}pnAct(a,k,tv);return}
@@ -5986,6 +6141,7 @@ function route(){
   UI.dupick=null;UI.sheet=null;UI.confirm=null;UI.form=null;UI.formErr="";UI.dropKeep=true;UI.newG="";celeb=null;
   if(r.view==="group"&&r.chat){UI.seg="chat";UI.chat=r.chatSid;CH=null;THR=null}
   if(r.view==="group"){
+    if(r.tab==="family"){LS=null;familyRun=null;fatihaRun=null}
     if(r.city)UI.wtab="city";
     if(G&&G.slug===r.slug&&S&&!!R.practice===!!r.practice){
       r.offline=R.offline;R=r;render();window.scrollTo(0,0);
@@ -6035,7 +6191,7 @@ function route(){
   if(r.view==="offline"){R=r;LS=null;UI.tjpop=null;render();offScan();window.scrollTo(0,0);return}
   if(r.view==="family"){
     if(PL&&(PL.playing||PL.wait))plToggle(false);
-    laStop();LS=null;UI.tjpop=null;familyRun=null;R=r;render();window.scrollTo(0,0);return;
+    laStop();LS=null;UI.tjpop=null;familyRun=null;fatihaRun=null;R=r;render();window.scrollTo(0,0);return;
   }
   R=r;render();window.scrollTo(0,0);
   if(r.view==="login")rpc("app_info",{}).then(function(i){INFO=i;if(!i.has_admin&&R.view==="login")go("#/")}).catch(function(){});
@@ -6062,6 +6218,8 @@ if(SPST||!sess.get("splash")){sess.set("splash","1");SPL=document.createElement(
   SPL.innerHTML='<div class="off-bee" aria-hidden="true">'+mas("asl",144)+'</div><div class="snm">'+esc(APP)+'</div><div class="ssb">Асаль уже летит…</div>';document.body.appendChild(SPL)}
 function splashOff(){if(!SPL)return;var sp=SPL;SPL=null;setTimeout(function(){sp.classList.add("out");setTimeout(function(){sp.remove()},500)},Math.max(0,850-(Date.now()-SPT)))}
 setTimeout(splashOff,6500);
+if(window.startLessonDateBonus)startLessonDateBonus({context:bonusContext,store:store,collect:collectDate,
+  offer:function(ctx){return ctx.token?rpc("lesson_date_offer",{p_slug:ctx.slug,p_stoken:ctx.token}):true}});
 var bootRoute=parseHash().view;
 if(bootRoute==="offline"||bootRoute==="local-practice"||bootRoute==="parent"||bootRoute==="family"){route();splashOff()}
 restoreTeacher(TOK).then(function(){

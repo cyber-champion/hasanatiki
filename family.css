@@ -105,3 +105,15 @@
 @media (max-width: 470px) {
   .family-grid { grid-template-columns: 1fr; }
 }
+.course-picker { margin: 10px 0; border-radius: 16px; background: var(--card); padding: 12px 16px; }
+.course-picker summary { cursor: pointer; font-weight: 750; min-height: 28px; }
+.course-picker[open] .tgrid { margin-top: 12px; }
+.course-picker .tile { min-height: 68px; }
+.family-lesson [role="status"] { font-weight: 700; }
+.lesson-date { position: fixed; z-index: 995; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; cursor: pointer; touch-action: manipulation; border: 2px solid #f2cb83; border-radius: 50%; background: #fff0d0; box-shadow: 0 3px 10px #56351648; }
+.lesson-date span { display: block; position: relative; width: 21px; height: 33px; border-radius: 65% 48% 63% 45%; background: radial-gradient(ellipse at 30% 20%, #d69554, transparent 56%), linear-gradient(110deg,#b86f3b,#622e1b); animation: date-hop 1.5s ease-in-out infinite; }
+.lesson-date span::after { content: ""; position: absolute; inset: 5px 8px 4px 7px; border-left: 2px solid #703719; border-radius: 50%; }
+.lesson-date:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.lesson-date-notice { position: fixed; z-index: 996; top: max(12px, env(safe-area-inset-top)); left: 50%; width: max-content; max-width: calc(100vw - 24px); transform: translateX(-50%); margin: 0; padding: 10px 15px; border: 1px solid #e1c28b; border-radius: 12px; color: #492e1d; background: #fff0d0; font-weight: 750; pointer-events: none; }
+@keyframes date-hop { 0%,100% { transform: translateY(2px) rotate(-14deg); } 50% { transform: translateY(-4px) rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .lesson-date span { animation: none; transform: rotate(10deg); } }

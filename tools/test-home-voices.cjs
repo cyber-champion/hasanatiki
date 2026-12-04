@@ -10,7 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/\r\
 const sounds = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'voice-pack.js'), 'utf8'), sounds);
 const actual = sounds.window.HASANATIKI_VOICES;
-const prompt = 'Найди букву Та';
+const prompt = 'Найди букву';
 const praise = 'Отлично! Ты молодец';
 if (process.env.HASANATIKI_VOICE_STAGE) {
   for (const id of [actual.sab_alt?.[prompt], actual.asl?.[praise]]) {
@@ -104,7 +104,7 @@ async function main() {
     await page.locator('[data-a=voice-choice][data-v=sab_alt]').click();
 
     await page.goto(url + '#/practice');
-    await page.locator('.tgrid button[data-v=ab]').waitFor();
+    await page.locator('.course-picker summary').waitFor();
     await page.evaluate(async paths => {
       const cache=await caches.open('hs-offline-audio-v1');
       await cache.addAll(paths);
@@ -113,8 +113,9 @@ async function main() {
     await page.reload();
     await page.evaluate(() => testAlphabet());
     await page.locator('[data-a=vtog]').click();
-    await page.locator('[data-a=ttsall]').click();
+    await page.locator('[data-a=tts-question]').click();
     await page.waitForFunction(id => audioSeen.some(src => src.endsWith(id + '.mp3')), voices.sab_alt[prompt]);
+    await page.waitForFunction(() => audioSeen.some(src => src.endsWith('/ab/recorded/062a.wav')));
     await page.locator('[data-a=lans][data-v="2"]').click();
     await page.waitForFunction(id => audioSeen.some(src => src.endsWith(id + '.mp3')), voices.asl[praise]);
     const next = page.locator('[data-a=lnext]');
