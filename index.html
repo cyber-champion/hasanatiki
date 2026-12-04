@@ -330,20 +330,31 @@ div.fb{cursor:default}
 .plg button span{min-width:0;overflow-wrap:anywhere;line-height:1.2}
 .plg button small{display:block;color:var(--mut);font-size:11px;font-weight:700}
 .plg button.on{border-color:var(--gold)}
-#pl{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 16px);max-width:584px;z-index:19;background:#1b2550;border:1px solid rgba(251,191,36,.35);border-radius:22px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#pl{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 16px);max-width:584px;z-index:19;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:22px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #pl .t1{display:flex;align-items:center;gap:8px}
 #pl .t1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
 #pl .t2{font-size:13px;color:var(--mut);font-weight:700;margin:2px 0 8px}
-#pl .pb{height:5px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:10px}
+#pl .pb{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:10px}
 #pl .pb i{display:block;height:100%;background:var(--gold);transition:width .3s}
 #pl .ctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #pl .ib{width:42px;height:42px;font-size:17px}
 #pl .ib.big{width:52px;height:52px;font-size:22px;background:var(--gold);color:#241a02}
 #pl .ib.on{background:var(--gold);color:#241a02}
+#pl{max-height:calc(100dvh - var(--player-bottom,12px) - 12px);overflow-y:auto}
+#pl .pl-options{max-height:min(28dvh,220px);overflow-y:auto;overscroll-behavior-y:contain}
+#pl .pl-fold{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--soft);color:var(--soft-tx);cursor:pointer;font-size:13px;font-weight:800;flex-shrink:0}
+#pl .x{min-width:40px;min-height:44px;flex-shrink:0}
+#pl.pl-compact{padding:4px 10px 7px;border-radius:18px}
+#pl.pl-compact .t1{gap:6px}
+#pl.pl-compact .t2{margin:0 0 6px}
+#pl.pl-compact .pb{margin:0;height:4px}
+#pl.pl-compact .ib.big{height:44px;width:44px;font-size:18px;flex-shrink:0}
+#pl.pl-compact .t2 + .t2{display:none}
+#pl.pl-compact .t2[role="alert"]{display:block}
 #pl .opt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
 #pl .opt select{width:auto;padding:6px 8px;border-radius:10px;font-size:14px}
 #pl .x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:2px 6px}
-body.plon{padding-bottom:300px}
+body.plon{padding-bottom:max(112px,var(--player-space,112px))}
 /* ===== Новое оформление в духе Учи.ру: светлая и тёмная тема (переключатель ☀️/🌙) ===== */
 @font-face{font-family:'Nunito';src:url('fonts/nunito.woff') format('woff');font-weight:300 900;font-display:swap}
 @font-face{font-family:'Ruqaa';src:url('fonts/ruqaa.woff') format('woff');font-weight:700;font-display:swap}
@@ -2686,7 +2697,7 @@ function render(){
   window.scrollTo(0,y);
   if(R.view==="parent"&&R.homework&&!R.homeworkScrolled){var activeHomework=app.querySelector(".parent-hw[data-target]");if(activeHomework){R.homeworkScrolled=true;activeHomework.scrollIntoView({block:"start"})}}
   if(focusId){var el=document.getElementById(focusId);if(el){el.focus({preventScroll:true});try{if(selStart!=null)el.setSelectionRange(selStart,selStart)}catch(e){}}}
-  plPos();
+  plPos();if(PL)plHi();
   if(LS){showQuestionReplay();ttsAuto();ttsAsalFeedback();offlineQuestionAudio()}else TTSLAST="";
   var lbx=app.querySelector(".lsfs>.box");if(lbx&&LS){var lk=LS.step+"|"+LS.k+"|"+(LS.li||0)+"|"+(LS.gc||LS.ab||LS.n||"");if(lk!==LSANIM){LSANIM=lk;lbx.classList.add(LS.step==="res"?"slres":"slin")}}else LSANIM="";
   // переход между экранами (вкладка, предмет, раздел): содержимое въезжает справа
@@ -2700,7 +2711,7 @@ function render(){
 var PLDIR="hm";
 var PLN={"1":7,"67":30,"68":52,"69":52,"70":44,"71":28,"72":28,"73":20,"74":56,"75":40,"76":31,"77":50,"78":40,"79":46,"80":42,"81":29,"82":19,"83":36,"84":25,"85":22,"86":17,"87":19,"88":26,"89":30,"90":20,"91":15,"92":21,"93":11,"94":8,"95":8,"96":19,"97":5,"98":8,"99":8,"100":11,"101":11,"102":8,"103":3,"104":9,"105":5,"106":4,"107":7,"108":3,"109":6,"110":3,"111":5,"112":4,"113":5,"114":6};
 var PLK=["1","k"];for(var pi=67;pi<=114;pi++)PLK.push(String(pi));
-var PL=null,plA=null,plPre=null,plT=null,plTick=null;
+var PL=null,plA=null,plPre=null,plT=null,plTick=null,plFollowKey="";
 var PLGAPS=[[0,"нет"],[0.5,"½ аята"],[1,"как аят"],[1.5,"1,5 аята"],[2,"2 аята"]];   // пауза после аята — чтобы повторить за чтецом
 function plGapStop(){if(plT){clearTimeout(plT);plT=null}if(plTick){clearInterval(plTick);plTick=null}if(PL){PL.wait=0;PL.hold=false}}
 function plName(n){return n==="k"?AYAT:NAMES[n]}
@@ -2760,6 +2771,8 @@ function plStart(k,o){
   var credit=R.view==="group"&&G&&STOK&&!canEdit()?{slug:G.slug,token:STOK.t}:null;
   PL={k:k,from:from,to:to,a:o.ayah||plFirst(k),credit:credit,cnt:0,rep:old?old.rep:1,times:o.times||(old&&!old.hw?old.times:1),heard:0,sent:0,hw:o.hw||null,clean:true,rate:old?old.rate:1,gap:store.get("plgap",0),wait:0,hold:false,playing:false,err:"",msg:""};
   PL.translate=!!store.get("pltranslate",false);
+  PL.expanded=!!store.get("pl-expanded",false);
+  plFollowKey="";
   if(PL.translate&&k!=="k")qdLoad();
   plGapStop();plPlay();
 }
@@ -2865,11 +2878,20 @@ function plStep(d){
   P.a=a;P.cnt=0;P.done=false;P.clean=false;plPlay();   // с перемоткой прослушивание не засчитывается
 }
 function plClose(){plGapStop();if(plA){plA.pause();plA.removeAttribute("src");try{plA.load()}catch(e){}}PL=null;plPre=null;plRender();render()}
-function plRender(){
+function plRender(forceFollow){
   var box=document.getElementById("pl");if(!box)return;
-  if(!PL){box.hidden=true;box.innerHTML="";document.body.classList.remove("plon");plHi();return}
+  if(!PL){
+    box.hidden=true;box.innerHTML="";document.body.classList.remove("plon");
+    document.body.style.removeProperty("--player-space");plHi();return
+  }
   var P=PL,c=plCount(P.k),pos=P.a===0?0:P.a-P.from+1,len=P.to-P.from+1,o,i,h;
-  h='<div class="t1"><span style="font-size:22px">🎧</span><b>'+esc(plTitle(P.k))+'</b><button class="x" data-p="close" aria-label="Закрыть плеер">✕</button></div>';
+  var focused=box.contains(document.activeElement)?document.activeElement.dataset.p:null;
+  var scroll=box.querySelector(".pl-options")?.scrollTop||0;
+  if(P.wait||P.hold)P.playing=!P.hold;
+  var control='<button class="ib big" data-p="play" aria-label="'+(P.playing?"Пауза":"Слушать")+'">'+(P.playing?"⏸":"▶")+'</button>';
+  h='<div class="t1">'+(P.expanded?'<span aria-hidden="true">🎧</span>':control)+'<b>'+esc(plTitle(P.k))+'</b>'+
+    '<button class="pl-fold" data-p="fold" aria-expanded="'+P.expanded+'">'+(P.expanded?"Свернуть":"Настройки")+'</button>'+
+    '<button class="x" data-p="close" aria-label="Закрыть плеер">✕</button></div>';
   var status;
   if(P.err)status='<span style="color:var(--err)">'+esc(P.err)+'</span>';
   else if(P.done)status="Прослушано ✓ Нажмите ▶, чтобы ещё раз";
@@ -2882,14 +2904,15 @@ function plRender(){
     status+=" · аль-Хусари";
   }
   h+='<div class="t2">'+status+'</div>';
-  if(P.translate&&P.translationWarning)h+='<div class="t2" role="status">'+esc(P.translationWarning)+'</div>';
+  if(P.translate&&P.translationWarning)h+='<div class="t2" role="alert">'+esc(P.translationWarning)+'</div>';
   if(P.times!==1||P.heard)h+='<div class="t2" style="margin-top:-6px;color:var(--gold)">🎧 Прослушано '+P.heard+(P.times?" из "+P.times:"")+' раз'+(STOK&&!canEdit()&&P.sent?" · засчитано "+P.sent:"")+'</div>';
   if(P.msg)h+='<div class="t2" style="margin-top:-6px;color:var(--warn)">'+esc(P.msg)+'</div>';
   else if(!canEdit()&&!STOK&&P.times>1)h+='<div class="t2" style="margin-top:-6px">Чтобы учитель видел прослушивания, войдите в свой кабинет ученика</div>';
   h+='<div class="pb"><i style="width:'+Math.round(pos/len*100)+'%"></i></div>';
-  if(P.wait||P.hold)P.playing=!P.hold;
-  h+='<div class="ctl"><button class="ib" data-p="prev" aria-label="Предыдущий аят">⏮</button><button class="ib big" data-p="play" aria-label="'+(P.playing?"Пауза":"Слушать")+'">'+(P.playing?"⏸":"▶")+'</button><button class="ib" data-p="next" aria-label="Следующий аят">⏭</button>';
+  if(P.expanded){
+  h+='<div class="ctl"><button class="ib" data-p="prev" aria-label="Предыдущий аят">⏮</button>'+control+'<button class="ib" data-p="next" aria-label="Следующий аят">⏭</button>';
   h+='<span style="flex:1"></span><button class="ib'+(P.rate<1?" on":"")+'" data-p="slow" aria-label="Скорость" title="Скорость: 1× → 0,75× → 0,5×" style="width:auto;padding:0 10px">🐢'+(P.rate<1?'<small style="font-size:12px;margin-left:3px">'+String(P.rate).replace(".",",")+'×</small>':"")+'</button></div>';
+  h+='<div class="pl-options" aria-label="Настройки воспроизведения">';
   var TL=[1,3,5,7,10,15,20,30,33,40,50,100];if(P.times&&TL.indexOf(P.times)<0){TL.push(P.times);TL.sort(function(a,b){return a-b})}
   h+='<div class="opt"><span class="sm mut">Суру целиком:</span><select data-p="times" aria-label="Сколько раз прослушать суру">';
   TL.forEach(function(n){h+='<option value="'+n+'"'+(P.times===n?" selected":"")+'>'+pn(n,"раз","раза","раз")+'</option>'});
@@ -2906,19 +2929,30 @@ function plRender(){
     h+='<span class="sm mut">аяты с</span><select data-p="from" aria-label="С какого аята">'+o(P.from)+'</select><span class="sm mut">по</span><select data-p="to" aria-label="По какой аят">'+o(P.to)+'</select>';
   }
   h+='</div>';
-  box.innerHTML=h;box.hidden=false;document.body.classList.add("plon");plPos();plHi();
+  h+='</div>';
+  }
+  box.innerHTML=h;box.hidden=false;box.classList.toggle("pl-compact",!P.expanded);
+  document.body.classList.add("plon");
+  var options=box.querySelector(".pl-options");if(options)options.scrollTop=scroll;
+  if(focused){var next=Array.from(box.querySelectorAll("[data-p]")).find(function(el){return el.dataset.p===focused});if(next)next.focus({preventScroll:true})}
+  plPos();plHi(forceFollow);
   document.querySelectorAll('.plg button[data-v]').forEach(function(b){var on=b.dataset.v===P.k,ic=b.querySelector("i");b.classList.toggle("on",on);if(ic)ic.textContent=on&&P.playing?"⏸":"▶"});
 }
 function plPos(){
   var box=document.getElementById("pl");if(!box||box.hidden)return;
-  var nav=document.querySelector(".nav");box.style.bottom=nav?(nav.offsetHeight+8)+"px":"calc(12px + env(safe-area-inset-bottom,0px))";
+  var nav=document.querySelector(".nav"),bottom=nav?(nav.offsetHeight+8)+"px":"calc(12px + env(safe-area-inset-bottom,0px))";
+  box.style.bottom=bottom;box.style.setProperty("--player-bottom",bottom);
+  var space=Math.ceil(window.innerHeight-box.getBoundingClientRect().top)+16;
+  document.body.style.setProperty("--player-space",space+"px");
 }
 document.getElementById("pl").addEventListener("click",function(e){
   var b=e.target.closest("[data-p]");if(!b||b.tagName==="SELECT")return;var a=b.dataset.p;
-  if(a==="close")plClose();else if(a==="play"){if(PL&&PL.done){PL.done=false;PL.heard=0;PL.clean=true;PL.a=PL.from===1?plFirst(PL.k):PL.from;PL.cnt=0;plPlay()}else plToggle()}
+  if(a==="fold"&&PL){PL.expanded=!PL.expanded;store.set("pl-expanded",PL.expanded);plRender(true)}
+  else if(a==="close")plClose();else if(a==="play"){if(PL&&PL.done){PL.done=false;PL.heard=0;PL.clean=true;PL.a=PL.from===1?plFirst(PL.k):PL.from;PL.cnt=0;plPlay()}else plToggle()}
   else if(a==="prev")plStep(-1);else if(a==="next")plStep(1);
   else if(a==="slow"&&PL){PL.rate=PL.rate===1?0.75:PL.rate===0.75?0.5:1;if(plA&&!PL.translation)plA.playbackRate=PL.rate;plRender()}
 });
+window.addEventListener("resize",function(){plPos();if(PL)plHi(true)});
 document.getElementById("pl").addEventListener("change",function(e){
   var t=e.target;if(!PL||!t.dataset||!t.dataset.p)return;var v=parseInt(t.value,10)||1,P=PL;
   if(t.dataset.p==="translate"){P.translate=t.checked;P.translationWarning="";store.set("pltranslate",P.translate);if(P.translate&&P.k!=="k")qdLoad();return}
@@ -3431,8 +3465,8 @@ function vOffline(){
   if(!QD){qdLoad();return top+qdWait()}
   var d=QD[n];
   if(!d)return top+'<p class="note">Текст суры не найден.</p>';
-  return top+'<section class="box lsnbox"><h2>'+esc(plTitle(n))+'</h2>'+verseTranslationPlayer(n,"offline")+tjLeg()+d.ar.map(function(a,i){
-    return '<div class="ayah"><button class="ib" data-a="offayah" data-v="'+n+'" data-k="'+(i+1)+'" aria-label="Слушать аят '+(i+1)+'">'+ICPLAY+
+  return top+'<section class="box lsnbox" data-player-sura="'+esc(n)+'"><h2>'+esc(plTitle(n))+'</h2>'+verseTranslationPlayer(n,"offline")+tjLeg()+d.ar.map(function(a,i){
+    return '<div class="ayah" data-ay="'+(i+1)+'"><button class="ib" data-a="offayah" data-v="'+n+'" data-k="'+(i+1)+'" aria-label="Слушать аят '+(i+1)+'">'+ICPLAY+
       '</button><div class="mid"><div class="ar">'+tjw(a,d.tj&&d.tj[i])+verseEnd(i+1)+'</div><div class="sm mut">'+esc(d.ru[i])+'</div>'+vKuliev(n,"offline",i+1)+'</div></div>';
   }).join("")+'</section>'+vKuliev(n)+vTjPop();
 }
@@ -3650,7 +3684,26 @@ var TJX=[["Буква мадда перед сукуном или шаддой �
 function vTjPop(){var p=UI.tjpop;if(!p||!TJN[p.v])return "";var x=TJX[p.v]||["",""],nm=TJS[p.v],ex=TJN[p.v].split(" — ")[1]||TJN[p.v];
   return '<div class="abov" data-a="tjclose"><div class="abpop tjpop" data-a="abnop"><button class="abx" data-a="tjclose" aria-label="Закрыть">✕</button>'+(p.w?'<div class="abbig ar"><span class="tj t-'+TJG[p.v]+'">'+esc(p.w)+'</span></div>':"")+'<div class="abnm"><i class="tjdot t-'+TJG[p.v]+'"></i>'+esc(nm)+'</div><div class="abinfo"><div>📖 <b>Как читать:</b> '+esc(ex)+'</div>'+(x[0]?'<div>🔎 <b>Когда бывает:</b> '+esc(x[0])+'</div>':"")+'</div>'+(x[1]?'<div class="abex"><small>Ещё пример:</small><div class="ar">'+esc(x[1])+'</div></div>':"")+'<button class="btn pri" data-a="tjclose" style="margin-top:12px">Понятно</button></div></div>'}
 function plIs(n,a){return !!(PL&&PL.k===String(n)&&PL.a===a&&(PL.playing||PL.wait||PL.hold))}
-function plHi(){var P=PL;document.querySelectorAll(".lsnbox .ayah[data-ay]").forEach(function(r){var on=!!(P&&LS&&P.k===String(LS.n)&&+r.dataset.ay===P.a&&(P.playing||P.wait||P.hold));if(on&&!r.classList.contains("play")&&P.playing){try{r.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}if(!(LA&&!LA.paused&&!LA.ended&&LA.cur===LS.n+":"+r.dataset.ay))r.classList.toggle("play",on)})}
+function plHi(force){
+  var P=PL,active=null;
+  document.querySelectorAll("[data-player-sura] .ayah[data-ay]").forEach(function(row){
+    var sura=row.closest("[data-player-sura]").dataset.playerSura;
+    var current=!!(P&&P.k===sura&&+row.dataset.ay===P.a&&(P.playing||P.wait||P.hold));
+    var single=LA&&!LA.paused&&!LA.ended&&LA.cur===sura+":"+row.dataset.ay;
+    row.classList.toggle("play",current||!!single);
+    if(current)active=row;
+  });
+  if(!active){plFollowKey="";return}
+  var key=location.hash+"|"+P.k+"|"+P.a;
+  if(!force&&key===plFollowKey)return;
+  plFollowKey=key;
+  var top=16,bottom=document.getElementById("pl").getBoundingClientRect().top-12;
+  var bounds=active.getBoundingClientRect(),verse=active.querySelector(".ar");
+  if(verse&&bounds.height>bottom-top)bounds=verse.getBoundingClientRect();
+  if(bounds.top>=top&&bounds.bottom<=bottom)return;
+  var desired=top+Math.max(0,(bottom-top-bounds.height)/2);
+  window.scrollBy({top:bounds.top-desired,behavior:"instant"});
+}
 function laSync(){var k=LA&&!LA.paused&&!LA.ended?LA.cur:"";document.querySelectorAll('[data-a="lplay"]').forEach(function(b){var on=!!k&&k===(b.dataset.n||LS&&LS.n)+":"+b.dataset.v;if(b.dataset.ic!=null){b.innerHTML=on?ICPAU:ICPLAY;b.classList.toggle("on",on);var r=b.closest(".ayah");if(r)r.classList.toggle("play",on)}})}
 function laPlay(n,a){try{if(!LA){LA=new Audio();LA.addEventListener("play",laSync);LA.addEventListener("pause",laSync);LA.addEventListener("ended",laSync)}if(LA.cur===n+":"+a&&!LA.paused&&!LA.ended){LA.pause();return}ttsCancel();kulievStop();LA.pause();LAerr=false;LA.cur=n+":"+a;LA.src=plFile(String(n),a);LA.onerror=function(){LAerr=true;render()};var p=LA.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function laStop(){try{if(LA)LA.pause()}catch(e){}}
@@ -3830,7 +3883,7 @@ function vLesson0(){
   if(LS.gc!=null)return vGc();
   if(LS.ab!=null)return vAb();
   var n=LS.n,D=QD[n],A=D.ar,T=D.ru.map(ruT),N=A.length;
-  var h='<div class="box lsnbox ls2">'+lsTop(LS.step==="intro"?'Сура «'+esc(NAMES[n])+'»':"");
+  var h='<div class="box lsnbox ls2" data-player-sura="'+n+'">'+lsTop(LS.step==="intro"?'Сура «'+esc(NAMES[n])+'»':"");
   h+=verseTranslationPlayer(n,LS.step+"-"+LS.k);
   if(LS.step==="intro"){
     h+=sayS("sab","Сначала послушай каждый аят ▶ и прочитай, что он означает. Потом сыграем — я буду подсказывать!");
