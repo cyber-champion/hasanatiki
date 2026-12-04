@@ -6,6 +6,17 @@ from voice_pronunciation import apply_rules, compile_rules
 
 
 class PronunciationTest(unittest.TestCase):
+    def test_ruku_and_hand_are_distinguished(self):
+        for before, after in [
+            ("Р+уку‘ и суджуд", "Рук+уу и суджуд"),
+            ("Делаем руку’", "Делаем рук+уу"),
+            ("Поясной поклон (руку́ʿ).", "Поясной поклон (рук+уу)."),
+            ("Правую р+уку положи на колено.", "Правую р+уку положи на колено."),
+            ("Поднимаясь из руку‘, не сгибай пр+авую р+уку.", "Поднимаясь из рук+уу, не сгибай пр+авую р+уку."),
+        ]:
+            with self.subTest(before=before):
+                self.assertEqual(apply_rules(before, []), after)
+
     def test_bukhari_in_hadith_source(self):
         project = Path(__file__).resolve().parents[1]
         rules = compile_rules(json.loads((project / "voice-pronunciation.json").read_text(encoding="utf-8")))

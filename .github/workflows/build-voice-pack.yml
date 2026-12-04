@@ -62,7 +62,7 @@ jobs:
       - name: Озвучить уроки
         run: python tools/build-voices.py --root . --model "$RUNNER_TEMP/silero.pt"
       - name: Проверить пакет
-        run: node tools/verify-release.cjs
+        run: node tools/verify-release.cjs --require-full-asal
       - name: Сохранить готовые записи
         id: save
         run: |

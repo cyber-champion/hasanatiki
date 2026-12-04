@@ -83,6 +83,10 @@ if(narration.size){
     assert.deepEqual(new Set(Object.keys(voices.sab)),new Set(Object.keys(voices.sab_alt)));
     // Асаль озвучивает и реплики Сабура (основной голос), запасной голос Асаль — только свои
     for(const k of Object.keys(voices.asl_alt))assert.ok(Object.prototype.hasOwnProperty.call(voices.asl,k),'нет записи Асаль: '+k);
+    if(args.includes('--require-full-asal')){
+      assert.deepEqual(new Set(Object.keys(voices.asl_alt)),new Set(Object.keys(voices.asl)),
+        'Оксана должна озвучивать все реплики, доступные для Екатерины');
+    }
     for(const text of ['Найди букву Та','Как называется эта буква?','Собери слово из Корана'])assert.ok(voices.sab_alt[text],text);
   }
   assert.deepEqual(new Set(Object.values(voices).flatMap(entries=>Object.values(entries)).map(id=>'audio/voice/'+id+'.mp3')),narration);

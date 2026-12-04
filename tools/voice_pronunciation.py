@@ -1,5 +1,9 @@
 import re
 
+RUKU_TERM = re.compile(
+    r"(?<!\w)\+?р\+?у\u0301?\+?к\+?у\u0301?['‘’ʻʿ](?!\w)", re.IGNORECASE
+)
+
 
 def compile_rules(entries):
     rules = []
@@ -34,6 +38,13 @@ def compile_rules(entries):
 
 
 def apply_rules(text, rules):
+    # The sign represents Arabic 'ayn in names of prayer movements.
+    # It also distinguishes the term from «р+уку» in «правую руку».
+    def pronounce_ruku(match):
+        word = match[0][:-1].replace("+", "").replace("\u0301", "")
+        return word[:-1] + "+" + word[-1] * 2
+
+    text = RUKU_TERM.sub(pronounce_ruku, text)
     for pattern, spelling, spoken, stress_positions, lengthen in rules:
         def replace(match):
             word = match[0].replace("+", "").replace("\u0301", "")
