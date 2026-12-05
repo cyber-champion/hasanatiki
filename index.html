@@ -1272,7 +1272,6 @@ var DEMO=(function(){
 })();
 
 /* ================= данные группы ================= */
-var ATTENDANCE_POINTS=[0,10,15,20];
 function migrate(o){
   o=(o&&typeof o==="object")?o:{};
   var cid=function(v){return String(v==null?uid():v).replace(/[^\w-]/g,"").slice(0,24)||uid()};
@@ -1307,7 +1306,7 @@ function migrate(o){
   if(!cats.some(function(c){return c.id==="q"}))cats.splice(1,0,{id:"q",k:"q",e:"📖",name:"Коран",pts:1,off:false});
   if((o.catsV|0)<2){if(!cats.some(function(c){return /ахляк/i.test(c.name)}))cats.push({id:"akh",k:"x",e:"🌸",name:"Ахляк (поведение)",pts:1,off:false});o.catsV=2}
   o.cats=cats;
-  o.att=att;o.attPts=ATTENDANCE_POINTS.includes(o.attPts)?o.attPts:10;
+  o.att=att;o.attPts=[0,1,2,3].indexOf(o.attPts)>-1?o.attPts:1;
   o.surPts=Math.max(0,Math.min(10,o.surPts|0));
   o.v=4;return o;
 }
@@ -1946,7 +1945,7 @@ function vAttend(L){
     h+='<div class="lst">'+avh(s,"s")+'<span class="mid nm">'+esc(s.name)+'<br><small class="mut">'+(a.n?"был "+a.p+" из "+a.n:"ещё не отмечали")+'</small></span><span style="display:flex;gap:4px">';
     ["p","e","a"].forEach(function(k){var on=x&&x.st===k;h+='<button class="ib'+(on?" on":"")+'" style="width:40px;height:40px;font-size:17px;'+(on?"background:"+ATT[k][2]+";":"opacity:.55;")+'" data-a="att" data-id="'+s.id+'" data-v="'+k+'" aria-label="'+ATT[k][1]+'" aria-pressed="'+on+'">'+ATT[k][0]+'</button>'});
     h+='</span></div>'});
-  h+='<div class="grid2" style="margin-top:10px"><div class="field"><label for="attother">Урок в другой день</label><input id="attother" type="date" value="'+(isSun?"":day)+'" max="'+ymd(new Date())+'"></div><div class="field"><label for="attpts">Баллы за посещение</label><select id="attpts">'+ATTENDANCE_POINTS.map(function(n){return '<option value="'+n+'"'+(S.attPts===n?" selected":"")+'>'+(n?"+"+pn(n,"балл","балла","баллов"):"не начислять")+'</option>'}).join("")+'</select></div></div>';
+  h+='<div class="grid2" style="margin-top:10px"><div class="field"><label for="attother">Урок в другой день</label><input id="attother" type="date" value="'+(isSun?"":day)+'" max="'+ymd(new Date())+'"></div><div class="field"><label for="attpts">Баллы за посещение</label><select id="attpts">'+[0,1,2,3].map(function(n){return '<option value="'+n+'"'+(S.attPts===n?" selected":"")+'>'+(n?"+"+pn(n,"балл","балла","балла"):"не начислять")+'</option>'}).join("")+'</select></div></div>';
   return h+'</div>';
 }
 function attTable(L){
@@ -6349,7 +6348,7 @@ document.addEventListener("change",function(e){
   if(t.classList&&(t.classList.contains("sjatd")||t.classList.contains("sjlatd"))&&canEdit()){var dv=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:"",isL=t.classList.contains("sjlatd"),kk=isL?t.dataset.c+"|"+t.dataset.k:t.dataset.c;
     mut(function(){if(!S.lsn)S.lsn={};var f=isL?"lat":"at";if(!S.lsn[f])S.lsn[f]={};if(dv)S.lsn[f][kk]=dv;else delete S.lsn[f][kk]});flash(dv?"📅 Откроется "+new Date(dv+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"}):"Дата убрана");render()}
   if(t.id==="attother"&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)&&t.value<=ymd(new Date())){UI.attDay=t.value;UI.dropKeep=true;render()}
-  if(t.id==="attpts"&&canEdit()){var ap=parseInt(t.value,10);if(!ATTENDANCE_POINTS.includes(ap))return;mut(function(){S.attPts=ap});flash(ap?"За посещение: +"+pn(ap,"балл","балла","баллов"):"Баллы за посещение не начисляются");render()}
+  if(t.id==="attpts"&&canEdit()){var ap=parseInt(t.value,10)||0;mut(function(){S.attPts=ap});flash(ap?"За посещение: +"+pn(ap,"балл","балла","балла"):"Баллы за посещение не начисляются");render()}
   if(t.id==="pin_sid")UI.pinSid=t.value;
   if(t.id==="avfile"&&t.files&&t.files[0]&&UI.avFor){var sidA=UI.avFor,u=URL.createObjectURL(t.files[0]);
     loadImg(u).then(function(img){URL.revokeObjectURL(u);if(!img||!img.width){flash("Это не картинка — выберите фото");render();return}
