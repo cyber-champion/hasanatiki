@@ -89,6 +89,22 @@ class PronunciationTest(unittest.TestCase):
             with self.subTest(before=before):
                 self.assertEqual(apply_rules(before, rules), after)
 
+    def test_salam_flows_and_davay_stresses_the_second_syllable(self):
+        project = Path(__file__).resolve().parents[1]
+        rules = compile_rules(json.loads((project / "voice-pronunciation.json").read_text(encoding="utf-8")))
+        for before, after in [
+            ("Асс+аляму алейк+ум! Д+авай начнём.", "Ассал+ямуал+ейкум! Дав+ай начнём."),
+            ("Скажи «Ас-саляму Алейкум», д+авайте повторим.", "Скажи «Ассал+ямуал+ейкум», дав+айте повторим."),
+            ("Ассалямуалейкум!", "Ассал+ямуал+ейкум!"),
+            ("Сдавай работу.", "Сдавай работу."),
+        ]:
+            with self.subTest(before=before):
+                self.assertEqual(apply_rules(before, rules), after)
+        self.assertEqual(
+            speech_markup(apply_rules("Ассаляму алейкум! Давай начнём.", rules)),
+            '<speak>Ассал+ямуал+ейкум!<break time="690ms"/>Дав+ай начнём.</speak>',
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

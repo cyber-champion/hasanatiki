@@ -11,21 +11,26 @@ const sounds = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'voice-pack.js'), 'utf8'), sounds);
 const actual = sounds.window.HASANATIKI_VOICES;
 const speakers = sounds.window.HASANATIKI_VOICE_SPEAKERS || {};
-const saburDemo = speakers.sab_alt === 'ru_bogdan' ? 'bogdan-salam.mp3' : 'alexandr.mp3';
+const saburDemo = speakers.sab_alt === 'ru_bogdan' ? 'bogdan-salam-v2.mp3' : 'alexandr.mp3';
 const prompt = 'Найди букву';
 const praise = 'Отлично! Ты молодец';
+const salam = 'Ассаляму алейкум';
 if (process.env.HASANATIKI_VOICE_STAGE) {
   for (const id of [actual.sab_alt?.[prompt], actual.asl?.[praise]]) {
     assert.ok(id && fs.existsSync(path.join(root, 'audio/voice/' + id + '.mp3')));
   }
 }
 const voices = {
-  sab_alt: { [prompt]: actual.sab_alt?.[prompt] || '1'.repeat(24) },
+  sab_alt: {
+    [prompt]: actual.sab_alt?.[prompt] || '1'.repeat(24),
+    [salam]: actual.sab_alt?.[salam] || '3'.repeat(24),
+  },
   asl: { [praise]: actual.asl?.[praise] || '2'.repeat(24) },
 };
 const exampleFiles = new Map([
   ['audio/voice/' + voices.sab_alt[prompt] + '.mp3', 'audio/voice-demo/' + saburDemo],
-  ['audio/voice/' + voices.asl[praise] + '.mp3', 'audio/voice-demo/ekaterina-salam.mp3'],
+  ['audio/voice/' + voices.sab_alt[salam] + '.mp3', 'audio/voice-demo/' + saburDemo],
+  ['audio/voice/' + voices.asl[praise] + '.mp3', 'audio/voice-demo/ekaterina-salam-v2.mp3'],
 ]);
 const hook = `
 window.testHome=function(){
@@ -150,6 +155,8 @@ async function main() {
 
     await page.evaluate(() => testHome());
     await page.getByRole('button', {name:/Прочитать главную/}).waitFor();
+    await page.getByRole('button', {name:/Прочитать главную/}).click();
+    await page.waitForFunction(id => audioSeen.some(src => src.endsWith(id + '.mp3')), voices.sab_alt[salam]);
     assert.equal(await page.locator('.kid-home a[href="#/offline"]').count(), 1);
     assert.equal(await page.locator('.dly').count(), 3);
     await page.locator('.dly [data-v="audio/arabic/asma/badi.mp3"]').click();

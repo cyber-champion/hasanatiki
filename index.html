@@ -849,7 +849,7 @@ function selectedVoice(role){
 function voiceDemo(id){
   var choice=VOICES.sab.concat(VOICES.asl).find(function(v){return v[0]===id});
   if(!choice)return "";
-  return "audio/voice-demo/"+choice[2]+(choice[2]==="alexandr"?"":"-salam")+".mp3";
+  return "audio/voice-demo/"+choice[2]+(choice[2]==="alexandr"?"":"-salam-v2")+".mp3";
 }
 function arabicKey(text){
   return String(text||"").normalize("NFC").replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g,"")
@@ -948,6 +948,15 @@ function ttsRead(parts){
   function next(){
     if(run!==TTSRUN||cursor===lines.length)return;
     var line=lines[cursor++],src=line.src||ttsClip(line.actor,line.text,line.role);
+    var greeting=!src&&line.text.match(/^ас-?саляму алейкум[.!?,]?(?=\s|$)/i);
+    if(greeting){
+      src=ttsClip(line.actor,"Ассаляму алейкум",line.role);
+      if(src){
+        var rest=line.text.slice(greeting[0].length).trim();
+        if(rest)lines.splice(cursor,0,Object.assign({},line,{text:rest}));
+        line.text=greeting[0];
+      }
+    }
     function nextPhrase(){
       var delay=ttsPause(line,lines[cursor]);
       if(delay)setTimeout(next,delay);else next();
@@ -3451,7 +3460,7 @@ function offLink(){
   return '<a class="box row off-link" href="#/offline"><span aria-hidden="true">⬇</span><div class="mid"><b>Без интернета</b><div class="sm mut">Скачайте суры и учебные материалы заранее</div></div><span aria-hidden="true">›</span></a>';
 }
 function offCan(){return !!(window.isSecureContext&&window.caches&&siteWorker)}
-function offIsAudio(path){return /^audio\/(?:(?:h|hm)\/\d{6}\.mp3|ab\/recorded\/[a-f0-9]{4}\.wav|voice\/[a-f0-9]{24}\.mp3|voice-demo\/[a-z]+(?:-salam)?\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path)}
+function offIsAudio(path){return /^audio\/(?:(?:h|hm)\/\d{6}\.mp3|ab\/recorded\/[a-f0-9]{4}\.wav|voice\/[a-f0-9]{24}\.mp3|voice-demo\/[a-z]+(?:-salam(?:-v2)?)?\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path)}
 function offMb(bytes){return Math.max(1,Math.round(bytes/1000000))+" МБ"}
 function offCatalogOk(data){
   return data&&data.version===1&&Array.isArray(data.files)&&data.files.length>0&&data.files.length<20000&&

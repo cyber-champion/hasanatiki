@@ -60,7 +60,7 @@ for(const [sura,d] of Object.entries(quran)){
 }
 assert.deepEqual(new Set([...files.keys()].filter(x=>/^audio\/(?:h|hm)\/\d{6}\.mp3$/.test(x))),expected);
 const narration=new Set([...files.keys()].filter(x=>/^audio\/voice\/[a-f0-9]{24}\.mp3$/.test(x)));
-const demos=[...files.keys()].filter(x=>/^audio\/voice-demo\/(bogdan|dmitriy|ekaterina|oksana)-salam\.mp3$/.test(x));
+const demos=[...files.keys()].filter(x=>/^audio\/voice-demo\/(bogdan|dmitriy|ekaterina|oksana)-salam-v2\.mp3$/.test(x));
 const arabic=new Set([...files.keys()].filter(x=>/^audio\/arabic\/(asma|dua)\/[a-z0-9_-]+\.(mp3|ogg|mp4)$/.test(x)));
 assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length);
 if(files.has('arabic-pack.js')){
@@ -78,7 +78,7 @@ if(narration.size){
   new vm.Script(voiceIndex).runInNewContext(globals,{timeout:1000});
   const voices=globals.window.HASANATIKI_VOICES;
   const speakers=globals.window.HASANATIKI_VOICE_SPEAKERS;
-  if(speakers?.sab_alt==='ru_bogdan')assert.ok(demos.includes('audio/voice-demo/bogdan-salam.mp3'));
+  if(speakers?.sab_alt==='ru_bogdan')assert.ok(demos.includes('audio/voice-demo/bogdan-salam-v2.mp3'));
   assert.ok(Object.keys(voices.sab).length>0&&Object.keys(voices.asl).length>0);
   if(voices.sab_alt||voices.asl_alt){
     assert.equal(demos.length,4);

@@ -4,6 +4,7 @@ from xml.sax.saxutils import escape
 RUKU_TERM = re.compile(
     r"(?<!\w)\+?р\+?у\u0301?\+?к\+?у\u0301?['‘’ʻʿ](?!\w)", re.IGNORECASE
 )
+SALAM = re.compile(r"(?<!\w)(ас-?сал\+яму)\s+(ал\+ейкум)(?!\w)", re.IGNORECASE)
 
 # Punctuation itself stays in the text so Silero can retain the intonation
 # before the break. A decimal or a punctuation mark at the end needs no SSML.
@@ -99,4 +100,4 @@ def apply_rules(text, rules):
             return "+".join(parts)
 
         text = pattern.sub(replace, text)
-    return text
+    return SALAM.sub(lambda match: match[1].replace("-", "") + match[2].lower(), text)

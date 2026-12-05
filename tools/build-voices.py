@@ -20,7 +20,7 @@ from voice_pronunciation import apply_rules, compile_rules, speech_markup
 
 MODEL_HASH = "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761"
 ACTORS = {"sab": "ru_dmitriy", "sab_alt": "ru_bogdan", "asl": "ru_ekaterina", "asl_alt": "ru_oksana"}
-DEMOS = {"sab": "dmitriy-salam", "sab_alt": "bogdan-salam", "asl": "ekaterina-salam", "asl_alt": "oksana-salam"}
+DEMOS = {"sab": "dmitriy-salam-v2", "sab_alt": "bogdan-salam-v2", "asl": "ekaterina-salam-v2", "asl_alt": "oksana-salam-v2"}
 SAMPLE_RATE = 24000
 NUMBERS = ["", "П+ервый.", "Втор+ой.", "Тр+етий.", "Четв+ёртый.", "П+ятый.", "Шест+ой."]
 SMALL = ["ноль", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять",
@@ -108,7 +108,8 @@ def main():
     print("Голоса найдены:", ACTORS, flush=True)
     demos = root / "audio" / "voice-demo"
     demos.mkdir(parents=True, exist_ok=True)
-    probe = data(root, "voice-probes.json")[0]["marked"]
+    pronunciation = compile_rules(data(root, "voice-pronunciation.json"))
+    probe = apply_rules(data(root, "voice-probes.json")[0]["marked"], pronunciation)
     for role, speaker in ACTORS.items():
         write_audio(model, speaker, probe, demos / (DEMOS[role] + ".mp3"), speech_markup(probe), replace=True)
     if args.preview:
@@ -118,7 +119,6 @@ def main():
     from silero_stress import load_accentor
 
     accentor = load_accentor()
-    pronunciation = compile_rules(data(root, "voice-pronunciation.json"))
     out = root / "audio" / "voice"
     out.mkdir(parents=True, exist_ok=True)
     available = {actor: {} for actor in ACTORS}
