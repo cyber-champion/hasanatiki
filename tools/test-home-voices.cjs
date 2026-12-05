@@ -57,6 +57,9 @@ window.testNames=function(){
   gcOpen("an",0);
   render();
 };
+window.testDash=function(){
+  speak("Начало — аль-Фатиха — последняя часть", "sab");
+};
 `;
 const end = html.lastIndexOf('\n})();\n</script>');
 assert.ok(end > 0);
@@ -86,8 +89,10 @@ async function main() {
     await ctx.addInitScript(() => {
       sessionStorage.setItem('splash','1');
       window.nativeReads = [];
+      window.nativeTimes = [];
       speechSynthesis.speak = utterance => {
         nativeReads.push(utterance.text);
+        nativeTimes.push(performance.now());
         setTimeout(() => utterance.onend?.(), 0);
       };
       const AudioPlayer = window.Audio;
@@ -164,6 +169,11 @@ async function main() {
     await page.locator('.dly [data-v="audio/arabic/dua/20.mp3"]').click();
     await page.waitForFunction(() => audioSeen.some(src => src.endsWith('/dua/20.mp3')));
     assert.match(await page.locator('.dly details').innerText(), /Текст полной записи/);
+    await page.evaluate(() => { nativeReads.length=0; nativeTimes.length=0; testDash(); });
+    await page.waitForFunction(() => nativeReads.length===3);
+    const dashRead = await page.evaluate(() => ({fragments:nativeReads, times:nativeTimes}));
+    assert.deepEqual(dashRead.fragments, ['Начало','аль-Фатиха','последняя часть']);
+    assert.ok(dashRead.times[1]-dashRead.times[0]>=590 && dashRead.times[2]-dashRead.times[1]>=590);
     assert.deepEqual(errors, []);
     console.log('Проверены выбор голосов, Алифба, арабские имена и записи на главной без сети.');
   } finally {

@@ -963,19 +963,25 @@ function ttsRead(parts){
     }
     function nativeVoice(){
       if(run!==TTSRUN)return;
-       if(!TTSNATIVE||!line.text||line.recorded){next();return}
+      if(!TTSNATIVE||!line.text||line.recorded){next();return}
       var fragments=line.text.split(/(«[^«»]+»|“[^“”]+”|„[^„“]+“|"[^"]+")/g)
-        .map(function(text){return {text:text.trim()}}).filter(function(part){return ttsClean(part.text)});
+        .flatMap(function(text){return text.split(/([—–―]+|(?<!\S)-+(?!\S))/g)})
+        .map(function(text){text=text.trim();return {text:text,dash:/^[—–―-]+$/.test(text)}})
+        .filter(function(part){return ttsClean(part.text)});
       var at=0;
       function speakFragment(){
         if(run!==TTSRUN)return;
         if(at===fragments.length){nextPhrase();return}
         var part=fragments[at++];
+        if(part.dash){
+          setTimeout(speakFragment,at>1&&at<fragments.length?600:300);
+          return;
+        }
         try{
           var utterance=new SpeechSynthesisUtterance(ttsClean(part.text)),voice=ttsVoice(line.role||ttsRole(line.actor));
           utterance.lang="ru-RU";if(voice)utterance.voice=voice;utterance.rate=.95;
           utterance.onend=function(){
-            var pause=ttsPause(part,fragments[at]);
+            var pause=fragments[at]?.dash?0:ttsPause(part,fragments[at]);
             if(pause)setTimeout(speakFragment,pause);else speakFragment();
           };
           utterance.onerror=next;speechSynthesis.speak(utterance);

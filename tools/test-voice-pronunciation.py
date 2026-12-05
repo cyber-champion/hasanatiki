@@ -32,6 +32,21 @@ class PronunciationTest(unittest.TestCase):
             '<break time="360ms"/>и<break time="360ms"/>са.</speak>',
         )
 
+    def test_dash_leaves_two_pauses_and_preserves_hyphens(self):
+        for dash in (" — ", "–", " - ", " ― "):
+            with self.subTest(dash=dash):
+                self.assertEqual(
+                    speech_markup(f"аль-Ф+атиха{dash}п+ервая с+ура"),
+                    '<speak>аль-Ф+атиха<break time="600ms"/>п+ервая с+ура</speak>',
+                )
+        self.assertIsNone(speech_markup("аль-Ф+атиха и аль‑Ихл+ас"))
+        self.assertEqual(
+            speech_markup("«Б+а» — б+уква. Повтор+и."),
+            '<speak>Б+а<break time="600ms"/>б+уква.<break time="690ms"/>Повтор+и.</speak>',
+        )
+        self.assertEqual(speech_markup("— Повтор+и"), '<speak><break time="300ms"/>Повтор+и</speak>')
+        self.assertEqual(speech_markup("Повтор+и —"), '<speak>Повтор+и<break time="300ms"/></speak>')
+
     def test_ruku_and_hand_are_distinguished(self):
         for before, after in [
             ("Р+уку‘ и суджуд", "Рук+уу и суджуд"),

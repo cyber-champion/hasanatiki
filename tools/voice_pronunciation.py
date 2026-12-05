@@ -13,6 +13,8 @@ QUOTED = [re.compile(pattern) for pattern in (
     r"«[^«»]+»", r"“[^“”]+”", r"„[^„“]+“", r'"[^"]+"',
 )]
 QUOTES = str.maketrans("", "", '«»“”„"')
+DASH = re.compile(r"[—–―]+|(?<!\S)-+(?!\S)")
+DASH_SIDE_MS = 300
 
 
 def speech_markup(text):
@@ -20,29 +22,40 @@ def speech_markup(text):
     for match in CLAUSE_END.finditer(text):
         pauses[match.end()] = 340 if match[1][0] in ",;:" else 690
 
-    def pause_at(offset):
+    def pause_at(offset, milliseconds=360, include_edges=False):
         while offset < len(text) and text[offset].isspace():
             offset += 1
-        if 0 < offset < len(text):
-            pauses[offset] = max(pauses.get(offset, 0), 360)
+        if include_edges or 0 < offset < len(text):
+            pauses[offset] = max(pauses.get(offset, 0), milliseconds)
 
     for pattern in QUOTED:
         for match in pattern.finditer(text):
             pause_at(match.start())
             tail = re.match(r"[.!?…,:;»”\]\)]*", text[match.end():])
             pause_at(match.end() + tail.end())
+    for match in DASH.finditer(text):
+        sides = bool(re.search(r"\w", text[:match.start()])) + bool(re.search(r"\w", text[match.end():]))
+        if sides:
+            # The dash is silent, so the pauses on either side share one break.
+            pause_at(match.end(), sides * DASH_SIDE_MS, include_edges=True)
     if not pauses:
         return None
 
+    text = DASH.sub(lambda match: " " * len(match[0]), text)
     chunks = []
     start = 0
+    pending = 0
     for offset, milliseconds in sorted(pauses.items()):
         clause = text[start:offset].translate(QUOTES).strip()
-        if not clause:
-            continue
-        chunks.append(escape(clause))
-        chunks.append(f'<break time="{milliseconds}ms"/>')
+        if clause:
+            if pending:
+                chunks.append(f'<break time="{pending}ms"/>')
+            chunks.append(escape(clause))
+            pending = 0
+        pending = max(pending, milliseconds)
         start = offset
+    if pending:
+        chunks.append(f'<break time="{pending}ms"/>')
     chunks.append(escape(text[start:].translate(QUOTES)))
     return "<speak>" + "".join(chunks) + "</speak>"
 
