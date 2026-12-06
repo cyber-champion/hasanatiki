@@ -3585,7 +3585,8 @@ function vOffline(){
   if(R.voices)return vVoices();
   var top=topbar('<a class="lnk" href="#/" aria-label="Главная">‹ Главная</a>')+'<header class="top">'+brand()+'<div class="gname">Без интернета</div></header>';
   var n=R.sur;
-  if(R.alphabet)return top+'<section class="box"><a class="lnk" href="#/offline">‹ Без интернета</a><h2>Арабский алфавит</h2><p class="sm mut">Нажми на букву, чтобы услышать её название.</p>'+abTiles("absay")+'</section>';
+  if(R.alphabet)return top+'<section class="box"><a class="lnk" href="#/offline">‹ Без интернета</a><h2>Арабский алфавит</h2><p class="sm mut">Нажми на букву, чтобы услышать её название.</p>'+abTiles("absay")+'</section>'+
+    '<section class="box" data-keep="alphabet-kryukov-preview"><h3>Буквы и огласовки · проба Крюкова</h3><audio controls preload="none" style="width:100%" aria-label="Послушать пробную озвучку Крюкова" src="audio/elevenlabs/kryukov-alphabet-sample.mp3"></audio><p class="sm mut">Озвучено с помощью <a href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">ElevenLabs</a></p></section>';
   if(!n)return top+'<section class="box off-pack" id="offPack">'+offPack()+'</section>'+abLink()+voiceLink()+'<a class="box row off-link" href="#/practice"><div class="mid"><b>Уроки без интернета</b><div class="sm mut">Самостоятельная практика без входа в группу</div></div>›</a><details class="box"><summary><b>Читать суры и перевод</b></summary><div class="off-list">'+Object.keys(PLN).map(function(k){
     return '<a class="btn sm" href="#/offline/'+k+'">'+esc(plTitle(k))+'</a>';
   }).join("")+'</div></details>'+vListen(true);

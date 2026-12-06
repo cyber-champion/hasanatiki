@@ -62,7 +62,9 @@ assert.deepEqual(new Set([...files.keys()].filter(x=>/^audio\/(?:h|hm)\/\d{6}\.m
 const narration=new Set([...files.keys()].filter(x=>/^audio\/voice\/[a-f0-9]{24}\.mp3$/.test(x)));
 const demos=[...files.keys()].filter(x=>/^audio\/voice-demo\/(bogdan|dmitriy|ekaterina|oksana)-salam-v2\.mp3$/.test(x));
 const arabic=new Set([...files.keys()].filter(x=>/^audio\/arabic\/(asma|dua)\/[a-z0-9_-]+\.(mp3|ogg|mp4)$/.test(x)));
-assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length);
+const alphabetPreview='audio/elevenlabs/kryukov-alphabet-sample.mp3';
+assert.ok(files.has(alphabetPreview),'Пробная запись алфавита входит в офлайн-пакет');
+assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length+1);
 if(files.has('arabic-pack.js')){
   const globals={window:{}};
   const script=read('arabic-pack.js');
