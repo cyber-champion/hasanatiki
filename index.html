@@ -791,6 +791,7 @@ html[data-theme=dark] .c0{--pc:#DBF2FF;--pt:#0369A1}html[data-theme=dark] .c1{--
 <div id="pl" hidden aria-label="Плеер"></div>
 <script src="config.js"></script>
 <script src="voice-pack.js"></script>
+<script src="kryukov-pack.js"></script>
 <script src="arabic-pack.js"></script>
 <script src="family-lessons.js"></script>
 <script src="lesson-date.js"></script>
@@ -923,9 +924,15 @@ function ttsCancel(){
 }
 function ttsStop(){ttsCancel();TTSLAST=""}
 function ttsRole(actor){return actor==="asl"||narrAll()?"asl":"sab"}
+function kryPack(text){
+  var P=window.HASANATIKI_KRY;if(!P)return "";
+  var keys=[text,ttsClean(text),ttsSpeechText(text),ttsClean(text,true)],id="";
+  for(var i=0;i<keys.length&&!id;i++)if(keys[i]&&Object.prototype.hasOwnProperty.call(P,keys[i]))id=P[keys[i]];
+  return /^[0-9a-f]{16}$/.test(id)?"audio/kryukov/el/"+id+".mp3":"";
+}
 function ttsClip(actor,text,role){
   role=role||ttsRole(actor);
-  if(actor!=="asl"&&role!=="asl"){var kr=kryRu(text);if(kr)return kr}
+  if(actor!=="asl"&&role!=="asl"){var kr=kryRu(text)||kryPack(text);if(kr)return kr}
   if(actor==="asl"||role==="asl"){var ek=ekatClip(text);if(ek)return ek}
   var plain=ttsClean(text),marked=ttsSpeechText(text);
   function find(clips){
