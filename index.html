@@ -839,7 +839,13 @@ var VOICES={sab:[["sab_alt",bogdanInstalled?"Богдан":"Александр",
 var ASAL_ALT_FULL=!!TTSPACK.asl&&Object.keys(TTSPACK.asl).length>0&&
   Object.keys(TTSPACK.asl).every(function(line){return Object.hasOwn(TTSPACK.asl_alt||{},line)});
 function narrAll(){return store.get("narr","both")==="asl"}
-function abClipSrc(c){return ABL[c]?"audio/ab/recorded/"+c.charCodeAt(0).toString(16).padStart(4,"0")+".wav":""}
+var KRY_RU={"Давай начнём.":"01","Давай начнём":"01","Варианты ответа.":"02","Варианты ответа":"02","Какой аят звучит":"03","Какой аят звучит?":"03","Расставь аяты по порядку":"04","Расставь аяты по порядку.":"04","Собери аят из слов":"05","Собери аят из слов.":"05","Что означает этот аят?":"06","Что означает этот аят":"06","Какое слово пропущено?":"07","Какое слово пропущено":"07","Из какой суры этот аят":"08","Из какой суры этот аят?":"08","Послушай ещё раз.":"09","Послушай ещё раз":"09","Выбери один ответ.":"10","Выбери один ответ":"10","Как называется эта буква?":"11","Как называется эта буква":"11","Найди букву.":"12","Найди букву":"12","Собери слово":"13","Собери слово.":"13","Подбери нужную букву":"14","Подбери нужную букву.":"14","Как читается слог?":"15","Как читается слог":"15","Какая здесь огласовка":"16","Какая здесь огласовка?":"16","Нажимай буквы по порядку — справа налево, как читаем по-арабски":"17","Нажимай буквы по порядку — справа налево, как читаем по-арабски.":"17","Посмотри на точки: сколько их и где — сверху или снизу?":"18","Посмотри на точки: сколько их и где — сверху или снизу":"18","Если ошибся, попробуй ещё раз":"19","Если ошибся, попробуй ещё раз.":"19","Вперёд":"20","Вперёд!":"20","Повтори знакомую букву":"21","Повтори знакомую букву.":"21","Выбери правильный ответ":"22","Выбери правильный ответ.":"22","Вспомни, как читается этот слог.":"23","Вспомни, как читается этот слог":"23","Послушай подсказку":"24","Послушай подсказку.":"24","Сначала прочитай слово целиком":"25","Сначала прочитай слово целиком.":"25","Теперь прочитай его по слогам.":"26","Теперь прочитай его по слогам":"26","Молодец!":"27","Молодец":"27","Переходим к следующему заданию":"28","Переходим к следующему заданию.":"28"};
+function kryRu(text){var t=String(text||"").replace(/\u0301/g,"").replace(/\s+/g," ").trim();var n=KRY_RU[t]||KRY_RU[t.replace(/[.!?…]+$/,"")];return n?"audio/kryukov/ru/"+n+".mp3":""}
+function abVoiceKry(){return store.get("abvoice","kry")!=="teacher"}
+function abHex(c){return c.charCodeAt(0).toString(16).padStart(4,"0")}
+function letterSrc(c){return ABL[c]?(abVoiceKry()?"audio/kryukov/letters/"+abHex(c)+".mp3":"audio/ab/recorded/"+abHex(c)+".wav"):""}
+function sylSrc(c,h){var mk=["064e","0650","064f"][h];return ABL[c]&&mk?"audio/kryukov/syl/"+abHex(c)+"-"+mk+".mp3":""}
+function abClipSrc(c){return letterSrc(c)}
 function abByName(n){n=String(n||"").trim();return ABALL.find(function(c){return abName(c)===n})||""}
 function selectedVoice(role){
   if(role==="asl"&&narrAll()&&!ASAL_ALT_FULL)return "asl";
@@ -917,6 +923,7 @@ function ttsStop(){ttsCancel();TTSLAST=""}
 function ttsRole(actor){return actor==="asl"||narrAll()?"asl":"sab"}
 function ttsClip(actor,text,role){
   role=role||ttsRole(actor);
+  if(actor!=="asl"&&role!=="asl"){var kr=kryRu(text);if(kr)return kr}
   var plain=ttsClean(text),marked=ttsSpeechText(text);
   function find(clips){
     if(clips&&Object.prototype.hasOwnProperty.call(clips,marked))return clips[marked];
@@ -1024,6 +1031,7 @@ function ttsScreen(questionOnly){
     return parts;
   }
   if(box.classList.contains("abbox")&&LS&&LS.ab!=null){var at=lsCur();
+    if(at&&at.t==="fsyl"&&at.c&&at.h!=null&&sylSrc(at.c,at.h)){parts.push({text:"Найди слог",recorded:true});parts.push({src:sylSrc(at.c,at.h)});return parts}
     if(at&&at.t==="fnd"){var lc=at.opts[at.good];parts.push({text:"Найди букву",recorded:true});if(abClipSrc(lc))parts.push({src:abClipSrc(lc)});return parts}
     if(at&&at.t==="nam"){parts.push({text:"Как называется эта буква?",recorded:true});if(questionOnly)return parts;parts.push({text:"Варианты ответа.",recorded:true});at.opts.forEach(function(o,i){var c0=abByName(o);parts.push({text:(i+1)+".",recorded:true});if(abClipSrc(c0))parts.push({src:abClipSrc(c0)})});return parts}
   }
@@ -3717,7 +3725,7 @@ async function offDownload(){
   }
 }
 function vVoices(){
-  return topbar('<a class="lnk" href="#/offline">‹ Без интернета</a>')+'<div class="box"><h2>Голоса Хасанатиков</h2><p class="sm mut">Сравните голоса на одной фразе. Выбор сохраняется на этом устройстве.</p>'+'<h3>Кто читает задания</h3><div class="sjrow"><button class="btn sm'+(narrAll()?' pri':'')+'" data-a="narr" data-v="asl">Всё читает Асаль</button><button class="btn sm'+(narrAll()?'':' pri')+'" data-a="narr" data-v="both">Сабур и Асаль</button></div>'+
+  return topbar('<a class="lnk" href="#/offline">‹ Без интернета</a>')+'<div class="box"><h2>Голоса Хасанатиков</h2><p class="sm mut">Сравните голоса на одной фразе. Выбор сохраняется на этом устройстве.</p>'+'<h3>Названия букв и слоги</h3><div class="sjrow"><button class="btn sm'+(abVoiceKry()?' pri':'')+'" data-a="abvoice" data-v="kry">Голос Сабура (Крюков)</button><button class="btn sm'+(abVoiceKry()?'':' pri')+'" data-a="abvoice" data-v="teacher">Голос учителя</button></div>'+'<h3>Кто читает задания</h3><div class="sjrow"><button class="btn sm'+(narrAll()?' pri':'')+'" data-a="narr" data-v="asl">Всё читает Асаль</button><button class="btn sm'+(narrAll()?'':' pri')+'" data-a="narr" data-v="both">Сабур и Асаль</button></div>'+
     '<div class="sjrow"><button class="sw'+(asalOn()?" on":"")+'" role="switch" aria-checked="'+asalOn()+'" aria-label="Автоозвучка реплик Асаль" data-a="tts-asal-toggle"><i></i></button><b>Реплики Асаль вслух<small class="mut" style="display:block">Асаль коротко подсказывает после ответа</small></b></div>'+
     ["sab","asl"].map(function(role){
       return '<h3>'+(role==="sab"?"Сабур":"Асаль")+'</h3>'+VOICES[role].map(function(v){
@@ -4841,7 +4849,7 @@ function abSpeak(c){
   if(!ABL[c])return;
   abStop();ttsStop();laStop();
   if(PL&&PL.playing)plToggle(false);
-  var clip=new Audio("audio/ab/recorded/"+c.charCodeAt(0).toString(16).padStart(4,"0")+".wav");
+  var clip=new Audio(letterSrc(c));
   AB_AUDIO=clip;
   clip.play().catch(function(){
     if(AB_AUDIO!==clip)return;
@@ -5063,7 +5071,7 @@ function abBuild(i){
     K=K.filter(function(c){return c!=="ا"&&c!=="ع"});
     pick(K,4).forEach(function(c){var h=rnd(3);T.push({t:"syl",q:c+HAR[h][0],opts:[0,1,2].map(function(k){return abSyl(c,k)}),good:h,hint:"Посмотри, где чёрточка: сверху — «а», снизу — «и», маленькая «вав» сверху — «у»."})});
     pick(K,3).forEach(function(c){var h=rnd(3),others=pick(K.filter(function(z){return z!==c}),2),opts=shuf([[c,h]].concat(others.map(function(z){return [z,rnd(3)]})));
-      T.push({t:"fsyl",say:abSyl(c,h),opts:opts.map(function(o){return o[0]+HAR[o[1]][0]}),good:opts.findIndex(function(o){return o[0]===c&&o[1]===h}),hint:"Сначала найди букву «"+abName(c)+"», потом посмотри на огласовку."})});
+      T.push({t:"fsyl",c:c,h:h,say:abSyl(c,h),opts:opts.map(function(o){return o[0]+HAR[o[1]][0]}),good:opts.findIndex(function(o){return o[0]===c&&o[1]===h}),hint:"Сначала найди букву «"+abName(c)+"», потом посмотри на огласовку."})});
     pick(K,2).forEach(function(c){var h=rnd(3);T.push({t:"har",q:c+HAR[h][0],opts:HAR.map(function(z){return z[2]}),good:h,hint:"Фатха — сверху, кясра — снизу, дамма похожа на маленькую «вав»."})});
     return shuf(T);
   }
@@ -6345,6 +6353,7 @@ function act(a,b,e){
   if(a==="gplogin"){gateLogin(true);return}
   if(a==="sout2"){studentOut();return}
   if(a==="pallout"){parentLogoutAll();return}
+  if(a==="abvoice"){store.set("abvoice",v);abStop();flash(v==="kry"?"Буквы читает Сабур (Крюков)":"Буквы читает учитель");abSpeak("ب");render();return}
   if(a==="narr"){store.set("narr",v);ttsStop();flash(v==="asl"?"Инструкции и подсказки читает Асаль":"Задания читает Сабур, подсказывает Асаль");render();return}
   if(a==="pvsel"){R.homework=null;UI.pvsel=k;render();return}
   if(a==="pnudge"||a==="pndel"){pnAct(a,k,v,b.dataset.id);return}

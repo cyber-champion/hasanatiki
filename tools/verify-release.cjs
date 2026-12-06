@@ -64,7 +64,8 @@ const demos=[...files.keys()].filter(x=>/^audio\/voice-demo\/(bogdan|dmitriy|eka
 const arabic=new Set([...files.keys()].filter(x=>/^audio\/arabic\/(asma|dua)\/[a-z0-9_-]+\.(mp3|ogg|mp4)$/.test(x)));
 const alphabetPreview='audio/elevenlabs/kryukov-alphabet-sample.mp3';
 assert.ok(files.has(alphabetPreview),'Пробная запись алфавита входит в офлайн-пакет');
-assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length+1);
+assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length+1+[...files.keys()].filter(x=>/^audio\/kryukov\/(letters|syl|ru)\/[0-9a-f-]+\.mp3$/.test(x)).length);
+assert.equal([...files.keys()].filter(x=>x.startsWith('audio/kryukov/')).length,140,'Крюков: 28 букв, 84 слога, 28 фраз');
 if(files.has('arabic-pack.js')){
   const globals={window:{}};
   const script=read('arabic-pack.js');
