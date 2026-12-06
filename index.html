@@ -792,6 +792,7 @@ html[data-theme=dark] .c0{--pc:#DBF2FF;--pt:#0369A1}html[data-theme=dark] .c1{--
 <script src="config.js"></script>
 <script src="voice-pack.js"></script>
 <script src="kryukov-pack.js"></script>
+<script src="ekaterina-pack.js"></script>
 <script src="arabic-pack.js"></script>
 <script src="family-lessons.js"></script>
 <script src="lesson-date.js"></script>
@@ -924,16 +925,16 @@ function ttsCancel(){
 }
 function ttsStop(){ttsCancel();TTSLAST=""}
 function ttsRole(actor){return actor==="asl"||narrAll()?"asl":"sab"}
-function kryPack(text){
-  var P=window.HASANATIKI_KRY;if(!P)return "";
+function kryPack(text,voice){
+  voice=voice||"kryukov";var P=voice==="ekaterina"?window.HASANATIKI_EKAT:window.HASANATIKI_KRY;if(!P)return "";
   var keys=[text,ttsClean(text),ttsSpeechText(text),ttsClean(text,true)],id="";
   for(var i=0;i<keys.length&&!id;i++)if(keys[i]&&Object.prototype.hasOwnProperty.call(P,keys[i]))id=P[keys[i]];
-  return /^[0-9a-f]{16}$/.test(id)?"audio/kryukov/el/"+id+".mp3":"";
+  return /^[0-9a-f]{16}$/.test(id)?"audio/"+voice+"/el/"+id+".mp3":"";
 }
 function ttsClip(actor,text,role){
   role=role||ttsRole(actor);
   if(actor!=="asl"&&role!=="asl"){var kr=kryRu(text)||kryPack(text);if(kr)return kr}
-  if(actor==="asl"||role==="asl"){var ek=ekatClip(text);if(ek)return ek}
+  if(actor==="asl"||role==="asl"){var ek=ekatClip(text)||kryPack(text,"ekaterina");if(ek)return ek}
   var plain=ttsClean(text),marked=ttsSpeechText(text);
   function find(clips){
     if(clips&&Object.prototype.hasOwnProperty.call(clips,marked))return clips[marked];
@@ -1587,7 +1588,7 @@ function vHome(){
   var h=topbar()+'<header class="top">'+(ICON?'<img class="logo" alt="" src="'+esc(ICON)+'">':"")+brand()+'</header>'+demoNote();
   if(INFO&&INFO.has_admin===false)return h+vSetup();
   if(CLOUD&&(navigator.onLine===false||INFO&&INFO.offline))h+='<p class="note sm">Без интернета доступны сохранённые группы и учебные материалы.</p>';
-  h+=say("duo",'Ассаляму алейкум! Я верблюжонок <b style="color:var(--gold)">Сабур</b>, а это моя помощница — пчёлка <b style="color:var(--gold)">Асаль</b>. Открывай свою группу — будем вместе собирать хасанаты!');
+  h+=say("duo",'Ассаляму алейкум! Я верблюжонок <b style="color:var(--gold)">Сабур</b>, а это моя помощница — пчёлка <b style="color:var(--gold)">Асаль</b>. Открывай свою группу — будем вместе собирать хасанаты!'+(TTSOK?' <button class="btn sm" data-a="read-hello" aria-label="Послушать приветствие" style="margin-top:6px">🔊 Послушать</button>':''));
   h+='<div class="box"><h2>Открыть свою группу</h2><p class="mut sm" style="margin:-6px 0 10px">Код группы даёт учитель. Он же есть в ссылке, которую прислали в чат.</p>'+
     '<div class="btns" style="flex-wrap:nowrap"><input id="code" type="text" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="k7m2qa" style="font-size:20px;letter-spacing:2px;text-transform:lowercase"><button class="btn pri" data-a="opencode">Открыть</button></div>'+
     (UI.formErr?'<p class="note err" style="margin-top:10px">'+esc(UI.formErr)+'</p>':"")+'</div>';
@@ -4802,6 +4803,7 @@ function dailyVoiceParts(card,full){
   parts.push({text:body.dataset.say||body.textContent});
   return parts;
 }
+var HELLO_PARTS=[{text:"Ассаляму алейкум! Я верблюжонок Сабур, а это моя помощница — пчёлка Асаль.",actor:"sab"},{text:"Открывай свою группу — будем вместе собирать хасанаты!",actor:"asl"}];
 function homeVoiceParts(home){
   if(!home)return [];
   return Array.from(home.querySelectorAll(".hello p, .dly, .rep h3, .rep p, .rep button, .rep small, .tgrid button, .qrow .qc, .home-sync b, .home-sync p")).flatMap(function(el){
@@ -4828,13 +4830,13 @@ function vMap(){
 
 /* ================= Алифба: буквы, формы, огласовки, слова ================= */
 // [буква, название, как звучит, соединяется ли с последующей]
-var ABL={"ا":["Алиф","а (подставка для гласной)",0],"ب":["Ба","б",1],"ت":["Та","т",1],"ث":["Са","межзубный с (кончик языка между зубами)",1],"ج":["Джим","дж",1],"ح":["Ха","гортанный х (как будто дышим на стекло)",1],"خ":["Хо","хриплый х (как в слове «хор»)",1],"د":["Даль","д",0],"ذ":["Заль","межзубный з",0],"ر":["Ро","р",0],"ز":["Зай","з",0],"س":["Син","с",1],"ش":["Шин","ш",1],"ص":["Сод","твёрдый с",1],"ض":["Дод","твёрдый д",1],"ط":["То","твёрдый т",1],"ظ":["Зо","твёрдый межзубный з",1],"ع":["Айн","гортанный звук из глубины горла",1],"غ":["Гайн","картавое г (как французское r)",1],"ف":["Фа","ф",1],"ق":["Коф","глубокий к (из самого горла)",1],"ك":["Каф","к",1],"ل":["Лям","л",1],"م":["Мим","м",1],"ن":["Нун","н",1],"ه":["Һа","лёгкий выдох «h» (не путать с гортанным Ха ح)",1],"و":["Вав","в (губы трубочкой)",0],"ي":["Йа","й",1]};
+var ABL={"ا":["Алиф","а (подставка для гласной)",0],"ب":["Ба","б",1],"ت":["Та","т",1],"ث":["Са","межзубный с (кончик языка между зубами)",1],"ج":["Джим","дж",1],"ح":["Ха","гортанный х (как будто дышим на стекло)",1],"خ":["Хо","хриплый х (как в слове «хор»)",1],"د":["Даль","д",0],"ذ":["Заль","межзубный з",0],"ر":["Ро","р",0],"ز":["Зай","з",0],"س":["Син","с",1],"ش":["Шин","ш",1],"ص":["Сод","твёрдый с",1],"ض":["Дод","твёрдый д",1],"ط":["То","твёрдый т",1],"ظ":["Зо","твёрдый межзубный з",1],"ع":["Айн","гортанный звук из глубины горла",1],"غ":["Гойн","картавое г (как французское r)",1],"ف":["Фа","ф",1],"ق":["Коф","глубокий к (из самого горла)",1],"ك":["Каф","к",1],"ل":["Лям","л",1],"م":["Мим","м",1],"ن":["Нун","н",1],"ه":["Һа","лёгкий выдох «h» (не путать с гортанным Ха ح)",1],"و":["Вав","в (губы трубочкой)",0],"ي":["Йа","й",1]};
 var ABLES=[
  {L:"ابتث",t:"Алиф, Ба, Та, Са",tip:"«Ба», «Та» и «Са» — одна «лодочка». Отличаются точками: у «Ба» одна снизу, у «Та» две сверху, у «Са» три сверху."},
  {L:"جحخ",t:"Джим, Ха, Хо",tip:"Три «крючка». У «Джим» точка внутри снизу, у «Ха» точки нет, у «Хо» точка сверху."},
  {L:"دذرز",t:"Даль, Заль, Ро, Зай",tip:"Эти буквы не соединяются со следующей буквой. «Даль» и «Заль» — «уголки», «Ро» и «Зай» — «хвостики»; у «Заль» и «Зай» есть точка."},
  {L:"سشصض",t:"Син, Шин, Сод, Дод",tip:"У «Син» три зубчика, у «Шин» ещё три точки. «Сод» и «Дод» похожи на «капельку» с хвостиком, у «Дод» точка сверху."},
- {L:"طظعغ",t:"То, Зо, Айн, Гайн",tip:"«То» и «Зо» — с палочкой, у «Зо» точка. «Айн» и «Гайн» похожи на «улитку», у «Гайн» точка сверху."},
+ {L:"طظعغ",t:"То, Зо, Айн, Гойн",tip:"«То» и «Зо» — с палочкой, у «Зо» точка. «Айн» и «Гойн» похожи на «улитку», у «Гойн» точка сверху."},
  {L:"فقكل",t:"Фа, Коф, Каф, Лям",tip:"У «Фа» одна точка сверху, у «Коф» — две. «Каф» и «Лям» высокие, у «Каф» внутри маленький значок."},
  {L:"منهوي",t:"Мим, Нун, Һа, Вав, Йа",tip:"«Мим» — кружок, «Нун» — чашка с точкой, «Һа» меняется сильнее всех, «Вав» не соединяется дальше, у «Йа» две точки снизу."},
  {H:1,t:"Огласовки: фатха, кясра, дамма",tip:"Фатха — чёрточка сверху, звук «а». Кясра — чёрточка снизу, звук «и». Дамма — маленькая «вав» сверху, звук «у»."},
@@ -6294,6 +6296,7 @@ function act(a,b,e){
   }
   if(a==="audio-clip"&&offIsAudio(v)){ttsRead([{src:v}]);return}
   if(a==="read-daily"){ttsRead(dailyVoiceParts(b.closest(".dly"),false));return}
+  if(a==="read-hello"){ttsRead(HELLO_PARTS);return}
   if(a==="read-home"){ttsRead(homeVoiceParts(b.closest(".kid-home")));return}
   if(/^asma-/.test(a)){if(asmaTreeAct(a,v))render();return}
   if(/^write-/.test(a)){
