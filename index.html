@@ -1532,7 +1532,7 @@ function bellItems(){if(R.view==="parent")return parentBellItems();if(!G||!S)ret
   if(HW&&HW.items){
     if(canEdit())HW.items.forEach(function(h){(h.subs||[]).forEach(function(x){if(x.status==="sent"&&by(x.student_id))out.push({k:"sub:"+h.id+":"+x.student_id+":"+(x.updated_at||x.created_at||""),t:x.updated_at||x.created_at||"",ic:"📥",txt:by(x.student_id).name+" сдал(а) «"+h.title+"»",go:"#/g/"+slug+"/hw"})})});
     else if(me)HW.items.forEach(function(h){if(!h.my)out.push({k:"hw:"+h.id,t:h.created_at||"",ic:"📚",txt:"Новое задание: «"+h.title+"»",go:"#/g/"+slug+"/hw"});else if(h.my.status==="accepted")out.push({k:"ok:"+h.id,t:h.my.updated_at||"",ic:"✅",txt:"Учитель принял «"+h.title+"»",go:"#/g/"+slug+"/hw"});else if(h.my.status==="returned")out.push({k:"ret:"+h.id+":"+(h.my.updated_at||""),t:h.my.updated_at||"",ic:"↩️",txt:"«"+h.title+"» — нужно доделать",go:"#/g/"+slug+"/hw"})});
-    if(HW.msg_unread)out.push({k:"msg:"+HW.msg_unread+":"+(S.log&&S.log[0]?S.log[0].id:""),t:new Date().toISOString(),ic:"💬",txt:pn(HW.msg_unread,"новое сообщение","новых сообщения","новых сообщений")+" в чате",go:"#/g/"+slug+"/hw",msg:1})}
+    if(HW.msg_unread){var mk="msg:"+HW.msg_unread+":"+(S.log&&S.log[0]?S.log[0].id:"");out.push({k:mk,t:HW.msg_last_at||seen.mt&&seen.mt["n"+HW.msg_unread]||new Date().toISOString(),ic:"💬",txt:pn(HW.msg_unread,"новое сообщение","новых сообщения","новых сообщений")+" в чате",go:"#/g/"+slug+"/hw",msg:1})}}
   if(me&&KN&&KN.list&&KN.k===G.slug+":"+me.id)KN.list.forEach(function(n){out.push({k:"pn:"+n.id,t:n.at,ic:n.k==="task"?"📝":"💌",txt:(n.k==="task"?"Задание от родителей: «":"Родители: «")+n.txt+"»",go:"#/g/"+slug})});
   var pointStudent=me||isParent()&&!canEdit()&&by(PTOK.sid);
   if(pointStudent)(S.log||[]).filter(function(e){return e.s===pointStudent.id}).slice(0,15).forEach(function(e){
@@ -1542,14 +1542,18 @@ function bellItems(){if(R.view==="parent")return parentBellItems();if(!G||!S)ret
   });
   out.sort(function(a,b){return String(b.t).localeCompare(String(a.t))});return {list:out.slice(0,30),lvNow:lvNow}}
 function bellCount(){var r=bellItems();if(!r.list)return 0;var sk=bellSeen().k;return r.list.filter(function(x){return sk.indexOf(x.k)<0}).length}
-function bellTrackLevels(){if(!G||!S)return;var sd=bellSeen(),r=bellItems(),ch=false;sd.lv=sd.lv||{};sd.ups=sd.ups||[];
+function bellTrackLevels(){if(!G||!S)return;var sd=bellSeen(),r=bellItems(),ch=false;sd.lv=sd.lv||{};sd.ups=sd.ups||[];sd.mt=sd.mt||{};
+  // если база не прислала время сообщения, запоминаем момент, когда оповещение появилось впервые
+  (r.list||[]).forEach(function(x){if(x.msg&&!HW.msg_last_at&&!sd.mt["n"+HW.msg_unread]){sd.mt["n"+HW.msg_unread]=x.t;ch=true}});
+  if(HW&&!HW.msg_unread&&Object.keys(sd.mt).length){sd.mt={};ch=true}
   Object.keys(r.lvNow||{}).forEach(function(id){var v=r.lvNow[id],o=sd.lv[id];if(o!=null&&v>o){var st=by(id),L=lvl(st);sd.ups.unshift({k:"lv:"+id+":"+v,t:new Date().toISOString(),ic:"🎉",txt:(canEdit()?st.name+" получил(а)":"Ты получил")+" звание «"+L[2]+"» "+L[1],go:"#/g/"+encodeURIComponent(G.slug)+"/rating"});ch=true}if(o!==v){sd.lv[id]=v;ch=true}});
   if(ch){sd.ups=sd.ups.slice(0,10);store.set(bellKey(),sd)}}
 function vBell(){if(!(R.view==="group"&&G)&&!(R.view==="parent"&&parentsList().length))return "";var n=bellCount();return '<button class="bellb" data-a="bell" aria-label="Оповещения'+(n?": новых "+n:"")+'">🔔'+(n?'<i>'+(n>9?"9+":n)+'</i>':"")+'</button>'}
+function bellWhen(t){t=String(t);if(t.indexOf("T")<0)return fdate(t);var d=new Date(t);if(isNaN(d))return "";return rel(t)+", "+d.toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}
 function vBellPanel(){if(!UI.bell)return "";var r=bellItems(),sk=UI.bellPrev||[];
   var h='<div class="ov" data-a="bellx"><div class="sheet bellp" role="dialog" aria-label="Оповещения" data-a="abnop"><div class="grab"></div><h2 style="margin:0 0 8px">🔔 Оповещения</h2>';
   if(!r.list.length)h+='<p class="mut">Пока ничего нового. Здесь появятся баллы, задания, сообщения и новые звания.</p>';
-  h+=r.list.map(function(x){return '<a class="belli'+(sk.indexOf(x.k)<0?" new":"")+'" href="'+esc(x.go)+'" data-a="bellgo"><span class="bic">'+x.ic+'</span><span class="btx">'+esc(x.txt)+(x.t&&x.t.length>9?'<small>'+esc(fdate(x.t))+'</small>':"")+'</span></a>'}).join("");
+  h+=r.list.map(function(x){return '<a class="belli'+(sk.indexOf(x.k)<0?" new":"")+'" href="'+esc(x.go)+'" data-a="bellgo"><span class="bic">'+x.ic+'</span><span class="btx">'+esc(x.txt)+(x.t&&x.t.length>9?'<small>'+esc(bellWhen(x.t))+'</small>':"")+'</span></a>'}).join("");
   return h+'<button class="btn" data-a="bellx" style="width:100%;margin-top:10px">Закрыть</button></div></div>'}
 function brand(){return '<div class="brand" data-a="brand" role="button" tabindex="0" aria-label="'+esc(APP)+' — на главную"><i>✦</i>'+esc(APP)+'<i>✦</i></div>'}
 // нажатие на «Хасанатики»: звёздочки вспыхивают, Сабур говорит доброе слово, и приложение ведёт на свою главную
