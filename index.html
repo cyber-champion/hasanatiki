@@ -77,6 +77,7 @@ p{margin:0}
 .bdg{margin-top:5px;font-size:17px;letter-spacing:1px}
 .av{--c:#94a3b8;position:relative;width:64px;height:64px;border-radius:50%;background:#16205a;border:3px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:31px;flex-shrink:0;box-shadow:0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}
 .av svg{width:100%;height:100%;border-radius:50%;display:block}
+.av.cam{background:radial-gradient(circle at 50% 35%,#FFF3D1,#F5D99A);overflow:visible}
 .av.l{width:84px;height:84px;font-size:42px}
 .av.xl{width:120px;height:120px;font-size:62px;border-width:4px}
 .av em{position:absolute;right:-5px;bottom:-5px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#0b1330;border:3px solid var(--night);font:900 12px/20px var(--font);text-align:center;font-style:normal}
@@ -722,7 +723,7 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .trybar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FEF3C7;color:#78350F;border-radius:14px;padding:8px 10px;font-weight:800;font-size:13px;animation:popin .3s}html[data-theme=dark] .trybar{background:#4A3A18;color:#FFD27A}
 .tent{width:100%;height:auto;border-radius:18px;display:block;margin:6px 0}
 .mqlist{display:grid;gap:6px}.mq{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 12px}.mq b{flex:1}.mq small{color:var(--mut);font-weight:800}.mq.done{opacity:.75}.mq.next{box-shadow:0 0 0 2px var(--brand)}
-.guests{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.guest{border:0;font:inherit;cursor:pointer;background:var(--soft);border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;min-width:76px;color:var(--tx)}.guest.on{box-shadow:0 0 0 3px var(--brand)}.guest b{font-size:12px}.guest small{font-size:11px;color:var(--mut)}
+.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.guest{border:0;font:inherit;cursor:pointer;background:var(--soft);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:118px;color:var(--tx);touch-action:manipulation;-webkit-tap-highlight-color:transparent}.guest:active{transform:scale(.96)}.guest b{font-size:13px;text-align:center;overflow-wrap:anywhere}.guest small{font-size:11px;color:var(--mut)}.guest .gogo{margin-top:4px;font-size:12px;font-weight:800;color:#fff;background:var(--brand);border-radius:999px;padding:4px 10px}
 .gview{margin-top:8px;animation:popin .3s}
 .dti{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.15em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 4.5l2.5-2.2' stroke='%236B8E23' stroke-width='1.8' stroke-linecap='round'/%3E%3Cellipse cx='12' cy='13.5' rx='6' ry='9' transform='rotate(22 12 13.5)' fill='%238B3A0E'/%3E%3Cellipse cx='10.3' cy='11' rx='1.8' ry='4.6' transform='rotate(22 10.3 11)' fill='%23C2662D' opacity='.75'/%3E%3Cpath d='M9 19.5q3 1.5 6-1' stroke='%235E2507' stroke-width='1' fill='none' opacity='.6'/%3E%3C/svg%3E") center/contain no-repeat;font-style:normal}
 .lnode.lock{filter:grayscale(1);opacity:.55}.lnode.lock .ln::after{content:"🔒";position:absolute;font-size:16px;right:-6px;top:-6px}
@@ -1022,12 +1023,36 @@ function ttsRead(parts){
         next();
       }else nativeVoice();
     }
-    player.onended=function(){advance(true)};
-    player.onerror=function(){advance(false)};
-    player.src=src;
-    player.play().catch(function(){advance(false)});
+    var tries=0;
+    function begin(url){
+      if(!waiting||run!==TTSRUN)return;
+      player.onended=function(){advance(true)};
+      // обрыв загрузки посреди слова: один раз пробуем ещё, и только потом сдаёмся
+      player.onerror=function(){
+        if(tries++<1&&url!==src){url=src;setTimeout(function(){if(waiting&&run===TTSRUN){player.src=src;player.play().catch(function(){advance(false)})}},250);return}
+        advance(false)};
+      player.src=url;
+      player.play().catch(function(){advance(false)});
+    }
+    if(cursor===1)begin(TTSB[src]||src);   // первая реплика — сразу, внутри нажатия (иначе телефон может не дать включить звук)
+    else ttsBlob(src).then(begin);
   }
+  lines.slice(0,4).forEach(function(l){if(l.src)ttsBlob(l.src)});
   next();
+}
+/* Файл целиком скачивается до воспроизведения (потоковая загрузка на телефоне иногда рвалась на полуслове — Асаль после Сабура) */
+var TTSB={},TTSBQ=[];
+function ttsBlob(src){
+  if(!src||/^(?:blob|data):/.test(src)||typeof fetch!=="function"||!window.Blob)return Promise.resolve(src);
+  if(TTSB[src])return Promise.resolve(TTSB[src]);
+  return new Promise(function(done){
+    var fin=false;function ok(u){if(!fin){fin=true;done(u)}}
+    var t=setTimeout(function(){ok(src)},5000);
+    fetch(src).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+      clearTimeout(t);var u=URL.createObjectURL(b);TTSB[src]=u;TTSBQ.push(src);
+      if(TTSBQ.length>40){var o=TTSBQ.shift();try{URL.revokeObjectURL(TTSB[o])}catch(e){}delete TTSB[o]}
+      ok(u)}).catch(function(){clearTimeout(t);ok(src)});
+  });
 }
 function speak(t,actor){ttsRead([{text:t,actor:actor}])}
 function ttsActor(el){var narrator=el&&el.closest("[data-narrator]");return narrator&&narrator.dataset.narrator==="asl"?"asl":"sab"}
@@ -1362,7 +1387,15 @@ function hallPlaces(s){var best=Number(s.seasonBest),r=best>=1&&best<=10?[best-1
 function earned(s){return badges(s).filter(function(b){return b.ok})}
 var PH={},PHRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 function phLoad(){if(!CLOUD||!G)return;var slug=G.slug;rpc("avatars_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug)return;PH={};Object.keys(r||{}).forEach(function(k){if(PHRE.test(r[k]))PH[k]=r[k]});render()}).catch(function(){})}
-function avh(s,cls){var l=lvl(s),inner=PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av);return '<div class="av '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
+/* Верблюд ученика вместо аватарки: Сабур в той одежде, что ученик купил в Оазисе. Вернуть аватарки — AVCAMEL=false */
+var AVCAMEL=true;
+function camelEq(s){
+  if(STOK&&STOK.sid===s.id&&typeof WAL!=="undefined"&&WAL&&WAL.equip)return WAL.equip;
+  try{if(CLOUD&&G&&R.view==="group"){peekLoad();var o=PEEK&&PEEK.d&&PEEK.d[s.id];if(o&&o.equip)return o.equip}}catch(e){}
+  return {};
+}
+function camelAv(s){return '<svg viewBox="10 14 144 144" aria-hidden="true">'+sabSvg(camelEq(s))+'</svg>'}
+function avh(s,cls){var l=lvl(s),inner=AVCAMEL?camelAv(s):PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av);return '<div class="av'+(AVCAMEL?" cam":"")+' '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
 function daysLeft(){return Math.ceil((new Date(S.season.end+"T23:59:59")-new Date())/864e5)}
 function seasonTotal(){return actS().reduce(function(a,s){return a+Math.max(0,tot(s))},0)}
 function exName(s){return esc(s.name)+(s.ex?'<span class="ex">пример</span>':"")}
@@ -6258,8 +6291,7 @@ function shopCard(x,items,eq){var own=items.indexOf(x.id)>-1,on=eq[x.slot]===x.i
 function guestsHtml(){peekLoad();var d=PEEK&&PEEK.d;if(!d)return "";var me=STOK&&STOK.sid;
   var list=S.students.filter(function(s){return s.id!==me&&d[s.id]&&((d[s.id].items||[]).length||d[s.id].mosque||d[s.id].mosques)});
   if(!list.length)return '<p class="sm mut" style="margin-top:12px">Скоро здесь появятся шатры одноклассников — сможешь заглянуть в гости.</p>';
-  var h='<h3 class="oash">🏕 В гости к друзьям</h3><div class="guests">'+list.map(function(s){var x=d[s.id];return '<button class="guest'+(UI.wguest===s.id?" on":"")+'" data-a="wguest" data-v="'+s.id+'">'+sabInline(x.equip||{},48)+'<b>'+esc(s.name)+'</b><small>🕌 '+(x.mosques||0)+' · '+(x.mosque||0)+'/7</small></button>'}).join("")+'</div>';
-  if(UI.wguest&&d[UI.wguest]){var g=d[UI.wguest];if(g.mosques)h+='<p class="sm cen" style="margin:6px 0">🕌 Построено мечетей: <b>'+g.mosques+'</b></p>';h+='<div class="gview"><button class="tentbtn" data-a="wtin" data-v="'+UI.wguest+'">'+tentSvg(g.items||[],g.equip||{})+'<span>👆 Зайти в гости</span></button>'+(g.mosque?mosqueSvg(g.mosque):"")+'</div>'}
+  var h='<h3 class="oash">🏕 В гости к друзьям</h3><p class="sm mut" style="margin:-4px 0 8px">Нажми на друга — сразу зайдёшь к нему в шатёр.</p><div class="guests">'+list.map(function(s){var x=d[s.id];return '<button class="guest" data-a="wtin" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(x.equip||{},56)+'<b>'+esc(s.name)+'</b><small>🕌 '+(x.mosques||0)+' · '+(x.mosque||0)+'/7</small><span class="gogo">⛺ В гости</span></button>'}).join("")+'</div>';
   return h}
 
 /* ---- Сабура на карте тоже можно таскать ---- */
