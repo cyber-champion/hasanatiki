@@ -20,7 +20,7 @@ if V=='kryukov':
     # v4b: Алифба / 99 имён / 30 джуз / системные — только v4. Ключи старых v2-записей переходят на новый id, v2 удаляется.
     # Записи с флагом hold (арабские имена Аллаха) не подключаются: ждут проверки Зульфатом на слух.
     qb=json.load(open(os.path.join(root,'tools','el','queue-v4b.json'),encoding='utf-8'))
-    held=set(e[0] for e in qb if e[4])
+    held=set()  # hold снят 07.12: в открытых уроках запасного голоса быть не должно
     for e in qb:
         i,ok=e[0],e[3]
         if i in held:continue
