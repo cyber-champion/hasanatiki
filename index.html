@@ -285,6 +285,9 @@ div.fb{cursor:default}
 .chat{display:flex;flex-direction:column;gap:6px}
 .bb{max-width:84%;min-width:0;padding:8px 12px;border-radius:18px;border-bottom-left-radius:6px;background:var(--card2);align-self:flex-start;overflow-wrap:anywhere}
 .bb.me{align-self:flex-end;background:#2f4cc7;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
+.bb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bb.hold{outline:2px solid var(--gold);outline-offset:2px}
+.bb .qt{font-size:12px;opacity:.85;border-left:3px solid var(--gold);background:rgba(0,0,0,.14);border-radius:6px;padding:3px 8px;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comp .rpl{display:flex;align-items:center;gap:8px;border-left:3px solid var(--gold);background:var(--card2);border-radius:8px;padding:6px 8px;margin-bottom:8px}.comp .rpl .mid{min-width:0}.comp .rpl .sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
 .bb .tm{font-size:11px;opacity:.7;text-align:right;margin-top:3px}
 .bb .fls{margin:4px 0}
 .day{align-self:center;font-size:12px;color:var(--mut);background:var(--card2);padding:3px 10px;border-radius:10px;margin:8px 0 4px}
@@ -2642,8 +2645,14 @@ function chatPoll(){
 setInterval(chatPoll,6000);
 function thrLoad(){if(!canEdit()||!G)return;var slug=G.slug;rpc("msg_threads",{p_token:TOK,p_slug:slug}).then(function(r){if(G&&G.slug===slug){THR=r||[];render()}}).catch(function(x){if(!THR){THR=[];flash(emsg(x))}render()})}
 function chClear(){var el=document.getElementById("ch_text");if(el)el.value=""}
-function chatSend(o){   // o: {body, file, dur, sura}
+/* ответ на сообщение: цитата кладётся первой строкой текста («↩ Автор: фрагмент»), чтобы работало без изменений в базе */
+function chQSplit(b){var x=/^↩ ([^\n]*)(?:\n([\s\S]*))?$/.exec(String(b||""));return x?{q:x[1],t:x[2]||""}:{q:"",t:String(b||"")}}
+function chBody(b){return chQSplit(b).t}
+function chSnip(m){if(m.file&&m.dur!=null)return"🎙 Голосовое";if(m.file&&!chBody(m.body).trim())return"📎 Файл";var t=chBody(m.body).replace(/\s+/g," ").trim();return t.length>70?t.slice(0,70)+"…":t}
+function chAuthor(m){var st=CH&&thSt(CH.sid);return m.by_teacher?(m.teacher||"Учитель"):(CH&&isPth(CH.sid)?"Родитель":st?st.name:"Ученик")}
+function chatSend(o){   // o: {body, file, dur, sura, auto}
   var sid=chatSid();if(!sid||!CH)return;
+  if(UI.chReply&&!o.auto){o.body=("↩ "+UI.chReply.a+": "+UI.chReply.s).slice(0,140)+(o.body?"\n"+o.body:"");UI.chReply=null}
   var tmp={id:"tmp"+Date.now(),pending:true,by_teacher:canEdit(),body:o.body||"",dur:o.dur,sura:o.sura||null,created_at:new Date().toISOString(),
     file:o.file?{id:null,name:o.file.name,mime:o.file.type,size:o.file.size}:null,localUrl:o.file?URL.createObjectURL(o.file):null};
   CH.items.push(tmp);CH.scroll=true;render();
@@ -2671,13 +2680,15 @@ function voiceEl(m){
   return '<div class="vc"><button class="pl" data-a="vplay" data-id="'+id+'" aria-label="Слушать">'+(c&&c.loading?"…":"▶")+'</button><span class="wv"></span><span class="sm">'+dur(m.dur)+'</span></div>'+(c&&c.err?'<div class="sm" style="color:var(--err)">'+esc(c.err)+'</div>':"");
 }
 function bubble(m,st){
-  var mine=m.by_teacher===canEdit(),h='<div class="bb'+(mine?" me":"")+'">';
+  var mine=m.by_teacher===canEdit(),h='<div class="bb'+(mine?" me":"")+'"'+(m.pending||m.failed?"":' data-mid="'+esc(String(m.id))+'"')+'>';
   if(!m.by_teacher&&canEdit()&&CH&&isPth(CH.sid))h+='<div class="sm" style="color:var(--brand);font-weight:800">🏡 Родитель</div>';
   if(m.by_teacher&&!canEdit()&&m.teacher)h+='<div class="sm" style="color:var(--gold);font-weight:800">'+esc(m.teacher)+'</div>';
   if(m.sura)h+='<div class="sm" style="font-weight:800;margin-bottom:4px">📜 '+esc(m.sura)+'</div>';
   if(m.file&&m.dur!=null)h+=voiceEl(m);
   else if(m.file)h+=m.file.id?fileChip(m.file,false):'<div class="sm">📎 '+esc(m.file.name)+'</div>';
-  if(m.body)h+='<div class="hwb">'+rich(m.body)+'</div>';
+  var qs=chQSplit(m.body);
+  if(qs.q)h+='<div class="qt">'+esc(qs.q)+'</div>';
+  if(qs.t)h+='<div class="hwb">'+rich(qs.t)+'</div>';
   var read=mine&&!m.pending&&!m.failed&&CH.other&&CH.other>=m.created_at;
   h+='<div class="tm">'+(m.pending?"отправляю…":m.failed?'<span style="color:#fecaca">не отправлено</span>':hhmm(m.created_at)+(mine?(read?" ✓✓":" ✓"):""))+'</div>';
   if(m.failed)h+='<button class="btn sm" data-a="chretry" data-id="'+m.id+'" style="margin-top:4px">Повторить</button>';
@@ -2712,11 +2723,11 @@ function vChat(){
     var L=S.students.slice().sort(function(a,b){var x=map[a.id],y=map[b.id];if(x&&y)return x.last_at<y.last_at?1:-1;if(x)return-1;if(y)return 1;return a.name.localeCompare(b.name,"ru")});
     h+='<div class="box"><h2>💬 Сообщения</h2><p class="mut sm" style="margin:-6px 0 10px">Ученики присылают сюда чтение сур голосом и вопросы. Ответить можно текстом или голосом.</p>';
     if(!L.length)h+='<p class="mut">В группе пока нет учеников.</p>';
-    L.forEach(function(s){var t=map[s.id],l=t&&t.last,pv=!l?'<span class="mut">нет сообщений</span>':(l.by_teacher?"Вы: ":"")+(l.voice?"🎙 Голосовое"+(l.sura?" · "+esc(l.sura):""):l.file?"📎 Файл":esc(l.body));
+    L.forEach(function(s){var t=map[s.id],l=t&&t.last,pv=!l?'<span class="mut">нет сообщений</span>':(l.by_teacher?"Вы: ":"")+(l.voice?"🎙 Голосовое"+(l.sura?" · "+esc(l.sura):""):l.file?"📎 Файл":esc(chBody(l.body)||l.body));
       h+='<div class="row thr" data-a="chatopen" data-id="'+s.id+'" role="button" tabindex="0">'+avh(s,"s")+'<div class="mid"><div class="nm" style="font-size:16px">'+esc(s.name)+'</div><div class="sm mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+pv+'</div></div>'+(t&&t.unread?'<span class="ub">'+t.unread+'</span>':t?'<span class="sm mut">'+rel(t.last_at)+'</span>':"")+'</div>'});
     var PL2=S.students.filter(function(x){return !x.hid}).slice().sort(function(a,b){var x=map['p:'+a.id],y=map['p:'+b.id];if(x&&y)return x.last_at<y.last_at?1:-1;if(x)return-1;if(y)return 1;return a.name.localeCompare(b.name,"ru")});
     h+='<div class="sec" style="margin-top:14px">🏡 Чаты с родителями</div>';
-    PL2.forEach(function(s){var t=map['p:'+s.id],l=t&&t.last,pv=!l?'<span class="mut">нет сообщений</span>':(l.by_teacher?"Вы: ":"")+(l.voice?"🎙 Голосовое"+(l.sura?" · "+esc(l.sura):""):l.file?"📎 Файл":esc(l.body));
+    PL2.forEach(function(s){var t=map['p:'+s.id],l=t&&t.last,pv=!l?'<span class="mut">нет сообщений</span>':(l.by_teacher?"Вы: ":"")+(l.voice?"🎙 Голосовое"+(l.sura?" · "+esc(l.sura):""):l.file?"📎 Файл":esc(chBody(l.body)||l.body));
       h+='<div class="row thr" data-a="chatopen" data-id="p:'+s.id+'" role="button" tabindex="0">'+avh(s,"s")+'<div class="mid"><div class="nm" style="font-size:16px">'+'🏡 Родитель: '+esc(s.name)+'</div><div class="sm mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+pv+'</div></div>'+(t&&t.unread?'<span class="ub">'+t.unread+'</span>':t?'<span class="sm mut">'+rel(t.last_at)+'</span>':"")+'</div>'});
     return h+'</div>';
   }
@@ -2735,6 +2746,7 @@ function vChat(){
   // поле ввода
   var recOn=REC&&REC.chat;
   h+='<div class="comp">';
+  if(UI.chReply)h+='<div class="rpl"><div class="mid"><b>↩ Ответ: '+esc(UI.chReply.a)+'</b><div class="sm">'+esc(UI.chReply.s)+'</div></div><button class="ib" data-a="chreplyx" aria-label="Отменить ответ">✕</button></div>';
   var pend=UI.chPend;
   if(!canEdit()&&!par&&!recOn&&!pend)h+='<select id="ch_sura" aria-label="Какую суру читаешь" style="margin-bottom:8px"><option value="">Без суры — просто сообщение</option>'+surOpts()+'</select>';
   h+='<div class="row2">';
@@ -2853,8 +2865,8 @@ function chatAct(a,b){
   var id=b.dataset.id,v=b.dataset.v;
   switch(a){
     case"seg":UI.seg=v;if(v==="chat"){cancelReviewRecording();if(canEdit()){UI.chat=null;THR=null}CH=null}window.scrollTo(0,0);break;
-    case"chatopen":UI.chat=id;CH=null;break;
-    case"chatback":recCancel();UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
+    case"chatopen":UI.chat=id;UI.chReply=null;CH=null;break;
+    case"chatback":recCancel();UI.chReply=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
     case"vplay":voiceOpen(id);return true;
     case"chsend":if(UI.chPend){act("chpendsend",b,{target:b});return true}var t=val("ch_text").trim();if(!t)return true;UI.chSura=val("ch_sura")||UI.chSura||"";UI.chDraft="";chatSend({body:t,sura:null});var el=document.getElementById("ch_text");if(el)el.value="";return true;
     case"chrec":UI.chSura=val("ch_sura")||"";UI.chDraft=val("ch_text").trim();UI.chRecMode="send";
@@ -2868,19 +2880,20 @@ function chatAct(a,b){
     case"chpenddel":if(UI.chPend){URL.revokeObjectURL(UI.chPend.url);UI.chPend=null}break;
     case"chreccancel":recCancel();return true;
     case"chfile":UI.chSura=val("ch_sura")||"";UI.chPick=true;var fi=document.getElementById("hwfile");if(fi){fi.value="";fi.accept="";fi.multiple=false;fi.click()}return true;
+    case"chreplyx":UI.chReply=null;break;
     case"chretry":var m=CH&&CH.items.filter(function(x){return x.id===id})[0];if(m){CH.items.splice(CH.items.indexOf(m),1);chatSend(m.retry)}return true;
     case"chhw":var sid2=chatSid(),h2=HW&&HW.items?HW.items.filter(function(x){return x.id===id})[0]:null;if(!h2||!sid2)return true;
       rpc("hw_review",{p_token:TOK,p_slug:G.slug,p_homework:h2.id,p_student:sid2,p_accept:true,p_note:"",p_points:h2.points||0}).then(function(r){
-        kick();if(r.changed)chatSend({body:"✅ Задание «"+h2.title+"» принято"+(r.points?" (+"+r.points+")":"")+". Ма ша Аллах, молодец!"});
+        kick();if(r.changed)chatSend({auto:true,body:"✅ Задание «"+h2.title+"» принято"+(r.points?" (+"+r.points+")":"")+". Ма ша Аллах, молодец!"});
         flash(r.changed?"Задание «"+h2.title+"» принято":"Уже принято раньше");return refreshGroup().then(hwLoad)}).catch(function(e){flash(emsg(e));render()});return true;
     case"chsura":var sid=chatSid(),s=by(sid);
       var hh=hwMatch(sid,v);
       if(hh&&s){rpc("hw_review",{p_token:TOK,p_slug:G.slug,p_homework:hh.id,p_student:sid,p_accept:true,p_note:"",p_points:hh.points||0}).then(function(r){
           kick();
-          chatSend({body:"✅ Сура «"+v+"» засчитана, задание принято"+(r.points?" (+"+r.points+")":"")+". Ма ша Аллах, молодец!"});
+          chatSend({auto:true,body:"✅ Сура «"+v+"» засчитана, задание принято"+(r.points?" (+"+r.points+")":"")+". Ма ша Аллах, молодец!"});
           flash("Задание «"+hh.title+"» принято");
           return refreshGroup().then(function(){var s2=by(sid);if(s2&&s2.sur.indexOf(v)<0&&!hh.sura)mut(function(){setSur(sid,v,true)})}).then(hwLoad)}).catch(function(e){flash(emsg(e));render()});return true}
-      if(s&&s.sur.indexOf(v)<0){mut(function(){setSur(sid,v,true)});chatSend({body:"✅ Сура «"+v+"» засчитана. Ма ша Аллах, молодец!"})}break;
+      if(s&&s.sur.indexOf(v)<0){mut(function(){setSur(sid,v,true)});chatSend({auto:true,body:"✅ Сура «"+v+"» засчитана. Ма ша Аллах, молодец!"})}break;
     case"pushon":pushOn();return true;
     case"pushoff":pushOff();return true;
     case"pushtest":PUSHERR="Отправляю…";render();rpc("push_test",{p_token:TOK,p_slug:G.slug}).then(kick).then(function(r){
@@ -6652,6 +6665,16 @@ thTick(1);setInterval(thTick,60000);
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){document.addEventListener(ev,function(){clearTimeout(t);var h=document.querySelector(".nav button.hold");if(h)h.classList.remove("hold")},true)});
   document.addEventListener("click",function(e){if(fired&&e.target.closest&&e.target.closest('.nav button[data-v="m"]')){fired=false;e.stopPropagation();e.preventDefault()}},true);
   document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest('.nav button[data-v="m"]'))e.preventDefault()},true)})();document.addEventListener("visibilitychange",function(){if(!document.hidden)thTick()});
+// удержание сообщения в чате (или правая кнопка мыши) = «ответить на это сообщение»
+(function(){var t=null,fired=false,x0=0,y0=0,el=null;
+  function pick(b){var id=b.getAttribute("data-mid"),m=CH&&CH.items.filter(function(i){return String(i.id)===id})[0];if(!m)return;
+    UI.chReply={a:chAuthor(m),s:chSnip(m)||"сообщение"};try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}render();var i=document.getElementById("ch_text");if(i)try{i.focus()}catch(x){}}
+  document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest(".bb[data-mid]");if(!b||e.button>0||e.target.closest("button,a,audio,input,select"))return;fired=false;clearTimeout(t);el=b;x0=e.clientX;y0=e.clientY;b.classList.add("hold");
+    t=setTimeout(function(){fired=true;b.classList.remove("hold");pick(b)},450)},true);
+  document.addEventListener("pointermove",function(e){if(el&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)){clearTimeout(t);el.classList.remove("hold");el=null}},true);
+  ["pointerup","pointercancel"].forEach(function(ev){document.addEventListener(ev,function(){clearTimeout(t);var h=document.querySelector(".bb.hold");if(h)h.classList.remove("hold");el=null},true)});
+  document.addEventListener("click",function(e){if(fired&&e.target.closest&&e.target.closest(".bb")){fired=false;e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener("contextmenu",function(e){var b=e.target.closest&&e.target.closest(".bb[data-mid]");if(!b)return;e.preventDefault();if(!fired&&e.pointerType!=="touch")pick(b)},true)})();
 
 /* ================= старт ================= */
 // заставка при запуске: мерцающие звёзды, вращающийся восьмиугольник (один раз за сеанс)
