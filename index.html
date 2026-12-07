@@ -3155,17 +3155,17 @@ function plPlay(){
 function plEnded(){
   var P=PL;if(!P)return;
   if(P.translation)return plNext(true);
-  if(P.a===0){P.a=P.from;P.cnt=0;return plPlay()}
-  // пауза после аята: ученик повторяет за чтецом
+  // пауза после аята (и после басмалы перед первым аятом): ученик повторяет за чтецом
+  var after=plNext;
   if(P.gap>0){
     var d=plA.duration;if(!isFinite(d)||d<=0)d=4;
     var ms=Math.max(1000,Math.round(d/(P.rate||1)*P.gap*1000));
     P.wait=Date.now()+ms;P.hold=false;
-    plT=setTimeout(function(){plT=null;if(plTick){clearInterval(plTick);plTick=null}if(PL===P){P.wait=0;plNext()}},ms);
+    plT=setTimeout(function(){plT=null;if(plTick){clearInterval(plTick);plTick=null}if(PL===P){P.wait=0;after()}},ms);
     plTick=setInterval(function(){if(PL===P)plRender()},500);
     plRender();return;
   }
-  plNext();
+  after();
 }
 function plPlayTranslation(P,source,range){
   var translation={range:range};
@@ -3189,6 +3189,7 @@ function plTranslationError(P,translation){
 }
 function plNext(afterTranslation){
   var P=PL;if(!P)return;
+  if(P.a===0){P.a=P.from;P.cnt=0;return plPlay()}   // после басмалы — первый аят
   if(!afterTranslation&&P.translate&&P.cnt+1>=P.rep){
     var sura=P.k==="k"?"2":P.k,ayah=plVerseNumber(P);
     var range=navigator.onLine!==false&&kulievRange(sura,ayah);
@@ -3265,7 +3266,7 @@ function plRender(forceFollow){
   else if(P.translation)status="Перевод аята "+plVerseNumber(P)+" · "+(P.translation.range?"Халяф Джафаров":"Сабур");
   else{
     if(P.hold)status="⏸ Пауза. Нажмите ▶, чтобы продолжить";
-    else if(P.wait)status="💬 Повтори аят "+P.a+"… "+Math.max(1,Math.ceil((P.wait-Date.now())/1000))+" с";
+    else if(P.wait)status="💬 Повтори "+(P.a===0?"басмалу":"аят "+P.a)+"… "+Math.max(1,Math.ceil((P.wait-Date.now())/1000))+" с";
     else if(P.a===0)status="Бисмиллях…";
     else status=(P.k==="k"?"Аят "+plVerseNumber(P):"Аят "+P.a+" из "+c)+(P.rep>1?" · повтор "+(P.cnt+1)+" из "+P.rep:"");
     status+=" · аль-Хусари";
