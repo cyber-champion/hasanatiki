@@ -4322,7 +4322,7 @@ function lessonAct(a,v,k){
       if(bm.c===t.seq[t.got.length]){t.got.push(bk);LS.fb=null;lessonStepCorrect(t.got.length===t.seq.length)}else lessonStepWrong(t,{wrong:bk});return true;
     case"lquit":laStop();ttsStop();kulievStop();UI.tjpop=null;try{if(GCP&&GCP.au){GCP.au.pause();GCP.on=false}}catch(e){}LS=null;window.scrollTo(0,0);return true;
     case"lplay":if(LS.ab!=null||LS.gc!=null)return false;var pn_=parseInt(v,10);laPlay(LS.step==="intro"||!t||t.t!=="sur"?LS.n:t.n,pn_);return false;
-    case"abpop":UI.abpop=v;UI.abk=k!=null&&k!==""?+k:null;return true;
+    case"abpop":UI.abpop=v;UI.abk=k!=null&&k!==""?+k:null;if(UI.abk!=null&&vOn()&&ABL[v]){var fF=abForms(v);abStop();ttsRead([{text:fF.length===2&&UI.abk===1?ABFX[3]:ABFX[UI.abk],actor:"sab"}])}return true;
     case"abclose":UI.abpop=null;abStop();return true;
     case"abnop":return false;
     case"absay":abSpeak(v);return false;
@@ -4859,7 +4859,7 @@ var AB_AUDIO=null;
 function abStop(){if(AB_AUDIO){AB_AUDIO.pause();AB_AUDIO=null}}
 function abSpeak(c){
   if(!ABL[c])return;
-  abStop();ttsStop();laStop();
+  var keep=TTSLAST;abStop();ttsStop();TTSLAST=keep;laStop();/* не перечитывать задание урока после закрытия окошка */
   if(PL&&PL.playing)plToggle(false);
   var clip=new Audio(letterSrc(c));
   AB_AUDIO=clip;
