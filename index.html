@@ -1232,7 +1232,7 @@ var ADMIN_STATUS="";
 function rpc(fn,args){
   if(!CLOUD)return DEMO.call(fn,args||{});
   if(navigator.onLine===false)return Promise.reject(err("network"));
-  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
+  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|oasis_city_peek|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
   var ctrl=reads.test(fn)||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort()},4200):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
@@ -4723,6 +4723,31 @@ function knLoad(force){if(!CLOUD||!STOK||!G||canEdit()||navigator.onLine===false
 function vKidNotes(){knLoad();if(!KN||!KN.list||!KN.list.length)return "";
   return '<div class="box kn">'+KN.list.map(function(n){return '<div class="knr"><span class="kni">'+(n.k==="task"?"📝":"💌")+'</span><div class="mid"><small>'+(n.k==="task"?"Задание от родителей":"Родители пишут")+'</small><b>'+esc(n.txt)+'</b></div><button class="btn sm pri" data-a="kndone" data-id="'+n.id+'">'+(n.k==="task"?"✅ Сделано":"👍 Хорошо")+'</button></div>'}).join("")+'</div>'}
 function knDone(id){if(!STOK||!G)return;rpc("kid_note_done",{p_slug:G.slug,p_stoken:STOK.t,p_id:+id}).then(function(r){if(KN)KN.list=r.notes||[];flash("Ма ша Аллах! Родители увидят 💚");render()}).catch(function(e){flash(emsg(e));render()})}
+/* Оазис ребёнка глазами родителя: шатёр, мечети, город (только просмотр). Город показывается, если он включён у ребёнка. */
+var PKO={};
+function pkoLoad(p,k){
+  if(PKO[k]&&(PKO[k].busy||Date.now()-PKO[k].at<60000))return PKO[k];
+  var o=PKO[k]={busy:true,at:Date.now(),wal:PKO[k]&&PKO[k].wal||null,city:null,err:""};
+  rpc("wallet_peek",{p_slug:p.slug,p_token:null,p_stoken:null,p_ptoken:p.t}).then(function(d){o.wal=(d&&d[p.sid])||{}}).catch(function(e){o.err=emsg(e)})
+  .then(function(){return rpc("oasis_city_peek",{p_slug:p.slug,p_token:null,p_stoken:null,p_ptoken:p.t,p_student:p.sid}).then(function(c){o.city=c&&!c.off?c:null}).catch(function(){o.city=null})})
+  .then(function(){o.busy=false;render()});
+  return o;
+}
+function pkoPanel(p,k){
+  var o=pkoLoad(p,k);
+  if(o.busy&&!o.wal)return beeWait("Открываем оазис…");
+  if(o.err&&!o.wal)return '<p class="note err">'+esc(o.err)+'</p>';
+  var w=o.wal||{},mq=w.mosques||0,part=w.mosque||0,h='<div class="pko" style="margin-top:10px">';
+  h+='<button class="guest" style="width:100%" data-a="pkt" data-v="'+esc(k)+'" aria-label="Зайти в шатёр ребёнка">'+sabInline(w.equip||{},64)+'<span><b>Шатёр</b><small>👆 Нажми — зайти в гости в шатёр</small></span></button>';
+  h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<span title="Мечеть № '+(i+1)+'">'+mosqueMini()+'</span>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Первая мечеть ещё строится.</small>')+'</div></div>';
+  h+='<p class="sm mut" style="margin:4px 0">Сейчас строится мечеть № '+(mq+1)+': готово частей '+part+' из '+MOSQ.length+(part<MOSQ.length?' (дальше — «'+MOSQ[part][0]+'»)':"")+'.</p>'+mosqueSvg(part);
+  if(o.city){
+    var plots=o.city.plots||{},cells="";
+    for(var j=0;j<20;j++){var code=plots[j],d=CITY_BUILDINGS[code];cells+='<div class="city-plot '+(d?code:"empty")+'" style="cursor:default" role="img" aria-label="'+(d?d[1]:"Свободный участок")+'"><span aria-hidden="true">'+(d?d[0]:"＋")+'</span>'+(d?'<small>'+d[1]+'</small>':"")+'</div>'}
+    h+='<h3 class="oash">🏙️ Город ребёнка</h3><div class="city-status"><span>👥 '+pn(o.city.population||0,"житель","жителя","жителей")+'</span></div><div class="city-map" aria-label="Карта города">'+cells+'</div>';
+  }
+  return h+'</div>';
+}
 function vParent(){
   var L=parentsList(),h=topbar('<a class="lnk" href="#/" aria-label="Главная">‹<span class="bkt"> Главная</span></a>')+'<header class="top">'+brand()+'<div class="gname">🏡 Кабинет родителя</div></header>';
   h+=familyLink();
@@ -4744,7 +4769,7 @@ function vParent(){
     h+='<div class="stats" style="margin-top:10px"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--f)">'+s.f+'</b><span>⚠️ Штраф</span></div></div>';
     h+='<div class="tags" style="margin:8px 0">'+'<span class="tg tn">📅 Уроки: '+(a.n?a.p+" из "+a.n:"—")+'</span><span class="tg tq">📱 За неделю: '+(ac.v7||0)+' '+pl(ac.v7||0,"заход","захода","заходов")+', '+dur(ac.s7)+'</span><span class="tg tx">🎓 Игры: ⭐'+(le.stars||0)+'</span><span class="tg ts">📜 Суры: '+surCount(s)+'</span><span class="tg">🏅 Значки: '+eb.length+'</span></div>';
     var subjL=parSubjRows(d.weekly);h+='</div>'+vParWeek(k)+vParSubj(subjL)+vParentWeekly(d)+vParNotes(k)+'<div class="box">';
-    h+='<div class="btns"><a class="btn sm pri" href="#/g/'+encodeURIComponent(p.slug)+'/practice">🎓 Пройти урок самому</a><a class="btn sm" href="#/offline">Слушать Коран</a></div>';
+    h+='<div class="btns"><a class="btn sm pri" href="#/g/'+encodeURIComponent(p.slug)+'/practice">🎓 Пройти урок самому</a><a class="btn sm" href="#/offline">Слушать Коран</a></div>'+(CLOUD?'<div class="btns" style="margin-top:8px"><button class="btn sm" data-a="pko" data-v="'+esc(k)+'" aria-expanded="'+(UI.pko===k)+'">'+(UI.pko===k?'✕ Закрыть оазис ребёнка':'🏕 Оазис ребёнка: шатёр, мечеть, город')+'</button></div>'+(UI.pko===k?pkoPanel(p,k):""):"");
     var homework=parentHomework(p),shown=(homework.length?homework:d.hw||[]).slice(0,8),wantedHomework=R.homework&&homework.find(function(x){return x.id===R.homework});
     if(wantedHomework&&shown.indexOf(wantedHomework)<0)shown.unshift(wantedHomework);
     if(shown.length){h+='<div class="sec">📚 Задания</div>';shown.forEach(function(x){
@@ -4762,6 +4787,7 @@ function vParent(){
     h+='<div class="btns" style="margin-top:12px"><a class="btn sm pri" href="#/g/'+encodeURIComponent(p.slug)+'/pchat">💬 Чат с учителем'+(d.unread?' <b class="ub" style="position:static">'+d.unread+'</b>':"")+'</a><a class="btn sm" href="#/g/'+encodeURIComponent(p.slug)+'">🏆 Рейтинг группы</a><button class="btn sm" data-a="pvout" data-k="'+esc(k)+'">Выйти</button></div></div>';
   });
   h+='<div class="box"><h2>➕ '+(L.length?"Добавить ещё ребёнка":"Войти")+'</h2><p class="mut sm" style="margin:-6px 0 10px">Сначала введите код группы из ссылки учителя. Затем выберите «Я родитель» и введите свой шестизначный код родителя.</p><div class="btns" style="flex-wrap:nowrap"><input id="pcode" type="text" maxlength="12" autocapitalize="off" autocomplete="off" placeholder="код группы" style="font-size:18px;letter-spacing:2px;text-transform:lowercase"><button class="btn pri" data-a="pcode">Дальше</button></div></div>';
+  if(UI.pkt){var po=PKO[UI.pkt],pp=L.find(function(x){return pvKey(x)===UI.pkt});if(po&&po.wal&&pp)h+=tentRoom(po.wal.items||[],po.wal.equip||{},"В гостях у ребёнка",false)}
   return h;
 }
 // «Предложить цель»: средний темп группы за последние 4 недели × оставшиеся недели × 1,2
@@ -6114,7 +6140,7 @@ function oasisAct(a,v,k){
   if(a==="wmqnext"){UI.mqdone=null;return true}
   if(a==="wguest"){UI.wguest=UI.wguest===v?null:v;return true}
   if(a==="wtinc"){UI.tinc=UI.tinc===v?null:v;UI.dropKeep=true;return true}
-  if(a==="wtin"){UI.tin=v||null;if(!v)UI.tinc=null;TSX=180;return true}
+  if(a==="wtin"){UI.tin=v||null;if(!v){UI.tinc=null;UI.pkt=null}TSX=180;return true}
   return false}
 
 /* --- город --- */
@@ -6490,6 +6516,8 @@ function act(a,b,e){
   if(a==="gslogin"){gateLogin(false);return}
   if(a==="gplogin"){gateLogin(true);return}
   if(a==="sout2"){studentOut();return}
+  if(a==="pko"){UI.pko=UI.pko===v?null:v;UI.pkt=null;render();return}
+  if(a==="pkt"){UI.pkt=v;TSX=180;render();return}
   if(a==="pallout"){parentLogoutAll();return}
   if(a==="abvoice"){store.set("abvoice",v);abStop();flash(v==="kry"?"Буквы читает Сабур (Крюков)":"Буквы читает учитель");abSpeak("ب");render();return}
   if(a==="narr"){store.set("narr",v);ttsStop();flash(v==="asl"?"Инструкции и подсказки читает Асаль":"Задания читает Сабур, подсказывает Асаль");render();return}
