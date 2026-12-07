@@ -2126,7 +2126,7 @@ function vSheet(){
   h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+s.xp+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего'+(s.f?" (−"+s.f+")":"")+'</span></div></div>';
   if(canEdit()&&!s.hid)h+=cityStudentSetting(s);
-  if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow&&((ow.items||[]).length||ow.mosque||ow.earned))h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(ow.equip||{},64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(ow.items||[],ow.equip||{},"В гостях у "+s.name,false):"")}
+  if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow&&((ow.items||[]).length||ow.mosque||ow.earned))h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(ow.equip||{},64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(ow.items||[],ow.equip||{},"В гостях у "+s.name,false):"")+oasisExtra(ow,cityPeekGet(s.id))}
   if(duAllowed()&&s.id!==STOK.sid&&!s.hid)h+='<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="duel" data-v="'+s.id+'">⚔️ Вызвать на дуэль</button></div>';
   var aS=attOf(s);if(aS.n)h+='<p class="sm mut" style="margin:-4px 0 10px">📅 На уроках: <b style="color:var(--tx)">'+aS.p+' из '+aS.n+'</b> ('+Math.round(aS.p/aS.n*100)+'%)</p>';
 
@@ -4733,19 +4733,32 @@ function pkoLoad(p,k){
   .then(function(){o.busy=false;render()});
   return o;
 }
+var CPK={};
+function cityPeekGet(sid){
+  if(!CLOUD||!G)return null;var k=G.slug+"|"+sid,o=CPK[k];
+  if(o&&(o.busy||Date.now()-o.at<60000))return o.city;
+  o=CPK[k]={busy:true,at:Date.now(),city:o?o.city:null};
+  rpc("oasis_city_peek",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null,p_student:sid}).then(function(c){o.city=c&&!c.off?c:null}).catch(function(){o.city=null}).then(function(){o.busy=false;render()});
+  return o.city;
+}
+function oasisExtra(w,city){
+  var mq=w.mosques||0,part=w.mosque||0,h="";
+  h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<span title="Мечеть № '+(i+1)+'">'+mosqueMini()+'</span>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Первая мечеть ещё строится.</small>')+'</div></div>';
+  h+='<p class="sm mut" style="margin:4px 0">Сейчас строится мечеть № '+(mq+1)+': готово частей '+part+' из '+MOSQ.length+(part<MOSQ.length?' (дальше — «'+MOSQ[part][0]+'»)':"")+'.</p>'+mosqueSvg(part);
+  if(city){
+    var plots=city.plots||{},cells="";
+    for(var j=0;j<20;j++){var code=plots[j],d=CITY_BUILDINGS[code];cells+='<div class="city-plot '+(d?code:"empty")+'" style="cursor:default" role="img" aria-label="'+(d?d[1]:"Свободный участок")+'"><span aria-hidden="true">'+(d?d[0]:"＋")+'</span>'+(d?'<small>'+d[1]+'</small>':"")+'</div>'}
+    h+='<h3 class="oash">🏙️ Город ребёнка</h3><div class="city-status"><span>👥 '+pn(city.population||0,"житель","жителя","жителей")+'</span></div><div class="city-map" aria-label="Карта города">'+cells+'</div>';
+  }
+  return h;
+}
 function pkoPanel(p,k){
   var o=pkoLoad(p,k);
   if(o.busy&&!o.wal)return beeWait("Открываем оазис…");
   if(o.err&&!o.wal)return '<p class="note err">'+esc(o.err)+'</p>';
   var w=o.wal||{},mq=w.mosques||0,part=w.mosque||0,h='<div class="pko" style="margin-top:10px">';
   h+='<button class="guest" style="width:100%" data-a="pkt" data-v="'+esc(k)+'" aria-label="Зайти в шатёр ребёнка">'+sabInline(w.equip||{},64)+'<span><b>Шатёр</b><small>👆 Нажми — зайти в гости в шатёр</small></span></button>';
-  h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<span title="Мечеть № '+(i+1)+'">'+mosqueMini()+'</span>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Первая мечеть ещё строится.</small>')+'</div></div>';
-  h+='<p class="sm mut" style="margin:4px 0">Сейчас строится мечеть № '+(mq+1)+': готово частей '+part+' из '+MOSQ.length+(part<MOSQ.length?' (дальше — «'+MOSQ[part][0]+'»)':"")+'.</p>'+mosqueSvg(part);
-  if(o.city){
-    var plots=o.city.plots||{},cells="";
-    for(var j=0;j<20;j++){var code=plots[j],d=CITY_BUILDINGS[code];cells+='<div class="city-plot '+(d?code:"empty")+'" style="cursor:default" role="img" aria-label="'+(d?d[1]:"Свободный участок")+'"><span aria-hidden="true">'+(d?d[0]:"＋")+'</span>'+(d?'<small>'+d[1]+'</small>':"")+'</div>'}
-    h+='<h3 class="oash">🏙️ Город ребёнка</h3><div class="city-status"><span>👥 '+pn(o.city.population||0,"житель","жителя","жителей")+'</span></div><div class="city-map" aria-label="Карта города">'+cells+'</div>';
-  }
+  h+=oasisExtra(w,o.city);
   return h+'</div>';
 }
 function vParent(){
