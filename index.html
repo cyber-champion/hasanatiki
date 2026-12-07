@@ -4825,7 +4825,7 @@ function vHome2(){
   var todo=(HW&&HW.items||[]).filter(function(x){return !x.my||x.my.status==="returned"}).length,st=0,next=null;
   LMOD.list.forEach(function(n){var b=LP&&LP["s"+n]||0;st+=b;if(!next&&b<3&&subjOn(LMOD.id==="q29"?"q29":"q")&&lsOk(LMOD.id==="q29"?"q29":"q",n))next=n});
   var line=[];if(todo)line.push("заданий: "+todo);if(next)line.push("урок по суре «"+NAMES[next]+"»");
-  var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>';
+  var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p></div>';
   var base="#/g/"+encodeURIComponent(G.slug);
   var primary=todo?'<a class="btn pri" href="'+base+'/hw">Открыть задание учителя</a>':next?'<button class="btn pri" data-a="repgo" data-v="'+next+'">Продолжить «'+esc(NAMES[next])+'»</button>':'<a class="btn pri" href="'+base+'/suras">Открыть уроки</a>';
   h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
@@ -4880,7 +4880,7 @@ function dailyVoiceParts(card,full){
 var HELLO_PARTS=[{text:"Ассаляму алейкум! Я верблюжонок Сабур, а это моя помощница — пчёлка Асаль.",actor:"sab",src:"audio/kryukov/el/97ca5fc29e38a9a4.mp3",recorded:true},{text:"Открывай свою группу — будем вместе собирать хасанаты!",actor:"asl",src:"audio/ekaterina/el/943a67a328235283.mp3",recorded:true}];
 function homeVoiceParts(home){
   if(!home)return [];
-  return Array.from(home.querySelectorAll(".hello p, .dly, .rep h3, .rep p, .rep button, .rep small, .tgrid button, .qrow .qc, .home-sync b, .home-sync p")).flatMap(function(el){
+  return Array.from(home.querySelectorAll(".dly, .rep h3, .rep p, .rep button, .rep small, .tgrid button, .qrow .qc, .home-sync b, .home-sync p")).flatMap(function(el){
     if(el.classList.contains("dly"))return dailyVoiceParts(el,true);
     var labels=el.matches(".tile,.qc")?Array.from(el.querySelectorAll("b, small")):[el];
     return labels.map(function(e){return {text:e.textContent}});
