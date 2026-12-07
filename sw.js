@@ -103,7 +103,7 @@ self.addEventListener("fetch", function (e) {
     var hit=await cached;
     var online=network.then(function(res){return res.status>=500?null:res},function(){return null});
     if(hit&&(r.mode==="navigate"||CORE.indexOf(path)>=0)){
-      var first=await Promise.race([online,new Promise(function(resolve){setTimeout(function(){resolve(null)},r.mode==="navigate"?NAV_CACHE_WAIT:1200)})]);
+      var first=await Promise.race([online,new Promise(function(resolve){setTimeout(function(){resolve(null)},r.mode==="navigate"||/-pack\.js$/.test(path)?NAV_CACHE_WAIT:1200)})]);
       return first||hit;
     }
     return await online||hit||Response.error();

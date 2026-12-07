@@ -4803,7 +4803,7 @@ function dailyVoiceParts(card,full){
   parts.push({text:body.dataset.say||body.textContent});
   return parts;
 }
-var HELLO_PARTS=[{text:"Ассаляму алейкум! Я верблюжонок Сабур, а это моя помощница — пчёлка Асаль.",actor:"sab"},{text:"Открывай свою группу — будем вместе собирать хасанаты!",actor:"asl"}];
+var HELLO_PARTS=[{text:"Ассаляму алейкум! Я верблюжонок Сабур, а это моя помощница — пчёлка Асаль.",actor:"sab",src:"audio/kryukov/el/97ca5fc29e38a9a4.mp3",recorded:true},{text:"Открывай свою группу — будем вместе собирать хасанаты!",actor:"asl",src:"audio/ekaterina/el/943a67a328235283.mp3",recorded:true}];
 function homeVoiceParts(home){
   if(!home)return [];
   return Array.from(home.querySelectorAll(".hello p, .dly, .rep h3, .rep p, .rep button, .rep small, .tgrid button, .qrow .qc, .home-sync b, .home-sync p")).flatMap(function(el){
