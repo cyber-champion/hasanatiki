@@ -6,21 +6,39 @@ ekaterina — те же фразы голосом Асаль (Екатерина
 import sys,os,json,struct,subprocess,concurrent.futures as cf
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src=sys.argv[1];V=sys.argv[2] if len(sys.argv)>2 else 'kryukov'
-PFX,GL,PACK={'kryukov':(('kry-el-','kry-v4-'),'HASANATIKI_KRY','kryukov-pack.js'),'ekaterina':(('ekat-el-',),'HASANATIKI_EKAT','ekaterina-pack.js')}[V]
+PFX,GL,PACK={'kryukov':(('kry-el-','kry-v4-','kry-v4b-'),'HASANATIKI_KRY','kryukov-pack.js'),'ekaterina':(('ekat-el-',),'HASANATIKI_EKAT','ekaterina-pack.js')}[V]
 out=os.path.join(root,'audio',V,'el');os.makedirs(out,exist_ok=True)
 raw=os.path.join(src,'_raw_'+V);os.makedirs(raw,exist_ok=True)
-for f in sorted(os.listdir(src)):  # kry-v4-* идут после kry-el-* и заменяют записи v2
+for f in sorted(os.listdir(src)):  # kry-v4-*, kry-v4b-* идут после kry-el-* и заменяют записи v2
     p=os.path.join(src,f)
     if not (f.startswith(PFX) and os.path.isfile(p)):continue
     b=open(p,'rb').read();n=struct.unpack('<I',b[:4])[0];idx=json.loads(b[4:4+n]);o=4+n
     for i,l in idx:
         open(os.path.join(raw,i+'.mp3'),'wb').write(b[o:o+l]);o+=l
 keys=json.load(open(os.path.join(root,'tools','el','kryukov-keys.json'),encoding='utf-8'))
+if V=='kryukov':
+    # v4b: Алифба / 99 имён / 30 джуз / системные — только v4. Ключи старых v2-записей переходят на новый id, v2 удаляется.
+    # Записи с флагом hold (арабские имена Аллаха) не подключаются: ждут проверки Зульфатом на слух.
+    qb=json.load(open(os.path.join(root,'tools','el','queue-v4b.json'),encoding='utf-8'))
+    held=set(e[0] for e in qb if e[4])
+    for e in qb:
+        i,ok=e[0],e[3]
+        if i in held:continue
+        inh=[]
+        for j in list(keys):
+            if j!=i and ok in keys[j]:
+                inh+=keys[j];del keys[j]
+        keys[i]=sorted(set(keys.get(i,[])+inh+[ok]))
+    for j in held:
+        keys.pop(j,None)
+    json.dump(keys,open(os.path.join(root,'tools','el','kryukov-keys.json'),'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 ids=[i for i in keys if os.path.exists(os.path.join(raw,i+'.mp3'))]
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import loud
 def conv(i):
     loud.process(os.path.join(raw,i+'.mp3'),os.path.join(out,i+'.mp3'),trim=True)
+for f in os.listdir(out):
+    if f[:-4] not in keys:os.remove(os.path.join(out,f))  # устаревшие v2
 with cf.ThreadPoolExecutor(8) as ex:list(ex.map(conv,ids))
 pack={}
 for i in ids:
