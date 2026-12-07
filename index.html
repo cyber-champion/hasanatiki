@@ -922,6 +922,9 @@ function ttsPause(left,right){
   if(letter(left)||letter(right)||/[»”"][,.!?…:;]*$/.test(left.text)||/^[«“„"]/.test(right.text))pause=Math.max(pause,220);
   return pause;
 }
+/* Робот (встроенный голос телефона) в согласованных уроках и системных репликах не включается: только Сабур и Асаль. Откат: NOROBOT=false */
+var NOROBOT=true;
+function noRobot(){return NOROBOT&&!!LS&&(LS.ab!=null||LS.gc==="an"||(LS.n!=null&&(LS.n===1||LS.n>=78)))}
 function ttsCancel(){
   TTSRUN++;
   if(TTSMEDIA){TTSMEDIA.onended=null;TTSMEDIA.onerror=null;TTSMEDIA.pause()}
@@ -985,7 +988,7 @@ function ttsRead(parts){
     }
     function nativeVoice(){
       if(run!==TTSRUN)return;
-      if(!TTSNATIVE||!line.text||line.recorded){next();return}
+      if(!TTSNATIVE||!line.text||line.recorded||noRobot()){next();return}
       var fragments=line.text.split(/(«[^«»]+»|“[^“”]+”|„[^„“]+“|"[^"]+")/g)
         .flatMap(function(text){return text.split(/([—–―]+|(?<!\S)-+(?!\S))/g)})
         .map(function(text){text=text.trim();return {text:text,dash:/^[—–―-]+$/.test(text)}})
@@ -1633,7 +1636,7 @@ function brandTap(b){try{b.classList.remove("bpop");void b.offsetWidth;b.classLi
   var m=BRANDSAY[rnd(BRANDSAY.length)],tgt=null;
   if(R.view==="group"&&G){var t=STOK&&!canEdit()?"o":canEdit()?"t":"r";if(R.tab!==t)tgt="#/g/"+encodeURIComponent(G.slug)+"/"+TABS[t]}
   else if(R.view!=="home")tgt="#/";
-  setTimeout(function(){flash("🐪 "+m);if(vOn())speak(m);if(tgt)go(tgt);else render()},420)}
+  setTimeout(function(){flash("🐪 "+m);if(vOn())ttsRead([{text:m,actor:"sab",recorded:NOROBOT}]);if(tgt)go(tgt);else render()},420)}
 function demoNote(){return CLOUD?"":'<div class="note" style="margin:6px 0 14px">Демо-режим: данные хранятся только в этом браузере. Коды групп: <b>m7k2qa</b> и <b>d4p9xe</b>. Вход учителя: <b>admin</b> / <b>123456</b>.</div>'}
 
 function vHome(){
@@ -6417,9 +6420,9 @@ function act(a,b,e){
     return;
   }
   if(a==="audio-clip"&&offIsAudio(v)){ttsRead([{src:v}]);return}
-  if(a==="read-daily"){ttsRead(dailyVoiceParts(b.closest(".dly"),false));return}
-  if(a==="read-hello"){ttsRead(HELLO_PARTS);return}
-  if(a==="read-home"){ttsRead(homeVoiceParts(b.closest(".kid-home")));return}
+  if(a==="read-daily"){ttsRead(dailyVoiceParts(b.closest(".dly"),false).map(function(p){return NOROBOT?Object.assign({},p,{recorded:true}):p}));return}
+  if(a==="read-hello"){ttsRead(HELLO_PARTS.map(function(p){return NOROBOT?Object.assign({},p,{recorded:true}):p}));return}
+  if(a==="read-home"){ttsRead(homeVoiceParts(b.closest(".kid-home")).map(function(p){return NOROBOT?Object.assign({},p,{recorded:true}):p}));return}
   if(/^asma-/.test(a)){if(asmaTreeAct(a,v))render();return}
   if(/^write-/.test(a)){
     if(a==="write-open"&&limBlock()){flash("На сегодня время занятий закончилось.");render();return}
