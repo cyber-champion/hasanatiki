@@ -281,7 +281,7 @@ div.fb{cursor:default}
 .seg.wide2{display:flex}
 .seg.wide2 button{flex:1}
 .seg .cnt{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;line-height:18px;padding:0 5px;margin-left:4px}
-.chhd{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.chhd{display:flex;align-items:center;gap:10px;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px;position:sticky;top:64px;z-index:14;background:var(--card)}
 .chat{display:flex;flex-direction:column;gap:6px}
 .bb{max-width:84%;min-width:0;padding:8px 12px;border-radius:18px;border-bottom-left-radius:6px;background:var(--card2);align-self:flex-start;overflow-wrap:anywhere}
 .bb.me{align-self:flex-end;background:#2f4cc7;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
@@ -2652,6 +2652,9 @@ function thrLoad(){if(!canEdit()||!G)return;var slug=G.slug;rpc("msg_threads",{p
 function chClear(){var el=document.getElementById("ch_text");if(el)el.value=""}
 /* ответ на сообщение: цитата кладётся первой строкой текста («↩ Автор: фрагмент»), чтобы работало без изменений в базе */
 function chQSplit(b){var x=/^↩ ([^\n]*)(?:\n([\s\S]*))?$/.exec(String(b||""));return x?{q:x[1],t:x[2]||""}:{q:"",t:String(b||"")}}
+/* системная кнопка «назад» закрывает диалог и возвращает к списку, а не выходит из раздела */
+function chPush(){try{if(!(history.state&&history.state.hsnChat))history.pushState({hsnChat:1},"")}catch(x){}}
+window.addEventListener("popstate",function(e){if(UI.chat&&canEdit()&&!(e.state&&e.state.hsnChat)){recCancel();UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;render()}});
 function chHid(){return store.get("hsn_chhid",{})}
 function chHide(id){var h=chHid();h[id]=Date.now();var k=Object.keys(h);if(k.length>400){k.sort(function(a,b){return h[a]-h[b]}).slice(0,k.length-400).forEach(function(x){delete h[x]})}store.set("hsn_chhid",h)}
 function chBody(b){return chQSplit(b).t}
@@ -2885,8 +2888,8 @@ function chatAct(a,b){
   var id=b.dataset.id,v=b.dataset.v;
   switch(a){
     case"seg":UI.seg=v;if(v==="chat"){cancelReviewRecording();if(canEdit()){UI.chat=null;THR=null}CH=null}window.scrollTo(0,0);break;
-    case"chatopen":UI.chat=id;UI.chReply=null;CH=null;break;
-    case"chatback":recCancel();UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
+    case"chatopen":UI.chat=id;UI.chReply=null;CH=null;chPush();break;
+    case"chatback":if(history.state&&history.state.hsnChat){history.back();return true}recCancel();UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
     case"vplay":voiceOpen(id);return true;
     case"chsend":if(UI.chPend){act("chpendsend",b,{target:b});return true}var t=val("ch_text").trim();if(!t)return true;UI.chSura=val("ch_sura")||UI.chSura||"";UI.chDraft="";chatSend({body:t,sura:null});var el=document.getElementById("ch_text");if(el)el.value="";return true;
     case"chrec":UI.chSura=val("ch_sura")||"";UI.chDraft=val("ch_text").trim();UI.chRecMode="send";
@@ -6622,7 +6625,7 @@ function route(){
     UI.lseg="l";UI.tjpop=null;render();window.scrollTo(0,0);return;
   }
   UI.dupick=null;UI.sheet=null;UI.confirm=null;UI.form=null;UI.formErr="";UI.dropKeep=true;UI.newG="";celeb=null;
-  if(r.view==="group"&&r.chat){UI.seg="chat";UI.chat=r.chatSid;CH=null;THR=null}
+  if(r.view==="group"&&r.chat){UI.seg="chat";UI.chat=r.chatSid;CH=null;THR=null;chPush()}
   if(r.view==="group"){
     if(r.tab==="family"){LS=null;familyRun=null;fatihaRun=null}
     if(r.city)UI.wtab="city";
