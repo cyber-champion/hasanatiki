@@ -65,7 +65,7 @@ const arabic=new Set([...files.keys()].filter(x=>/^audio\/arabic\/(asma|dua)\/[a
 const alphabetPreview='audio/elevenlabs/kryukov-alphabet-sample.mp3';
 assert.ok(files.has(alphabetPreview),'Пробная запись алфавита входит в офлайн-пакет');
 assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length+1+[...files.keys()].filter(x=>/^audio\/(kryukov\/(letters|syl|ru|el|sura)|ekaterina(\/el)?)\/[0-9a-fn-]+\.mp3$/.test(x)).length);
-assert.equal([...files.keys()].filter(x=>/^audio\/kryukov\/(letters|syl|ru)\//.test(x)).length,140,'Крюков: 28 букв, 84 слога, 28 фраз');
+assert.equal([...files.keys()].filter(x=>/^audio\/kryukov\/(letters|syl|ru)\//.test(x)).length,142,'Крюков: 28 букв, 84 слога, 30 фраз');
 for(const [v,gl] of [['kryukov','HASANATIKI_KRY'],['ekaterina','HASANATIKI_EKAT']]){if(!files.has(v+'-pack.js'))continue;const g={window:{}};new vm.Script(read(v+'-pack.js')).runInNewContext(g);const ids=new Set(Object.values(g.window[gl]));const pre='audio/'+v+'/el/';assert.deepEqual(ids,new Set([...files.keys()].filter(x=>x.startsWith(pre)).map(x=>x.slice(pre.length,-4))),v+': фразы приложения');assert.equal(files.get(v+'-pack.js'),Buffer.byteLength(read(v+'-pack.js')));}
 if(files.has('arabic-pack.js')){
   const globals={window:{}};
