@@ -2652,9 +2652,6 @@ function thrLoad(){if(!canEdit()||!G)return;var slug=G.slug;rpc("msg_threads",{p
 function chClear(){var el=document.getElementById("ch_text");if(el)el.value=""}
 /* ответ на сообщение: цитата кладётся первой строкой текста («↩ Автор: фрагмент»), чтобы работало без изменений в базе */
 function chQSplit(b){var x=/^↩ ([^\n]*)(?:\n([\s\S]*))?$/.exec(String(b||""));return x?{q:x[1],t:x[2]||""}:{q:"",t:String(b||"")}}
-/* системная кнопка «назад» закрывает диалог и возвращает к списку, а не выходит из раздела */
-function chPush(){try{if(!(history.state&&history.state.hsnChat))history.pushState({hsnChat:1},"")}catch(x){}}
-window.addEventListener("popstate",function(e){if(UI.chat&&canEdit()&&!(e.state&&e.state.hsnChat)){recCancel();UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;render()}});
 function chHid(){return store.get("hsn_chhid",{})}
 function chHide(id){var h=chHid();h[id]=Date.now();var k=Object.keys(h);if(k.length>400){k.sort(function(a,b){return h[a]-h[b]}).slice(0,k.length-400).forEach(function(x){delete h[x]})}store.set("hsn_chhid",h)}
 function chBody(b){return chQSplit(b).t}
@@ -2888,8 +2885,8 @@ function chatAct(a,b){
   var id=b.dataset.id,v=b.dataset.v;
   switch(a){
     case"seg":UI.seg=v;if(v==="chat"){cancelReviewRecording();if(canEdit()){UI.chat=null;THR=null}CH=null}window.scrollTo(0,0);break;
-    case"chatopen":UI.chat=id;UI.chReply=null;CH=null;chPush();break;
-    case"chatback":if(history.state&&history.state.hsnChat){history.back();return true}recCancel();UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
+    case"chatopen":UI.chat=id;UI.chReply=null;CH=null;break;
+    case"chatback":recCancel();UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
     case"vplay":voiceOpen(id);return true;
     case"chsend":if(UI.chPend){act("chpendsend",b,{target:b});return true}var t=val("ch_text").trim();if(!t)return true;UI.chSura=val("ch_sura")||UI.chSura||"";UI.chDraft="";chatSend({body:t,sura:null});var el=document.getElementById("ch_text");if(el)el.value="";return true;
     case"chrec":UI.chSura=val("ch_sura")||"";UI.chDraft=val("ch_text").trim();UI.chRecMode="send";
@@ -3003,6 +3000,40 @@ function emify(root){if(!EMRE||!root)return;var w=document.createTreeWalker(root
     var s=t.nodeValue,f=document.createDocumentFragment(),last=0,m;EMRE.lastIndex=0;
     while((m=EMRE.exec(s))){var k=emKey(m[0]);if(!k)continue;if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));var im=document.createElement("img");im.className="em";im.alt=m[0];im.draggable=false;if(EM3[k]){im.src="em3/"+k+".png";im.srcset="em3/"+k+".png 1x, em3h/"+k+".webp 2x"}else im.src="em/"+k+".svg";im.onerror=emojiFallback;f.appendChild(im);last=m.index+m[0].length}
     if(!last)return;if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));p.replaceChild(f,t)})}
+/* ===== «назад» (телефонная кнопка и жест): каждое внутреннее состояние (окно, урок, диалог, предмет) = запись истории =====
+   Вкладки и разделы по-прежнему живут в адресе (#/g/…), а всё, что адреса не меняет, фиксируется здесь:
+   открыли — запись добавилась, закрыли кнопкой ✕ — запись снялась, нажали «назад» — закрылось последнее открытое. */
+var NAVK=["sheet","form","subm","hwForm","dupick","tjpop","abpop","seg","course","chat","tool","lseg","chMenu","chDel","bell","asmaTree","certFor","avFor","moveSid","llOpen"],
+    NAVO=["sheet","form","subm","hwForm","dupick","tjpop","abpop","chat","chMenu","chDel","bell","asmaTree","certFor","avFor","moveSid","llOpen"],
+    NAVPOP=0,NAVBACK=0,NAVHASH=location.hash;
+function navSnap(){var o={};NAVK.forEach(function(k){var v=UI[k];o[k]=v&&typeof v==="object"?"@":v==null||v===false||v===0||v===""?null:v});o.ls=LS?1:0;return o}
+function navStr(o){return JSON.stringify(o)}
+function navDeep(o){var n=o.ls?1:0;NAVO.forEach(function(k){if(o[k])n++});return n}
+function navSync(){
+  try{
+    var K=navSnap(),ks=navStr(K),E=history.state&&history.state.hsnNav?history.state:null;
+    if(NAVBACK||NAVPOP){var el=Date.now()-(NAVPOP||NAVBACK);if(el<600){if(E&&E.k!==ks)try{history.replaceState({hsnNav:1,k:ks,p:E.p,d:E.d},"")}catch(x){}return}NAVPOP=0;NAVBACK=0}
+    if(!E){history.replaceState({hsnNav:1,k:ks,p:null,d:0},"");return}
+    if(E.k===ks)return;
+    if(E.d>0&&E.p===ks){NAVBACK=Date.now();history.back();return}
+    var cur=null;try{cur=JSON.parse(E.k)}catch(x){}
+    if(E.d===0&&cur&&navDeep(K)<navDeep(cur)){history.replaceState({hsnNav:1,k:ks,p:null,d:0},"");return}
+    history.pushState({hsnNav:1,k:ks,p:E.k,d:E.d+1},"");
+  }catch(x){}
+}
+window.addEventListener("popstate",function(e){
+  var st=e.state;NAVBACK=0;
+  if(!st||!st.hsnNav){NAVPOP=Date.now();return}
+  NAVPOP=Date.now();
+  var T=null;try{T=JSON.parse(st.k)}catch(x){}if(!T)return;
+  if(R.view==="group"||R.view==="parent"||R.view==="family"||R.view==="home"){
+    if(!T.ls&&LS){try{lessonAct("lquit")}catch(x){LS=null}}
+    NAVK.forEach(function(k){var tv=T[k],cur=UI[k];if(tv==="@"){return}if(tv==null){if(cur&&typeof cur==="object")UI[k]=null;else if(cur)UI[k]=(typeof cur==="number"?0:null)}else UI[k]=tv});
+    if(!T.chat&&CH&&!UI.chat){recCancel();UI.chPend=null;UI.chDraft="";UI.chReply=null;CH=null;THR=null}
+    if(location.hash===NAVHASH)render()
+  }
+});
+window.addEventListener("hashchange",function(){NAVHASH=location.hash});
 function render(){
   UI.coursePickerOpen=!!app.querySelector(".course-picker[open]");
   ordCancel();
@@ -3037,7 +3068,7 @@ function render(){
   if(LS){showQuestionReplay();ttsAuto();ttsAsalFeedback();offlineQuestionAudio()}else TTSLAST="";
   var lbx=app.querySelector(".lsfs>.box");if(lbx&&LS){var lk=LS.step+"|"+LS.k+"|"+(LS.li||0)+"|"+(LS.gc||LS.ab||LS.n||"");if(lk!==LSANIM){LSANIM=lk;lbx.classList.add(LS.step==="res"?"slres":"slin")}}else LSANIM="";
   // переход между экранами (вкладка, предмет, раздел): содержимое въезжает справа
-  var pk=LS?"":R.view+"|"+(R.tab||"")+"|"+(UI.course||"")+"|"+(UI.lseg||"")+"|"+(UI.tseg||"")+"|"+(UI.tool||"");if(pk&&pk!==PGANIM){var first=PGANIM==="";PGANIM=pk;if(!first){app.classList.remove("pgin");void app.offsetWidth;app.classList.add("pgin");clearTimeout(PGT);PGT=setTimeout(function(){app.classList.remove("pgin")},450)}}
+  navSync();var pk=LS?"":R.view+"|"+(R.tab||"")+"|"+(UI.course||"")+"|"+(UI.lseg||"")+"|"+(UI.tseg||"")+"|"+(UI.tool||"");if(pk&&pk!==PGANIM){var first=PGANIM==="";PGANIM=pk;if(!first){app.classList.remove("pgin");void app.offsetWidth;app.classList.add("pgin");clearTimeout(PGT);PGT=setTimeout(function(){app.classList.remove("pgin")},450)}}
 }
 
 /* ================= плеер: чтение аль-Хусари ================= */
@@ -6625,7 +6656,7 @@ function route(){
     UI.lseg="l";UI.tjpop=null;render();window.scrollTo(0,0);return;
   }
   UI.dupick=null;UI.sheet=null;UI.confirm=null;UI.form=null;UI.formErr="";UI.dropKeep=true;UI.newG="";celeb=null;
-  if(r.view==="group"&&r.chat){UI.seg="chat";UI.chat=r.chatSid;CH=null;THR=null;chPush()}
+  if(r.view==="group"&&r.chat){UI.seg="chat";UI.chat=r.chatSid;CH=null;THR=null}
   if(r.view==="group"){
     if(r.tab==="family"){LS=null;familyRun=null;fatihaRun=null}
     if(r.city)UI.wtab="city";
