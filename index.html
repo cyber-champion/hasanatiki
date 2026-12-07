@@ -1150,7 +1150,7 @@ function ttsAsalFeedback(){
   player.addEventListener("pause",clear);
 }
 // переводы в уроках (смысл аята, найди пару): первое нажатие — озвучка (Халяф Джафаров), второе — ответ; не зависит от переключателя 🔊
-function surNameClip(n){var nm=NAMES[n];return nm?(kryRu(nm)||kryPack(nm)):""}
+function surNameClip(n){return n===1||n>=67&&n<=114?"audio/kryukov/sura/"+n+".mp3":""}
 document.addEventListener("click",function(e){
   var o=e.target.closest&&e.target.closest(".lopt");
   if(!o||o.disabled||!LS||LS.step!=="game"||LS.ab!=null||LS.gc!=null||LS.du||!o.closest(".lsnbox"))return;
