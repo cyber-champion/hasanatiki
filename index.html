@@ -1149,12 +1149,28 @@ function ttsAsalFeedback(){
   player.addEventListener("error",finish);
   player.addEventListener("pause",clear);
 }
+// переводы в уроках (смысл аята, найди пару): первое нажатие — озвучка (Халяф Джафаров), второе — ответ; не зависит от переключателя 🔊
+function surNameClip(n){var nm=NAMES[n];return nm?(kryRu(nm)||kryPack(nm)):""}
+document.addEventListener("click",function(e){
+  var o=e.target.closest&&e.target.closest(".lopt");
+  if(!o||o.disabled||!LS||LS.step!=="game"||LS.ab!=null||LS.gc!=null||LS.du||!o.closest(".lsnbox"))return;
+  var t=lsCur();if(!t||LS.fb)return;
+  var mng=t.t==="mng"&&o.dataset.a==="lans",par=t.t==="par"&&o.dataset.a==="lpr",sur=t.t==="sur"&&o.dataset.a==="lans"&&!!surNameClip(+o.dataset.v);
+  if(!mng&&!par&&!sur)return;
+  var v=+o.dataset.v,key=mng?"translationPreview":par?"prPreview":"surPreview";
+  if(t[key]===v){if(!mng)delete t[key];return}
+  e.stopImmediatePropagation();e.preventDefault();
+  app.querySelectorAll(".lopt.vsel").forEach(function(x){x.classList.remove("vsel");x.dataset.vs=""});
+  o.classList.add("vsel");o.dataset.vs="1";t[key]=v;
+  if(sur)ttsRead([{src:surNameClip(v),recorded:true}]);else playVerseTranslation(LS.n,v+1);
+},true);
 // режим «слушаю»: первое нажатие на вариант — прочитать его, второе — ответить
 document.addEventListener("click",function(e){if(!vOn())return;var o=e.target.closest&&e.target.closest(".lopt");if(o&&!o.classList.contains("ar")&&!o.disabled&&o.dataset.a!=="lord"&&o.dataset.a!=="lpr"){if(o.dataset.vs!=="1"){e.stopPropagation();e.preventDefault();app.querySelectorAll(".lopt.vsel").forEach(function(x){x.classList.remove("vsel");x.dataset.vs=""});o.classList.add("vsel");o.dataset.vs="1";
     if(LS?.step==="game"&&lsCur()?.t==="mng"&&o.closest(".lsnbox")){
       lsCur().translationPreview=+o.dataset.v;
       playVerseTranslation(LS.n,+o.dataset.v+1);return
     }
+    if(LS?.step==="game"&&lsCur()?.t==="sur"&&o.closest(".lsnbox"))return;
     var lc0=o.closest(".abbox")&&abByName(o.textContent);ttsRead([lc0&&abClipSrc(lc0)?{src:abClipSrc(lc0)}:{text:o.textContent,recorded:!!o.closest(".abbox")}])}return}
   var c=e.target.closest&&e.target.closest(".gcc");if(c&&!e.target.closest("[data-a=gcplay]")){
     if(LS?.gc==="an"){ttsRead([{src:arabicClip(c.querySelector(".gcar")?.textContent)}]);return}
@@ -4375,7 +4391,7 @@ function vLesson0(){
   var t=lsCur(),L=LS.tasks.length;
   void L;
   var opt=function(v,label,ar,good){var cls="lopt"+(ar?" ar":""),miss=t.miss&&t.miss.indexOf(v)>-1;
-    var preview=!LS.fb&&!miss&&vOn()&&t.t==="mng"&&t.translationPreview===v;
+    var preview=!LS.fb&&!miss&&(t.t==="mng"&&t.translationPreview===v||t.t==="sur"&&t.surPreview===v);
     if(LS.fb){if(good)cls+=" ok";else if(LS.fb.pick===v||miss)cls+=" bad"}else if(miss)cls+=" bad off";
     return '<button class="'+cls+(preview?" vsel":"")+'" data-a="lans" data-v="'+v+'"'+(preview?' data-vs="1"':"")+(LS.fb||miss?" disabled":"")+'>'+label+'</button>'};
   if(t.t==="ord"){
@@ -4395,7 +4411,7 @@ function vLesson0(){
     h+='<h3>Какой аят звучит?</h3><div class="btns" style="margin-bottom:10px"><button class="btn" data-a="lplay" data-v="'+(t.i+1)+'">🔊 Послушать ещё раз</button></div>'+(LAerr?'<p class="sm" style="color:var(--err)">Аудио не загрузилось — проверьте интернет.</p>':"");
     h+=t.opts.map(function(i){return opt(i,esc(A[i]),true,i===t.i)}).join("");
   }else if(t.t==="mng"){
-    h+='<h3>Что означает этот аят?</h3><div class="ar big2">'+esc(A[t.i])+'</div><button class="btn sm" data-a="lplay" data-v="'+(t.i+1)+'" style="margin-bottom:10px">🔊 Послушать аят на арабском</button>';
+    h+='<h3>Что означает этот аят?</h3><div class="ar big2">'+esc(A[t.i])+'</div><button class="btn sm" data-a="lplay" data-v="'+(t.i+1)+'" style="margin-bottom:10px">🔊 Послушать аят на арабском</button><p class="mut sm" style="margin:0 0 8px">🎧 Нажми на вариант — услышишь перевод, нажми ещё раз — выберешь.</p>';
     h+=t.opts.map(function(i){return opt(i,esc(T[i]),false,i===t.i)}).join("");
   }else if(t.t==="gap"){
     var ws=A[t.i].split(" ");ws[t.j]='<span class="gap">'+(LS.fb?esc(t.w):"؟")+'</span>';
@@ -4403,11 +4419,11 @@ function vLesson0(){
     h+=t.opts.map(function(w,k){return opt(k,esc(w),true,w===t.w)}).join("");
   }else if(t.t==="par"){
     var pairDone=t.done.length===t.ids.length,chooseAyah=t.sel==null;
-    var pairStep=pairDone?"Все пары собраны.":chooseAyah?"Сначала нажми на арабский аят слева.":"Аят выбран. Теперь нажми на его перевод справа.";
+    var pairStep=pairDone?"Все пары собраны.":chooseAyah?"Сначала нажми на арабский аят слева.":"Аят выбран. Нажми на перевод справа — услышишь его, нажми ещё раз — выберешь.";
     h+='<h3>Найди пару</h3><p class="mut sm" role="status" style="margin:0 0 8px">'+pairStep+'</p><div class="lpar"><b class="lpar-label">1. Выбери аят</b><b class="lpar-label">2. Выбери перевод</b></div><div class="lpar"><div>';
     h+=t.L.map(function(i){var done=t.done.indexOf(i)>-1,selected=t.sel===i;return '<button class="lopt ar'+(done?" ok":"")+(selected?" sel":"")+'" lang="ar" dir="rtl" aria-pressed="'+selected+'" data-a="lpl" data-v="'+i+'"'+(done?" disabled":"")+'>'+esc(A[i])+'</button>'}).join("");
     h+='</div><div>';
-    h+=t.Rr.map(function(i){var done=t.done.indexOf(i)>-1;return '<button class="lopt'+(done?" ok":chooseAyah?" pickwait":"")+(LS.fb&&LS.fb.wrong===i?" bad":"")+'" data-a="lpr" data-v="'+i+'"'+(done||chooseAyah?" disabled":"")+'>'+esc(T[i])+'</button>'}).join("")+'</div></div>';
+    h+=t.Rr.map(function(i){var done=t.done.indexOf(i)>-1;return '<button class="lopt'+(done?" ok":chooseAyah?" pickwait":"")+(t.prPreview===i&&!done?" vsel":"")+(LS.fb&&LS.fb.wrong===i?" bad":"")+'" data-a="lpr" data-v="'+i+'"'+(done||chooseAyah?" disabled":"")+'>'+esc(T[i])+'</button>'}).join("")+'</div></div>';
     if(pairDone)h+=sayS("asl","Все пары найдены! "+taskPraise(t))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
     else if(LS.fb&&LS.fb.wrong!=null)h+=sayS("sab","Не подходит. Послушай выбранный аят и подумай ещё: <button class=\"btn sm\" data-a=\"lplay\" data-v=\""+(t.sel!=null?t.sel+1:1)+"\">🔊</button>");
   }else if(t.t==="sur"){
@@ -4444,10 +4460,10 @@ function lessonAct(a,v,k){
     case"lstart":kulievStop();ttsStop();try{if(GCP&&GCP.au){GCP.au.pause();GCP.on=false}}catch(e){}LS.tasks=LS.gc!=null?gcBuild(LS.gc,LS.i):LS.ab!=null?abBuild(LS.ab):lsBuild(LS.n);LS.originalTasks=JSON.parse(JSON.stringify(LS.tasks));LS.k=0;LS.err=0;LS.ok=0;LS.fb=null;LS.step="game";window.scrollTo(0,0);var t0=LS.tasks[0],a0=lsAyah(t0);if(a0&&!vOn())laPlay(a0.n,a0.a);return true;
     case"lnext":lsNext();window.scrollTo(0,0);return true;
     case"lans":if(!t||LS.fb)return false;var val=parseInt(v,10);
-      if(t.t==="mng")delete t.translationPreview;
+      if(t.t==="mng")delete t.translationPreview;if(t.t==="sur")delete t.surPreview;
       var good=LS.ab!=null||LS.gc!=null||LS.du?val===t.good:t.t==="gap"?t.opts[val]===t.w:t.t==="sur"?val===t.n:val===t.i;lsAnswer(good,val);return true;
     case"lord":var i=parseInt(v,10);if(!t)return false;var ek=t.slot.indexOf(null);return ordPlace(t,i,ek);
-    case"lpl":if(t){t.sel=parseInt(v,10);LS.fb=null}return true;
+    case"lpl":if(t){t.sel=parseInt(v,10);LS.fb=null;delete t.prPreview}return true;
     case"lgord":if(!t||t.t!=="gord")return false;var gk=parseInt(v,10);if(t.got.indexOf(gk)>-1)return false;
       if(t.steps[t.mix[gk]]===t.steps[t.got.length]){t.got.push(gk);LS.fb=null;lessonStepCorrect(t.got.length===t.steps.length)}else lessonStepWrong(t,{wrong:gk});return true;
     case"lwrd":if(!t||t.t!=="wrd")return false;var wk=parseInt(v,10);if(t.got.indexOf(wk)>-1)return false;
