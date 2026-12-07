@@ -2634,8 +2634,13 @@ function chatPoll(){
   var sid=chatSid();
   if(sid&&CH&&CH.sid===sid&&CH.loaded){
     var last=CH.items.filter(function(m){return m.created_at&&!m.pending}).slice(-1)[0];
-    rpc("msg_list",A({p_slug:G.slug,p_student:sid,p_after:last?last.created_at:null})).then(function(r){
-      if(!CH||CH.sid!==sid)return;var have={};CH.items.forEach(function(m){have[m.id]=1});
+    var full=(CH.tick=(CH.tick||0)+1)%4===0;
+    rpc("msg_list",A({p_slug:G.slug,p_student:sid,p_after:full?null:(last?last.created_at:null)})).then(function(r){
+      if(!CH||CH.sid!==sid)return;
+      if(full){var ids={};(r.items||[]).forEach(function(m){ids[m.id]=1});var oldest=(r.items||[])[0],n0=CH.items.length;
+        if(oldest)CH.items=CH.items.filter(function(m){return m.pending||m.failed||!m.created_at||m.created_at<oldest.created_at||ids[m.id]});
+        if(CH.items.length!==n0)render()}
+      var have={};CH.items.forEach(function(m){have[m.id]=1});
       var add=(r.items||[]).filter(function(m){return !have[m.id]});
       var ch=add.length||r.other_read!==CH.other;CH.other=r.other_read;
       if(add.length){CH.items=CH.items.concat(add);CH.scroll=true}
@@ -2647,9 +2652,11 @@ function thrLoad(){if(!canEdit()||!G)return;var slug=G.slug;rpc("msg_threads",{p
 function chClear(){var el=document.getElementById("ch_text");if(el)el.value=""}
 /* ответ на сообщение: цитата кладётся первой строкой текста («↩ Автор: фрагмент»), чтобы работало без изменений в базе */
 function chQSplit(b){var x=/^↩ ([^\n]*)(?:\n([\s\S]*))?$/.exec(String(b||""));return x?{q:x[1],t:x[2]||""}:{q:"",t:String(b||"")}}
+function chHid(){return store.get("hsn_chhid",{})}
+function chHide(id){var h=chHid();h[id]=Date.now();var k=Object.keys(h);if(k.length>400){k.sort(function(a,b){return h[a]-h[b]}).slice(0,k.length-400).forEach(function(x){delete h[x]})}store.set("hsn_chhid",h)}
 function chBody(b){return chQSplit(b).t}
 function chSnip(m){if(m.file&&m.dur!=null)return"🎙 Голосовое";if(m.file&&!chBody(m.body).trim())return"📎 Файл";var t=chBody(m.body).replace(/\s+/g," ").trim();return t.length>70?t.slice(0,70)+"…":t}
-function chAuthor(m){var st=CH&&thSt(CH.sid);return m.by_teacher?(m.teacher||"Учитель"):(CH&&isPth(CH.sid)?"Родитель":st?st.name:"Ученик")}
+function chAuthor(m){if(m.by_teacher)return m.teacher||"Учитель";if(CH&&isPth(CH.sid))return"Родитель";var st=CH&&thSt(CH.sid);return st?st.name:"Ученик"}
 function chatSend(o){   // o: {body, file, dur, sura, auto}
   var sid=chatSid();if(!sid||!CH)return;
   if(UI.chReply&&!o.auto){o.body=("↩ "+UI.chReply.a+": "+UI.chReply.s).slice(0,140)+(o.body?"\n"+o.body:"");UI.chReply=null}
@@ -2739,8 +2746,8 @@ function vChat(){
   else if(CH.err)h+='<p class="note err">'+esc(CH.err)+'</p>';
   else if(!CH.items.length)h+=canEdit()?'<p class="mut sm cen" style="padding:14px 0">Сообщений пока нет.</p>':say("sab","Задания сдавай во вкладке «📚 Задания» — там за них баллы. А сюда можно задать вопрос учителю или прислать чтение суры сверх задания: выбери суру, нажми 🎙, прочитай и нажми ➤.");
   var lastDay="";
-  CHLAST=null;CH.items.forEach(function(m){if(!m.by_teacher&&(m.file||m.sura))CHLAST=m.id});
-  CH.items.forEach(function(m){var d=dayName(m.created_at);if(d!==lastDay){h+='<div class="day">'+d+'</div>';lastDay=d}h+=bubble(m,st)});
+  CHLAST=null;var HID=chHid();CH.items.forEach(function(m){if(!m.by_teacher&&(m.file||m.sura))CHLAST=m.id});
+  CH.items.forEach(function(m){if(HID[m.id])return;var d=dayName(m.created_at);if(d!==lastDay){h+='<div class="day">'+d+'</div>';lastDay=d}h+=bubble(m,st)});
   h+='</div></div>';
   if(CH.scroll&&CH.loaded){CH.scroll=false;setTimeout(function(){window.scrollTo(0,document.documentElement.scrollHeight)},40)}
   // поле ввода
@@ -2754,6 +2761,19 @@ function vChat(){
   else if(pend)h+='<button class="ib" data-a="chpenddel" aria-label="Удалить запись">🗑</button><div class="vc" style="flex:1;min-width:0" data-keep="chpend_'+pend.id+'"><audio controls preload="metadata" src="'+pend.url+'" style="width:100%"></audio></div></div><div class="row2" style="margin-top:8px"><input id="ch_text" type="text" maxlength="2000" placeholder="Подпись к голосовому (необязательно)" autocomplete="off" enterkeyhint="send" value="'+esc(UI.chDraft||"")+'"><button class="ib go" data-a="chpendsend" aria-label="Отправить">➤</button>';
   else if(par)h+='<input id="ch_text" type="text" maxlength="2000" placeholder="Сообщение" autocomplete="off" enterkeyhint="send" value="'+esc(UI.chDraft||"")+'"><button class="ib" data-a="chsend" aria-label="Отправить">➤</button>';
   else h+='<button class="ib" data-a="chfile" aria-label="Прикрепить файл">📎</button><input id="ch_text" type="text" maxlength="2000" placeholder="Сообщение" autocomplete="off" enterkeyhint="send" value="'+esc(UI.chDraft||"")+'"><button class="ib" data-a="chsend" aria-label="Отправить текст">➤</button><button class="ib rec" data-a="chrec" aria-label="Записать голосовое">🎙</button>';
+  h+='</div></div>';
+  if(UI.chMenu)h+=chMenuEl(UI.chMenu);
+  return h;
+}
+function chMenuEl(id){
+  var m=CH&&CH.items.filter(function(i){return String(i.id)===id})[0];if(!m)return"";
+  var mine=m.by_teacher===canEdit();
+  var h='<div class="ov anim" data-a="chmenux"><div class="sheet" role="dialog" aria-label="Сообщение" data-a="abnop"><div class="grab"></div><div class="qt" style="margin-bottom:12px">'+esc(chAuthor(m)+": "+(chSnip(m)||"сообщение"))+'</div>';
+  if(UI.chDel===id){
+    h+='<p class="note err" style="margin:0 0 10px">'+(UI.chDelAll?"Сообщение исчезнет у всех — и у вас, и у собеседника.":"Сообщение скроется только на этом устройстве. У собеседника останется.")+'</p><div class="btns"><button class="btn dng" data-a="chdelgo" data-id="'+esc(id)+'">Да, удалить</button><button class="btn" data-a="chmenux">Отмена</button></div>';
+  }else{
+    h+='<div style="display:grid;gap:8px"><button class="btn pri" data-a="chreply" data-id="'+esc(id)+'">↩ Ответить</button><button class="btn" data-a="chdel" data-id="'+esc(id)+'" data-v="0">🙈 Удалить у себя</button>'+(mine?'<button class="btn dng" data-a="chdel" data-id="'+esc(id)+'" data-v="1">🗑 Удалить у всех</button>':"")+'<button class="btn" data-a="chmenux">Отмена</button></div>';
+  }
   return h+'</div></div>';
 }
 /* ---- пуш ---- */
@@ -2866,7 +2886,7 @@ function chatAct(a,b){
   switch(a){
     case"seg":UI.seg=v;if(v==="chat"){cancelReviewRecording();if(canEdit()){UI.chat=null;THR=null}CH=null}window.scrollTo(0,0);break;
     case"chatopen":UI.chat=id;UI.chReply=null;CH=null;break;
-    case"chatback":recCancel();UI.chReply=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
+    case"chatback":recCancel();UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
     case"vplay":voiceOpen(id);return true;
     case"chsend":if(UI.chPend){act("chpendsend",b,{target:b});return true}var t=val("ch_text").trim();if(!t)return true;UI.chSura=val("ch_sura")||UI.chSura||"";UI.chDraft="";chatSend({body:t,sura:null});var el=document.getElementById("ch_text");if(el)el.value="";return true;
     case"chrec":UI.chSura=val("ch_sura")||"";UI.chDraft=val("ch_text").trim();UI.chRecMode="send";
@@ -2881,6 +2901,12 @@ function chatAct(a,b){
     case"chreccancel":recCancel();return true;
     case"chfile":UI.chSura=val("ch_sura")||"";UI.chPick=true;var fi=document.getElementById("hwfile");if(fi){fi.value="";fi.accept="";fi.multiple=false;fi.click()}return true;
     case"chreplyx":UI.chReply=null;break;
+    case"chmenux":UI.chMenu=null;UI.chDel=null;break;
+    case"chreply":var rm=CH&&CH.items.filter(function(i){return String(i.id)===id})[0];UI.chMenu=null;UI.chDel=null;if(rm){UI.chReply={a:chAuthor(rm),s:chSnip(rm)||"сообщение"};render();var ti=document.getElementById("ch_text");if(ti)try{ti.focus()}catch(x){}return true}break;
+    case"chdel":UI.chDel=id;UI.chDelAll=v==="1";break;
+    case"chdelgo":var dm=CH&&CH.items.filter(function(i){return String(i.id)===id})[0],all=UI.chDelAll;UI.chMenu=null;UI.chDel=null;if(!dm)break;
+      if(!all){chHide(id);flash("Удалено у вас");break}
+      rpc("msg_delete",A({p_slug:G.slug,p_id:id})).then(function(){if(CH){CH.items=CH.items.filter(function(i){return String(i.id)!==id})}flash("Удалено у всех");render()}).catch(function(x){flash(emsg(x));render()});break;
     case"chretry":var m=CH&&CH.items.filter(function(x){return x.id===id})[0];if(m){CH.items.splice(CH.items.indexOf(m),1);chatSend(m.retry)}return true;
     case"chhw":var sid2=chatSid(),h2=HW&&HW.items?HW.items.filter(function(x){return x.id===id})[0]:null;if(!h2||!sid2)return true;
       rpc("hw_review",{p_token:TOK,p_slug:G.slug,p_homework:h2.id,p_student:sid2,p_accept:true,p_note:"",p_points:h2.points||0}).then(function(r){
@@ -6668,7 +6694,7 @@ thTick(1);setInterval(thTick,60000);
 // удержание сообщения в чате (или правая кнопка мыши) = «ответить на это сообщение»
 (function(){var t=null,fired=false,x0=0,y0=0,el=null;
   function pick(b){var id=b.getAttribute("data-mid"),m=CH&&CH.items.filter(function(i){return String(i.id)===id})[0];if(!m)return;
-    UI.chReply={a:chAuthor(m),s:chSnip(m)||"сообщение"};try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}render();var i=document.getElementById("ch_text");if(i)try{i.focus()}catch(x){}}
+    UI.chMenu=id;UI.chDel=null;try{navigator.vibrate&&navigator.vibrate(25)}catch(x){}render()}
   document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest(".bb[data-mid]");if(!b||e.button>0||e.target.closest("button,a,audio,input,select"))return;fired=false;clearTimeout(t);el=b;x0=e.clientX;y0=e.clientY;b.classList.add("hold");
     t=setTimeout(function(){fired=true;b.classList.remove("hold");pick(b)},450)},true);
   document.addEventListener("pointermove",function(e){if(el&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)){clearTimeout(t);el.classList.remove("hold");el=null}},true);
