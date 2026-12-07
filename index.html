@@ -1136,7 +1136,7 @@ function sayS(k,html){return '<div class="say sm3" data-narrator="'+(k==="asl"?"
 var PRAISE=["Ма ша Аллах!","Баракаллаху фик! Так держать","Отлично! Ты молодец","Верно! Ещё шаг к цели","АльхамдулиЛлях, правильно!"];
 function praise(){return PRAISE[rnd(PRAISE.length)]}
 function taskPraise(task){return task.praise||(task.praise=praise())}
-function say(k,html){return '<div class="say"><div class="who">'+(k==="duo"?mas("sab",96)+mas("asl",44,"bee"):mas(k,96))+'</div><p>'+html+'</p></div>'}
+function say(k,html){var tb=TTSOK&&k!=="duo";return '<div class="say"'+(tb?' data-narrator="'+(k==="asl"?"asl":"sab")+'"':"")+'><div class="who">'+(k==="duo"?mas("sab",96)+mas("asl",44,"bee"):mas(k,96))+'</div><p>'+html+'</p>'+(tb?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>'}
 var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;render()});
 window.addEventListener("appinstalled",function(){deferredInstall=null;flash("Приложение установлено");render()});
