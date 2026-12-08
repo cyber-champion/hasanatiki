@@ -711,6 +711,31 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .oasbal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.oasbal span{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:14px;padding:4px 2px;font-size:16px}.oasbal b{font-size:19px}.oasbal small{font-size:10px;color:var(--mut);font-weight:800}
 .asma-branch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}.asma-crown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;background:radial-gradient(ellipse at center,#d9edd2,#a8cfaf);padding:14px 10px;border-radius:48px 48px 31px 31px}.asma-leaf{position:relative;border:1px solid #73a48b;border-radius:30px 6px 30px 6px;background:#f3f9e7;color:#214e36;padding:7px 5px;min-width:0;min-height:61px;cursor:pointer;font:inherit;display:grid;align-content:center;gap:2px;text-align:center}.asma-leaf strong{font:clamp(22px,5.8vw,30px)/1.2 Sch,serif;overflow-wrap:anywhere}.asma-leaf span{font-size:12px;font-weight:800}.asma-leaf small{position:absolute;right:6px;top:4px;font-size:10px}.asma-leaf.learned{background:#c8ebcb}.asma-leaf[aria-pressed=true]{outline:3px solid #267851}.asma-trunk{width:24px;height:22px;margin:0 auto 9px;border-radius:0 0 8px 8px;background:#946947}.asma-card{padding:12px 14px;border:1px solid var(--line);border-radius:18px;margin-bottom:8px}.asma-card .ar{text-align:right;margin:2px 0}.asma-card .btns{margin-top:10px}html[data-theme=dark] .asma-crown{background:radial-gradient(ellipse at center,#325e45,#274632)}html[data-theme=dark] .asma-leaf{color:#ecf8ef;background:#264e3a}html[data-theme=dark] .asma-leaf.learned{background:#316148}html[data-theme=dark] .asma-leaf[aria-pressed=true]{outline-color:#93e5b5}@media(min-width:520px){.asma-crown{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .writing{margin-top:10px}.writing h3{margin:6px 0}.writing-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.writing-level{min-width:0;min-height:56px;text-align:left;display:grid;align-content:center;gap:2px}.writing-level small{color:var(--mut);font-size:12px}.writing-reference{font:52px/1.25 Sch,serif;text-align:center;margin:2px 0 6px}.writing-pad{position:relative;width:100%;max-width:620px;aspect-ratio:15/7;margin:10px auto;border:2px solid #a9b7ce;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(#f7faff 0 38px,#c7d4ed 39px 40px)}.writing-pad canvas{position:absolute;inset:0;width:100%;height:100%}#write-model{pointer-events:none}#write-ink{touch-action:none;cursor:crosshair}.writing-feedback{font-weight:800;margin:10px 0;color:var(--tx)}@media(max-width:340px){.writing-levels{grid-template-columns:1fr}}
+
+.wr-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:16px;border-radius:24px;background:linear-gradient(135deg,#fff3c4 0%,#ffd9a0 48%,#ffc2d4 100%);color:#3b2410;box-shadow:0 8px 22px rgba(217,119,6,.22);position:relative;overflow:hidden}
+.wr-hero:after{content:"ب ت ث ج";position:absolute;right:10px;top:-6px;font:44px/1 Sch,serif;opacity:.13;letter-spacing:8px;pointer-events:none}
+.wr-who{position:relative;flex:0 0 96px;width:96px;height:96px}.wr-who svg{display:block}.wr-who .bee{position:absolute;right:-12px;top:-8px;animation:bob 2.6s ease-in-out infinite}
+.wr-hd{flex:1 1 180px;min-width:0}.wr-hd h2{margin:0 0 4px;font-size:22px;color:#3b2410}.wr-hd p{margin:0 0 8px;font-size:14px;line-height:1.4;font-weight:600}
+.wr-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.wr-pills span{background:rgba(255,255,255,.75);color:#3b2410;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.wr-go{flex:1 1 100%;font-size:18px;padding:14px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.wr-say{display:flex;align-items:center;gap:10px;margin:10px 0}.wr-say .who{flex:0 0 auto}.wr-say .who svg{display:block}
+.wr-say p{position:relative;flex:1;min-width:0;margin:0;background:#fff7e0;border:2px solid #f3cf7a;border-radius:18px;padding:11px 42px 11px 14px;font-weight:700;line-height:1.4;color:#3b2410}
+.wr-say p:before{content:"";position:absolute;left:-8px;top:50%;width:12px;height:12px;margin-top:-6px;background:#fff7e0;border-left:2px solid #f3cf7a;border-bottom:2px solid #f3cf7a;transform:rotate(45deg)}
+.wr-say.asl p{background:#e9f7ee;border-color:#9fd8b2;font-weight:600;font-size:14px;padding-right:14px}.wr-say.asl p:before{background:#e9f7ee;border-color:#9fd8b2}
+.wr-target{font-size:20px;color:#b45309}
+.wr-test{width:100%;margin:6px 0 4px;font-size:16px}
+.wr-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.wr-lv{min-width:0;text-align:left;display:grid;gap:5px;align-content:start;padding:12px;border:0;border-radius:18px;background:color-mix(in srgb,var(--lc) 16%,#fff);color:#2b2b3a;cursor:pointer;border-bottom:4px solid var(--lc);font:inherit;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.wr-lv b{font-size:14px;line-height:1.25}.wr-lv small{color:#5b6277;font-size:12px}.wr-n{font-size:26px;line-height:1}
+.wr-st{display:inline-flex;gap:2px;font-size:18px;line-height:1}.wr-st i{font-style:normal;color:#cfd6e6}.wr-st i.on{color:#f59e0b;text-shadow:0 1px 0 #b45309}.wr-st.big{font-size:34px;gap:6px}
+.wr-bar{display:block;height:7px;border-radius:6px;background:rgba(0,0,0,.1);overflow:hidden}.wr-bar i{display:block;height:100%;background:var(--lc,#22c55e);border-radius:6px;transition:width .3s}.wr-bar.wide{height:9px;margin:4px 0 8px}.wr-bar.wide i{background:linear-gradient(90deg,#22c55e,#84cc16)}
+.wr-intro{text-align:center;padding:18px 12px;border-radius:22px;background:color-mix(in srgb,var(--lc) 18%,#fff);border-bottom:5px solid var(--lc);margin:10px 0;color:#2b2b3a}.wr-intro h3{margin:6px 0}.wr-big{font-size:52px;line-height:1}
+.wr-final{text-align:center;margin:8px 0}
+@media(max-width:340px){.wr-levels{grid-template-columns:1fr}}
+html[data-theme="dark"] .wr-say p{background:#3a2f12;border-color:#8a6d1c;color:#fde9b0}html[data-theme="dark"] .wr-say p:before{background:#3a2f12;border-color:#8a6d1c}
+html[data-theme="dark"] .wr-say.asl p{background:#143325;border-color:#2f7a4f;color:#d3f5e0}html[data-theme="dark"] .wr-say.asl p:before{background:#143325;border-color:#2f7a4f}
+html[data-theme="dark"] .wr-lv{background:color-mix(in srgb,var(--lc) 22%,#1b2236);color:#e8ecf8}html[data-theme="dark"] .wr-lv small{color:#aab3cc}
+html[data-theme="dark"] .wr-intro{background:color-mix(in srgb,var(--lc) 22%,#1b2236);color:#e8ecf8}
 .kid-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kid-start .btn{min-width:0;min-height:54px;display:grid;place-content:center;gap:2px;text-align:center;line-height:1.2}.kid-start small{font-size:12px;font-weight:600}.kid-home .home-tools{margin-top:12px}
 .oastabs{margin:6px 0 10px}.oastabs button{font-size:13px;padding-left:4px;padding-right:4px}
 .city-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:20px;background:#d5e6c1;margin:10px 0}.city-plot{aspect-ratio:1;min-width:0;border:0;border-radius:10px;background:#eaf5dc;color:#365034;display:grid;place-content:center;justify-items:center;gap:2px;font:inherit;cursor:pointer;padding:2px}.city-plot span{font-size:clamp(21px,7vw,35px);line-height:1}.city-plot small{font-weight:800;font-size:clamp(8px,2.35vw,11px);line-height:1;overflow-wrap:anywhere;text-align:center}.city-plot.empty{border:1px dashed #7e956f;background:#deebd0}.city-plot.road{background:#e9cf94}.city-plot[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:-3px}.city-status{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.city-status>span{background:var(--soft);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:800}.city-plan{background:var(--soft);border-radius:16px;padding:12px;margin:8px 0}.city-options{display:grid;gap:6px;margin:8px 0}.city-option{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px}.city-option b,.city-option small{display:block}.city-option small{color:var(--mut);line-height:1.25}.city-option .btn{min-width:78px;white-space:nowrap}.city-market{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.city-market .btns{margin:8px 0}.oastabs.city-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.oastabs.city-tabs button:last-child{grid-column:1/-1}html[data-theme=dark] .city-map{background:#31483e}html[data-theme=dark] .city-plot{background:#405948;color:#f2f6e9}html[data-theme=dark] .city-plot.empty{background:#263e34}html[data-theme=dark] .city-plot.road{background:#625747}
@@ -845,7 +870,7 @@ var VOICES={sab:[["sab_alt",bogdanInstalled?"Богдан":"Александр",
 var ASAL_ALT_FULL=!!TTSPACK.asl&&Object.keys(TTSPACK.asl).length>0&&
   Object.keys(TTSPACK.asl).every(function(line){return Object.hasOwn(TTSPACK.asl_alt||{},line)});
 function narrAll(){return store.get("narr","both")==="asl"}
-var KRY_RU={"Давай начнём.":"01","Давай начнём":"01","Варианты ответа.":"02","Варианты ответа":"02","Какой аят звучит":"03","Какой аят звучит?":"03","Расставь аяты по порядку":"04","Расставь аяты по порядку.":"04","Собери аят из слов":"05","Собери аят из слов.":"05","Что означает этот аят?":"06","Что означает этот аят":"06","Какое слово пропущено?":"07","Какое слово пропущено":"07","Из какой суры этот аят":"08","Из какой суры этот аят?":"08","Послушай ещё раз.":"09","Послушай ещё раз":"09","Выбери один ответ.":"10","Выбери один ответ":"10","Как называется эта буква?":"11","Как называется эта буква":"11","Найди букву.":"12","Найди букву":"12","Собери слово":"13","Собери слово.":"13","Подбери нужную букву":"14","Подбери нужную букву.":"14","Как читается слог?":"15","Как читается слог":"15","Какая здесь огласовка":"16","Какая здесь огласовка?":"16","Нажимай буквы по порядку — справа налево, как читаем по-арабски":"17","Нажимай буквы по порядку — справа налево, как читаем по-арабски.":"17","Посмотри на точки: сколько их и где — сверху или снизу?":"18","Посмотри на точки: сколько их и где — сверху или снизу":"18","Если ошибся, попробуй ещё раз":"19","Если ошибся, попробуй ещё раз.":"19","Вперёд":"20","Вперёд!":"20","Повтори знакомую букву":"21","Повтори знакомую букву.":"21","Выбери правильный ответ":"22","Выбери правильный ответ.":"22","Вспомни, как читается этот слог.":"23","Вспомни, как читается этот слог":"23","Послушай подсказку":"24","Послушай подсказку.":"24","Сначала прочитай слово целиком":"25","Сначала прочитай слово целиком.":"25","Теперь прочитай его по слогам.":"26","Теперь прочитай его по слогам":"26","Молодец!":"27","Молодец":"27","Переходим к следующему заданию":"28","Переходим к следующему заданию.":"28","Расставь шаги по порядку.":"29","Расставь шаги по порядку":"29","Какое дуа подходит?":"30","Какое дуа подходит":"30","Намерение":"31","Бисмиллях":"32","«Бисмиллях»":"32","Руки до запястий — 3 раза":"33","Рот — 3 раза":"34","Нос — 3 раза":"35","Лицо — 3 раза":"36","Руки до локтей — 3 раза":"37","Масх головы":"38","Масх ушей":"39","Масх шеи":"40","Ноги до щиколоток — 3 раза":"41","Встаём к Кибле":"42","Такбир":"43","Сана":"44","А'узу и Бисмиллях":"45","Аль-Фатиха":"46","Сура":"47","Руку‘":"48","Выпрямление":"49","Первый суджуд":"50","Сидение между суджудами":"51","Второй суджуд":"52","Встаём на второй ракаат":"53","Бисмиллях и Аль-Фатиха":"54","Руку‘ и два суджуда":"55","Последнее сидение: ат-тахият":"56","Салават":"57","Дуа":"58","Салям":"59"};
+var KRY_RU={"Давай начнём.":"01","Давай начнём":"01","Варианты ответа.":"02","Варианты ответа":"02","Какой аят звучит":"03","Какой аят звучит?":"03","Расставь аяты по порядку":"04","Расставь аяты по порядку.":"04","Собери аят из слов":"05","Собери аят из слов.":"05","Что означает этот аят?":"06","Что означает этот аят":"06","Какое слово пропущено?":"07","Какое слово пропущено":"07","Из какой суры этот аят":"08","Из какой суры этот аят?":"08","Послушай ещё раз.":"09","Послушай ещё раз":"09","Выбери один ответ.":"10","Выбери один ответ":"10","Как называется эта буква?":"11","Как называется эта буква":"11","Найди букву.":"12","Найди букву":"12","Собери слово":"13","Собери слово.":"13","Подбери нужную букву":"14","Подбери нужную букву.":"14","Как читается слог?":"15","Как читается слог":"15","Какая здесь огласовка":"16","Какая здесь огласовка?":"16","Нажимай буквы по порядку — справа налево, как читаем по-арабски":"17","Нажимай буквы по порядку — справа налево, как читаем по-арабски.":"17","Посмотри на точки: сколько их и где — сверху или снизу?":"18","Посмотри на точки: сколько их и где — сверху или снизу":"18","Если ошибся, попробуй ещё раз":"19","Если ошибся, попробуй ещё раз.":"19","Вперёд":"20","Вперёд!":"20","Повтори знакомую букву":"21","Повтори знакомую букву.":"21","Выбери правильный ответ":"22","Выбери правильный ответ.":"22","Вспомни, как читается этот слог.":"23","Вспомни, как читается этот слог":"23","Послушай подсказку":"24","Послушай подсказку.":"24","Сначала прочитай слово целиком":"25","Сначала прочитай слово целиком.":"25","Теперь прочитай его по слогам.":"26","Теперь прочитай его по слогам":"26","Молодец!":"27","Молодец":"27","Переходим к следующему заданию":"28","Переходим к следующему заданию.":"28","Расставь шаги по порядку.":"29","Расставь шаги по порядку":"29","Какое дуа подходит?":"30","Какое дуа подходит":"30","Намерение":"31","Бисмиллях":"32","«Бисмиллях»":"32","Руки до запястий — 3 раза":"33","Рот — 3 раза":"34","Нос — 3 раза":"35","Лицо — 3 раза":"36","Руки до локтей — 3 раза":"37","Масх головы":"38","Масх ушей":"39","Масх шеи":"40","Ноги до щиколоток — 3 раза":"41","Встаём к Кибле":"42","Такбир":"43","Сана":"44","А'узу и Бисмиллях":"45","Аль-Фатиха":"46","Сура":"47","Руку‘":"48","Выпрямление":"49","Первый суджуд":"50","Сидение между суджудами":"51","Второй суджуд":"52","Встаём на второй ракаат":"53","Бисмиллях и Аль-Фатиха":"54","Руку‘ и два суджуда":"55","Последнее сидение: ат-тахият":"56","Салават":"57","Дуа":"58","Салям":"59","Учусь писать! Пиши пальцем на экране. Выбери любой уровень или пройди короткий тест.":"60","Учусь писать! Пиши пальцем на экране. Выбери любой уровень или пройди короткий тест":"60","Первый уровень. Пишем каждую букву отдельно. Сначала веди пальцем по контуру.":"61","Первый уровень. Пишем каждую букву отдельно. Сначала веди пальцем по контуру":"61","Второй уровень. Буквы в начале слова. Они тянутся к следующей букве.":"62","Второй уровень. Буквы в начале слова. Они тянутся к следующей букве":"62","Третий уровень. Буквы в середине слова. Их соединяют с двух сторон.":"63","Третий уровень. Буквы в середине слова. Их соединяют с двух сторон":"63","Четвёртый уровень. Буквы в конце слова. Они соединяются только с предыдущей.":"64","Четвёртый уровень. Буквы в конце слова. Они соединяются только с предыдущей":"64","Пятый уровень. Слова из двух букв.":"65","Пятый уровень. Слова из двух букв":"65","Шестой уровень. Слова из трёх букв.":"66","Шестой уровень. Слова из трёх букв":"66","Седьмой уровень. Слова из четырёх букв.":"67","Седьмой уровень. Слова из четырёх букв":"67","Восьмой уровень. Диктант букв. Слушай и пиши без образца.":"68","Восьмой уровень. Диктант букв. Слушай и пиши без образца":"68","Девятый уровень. Диктант слов. Слушай слово и пиши его по буквам.":"69","Девятый уровень. Диктант слов. Слушай слово и пиши его по буквам":"69","Десятый уровень. Письмо без контура. Ты уже почти мастер письма!":"70","Десятый уровень. Письмо без контура. Ты уже почти мастер письма":"70","Напиши букву.":"71","Напиши букву":"71","Напиши букву в начале слова.":"72","Напиши букву в начале слова":"72","Напиши букву в середине слова.":"73","Напиши букву в середине слова":"73","Напиши букву в конце слова.":"74","Напиши букву в конце слова":"74","Напиши слово без огласовок.":"75","Напиши слово без огласовок":"75","Послушай и напиши.":"76","Послушай и напиши":"76","Перепиши букву в этой форме.":"77","Перепиши букву в этой форме":"77","Перепиши слово без огласовок.":"78","Перепиши слово без огласовок":"78","Напиши что-нибудь на листе.":"79","Напиши что-нибудь на листе":"79","Похоже! Ма ша Аллах! Проверь точки и соединения.":"80","Похоже! Ма ша Аллах! Проверь точки и соединения":"80","Почти. Попробуй ещё раз, сравни с образцом.":"81","Почти. Попробуй ещё раз, сравни с образцом":"81","Ответ принят. Идём дальше.":"82","Ответ принят. Идём дальше":"82","Эта буква не соединяется с буквой слева. После неё оставь разрыв.":"83","Эта буква не соединяется с буквой слева. После неё оставь разрыв":"83","Три звезды! Ма ша Аллах!":"84","Три звезды! Ма ша Аллах":"84","Две звезды! Ещё немного, и будет три!":"85","Две звезды! Ещё немного, и будет три":"85","Одна звезда. Ты на верном пути!":"86","Одна звезда. Ты на верном пути":"86","Урок пройден!":"87","Урок пройден":"87","Вот твой стартовый уровень.":"88","Вот твой стартовый уровень":"88"};
 var EKAT={"АльхамдулиЛлях, правильно!":"01","Альхамдулиллах, правильно!":"02","Баракаллаху фик! Так держать":"03","Верно!":"04","Верно! Ещё шаг к цели":"05","Верно, со второй попытки! Молодец":"06","Все пары найдены! АльхамдулиЛлях, правильно!":"07","Все пары найдены! Альхамдулиллах, правильно!":"08","Все пары найдены! Баракаллаху фик! Так держать":"09","Все пары найдены! Верно! Ещё шаг к цели":"10","Все пары найдены! Ма ша Аллах!":"11","Все пары найдены! Ма ша Аллах! Верно":"12","Все пары найдены! Отлично! Ты молодец":"13","Готово! Ты получил звезду.":"14","Ма ша Аллах!":"15","Ма ша Аллах! Верно":"16","Ответ принят.":"17","Отлично! Ты молодец":"18","Попробуй ещё раз!":"19","Правильный ответ выделен зелёным.":"20"};
 function ekatClip(text){var t=String(text||"").replace(/\u0301/g,"").replace(/\s+/g," ").trim();var n=EKAT[t]||EKAT[t.replace(/[.!?…]+$/,"")];return n?"audio/ekaterina/"+n+".mp3":""}
 function kryRu(text){var t=String(text||"").replace(/\u0301/g,"").replace(/\s+/g," ").trim();var n=KRY_RU[t]||KRY_RU[t.replace(/[.!?…]+$/,"")];return n?"audio/kryukov/ru/"+n+".mp3":""}
@@ -3117,6 +3142,7 @@ function render(){
   var nsh=app.querySelector(".sheet");if(nsh&&same&&UI.sheet)nsh.scrollTop=sy;
   emify(app);
   if(document.getElementById("write-model"))writingPaint();
+  if(WR&&WR.pending){var wp=WR.pending;WR.pending=null;setTimeout(function(){if(WR)ttsRead(wp)},60)}
   tjPaint();
   if(app.querySelector('.lsab'))sabPlace();
   if(app.querySelector('.lnode.big'))fitAb();
@@ -4311,7 +4337,7 @@ function vLessons(){
   var h=kid?"":'<details class="course-picker"'+(UI.coursePickerOpen?" open":"")+'><summary>Выбрать предмет · '+esc(cs==="q"?"Джуз 30":cs==="q29"?"Джуз 29":cs==="ab"?"Алифба":GC[cs].n)+'</summary><div class="tgrid">' +subjectTiles(subjects).map(function(t){var on=cs===TCM[t[0]];if(!en.includes(TCM[t[0]]))return "";return '<button class="tile'+(t[5]?"":" soon")+'" style="--tc:'+t[3]+(t[5]&&!on?";opacity:.8":"")+(t[5]&&on?";outline:4px solid var(--brand);outline-offset:2px":"")+'"'+(t[5]?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"')+'><b>'+t[1]+'</b><small>'+(t[5]?t[2]:"скоро")+'</small><i>'+t[4]+'</i></button>'}).join("")+'</div></details>';
   if(teacher&&!canEdit())h+='<div class="note sm">Предпросмотр уроков. Для изменения настроек группы нужна связь с сервером.</div>';
   if(cs==="ab"&&writingGet())return h+writingView();
-  if(cs==="ab")h+='<div class="box btns"><button class="btn pri" data-a="write-open">✍️ Прописи и диктанты</button>'+(familyEnabled("arabic")?'<a class="btn" href="'+familyPath()+'/arabic">Арабский по ступеням</a>':'')+(familyEnabled("print")?'<a class="btn" href="'+familyPath()+'/print">Листы для печати</a>':'')+'</div>';
+  if(cs==="ab"){h+=wrCard();if(familyEnabled("arabic")||familyEnabled("print"))h+='<div class="box btns">'+(familyEnabled("arabic")?'<a class="btn" href="'+familyPath()+'/arabic">Арабский по ступеням</a>':'')+(familyEnabled("print")?'<a class="btn" href="'+familyPath()+'/print">Листы для печати</a>':'')+'</div>'}
   if(!QD)return h+qdWait();
   if(canEdit())h+=vSubjCfg(subjects);
   if(!kid&&!teacher&&(!writingGet()||cs!=="ab")){
@@ -4678,6 +4704,7 @@ function vParentWeekly(d){
   if(toReview.length)h+='<b class="sm">Что повторить</b><ul class="sm">'+toReview.map(function(x){
     var m=String(x.lesson).match(/\d+$/),n=m?Number(m[0]):0;
     var c=x.course,key=c==="q29"||c==="q30"?"":c;
+    if(c==="ab"&&/^w\d+$/.test(String(x.lesson)))return '<li>Прописи, уровень '+n+' — попросите написать пальцем несколько букв или слов справа налево и сравните с образцом.</li>';
     return '<li>'+esc(n?repLabel({c:key,v:key?n-1:n}):"Урок")+' — '+(key==="ab"?"послушайте название и попросите показать букву.":!key?"послушайте аят и попросите ребёнка повторить.":"попросите привести один пример из урока.")+'</li>' ;
   }).join("")+'</ul>';
   else h+='<p class="sm mut">'+(rows.length?"По свежим результатам всё получается.":"Как только ребёнок пройдёт урок, здесь появится результат.")+'</p>';
@@ -5079,32 +5106,76 @@ function abForms(c){var j=ABL[c][2];return j?[c,c+"ـ","ـ"+c+"ـ","ـ"+c]:[c,"�
 /* ================= самостоятельная практика письма ================= */
 var WRITE_LEVELS=["Отдельные буквы","Буквы в начале","Буквы в середине","Буквы в конце","Слова из 2 букв","Слова из 3 букв","Слова из 4 букв","Диктант букв","Диктант слов по буквам","Письмо без контура"];
 var WRITE_WORDS=[
-  [["يد","рука"],["فم","рот"],["جد","дедушка"],["زر","пуговица"],["حب","любовь"]],
-  [["باب","дверь"],["بيت","дом"],["قلم","ручка"],["نور","свет"],["قمر","луна"],["شمس","солнце"],["جبل","гора"],["نجم","звезда"]],
-  [["كتاب","книга"],["سلام","мир"],["مسجد","мечеть"],["طريق","дорога"],["حصان","лошадь"],["غزال","газель"],["كبير","большой"],["صغير","маленький"]]
+  [["يد","рука","يَدٌ"],["فم","рот","فَمٌ"],["جد","дедушка","جَدٌّ"],["زر","пуговица","زِرٌّ"],["حب","любовь","حُبٌّ"]],
+  [["باب","дверь","بَابٌ"],["بيت","дом","بَيْتٌ"],["قلم","ручка","قَلَمٌ"],["نور","свет","نُورٌ"],["قمر","луна","قَمَرٌ"],["شمس","солнце","شَمْسٌ"],["جبل","гора","جَبَلٌ"],["نجم","звезда","نَجْمٌ"]],
+  [["كتاب","книга","كِتَابٌ"],["سلام","мир","سَلَامٌ"],["مسجد","мечеть","مَسْجِدٌ"],["طريق","дорога","طَرِيقٌ"],["حصان","лошадь","حِصَانٌ"],["غزال","газель","غَزَالٌ"],["كبير","большой","كَبِيرٌ"],["صغير","маленький","صَغِيرٌ"]]
 ];
+// Крюков читает слово без окончания («баб»), а в задании пишем с танвином (бабун) — дети привыкают к окончанию
+var WRITE_WCLIP={};WRITE_WORDS.flat().forEach(function(w,i){WRITE_WCLIP[w[0]]="audio/kryukov/write/"+(i<9?"0":"")+(i+1)+".mp3"});
+var WR_ICO=["🔤","🌅","🌿","🌙","🐪","🐝","🧱","🎧","🎤","🏆"];
+var WR_COL=["#f59e0b","#fb7185","#22c55e","#6366f1","#0ea5e9","#eab308","#14b8a6","#a855f7","#ef4444","#f97316"];
+// тексты Сабура — ровно те, что записаны голосом Крюкова (KRY_RU)
+var WR_MENU="Учусь писать! Пиши пальцем на экране. Выбери любой уровень или пройди короткий тест.";
+var WR_INTRO=["Первый уровень. Пишем каждую букву отдельно. Сначала веди пальцем по контуру.","Второй уровень. Буквы в начале слова. Они тянутся к следующей букве.","Третий уровень. Буквы в середине слова. Их соединяют с двух сторон.","Четвёртый уровень. Буквы в конце слова. Они соединяются только с предыдущей.","Пятый уровень. Слова из двух букв.","Шестой уровень. Слова из трёх букв.","Седьмой уровень. Слова из четырёх букв.","Восьмой уровень. Диктант букв. Слушай и пиши без образца.","Девятый уровень. Диктант слов. Слушай слово и пиши его по буквам.","Десятый уровень. Письмо без контура. Ты уже почти мастер письма!"];
+// подсказки Асаль — только текстом
+var WR_TIP=["Арабские буквы пишем справа налево. Контур подскажет, где вести пальцем.","В начале слова буква тянется влево, к следующей букве.","В середине слова буква соединяется и с предыдущей (справа), и со следующей (слева).","В конце слова буква соединяется только с предыдущей, справа.","Слово пишем справа налево. Огласовки пока не пишем, только буквы.","После букв ا د ذ ر ز و делай небольшой разрыв: они не соединяются со следующей.","Не забывай про точки: они сидят на своих местах, сверху или снизу.","Образца нет, вспоминай форму буквы. Если трудно, включи контур кнопкой.","Сначала послушай слово целиком, потом пиши его буква за буквой, справа налево.","Контура больше нет. Помни про точки и соединения!"];
+var WR_STARS=["","Одна звезда. Ты на верном пути!","Две звезды! Ещё немного, и будет три!","Три звезды! Ма ша Аллах!"];
+function wrSab(text){var src=kryRu(text);return src?{src:src}:{text:text,actor:"sab",recorded:true}}
+function wrStarsOf(done,n){return done>=n?3:done*3>=n*2?2:done*3>=n?1:0}
+function wrStats(progress,level){var deck=writingDeck(level),done=deck.filter(function(x){return progress[x.key]}).length;return {done:done,total:deck.length,stars:wrStarsOf(done,deck.length)}}
+function wrLevelStars(progress,level){return Math.max(LP&&LP["w"+(level+1)]||0,wrStats(progress,level).stars)}
+function wrBubble(k,html,voiced){return '<div class="wr-say'+(k==="asl"?" asl":"")+'"><div class="who">'+(k==="asl"?mas("asl",54,"bee"):mas("sab",84))+'</div><p>'+html+(voiced?'<button class="ttsb" data-a="write-say" aria-label="Послушать Сабура">🔊</button>':"")+'</p></div>'}
+function wrStarRow(n,big){return '<span class="wr-st'+(big?" big":"")+'" aria-label="Звёзд: '+n+' из 3">'+[1,2,3].map(function(k){return '<i class="'+(k<=n?"on":"")+'">★</i>'}).join("")+'</span>'}
+function wrCard(){
+  var pr=store.get(lpKey("writing"),{})||{},st=0,done=0;
+  for(var i=0;i<10;i++){var q=wrStats(pr,i);st+=wrLevelStars(pr,i);done+=q.done}
+  return '<div class="wr-hero"><div class="wr-who">'+mas("sab",96)+mas("asl",48,"bee")+'</div><div class="wr-hd"><h2>✍️ Учусь писать</h2><p>Сабур и Асаль учат писать арабские буквы и слова пальцем. 10 уровней, у каждого до трёх звёзд. '+(R.local?'Звёзды сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="wr-pills"><span>⭐ '+st+' из 30</span><span>✏️ заданий: '+done+'</span></div></div><button class="btn pri wr-go" data-a="write-open">'+(done?"Продолжить":"Начать")+' ›</button></div>';
+}
 var WR=null,WR_SERIAL=0,WR_POINTER=null;
-function writingExercise(level,index,text,label,position,dictation){
+function writingExercise(level,index,text,label,position,dictation,voc){
   var c=Array.from(text)[0],after=position===1||position===2,before=position===2||position===3;
-  var glyph=position==null?text:(before?"\u200D":"")+c+(after&&ABL[c][2]?"\u200D":"");
-  return {key:level+"|"+index,level:level,text:text,label:label,position:position,glyph:glyph,dictation:dictation};
+  var glyph=position==null?text:(before?"‍":"")+c+(after&&ABL[c][2]?"‍":"");
+  return {key:level+"|"+index,level:level,text:text,label:label,position:position,glyph:glyph,dictation:dictation,voc:voc||""};
 }
 function writingDeck(level){
   if(level<=3)return ABALL.map(function(c,i){return writingExercise(level,i,c,abName(c),level,false)});
-  if(level<=6)return WRITE_WORDS[level-4].map(function(w,i){return writingExercise(level,i,w[0],w[1],null,false)});
+  if(level<=6)return WRITE_WORDS[level-4].map(function(w,i){return writingExercise(level,i,w[0],w[1],null,false,w[2])});
   if(level===7)return ABALL.map(function(c,i){return writingExercise(level,i,c,abName(c),0,true)});
-  if(level===8)return WRITE_WORDS.flat().map(function(w,i){return writingExercise(level,i,w[0],w[1],null,true)});
-  return WRITE_WORDS[1].concat(WRITE_WORDS[2]).map(function(w,i){return writingExercise(level,i,w[0],w[1],null,false)});
+  if(level===8)return WRITE_WORDS.flat().map(function(w,i){return writingExercise(level,i,w[0],w[1],null,true,w[2])});
+  return WRITE_WORDS[1].concat(WRITE_WORDS[2]).map(function(w,i){return writingExercise(level,i,w[0],w[1],null,false,w[2])});
 }
 function writingGet(){
   return WR&&WR.scope===lpScope()?WR:null;
 }
 function writingNewPad(w){
   WR_POINTER=null;
-  w.serial=++WR_SERIAL;w.feedback="";w.checked=false;w.passed=false;
+  w.serial=++WR_SERIAL;w.feedback="";w.tip="";w.award=null;w.checked=false;w.passed=false;
   var item=w.run&&w.run[w.index];
   w.guide=!!(item&&!w.test&&!item.dictation&&item.level<9);
 }
+function wrPromptText(it){
+  if(it.position==null)return "Напиши слово без огласовок.";
+  return ["Напиши букву.","Напиши букву в начале слова.","Напиши букву в середине слова.","Напиши букву в конце слова."][it.position]||"Напиши букву.";
+}
+function wrNoJoin(it){return it.position!=null&&!it.dictation&&(it.position===1||it.position===2)&&!ABL[it.text][2]}
+// голос для текущего задания: слова Сабура, затем сама буква или слово голосом Крюкова
+function wrPromptParts(w){
+  var it=w.run[w.index],p=[];
+  if(w.test&&!it.dictation){p.push(wrSab(it.position!=null?"Перепиши букву в этой форме.":"Перепиши слово без огласовок."));return p}
+  p.push(wrSab(it.dictation?"Послушай и напиши.":wrPromptText(it)));
+  p=p.concat(wrTarget(it));
+  if(wrNoJoin(it))p.push(wrSab("Эта буква не соединяется с буквой слева. После неё оставь разрыв."));
+  return p;
+}
+function wrTarget(it){
+  if(it.position==null||(it.dictation&&it.text.length>1)){
+    var out=[];if(WRITE_WCLIP[it.text])out.push({src:WRITE_WCLIP[it.text]});
+    if(it.dictation)Array.from(it.text).forEach(function(l){var c=abClipSrc(l);if(c)out.push({src:c})});
+    return out;
+  }
+  var c=abClipSrc(it.text);return c?[{src:c}]:[];
+}
+function wrSayNow(w,parts){w.sayParts=parts;w.pending=parts}
 function writingStart(level,test){
   var w=writingGet();if(!w)return;
   var deck=writingDeck(level);
@@ -5113,31 +5184,58 @@ function writingStart(level,test){
     var first=deck.findIndex(function(x){return !w.progress[x.key]});
     if(first>0)deck=deck.slice(first).concat(deck.slice(0,first));
   }
-  w.run=deck;w.index=0;w.test=test;w.results=[];w.done=false;writingNewPad(w);
+  w.run=deck;w.index=0;w.test=test;w.results=[];w.done=false;w.award=null;w.tip="";writingNewPad(w);
+  if(test){w.intro=null;wrSayNow(w,wrPromptParts(w))}
+  else{w.intro=level+1;wrSayNow(w,[wrSab(WR_INTRO[level])])}
+}
+function wrLevelTile(w,i){
+  var q=wrStats(w.progress,i),stars=wrLevelStars(w.progress,i),pct=Math.round(q.done/q.total*100);
+  return '<button class="wr-lv" style="--lc:'+WR_COL[i]+'" data-a="write-level" data-v="'+i+'"><span class="wr-n" aria-hidden="true">'+WR_ICO[i]+'</span><b>'+(i+1)+'. '+esc(WRITE_LEVELS[i])+'</b>'+wrStarRow(stars)+'<span class="wr-bar"><i style="width:'+pct+'%"></i></span><small>'+q.done+' из '+q.total+'</small></button>';
 }
 function writingView(){
   var w=writingGet(),h='<section class="box writing"><button class="lnk" data-a="write-close">‹ К Алифба</button><h2>✍️ Учусь писать</h2>';
   if(!w.run){
-    return h+'<p class="sm mut">Пиши пальцем на экране. Начни с любого уровня или пройди короткий тест.</p><button class="btn pri" data-a="write-test">Узнать свой уровень</button><div class="writing-levels">'+WRITE_LEVELS.map(function(label,i){var deck=writingDeck(i),done=deck.filter(function(x){return w.progress[x.key]}).length;return '<button class="btn writing-level" data-a="write-level" data-v="'+i+'"><b>'+(i+1)+'. '+label+'</b><small>'+done+' из '+deck.length+'</small></button>'}).join("")+'</div><p class="sm mut">Проделанная практика сохраняется на этом устройстве.</p></section>';
+    var total=0;for(var i=0;i<10;i++)total+=wrLevelStars(w.progress,i);
+    return h+wrBubble("sab",esc(WR_MENU),true)+'<div class="wr-pills"><span>⭐ '+total+' из 30</span></div><button class="btn pri wr-test" data-a="write-test">🎯 Узнать свой уровень</button><div class="wr-levels">'+WRITE_LEVELS.map(function(_,i){return wrLevelTile(w,i)}).join("")+'</div>'+wrBubble("asl","Звёздочки считаются по заданиям уровня: треть даёт первую, две трети вторую, все задания — третью."+(R.local?" Прогресс хранится на этом устройстве.":" Каждая новая звезда — +1 балл в рейтинг."),false)+'</section>';
+  }
+  if(w.intro){
+    var lv=w.intro-1;
+    return h+'<div class="wr-intro" style="--lc:'+WR_COL[lv]+'"><div class="wr-big" aria-hidden="true">'+WR_ICO[lv]+'</div><h3>Уровень '+w.intro+'. '+esc(WRITE_LEVELS[lv])+'</h3>'+wrStarRow(wrLevelStars(w.progress,lv),true)+'</div>'+wrBubble("sab",esc(WR_INTRO[lv]),true)+wrBubble("asl",esc(WR_TIP[lv]),false)+'<div class="btns"><button class="btn pri" data-a="write-go">Поехали! ›</button><button class="btn sm" data-a="write-menu">К карте уровней</button></div></section>';
   }
   if(w.done){
     var passed=w.results.filter(Boolean).length,miss=w.results.indexOf(false);
     var recommended=w.test?(miss<0?9:w.run[miss].level):Math.min(9,w.run[0].level+1);
-    return h+'<h3>'+(w.test?"Твой стартовый уровень":"Практика завершена")+'</h3><p class="sm mut">Удалось выполнить '+passed+' из '+w.run.length+' заданий.</p><p><b>'+(recommended+1)+'. '+WRITE_LEVELS[recommended]+'</b></p><div class="btns"><button class="btn pri" data-a="write-level" data-v="'+recommended+'">Открыть уровень</button><button class="btn" data-a="write-menu">Все уровни</button></div></section>';
+    var lvl=w.run[0].level,stars=wrLevelStars(w.progress,lvl);
+    var head=w.test?"Вот твой стартовый уровень.":"Урок пройден!";
+    h+=wrBubble("sab",esc(head)+(!w.test&&stars?'<br>'+esc(WR_STARS[stars]):""),true);
+    if(!w.test)h+='<div class="wr-final">'+wrStarRow(stars,true)+'</div>';
+    h+='<p class="sm mut">Удалось выполнить '+passed+' из '+w.run.length+' заданий.</p><p><b>'+(recommended+1)+'. '+esc(WRITE_LEVELS[recommended])+'</b></p><div class="btns"><button class="btn pri" data-a="write-level" data-v="'+recommended+'">Открыть уровень</button><button class="btn" data-a="write-menu">Карта уровней</button></div>';
+    return h+'</section>';
   }
-  var item=w.run[w.index],hide=item.dictation||w.test;
-  var prompt=hide?"Прослушай запись и напиши.":item.position!=null?"Напиши букву «"+item.label+"».":"Напиши слово «"+item.label+"» без огласовок.";
-  // В тесте письмо с образца отделено от диктанта.
-  if(w.test&&!item.dictation)prompt=item.position!=null?"Перепиши букву в этой форме.":"Перепиши слово без огласовок.";
-  var showReference=!item.dictation;
-  h+='<p class="sm mut">'+(w.test?"Входной тест":WRITE_LEVELS[item.level])+' · '+(w.index+1)+' из '+w.run.length+'</p><h3>'+esc(prompt)+'</h3>';
-  if(showReference)h+='<p class="writing-reference" dir="rtl" lang="ar">'+esc(item.glyph)+'</p>';
-  if(item.position!=null&&!item.dictation&&item.position!==0&&!ABL[item.text][2])h+='<p class="sm mut">Эта буква не соединяется с буквой слева. После неё оставь разрыв.</p>';
-  if(item.dictation)h+='<button class="btn sm" data-a="write-listen">🔊 '+(item.text.length>1?"Послушать буквы слова":"Послушать букву")+'</button>';
+  var item=w.run[w.index],pct=Math.round(w.index/w.run.length*100);
+  var prompt=w.test&&!item.dictation?(item.position!=null?"Перепиши букву в этой форме.":"Перепиши слово без огласовок."):item.dictation?"Послушай и напиши.":wrPromptText(item);
+  var ref=!item.dictation;
+  h+='<p class="sm mut">'+(w.test?"Входной тест":esc(WRITE_LEVELS[item.level]))+' · '+(w.index+1)+' из '+w.run.length+'</p><div class="wr-bar wide"><i style="width:'+pct+'%"></i></div>';
+  var say=esc(prompt);
+  if(!w.test&&!item.dictation)say+='<br><b class="wr-target">'+(item.position!=null?"Буква «"+esc(item.label)+"»":esc(item.label))+'</b>';
+  if(wrNoJoin(item))say+='<br><span class="sm">Эта буква не соединяется с буквой слева. После неё оставь разрыв.</span>';
+  h+=wrBubble("sab",say,true);
+  if(ref)h+='<p class="writing-reference" dir="rtl" lang="ar">'+esc(item.voc||item.glyph)+'</p>';
+  if(item.dictation)h+='<button class="btn sm" data-a="write-listen">🔊 '+(item.text.length>1?"Послушать слово":"Послушать букву")+'</button>';
+  var tip="";
+  if(!item.dictation&&!w.test){
+    if(item.voc)tip="Над последней буквой стоит танвин, он читается «-ун». Его мы не пишем: огласовки пока не нужны, пиши только буквы справа налево.";
+    else if(item.position!=null&&ABDOT[item.text])tip="У буквы "+abName(item.text)+": "+ABDOT[item.text]+". Не забудь про точки.";
+    else if(item.position!=null)tip="У этой буквы нет точек. Следи за изгибом.";
+  }
+  if(tip)h+=wrBubble("asl",esc(tip),false);
   h+='<div class="writing-pad" data-keep="write-pad-'+w.serial+'"><canvas id="write-model" width="360" height="168" aria-hidden="true"></canvas><canvas id="write-ink" width="360" height="168" aria-label="Поле для письма от руки"></canvas></div>';
   h+='<div class="btns"><button class="btn pri" data-a="write-check">Проверить</button><button class="btn sm" data-a="write-clear">Стереть</button>'+(!w.test?'<button class="btn sm" data-a="write-guide">'+(w.guide?"Скрыть контур":"Показать контур")+'</button>':"")+'</div>';
-  if(w.feedback)h+='<p class="writing-feedback" role="status">'+esc(w.feedback)+'</p>';
-  h+='<div class="btns"><button class="btn sm" data-a="write-menu">К уровневой карте</button><button class="btn sm" data-a="write-next">'+(w.checked?"Дальше ›":"Пропустить ›")+'</button></div>';
+  if(w.feedback){
+    h+=wrBubble("sab",'<span class="writing-feedback" role="status">'+esc(w.feedback)+'</span>'+(w.award?'<br><b>⭐ '+esc(WR_STARS[w.award.stars])+'</b><br><span class="sm">'+(w.award.res.practice?'Новая звезда сохранена на этом устройстве.':'Новая звезда уровня — это +1 балл в рейтинг.')+'</span>':""),true);
+    if(w.tip)h+=wrBubble("asl",esc(w.tip),false);
+  }
+  h+='<div class="btns"><button class="btn sm" data-a="write-menu">К карте уровней</button><button class="btn sm" data-a="write-next">'+(w.checked?"Дальше ›":"Пропустить ›")+'</button></div>';
   return h+'</section>';
 }
 function writingPaint(){
@@ -5191,42 +5289,63 @@ function writingCompare(model,ink){
   if(ink.count<65||!model.count)return false;
   return writingCoverage(model.mask,ink.mask,4)>=.66&&writingCoverage(ink.mask,model.mask,4)>=.68;
 }
+function wrAward(w,level){
+  var q=wrStats(w.progress,level),key="w"+(level+1),old=LP&&LP[key]||0;
+  w.award=null;
+  if(q.stars<=old)return;
+  var loc=store.get(lpKey("lp"),{});loc[key]=Math.max(loc[key]||0,q.stars);store.set(lpKey("lp"),loc);
+  if(LP)LP[key]=Math.max(LP[key]||0,q.stars);
+  var res={stars:q.stars,pts:null};
+  lessonSave({p_course:"ab",p_lesson:key,p_title:"Прописи: "+WRITE_LEVELS[level],p_stars:q.stars,p_correct:q.done,p_total:q.total},res);
+  w.award={stars:q.stars,res:res};
+}
 function writingCheck(w){
   var model=document.getElementById("write-model"),ink=document.getElementById("write-ink");
-  if(!model||model.dataset.paint!=="ready"||!ink){w.feedback="Подождём, пока откроется образец.";return}
+  if(!model||model.dataset.paint!=="ready"||!ink){w.feedback="Подождём, пока откроется образец.";w.tip="";return}
   function read(canvas){return writingMask(canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height)}
-  var actual=read(ink);
-  if(actual.count<65){w.feedback="Сначала напиши что-нибудь на листе.";return}
+  var actual=read(ink);w.tip="";w.award=null;
+  if(actual.count<65){w.feedback="Напиши что-нибудь на листе.";wrSayNow(w,[wrSab(w.feedback)]);return}
   if(w.test&&w.checked)return;
   w.checked=true;w.passed=writingCompare(read(model),actual);
-  if(w.test){w.feedback="Ответ принят. Можно идти дальше.";return}
-  var item=w.run[w.index];
+  if(w.test){w.feedback="Ответ принят. Идём дальше.";wrSayNow(w,[wrSab(w.feedback)]);return}
+  var item=w.run[w.index],parts;
   if(w.passed){
-    if(!item.dictation||!w.guide){w.progress[item.key]=true;store.set(lpKey("writing"),w.progress)}
-    w.feedback="Похоже! Проверь точки и соединения, затем попробуй дальше.";
-  }else w.feedback="Попробуй ещё раз. "+(item.position!=null&&ABDOT[item.text]?"У буквы "+abName(item.text)+" "+ABDOT[item.text]+". Сравни с образцом.":"Сравни изгиб и соединения с образцом.");
+    if(!item.dictation||!w.guide){w.progress[item.key]=true;store.set(lpKey("writing"),w.progress);wrAward(w,item.level)}
+    w.feedback="Похоже! Ма ша Аллах! Проверь точки и соединения.";
+    parts=[wrSab(w.feedback)];
+    if(w.award)parts.push(wrSab(WR_STARS[w.award.stars]));
+  }else{
+    w.feedback="Почти. Попробуй ещё раз, сравни с образцом.";
+    w.tip=item.position!=null&&ABDOT[item.text]?"У буквы "+abName(item.text)+": "+ABDOT[item.text]+". Сравни с образцом.":"Сравни изгиб и соединения с образцом.";
+    parts=[wrSab(w.feedback)];
+  }
+  wrSayNow(w,parts);
 }
 function writingAct(a,v){
   if(a==="write-open"){
     WR={scope:lpScope(),run:null,progress:store.get(lpKey("writing"),{})||{}};
+    wrSayNow(WR,[wrSab(WR_MENU)]);
     window.scrollTo(0,0);return true;
   }
   var w=writingGet();if(!w)return false;
   if(a==="write-close"){WR=null;WR_POINTER=null;ttsStop();return true}
-  if(a==="write-menu"){w.run=null;WR_POINTER=null;ttsStop();return true}
+  if(a==="write-menu"){w.run=null;w.intro=null;WR_POINTER=null;ttsStop();wrSayNow(w,[wrSab(WR_MENU)]);return true}
+  if(a==="write-say"){if(w.sayParts)ttsRead(w.sayParts);return false}
   if(a==="write-test"){writingStart(0,true);return true}
-  if(a==="write-level"&&/^[0-9]$/.test(v)){writingStart(+v,false);return true}
+  if(a==="write-level"&&/^[0-9]$/.test(v)){writingStart(+v,false);window.scrollTo(0,0);return true}
+  if(a==="write-go"&&w.run&&w.intro){w.intro=null;writingNewPad(w);wrSayNow(w,wrPromptParts(w));return true}
   if(!w.run||w.done)return false;
-  if(a==="write-clear"){if(!w.test||!w.checked)writingNewPad(w);return true}
+  if(a==="write-clear"){if(!w.test||!w.checked){writingNewPad(w);w.tip=""}return true}
   if(a==="write-guide"&&!w.test){w.guide=!w.guide;return true}
   if(a==="write-check"){writingCheck(w);return true}
   if(a==="write-listen"){
-    ttsRead(Array.from(w.run[w.index].text).map(function(letter){return {src:abClipSrc(letter)}}).filter(function(x){return x.src}));return false;
+    var it=w.run[w.index],parts=wrTarget(it);
+    if(parts.length)ttsRead(parts);return false;
   }
   if(a==="write-next"){
     ttsStop();w.results.push(w.passed);w.index++;
-    if(w.index===w.run.length){w.done=true;WR_POINTER=null}
-    else writingNewPad(w);
+    if(w.index===w.run.length){w.done=true;WR_POINTER=null;wrSayNow(w,[wrSab(w.test?"Вот твой стартовый уровень.":"Урок пройден!")])}
+    else{writingNewPad(w);w.tip="";w.award=null;wrSayNow(w,wrPromptParts(w))}
     return true;
   }
   return false;
