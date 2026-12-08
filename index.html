@@ -4897,7 +4897,8 @@ function gateLogin(parent){
     UI.gErr="";
     if(parent){PTOK={t:r.token,sid:r.student_id};store.set("ptok_"+slug,PTOK);parentsAdd({slug:slug,sid:r.student_id,t:r.token,gname:r.group||G.name,name:r.name||""})}
     else{STOK={t:r.token,sid:r.student_id};store.set("stok_"+slug,STOK)}
-    G=null;S=null;GATE=null;route();
+    var viaAdd=parent&&UI.addKidFlow===slug;UI.addKidFlow=null;
+    G=null;S=null;GATE=null;if(viaAdd){go("#/parent");return}route();
   }).catch(function(e){UI.gErr=emsg(e);render()});
 }
 function studentOut(){var slug=G&&G.slug;if(STOK)rpc("student_logout",{p_stoken:STOK.t}).catch(function(){});STOK=null;if(slug)store.set("stok_"+slug,null);meStudent=null;UI.subm=null;G=null;S=null;route()}
@@ -7105,7 +7106,7 @@ function act(a,b,e){
   if(a==="ptask"){var tv=val("ptask").trim();if(tv.length<2){flash("Напишите задание");render();return}pnAct(a,k,tv);return}
   if(a==="kndone"){knDone(b.dataset.id);return}
   if(a==="pvout"){var p=parentsList().find(function(x){return pvKey(x)===k});if(p)parentExit([p]);render();return}
-  if(a==="pcode"){var pc=val("pcode").trim().toLowerCase();if(pc){UI.gmode="p";go("#/g/"+encodeURIComponent(pc))}return}
+  if(a==="pcode"){var pc=val("pcode").trim().toLowerCase();if(pc){UI.gmode="p";UI.addKid=pc;go("#/g/"+encodeURIComponent(pc))}return}
   if(a==="goalsug"){UI.goalSug=1;UI.dropKeep=true;render();return}
   if(a==="goalno"){UI.goalSug=0;render();return}
   if(a==="goalapply"){var gv=parseInt(v,10)||0;mut(function(){S.goal.target=gv});var gi=document.getElementById("gtarget");if(gi)gi.value=gv;UI.goalSug=0;flash("Цель группы: "+gv);render();return}
@@ -7330,10 +7331,12 @@ function route(){
     if(Q.length&&G)save();
     R=r;S=null;G=null;R.err="";UI.sel=[];UI.restore=null;UI.showAll=false;HW=null;HWerr="";STOK=null;PH={};CH=null;THR=null;LP=null;LS=null;ACTD=null;if(!r.chat){UI.seg="hw";UI.chat=null}UI.hwForm=null;UI.subm=null;UI.pins=null;UI.hwOpen=null;UI.pinErr="";UI.pinSid="";render();
     GATE=null;STOK=r.practice?null:store.get("stok_"+r.slug,null);PTOK=store.get("ptok_"+r.slug,null);
+    // «Добавить ещё ребёнка»: показываем выбор имени и код родителя, даже если здесь уже есть сохранённый вход первого ребёнка (или учителя)
+    var addKid=!r.practice&&UI.addKid===r.slug;UI.addKid=null;if(addKid){UI.addKidFlow=r.slug;STOK=null;PTOK=null}
     if(r.practice&&!PTOK){go("#/parent");return}
-    var saved=cachedGroup(r.slug);
+    var saved=addKid?null:cachedGroup(r.slug);
     if(saved){useCachedGroup(saved);render()}
-    rpc("group_get",V_({p_slug:r.slug})).then(function(g){
+    rpc("group_get",addKid?{p_slug:r.slug}:V_({p_slug:r.slug})).then(function(g){
       if(R!==r)return;
       if(g.closed){
         if(STOK){STOK=null;store.set("stok_"+g.slug,null)}
