@@ -3436,7 +3436,7 @@ function plCounted(P){
   rpc("listen_score",{p_slug:slug,p_stoken:STOK.t,p_sura:name,p_rep:P.gap>0}).then(function(r){
     if(G&&G.slug===slug&&STOK&&STOK.t===credit.token&&r&&r.ok&&r.points>0){flash("🎧 +"+pn(r.points,"балл","балла","баллов")+(P.gap>0?" за повторение за чтецом":" за прослушивание суры"));sfx("ok");refreshGroup().then(render)}
     if(PL!==P)return;
-    if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Баллы за прослушивание на сегодня закончились (до 10 в день). Слушай дальше — завтра баллы пойдут снова";if(HW&&HW.items)HW.items.forEach(function(h){if(h.sura===name&&h.my_listens!=null)h.my_listens++});render()}
+    if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Баллы за прослушивание на сегодня закончились (до 30 в день). Слушай дальше — завтра баллы пойдут снова";if(HW&&HW.items)HW.items.forEach(function(h){if(h.sura===name&&h.my_listens!=null)h.my_listens++});render()}
     else P.msg=r&&r.why==="limit"?"На сегодня прослушиваний достаточно":"Это прослушивание не засчитано: запись проиграна слишком быстро";
     plRender();
   }).catch(function(){if(PL===P){P.msg="Нет связи — прослушивание не засчитано";plRender()}});
