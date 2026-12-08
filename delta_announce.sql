@@ -34,7 +34,8 @@ begin
 end $$;
 
 -- Отправка объявления. p_students пусто или null — всем ученикам группы, иначе только выбранным.
-create or replace function ann_send(p_slug text, p_body text, p_file uuid default null, p_students text[] default null, p_token text default null) returns json
+drop function if exists ann_send(text, text, uuid, text[], text);
+create or replace function ann_send(p_slug text, p_body text, p_file uuid default null, p_students text[] default null, p_token text default null, p_dur int default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare g groups; a jsonb; bd text := left(btrim(coalesce(p_body, '')), 2000);
         ids text[]; total int; sid text; what text; ttl text;
@@ -52,10 +53,10 @@ begin
      and (p_students is null or cardinality(p_students) = 0 or (e->>'id') = any(p_students));
   if ids is null then raise exception 'no_student'; end if;
   foreach sid in array ids loop
-    insert into messages(group_id, student_id, by_teacher, teacher_id, body, file_id, ann)
-    values (g.id, sid, true, (a->>'t')::uuid, bd, p_file, true);
+    insert into messages(group_id, student_id, by_teacher, teacher_id, body, file_id, dur, ann)
+    values (g.id, sid, true, (a->>'t')::uuid, bd, p_file, case when p_file is null or p_dur is null then null else greatest(0, least(3600, p_dur)) end, true);
   end loop;
-  what := case when bd <> '' then left(bd, 120) else '📷 Фото' end;
+  what := case when bd <> '' then left(bd, 120) when p_dur is not null then '🎙 Голосовое объявление' else '📷 Фото' end;
   ttl := '📢 ' || g.name;
   if cardinality(ids) >= total then
     perform _push(g.id, null, false, true, ttl, what, '#/g/' || g.slug || '/chat');
@@ -67,5 +68,5 @@ begin
   return json_build_object('ok', true, 'sent', cardinality(ids));
 end $$;
 
-revoke all on function ann_file_begin(text, text, text, bigint, text), ann_send(text, text, uuid, text[], text) from public;
-grant execute on function ann_file_begin(text, text, text, bigint, text), ann_send(text, text, uuid, text[], text) to anon, authenticated;
+revoke all on function ann_file_begin(text, text, text, bigint, text), ann_send(text, text, uuid, text[], text, int) from public;
+grant execute on function ann_file_begin(text, text, text, bigint, text), ann_send(text, text, uuid, text[], text, int) to anon, authenticated;

@@ -565,6 +565,21 @@ div.city-map{display:block;padding:0;background:none;border-radius:20px;overflow
 .cy-wave{animation:cywv 6s linear infinite}@keyframes cywv{from{transform:translateX(0)}to{transform:translateX(-20px)}}
 .cy-arrow{animation:cyar 1s ease-in-out infinite}@keyframes cyar{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.cy-sm,.cy-cloud,.cy-wave,.cy-arrow{animation:none}}
+.prhome{background:linear-gradient(160deg,var(--card),var(--card2));border:2px solid rgba(250,204,21,.45)}
+.prh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.prh-t{font-size:19px}
+.prh-ring{--p:0;width:54px;height:54px;border-radius:50%;background:conic-gradient(#22c55e calc(var(--p)*1%),rgba(148,163,184,.3) 0);display:grid;place-items:center;position:relative;flex-shrink:0}
+.prh-ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}.prh-ring b,.prh-ring small{position:relative;line-height:1}.prh-ring b{font-size:18px}.prh-ring small{font-size:9px;margin-top:-10px;color:var(--mut)}
+.prh-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.prh{position:relative;border:0;border-radius:16px;padding:10px 2px 8px;background:var(--card2);color:var(--tx);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.14);min-width:0;opacity:.9}
+.prh i{font-style:normal;font-size:26px;line-height:1.1;filter:grayscale(.6)}.prh b{font-size:12.5px}.prh small{font-size:10.5px;color:var(--mut);min-height:12px}
+.prh.on{background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff;opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.2)}.prh.on i{filter:none}.prh.on small{color:#fff}
+.prh.ok{outline:2px solid #22c55e;outline-offset:1px}
+.prh.now{opacity:1;outline:2px dashed #f59e0b;outline-offset:1px;animation:prhp 1.4s ease-in-out infinite}@keyframes prhp{50%{transform:scale(1.05)}}
+.prh-ck{position:absolute;top:-6px;right:-3px;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid var(--card)}
+.prh-now{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#3b2a00;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:99px}
+.prh-bar{height:8px;border-radius:99px;background:rgba(148,163,184,.3);margin:12px 0 8px;overflow:hidden}.prh-bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15);border-radius:99px;transition:width .4s}
+.prh-ft{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}.prh-more{margin-top:4px;color:var(--brand)}
+@media(prefers-reduced-motion:reduce){.prh.now{animation:none}}
 .lsx.lsxt{width:auto;padding:0 16px 0 12px;font-size:16px;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line)}.lsx.lsxt b{font-size:22px;line-height:1}
 .lqb{font-size:16px;padding:8px 14px;border:2px solid var(--line)}
 .topbar>.lnk:first-child:not(.grpb){background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 14px 6px 10px;min-height:38px;color:var(--tx);font-size:16px}
@@ -2770,21 +2785,22 @@ function chBody(b){return chQSplit(b).t}
 function chSnip(m){if(m.file&&m.dur!=null)return"🎙 Голосовое";if(m.file&&!chBody(m.body).trim())return"📎 Файл";var t=chBody(m.body).replace(/\s+/g," ").trim();return t.length>70?t.slice(0,70)+"…":t}
 function chAuthor(m){if(m.by_teacher)return m.teacher||"Учитель";if(CH&&isPth(CH.sid))return"Родитель";var st=CH&&thSt(CH.sid);return st?st.name:"Ученик"}
 /* ---- Объявления учителя: всем ученикам или выбранным, с фото; уходят сообщением в чат и push ---- */
-function annOpen(){UI.ann={text:"",all:true,sel:{},file:null,busy:false,err:""}}
+function annOpen(){UI.ann={text:"",all:true,sel:{},file:null,voice:null,busy:false,err:""}}
 function annStudents(){return (S&&S.students||[]).filter(function(x){return !x.hid}).sort(function(a,b){return a.name.localeCompare(b.name,"ru")})}
 function annCount(){var a=UI.ann;if(!a)return 0;return a.all?annStudents().length:Object.keys(a.sel).filter(function(k){return a.sel[k]}).length}
 function annSend(){
   var a=UI.ann;if(!a||a.busy||!canEdit())return;
   var t=String(a.text||"").trim();
-  if(!t&&!a.file){a.err="Напишите текст или добавьте фото";render();return}
+  var att=a.voice?a.voice.file:a.file;
+  if(!t&&!att){a.err="Напишите текст, добавьте фото или запишите голос";render();return}
   if(!annCount()){a.err="Выберите хотя бы одного ученика";render();return}
   var ids=a.all?[]:Object.keys(a.sel).filter(function(k){return a.sel[k]});
   a.busy=true;a.err="";render();
   var p=Promise.resolve(null);
-  if(a.file)p=rpc("ann_file_begin",A({p_slug:G.slug,p_name:a.file.name||"фото",p_mime:a.file.type||"",p_size:a.file.size})).then(function(r){
-    return fetch(surl(r.path),{method:"POST",headers:shead({"Content-Type":a.file.type||"application/octet-stream","x-upsert":"false"}),body:a.file})
+  if(att)p=rpc("ann_file_begin",A({p_slug:G.slug,p_name:att.name||"фото",p_mime:att.type||"",p_size:att.size})).then(function(r){
+    return fetch(surl(r.path),{method:"POST",headers:shead({"Content-Type":att.type||"application/octet-stream","x-upsert":"false"}),body:att})
       .catch(function(){throw err("network")}).then(function(x){if(!x.ok)throw err("upload_failed");return rpc("file_done",A({p_slug:G.slug,p_id:r.id}))}).then(function(){return r.id})});
-  p.then(function(fid){return rpc("ann_send",A({p_slug:G.slug,p_body:t,p_file:fid,p_students:ids.length?ids:null}))})
+  p.then(function(fid){return rpc("ann_send",A({p_slug:G.slug,p_body:t,p_file:fid,p_students:ids.length?ids:null,p_dur:a.voice?a.voice.dur:null}))})
    .then(function(r){UI.ann=null;THR=null;flash("📢 Объявление отправлено: "+pn(r&&r.sent||0,"ученику","ученикам","ученикам"));render()})
    .catch(function(x){if(UI.ann){UI.ann.busy=false;UI.ann.err=emsg(x);render()}});
 }
@@ -2792,9 +2808,14 @@ function vAnn(){
   var a=UI.ann,L=annStudents(),h='<div class="box"><div class="chhd"><button class="btn sm" data-a="annclose">‹ Назад</button><div class="mid"><b>📢 Объявление</b><div class="sm mut">придёт всем сообщением в чат и уведомлением</div></div></div>';
   h+='<p class="sm mut" style="margin:6px 0">Например: «В четверг урок будет в мечети вместо медресе» или домашнее задание с баллами.</p>';
   h+='<textarea id="ann_text" class="annta" rows="5" maxlength="2000" placeholder="Текст объявления" '+(a.busy?"disabled":"")+'>'+esc(a.text||"")+'</textarea>';
-  h+='<div class="annrow"><button class="btn sm" data-a="annphoto" '+(a.busy?"disabled":"")+'>📷 '+(a.file?"Заменить фото":"Добавить фото")+'</button>';
+  var recOn=REC&&REC.chat&&UI.annRec;
+  if(recOn)h+='<div class="annrow annrec"><button class="ib" data-a="annreccancel" aria-label="Отменить запись">✕</button><div class="recbar"><span class="dot"></span><span id="rect">0:00</span><span class="sm mut">запись…</span></div><button class="btn sm pri" data-a="annrecstop">⏹ Готово</button></div>';
+  else{
+  h+='<div class="annrow"><button class="btn sm" data-a="annphoto" '+(a.busy?"disabled":"")+'>📷 '+(a.file?"Заменить фото":"Добавить фото")+'</button><button class="btn sm" data-a="annrec" '+(a.busy?"disabled":"")+'>🎙 '+(a.voice?"Записать заново":"Записать голос")+'</button>';
   if(a.file)h+='<span class="sm annfile">'+esc(a.file.name||"фото")+'</span><button class="btn sm" data-a="annphotox" aria-label="Убрать фото">✕</button>';
   h+='</div>';
+  if(a.voice)h+='<div class="annrow"><div class="vc" data-keep="annvoice" style="flex:1;min-width:0"><audio controls preload="metadata" src="'+a.voice.url+'" style="width:100%"></audio></div><button class="btn sm" data-a="annvoicex" aria-label="Убрать голос">✕</button></div>';
+  }
   if(a.file&&a.url)h+='<img class="annimg" alt="" src="'+a.url+'">';
   h+='<div class="sec" style="margin-top:12px">Кому</div><div class="annrow"><button class="btn sm'+(a.all?" pri":"")+'" data-a="annall" data-v="1">Всем ('+L.length+')</button><button class="btn sm'+(a.all?"":" pri")+'" data-a="annall" data-v="0">Выбрать</button></div>';
   if(!a.all){
@@ -3039,10 +3060,14 @@ function chatAct(a,b){
   switch(a){
     case"seg":UI.seg=v;if(v==="chat"){cancelReviewRecording();if(canEdit()){UI.chat=null;THR=null}CH=null}window.scrollTo(0,0);break;
     case"annnew":annOpen();break;
-    case"annclose":if(UI.ann&&UI.ann.url)URL.revokeObjectURL(UI.ann.url);UI.ann=null;break;
+    case"annclose":if(UI.annRec){UI.annRec=false;recCancel()}if(UI.ann&&UI.ann.url)URL.revokeObjectURL(UI.ann.url);UI.ann=null;break;
     case"annall":if(UI.ann){UI.ann.all=b.dataset.v==="1";UI.ann.err=""}break;
     case"annpick":if(UI.ann){UI.ann.sel[id]=!UI.ann.sel[id];UI.ann.err=""}break;
     case"annphoto":if(UI.ann){UI.ann.text=val("ann_text");UI.annPick=true;var fa=document.getElementById("hwfile");if(fa){fa.value="";fa.accept="image/*";fa.multiple=false;fa.click()}}return true;
+    case"annrec":if(UI.ann){UI.ann.text=val("ann_text");UI.annRec=true;recStart(function(f,d){UI.annRec=false;if(!UI.ann)return;if(UI.ann.voice&&UI.ann.voice.url)URL.revokeObjectURL(UI.ann.voice.url);if(UI.ann.url){URL.revokeObjectURL(UI.ann.url);UI.ann.url=null}UI.ann.file=null;UI.ann.voice={file:f,dur:d,url:URL.createObjectURL(f)};render()},true);if(!REC&&!recRequest)UI.annRec=false}break;
+    case"annrecstop":recStop();return true;
+    case"annreccancel":UI.annRec=false;recCancel();break;
+    case"annvoicex":if(UI.ann&&UI.ann.voice){URL.revokeObjectURL(UI.ann.voice.url);UI.ann.voice=null}break;
     case"annphotox":if(UI.ann){if(UI.ann.url)URL.revokeObjectURL(UI.ann.url);UI.ann.file=null;UI.ann.url=null}break;
     case"annsend":if(UI.ann)UI.ann.text=val("ann_text");annSend();return true;
     case"chatopen":UI.chat=id;UI.chReply=null;CH=null;break;
@@ -5038,6 +5063,26 @@ var PRG=null;function vPrayGroup(){if(!CLOUD)return "";if(!PRG||Date.now()-PRG._
   var h='<div class="box"><h2>🕌 Намазы за неделю</h2><p class="sm mut" style="margin:-6px 0 8px">Отметил ребёнок / подтвердил родитель (из 35). «Полных дней» — все 5 намазов.</p>';if(!PRG.d)return h+'<p class="mut">'+(PRG.err?esc(PRG.err):"Загрузка…")+'</p></div>';
   var L=actS().slice().sort(function(a,b){return ((PRG.d[b.id]||{}).m||0)-((PRG.d[a.id]||{}).m||0)});h+='<table class="tbl"><tr><th style="text-align:left">Ученик</th><th>Отметил</th><th>Подтв.</th><th>Полных дней</th></tr>'+L.map(function(s){var x=PRG.d[s.id]||{};return '<tr><td style="text-align:left">'+esc(s.name)+'</td><td>'+(x.m||0)+'</td><td>'+(x.ok||0)+'</td><td>'+(x.days||0)+'</td></tr>'}).join("")+'</table></div>';return h}
 function vTool(){return UI.tool==="tb"?vTasbih():UI.tool==="tr"?vPray():UI.tool==="pt"?vTimes():""}
+/* ---- Намазы прямо на детской главной: пять больших кнопок на сегодня, чтобы не забывали отмечать ---- */
+var PHC=[["#fb923c","#f472b6"],["#fbbf24","#f59e0b"],["#38bdf8","#22d3ee"],["#f87171","#fb923c"],["#6366f1","#8b5cf6"]];
+function vPrayHome(){
+  if(!subjOn("tr")||!CLOUD||!STOK||canEdit())return "";
+  prLoad();
+  if(PR&&PR.err)return "";
+  if(!PR||PR.busy)return '<div class="box prhome"><b>🕌 Мои намазы</b><p class="mut sm" style="margin:6px 0 0">Загрузка…</p></div>';
+  var t=PR.today,r=prDay(PR.rows,t),n=_bits(r.m),waits=_bits(r.m&~r.ok),tm=subjOn("pt")?ptCalc(new Date(),ptCfg()):null,d=new Date(),now=d.getHours()*60+d.getMinutes(),cur=-1,nxt=-1;
+  if(tm)[0,2,3,4,5].forEach(function(k,i){if(tm[k].m<=now)cur=i;else if(nxt<0)nxt=i});
+  var st=prStreak(PR.rows,t),pc=Math.round(n/5*100);
+  var h='<section class="box prhome"><div class="prh-top"><div><b class="prh-t">🕌 Мои намазы сегодня</b><div class="sm mut">'+(n===5?"Ма ша Аллах! Все пять — хасанаты твои 🌟":"Нажми на намаз, когда прочитаешь")+'</div></div><div class="prh-ring" style="--p:'+pc+'"><b>'+n+'</b><small>из 5</small></div></div><div class="prh-row">';
+  PRB.forEach(function(b,i){
+    var on=r.m&b,ok=r.ok&b,now_=i===cur&&!on,sub=ok?"✔ родитель":on?"прочитал ✓":tm?tm[[0,2,3,4,5][i]].s:"";
+    h+='<button class="prh'+(on?" on":"")+(ok?" ok":"")+(now_?" now":"")+'" style="--c1:'+PHC[i][0]+';--c2:'+PHC[i][1]+'" data-a="prmark" data-v="'+t+'" data-k="'+b+'" aria-pressed="'+(!!on)+'"><i>'+PRIC[i]+'</i><b>'+PRNM[i]+'</b><small>'+sub+'</small>'+(on?'<span class="prh-ck">✓</span>':now_?'<span class="prh-now">сейчас</span>':"")+'</button>';
+  });
+  h+='</div><div class="prh-bar"><i style="width:'+pc+'%"></i></div>';
+  var hint=n===5?"":cur>=0&&!(r.m&PRB[cur])?"Сейчас время намаза «"+PRNM[cur]+"» — не забудь прочитать и отметить!":nxt>=0?"Следующий — "+PRNM[nxt]+" в "+tm[[0,2,3,4,5][nxt]].s:"";
+  h+='<div class="prh-ft"><span>'+(hint?esc(hint):"")+(waits?(hint?" · ":"")+"ждут подтверждения родителя: "+waits:"")+'</span><span>🔥 '+pn(st,"день","дня","дней")+'</span></div>';
+  h+='<button class="lnk prh-more" data-a="tool" data-v="tr">Вчера и вся неделя ›</button></section>';
+  return h}
 function vHome2(){
   var s=STOK&&by(STOK.sid);if(!s)return vRating();
   if(UI.tool&&subjOn(UI.tool))return vTool();
@@ -5049,7 +5094,7 @@ function vHome2(){
   var base="#/g/"+encodeURIComponent(G.slug);
   var primary=todo?'<a class="btn pri" href="'+base+'/hw">Открыть задание учителя</a>':next?'<button class="btn pri" data-a="repgo" data-v="'+next+'">Продолжить «'+esc(NAMES[next])+'»</button>':'<a class="btn pri" href="'+base+'/suras">Открыть уроки</a>';
   h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
-  h+=(lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
+  h+=vPrayHome()+(lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
   var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
@@ -6960,7 +7005,7 @@ document.addEventListener("input",function(e){
 document.addEventListener("change",function(e){
   var t=e.target;
   if(t.id==="certr")UI.certReason=t.value;
-  if(t.id==="hwfile"&&t.files&&t.files.length&&UI.annPick){UI.annPick=false;var af=t.files[0];if(UI.ann&&af){if(af.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else{if(UI.ann.url)URL.revokeObjectURL(UI.ann.url);UI.ann.file=af;UI.ann.url=/^image\//.test(af.type)?URL.createObjectURL(af):null}}render();return}
+  if(t.id==="hwfile"&&t.files&&t.files.length&&UI.annPick){UI.annPick=false;var af=t.files[0];if(UI.ann&&af){if(af.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else{if(UI.ann.url)URL.revokeObjectURL(UI.ann.url);if(UI.ann.voice){URL.revokeObjectURL(UI.ann.voice.url);UI.ann.voice=null}UI.ann.file=af;UI.ann.url=/^image\//.test(af.type)?URL.createObjectURL(af):null}}render();return}
   if(t.id==="hwfile"&&t.files&&t.files.length){if(UI.chPick){UI.chPick=false;var cf=t.files[0];if(cf.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else chatSend({file:cf,sura:canEdit()?null:UI.chSura,dur:/^audio\//.test(cf.type)?0:null})}else addPicked(t.files);render()}
   if(t.id==="ch_sura")UI.chSura=t.value;
   if(t.classList&&(t.classList.contains("sjatd")||t.classList.contains("sjlatd"))&&canEdit()){var dv=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:"",isL=t.classList.contains("sjlatd"),kk=isL?t.dataset.c+"|"+t.dataset.k:t.dataset.c;
