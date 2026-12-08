@@ -713,7 +713,7 @@ details.box summary{cursor:pointer}
 .mshl{display:flex;direction:rtl;justify-content:center;align-items:center;white-space:nowrap;width:var(--lw,100%);margin:0 auto}
 .meas .mshl{width:max-content;justify-content:flex-start}.mshl.ctr,.mshlb{justify-content:center}.mshlb{gap:.5em}.mshlb{text-align:center}
 .mshlh{display:flex;justify-content:center;margin:0 auto}.mshlh .mshs{width:calc(100% - 12px)}.mshlh .mshs{margin:0;font-size:inherit}
-.mshpl .mshay{display:inline-block}.mshpl .mshsg{display:flex;border-radius:8px;box-shadow:0 0 0 .1em transparent}.mshpl .mshwd{display:inline-block}.mshpl .mshsg>.mshwd+.mshwd{margin-inline-start:.3em}.mshpl .mshsg>.mshwd[data-a]{margin-inline-start:.12em}.mshpl .mshsg+.mshsg{margin-inline-start:.12em}.mshpl .mshsg.cur{box-shadow:0 0 0 .1em rgba(214,158,46,.38)}.mshpl .verse-end{vertical-align:middle;position:relative;top:-.22em;inline-size:1.6em;block-size:1.6em;font-size:.68em}
+.mshpl .mshay{display:inline-block}.mshpl .mshl:not(.mshlh):not(.mshlb),.mshpl .mshsg{align-items:baseline}.mshpl .mshsg{display:flex;border-radius:8px;box-shadow:0 0 0 .1em transparent}.mshpl .mshwd{display:inline-block}.mshpl .mshsg>.mshwd+.mshwd{margin-inline-start:.3em}.mshpl .mshsg>.mshwd[data-a]{margin-inline-start:.12em}.mshpl .mshsg+.mshsg{margin-inline-start:.12em}.mshpl .mshsg.cur{box-shadow:0 0 0 .1em rgba(214,158,46,.38)}.mshpl .verse-end{vertical-align:.14em;inline-size:1.6em;block-size:1.6em;font-size:.68em}
 .mshls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.mshtr{min-height:0}.mshtr:not(:empty){position:sticky;top:70px;z-index:16;padding:8px 10px;margin:4px 0;border-radius:12px;background:var(--card);border:2px solid var(--gold);color:inherit;box-shadow:0 4px 14px rgba(0,0,0,.35);line-height:1.4}.mshay.cur{background:rgba(214,158,46,.38);border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.mshp [data-a=mshplay]{cursor:pointer}
 @media (orientation:landscape) and (max-height:560px){
 .nav{padding:2px max(8px,env(safe-area-inset-right,0px)) calc(2px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
@@ -2079,7 +2079,7 @@ function mshPaneLand(i){
     if(ln[0]==="b"){h+='<div class="mshl mshlb" data-a="mshlisten" data-v="'+hn+'" role="button" aria-label="Слушать суру">'+esc(QD["1"].ar[0])+'</div>';return}
     var sf=0,x='';
     ln.forEach(function(g){var y='';for(var k=g[2];k<=g[3];k++)y+=mshWordHtml(g[0],g[1],k);
-      if(g[4]){y+='<span class="mshwd" data-a="mshplay" data-v="'+g[0]+':'+g[1]+'" role="button" aria-label="Слушать аят '+g[1]+'">'+verseEnd(g[1])+'</span>';if(QD[g[0]]&&g[1]===QD[g[0]].ar.length)sf=1}
+      if(g[4]){y+='<span class="mshwd" data-a="mshplay" data-v="'+g[0]+':'+g[1]+'" role="button" aria-label="Слушать аят '+g[1]+'">'+verseEnd(g[1]).replace(/^&nbsp;/,"")+'</span>';if(QD[g[0]]&&g[1]===QD[g[0]].ar.length)sf=1}
       x+='<span class="mshay mshsg" data-ms="'+g[0]+':'+g[1]+'">'+y+'</span>'});
     h+='<div class="mshl"'+(sf?' data-sf="1"':'')+'>'+x+'</div>'});
   return h+'<div class="mshf">'+MSH[i][0]+'</div></div>'}
