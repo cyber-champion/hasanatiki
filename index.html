@@ -820,7 +820,7 @@ html[data-theme="dark"] .wr-intro{background:color-mix(in srgb,var(--lc) 22%,#1b
 @media(min-width:1100px){#app,.nav div,.sheet{max-width:1000px}}
 @media(orientation:landscape) and (max-height:500px){.nav{padding-bottom:2px}.nav button{padding:4px 0}}
 .rper{margin-bottom:12px;display:flex}.rper button{flex:1;font-size:13px;padding-left:2px;padding-right:2px}
-.gap1{background:linear-gradient(90deg,#FFF1C7,#FFE3EC);color:#7A2E0E;border-radius:16px;padding:10px 14px;font-weight:800;margin-bottom:12px;animation:popin .4s}html[data-theme=dark] .gap1{background:linear-gradient(90deg,#4A3A18,#4A2235);color:#FFD9A8}
+.pkcs{display:grid;gap:10px}.pkc{border:2px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;background:var(--card,#fff)}.pkc.on{border-color:var(--gold)}.pkl{margin:8px 0;padding-left:0;list-style:none;display:grid;gap:5px;font-size:15px;line-height:1.35}.gap1{background:linear-gradient(90deg,#FFF1C7,#FFE3EC);color:#7A2E0E;border-radius:16px;padding:10px 14px;font-weight:800;margin-bottom:12px;animation:popin .4s}html[data-theme=dark] .gap1{background:linear-gradient(90deg,#4A3A18,#4A2235);color:#FFD9A8}
 .row .pts{display:flex;flex-direction:column;align-items:flex-end}.row .pts b{font-size:20px}.row .pts small{font-size:11px;color:var(--mut)}
 .shoas{width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:16px;padding:6px 12px;margin:0 0 10px}.shoas b{display:block}.shoas small{color:var(--mut);font-weight:800}.shoas .shgo{display:block;margin-top:3px;color:var(--acc,#3b82f6)}
 .tpb{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr auto;align-items:center;gap:8px;margin:5px 0;font-size:13.5px}.tpb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpb i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--brand),#22C55E)}.tpb b{min-width:32px;text-align:right}.tpb small{font-size:11.5px}
@@ -1884,7 +1884,7 @@ function vRating(){
 function homePts(id){var n=0;(S.log||[]).forEach(function(e){if(e.s===id&&e.t!=="f"&&e.v>0&&e.note&&(e.note.indexOf("🎓")===0||e.note.indexOf("🎧")===0||e.note.indexOf("подтвердил родитель")>-1))n+=e.v});return n}
 function rkSplit(s){var t=Math.max(0,tot(s)),hm=Math.min(t,homePts(s.id));return '<div class="rksp"><span>🕌 в мечети <b>'+(t-hm)+'</b></span><span>📱 дома <b>'+hm+'</b></span></div>'}
 function rkMe(L,sc,m,unit,split){var i=L.indexOf(m);if(i<0)return "";var v=sc(m),up=i>0?L[i-1]:null,d=up?sc(up)-v+1:0,pc=up?Math.max(6,Math.min(100,Math.round(v/Math.max(1,sc(up)+1)*100))):100;
-  return '<div class="rkme" data-a="open" data-id="'+m.id+'" role="button" tabindex="0">'+avh(m,"l")+'<div class="rkmi"><small>Ты</small><b>'+(i+1)+'-е место</b><span>'+v+' '+esc(unit)+'</span>'+(split?rkSplit(m):"")+'</div><div class="rkmg">'+(up?'<small>до '+i+'-го места</small><b>'+d+'</b><div class="rkbar"><i style="width:'+pc+'%"></i></div>':'<small>ты впереди всех</small><b>👑</b>')+'</div></div>'}
+  return '<div class="rkme" data-a="open" data-id="'+m.id+'" role="button" tabindex="0">'+avh(m,"l")+'<div class="rkmi"><small>'+(isParent()?kidNm(m):"Ты")+'</small><b>'+(i+1)+'-е место</b><span>'+v+' '+esc(unit)+'</span>'+(split?rkSplit(m):"")+'</div><div class="rkmg">'+(up?'<small>до '+i+'-го места</small><b>'+d+'</b><div class="rkbar"><i style="width:'+pc+'%"></i></div>':'<small>'+(isParent()?kidNm(m)+' впереди всех':'ты впереди всех')+'</small><b>👑</b>')+'</div></div>'}
 function rkPodium(L,sc){var T=L.slice(0,3).filter(function(s){return sc(s)>0});if(!T.length)return "";
   var p=function(s,i){if(!s)return '<div class="rkp e"></div>';return '<div class="rkp p'+(i+1)+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0">'+(i===0?'<span class="rkcr">👑</span>':"")+avh(s,i===0?"xl":"l")+'<b class="rkpn">'+esc(s.name)+'</b><div class="rkst"><span class="rkpl">'+(i+1)+'</span><span class="rkpp">'+sc(s)+bumpH(s)+'</span></div></div>'};
   return '<div class="rkpod">'+p(T[1],1)+p(T[0],0)+p(T[2],2)+'</div>'}
@@ -1997,17 +1997,17 @@ function perScores(k){var m={};actS().forEach(function(s){m[s.id]=0});
   if(k==="l"){peekLoad();var d=PEEK&&PEEK.d||{};actS().forEach(function(s){m[s.id]=d[s.id]&&d[s.id].earned||0});return m}
   var t0=perStart(k);(S.log||[]).forEach(function(e){if(!(e.s in m)||new Date(e.d).getTime()<t0)return;m[e.s]+=e.t==="f"?-e.v:e.v});return m}
 function perUnit(k,n){return k==="l"?n+" <i class=dti></i>":pn(n,"балл","балла","баллов")}
-function nextGap(L,sc,me){var i=L.indexOf(me);if(i<0)return "";var v=sc(me);
-  if(i===0)return v>0?'<div class="gap1">👑 Ты на 1-м месте! Удержи его — не останавливайся.</div>':"";
-  var up=L[i-1],d=sc(up)-v+1;return '<div class="gap1">🚀 До '+i+'-го места — <b>'+d+'</b>. Обгони '+esc(up.name)+'!</div>'}
+function nextGap(L,sc,me){var i=L.indexOf(me);if(i<0)return "";var v=sc(me),pr=isParent();
+  if(i===0)return v>0?'<div class="gap1">👑 '+(pr?kidNm(me)+' на 1-м месте! Так держать — осталось удержать его.':'Ты на 1-м месте! Удержи его — не останавливайся.')+'</div>':"";
+  var up=L[i-1],d=sc(up)-v+1;return '<div class="gap1">🚀 '+(pr?'До '+i+'-го места у '+kidNm(me)+' — <b>'+d+'</b>. Ещё немного — и '+kidV(me,"обгонит","обгонит")+' '+esc(up.name)+'!':'До '+i+'-го места — <b>'+d+'</b>. Обгони '+esc(up.name)+'!')+'</div>'}
 function m0w(){return meStudent&&by(meStudent)}
 function vRatingPerX(k){return vRatingPer(k)+vDuels()+vDuelPick()}
 function weekScores(from,to){var m={};actS().forEach(function(s){m[s.id]=0});(S.log||[]).forEach(function(e){if(!(e.s in m))return;var t=new Date(e.d).getTime();if(t<from||t>=to)return;m[e.s]+=e.t==="f"?-e.v:e.v});return m}
 function weekRank(m){var L=actS().filter(function(s){return m[s.id]>0}).sort(function(a,b){return m[b.id]-m[a.id]||a.name.localeCompare(b.name,"ru")});return L}
 function vWeekSum(){var w0=perStart("w"),D=7*864e5,a=weekScores(w0-D,w0),b=weekScores(w0-2*D,w0-D),La=weekRank(a),Lb=weekRank(b);if(!La.length)return "";
   var me=meStudent&&by(meStudent),h='<div class="box wsum"><h2>📅 Итоги прошлой недели</h2><div class="wtop">'+La.slice(0,3).map(function(s,i){return '<span>'+medal(i)+' <b>'+esc(s.name)+'</b> <small class="mut">'+a[s.id]+'</small></span>'}).join("")+'</div>';
-  if(me){var ia=La.indexOf(me),ib=Lb.indexOf(me);if(ia<0)h+='<p class="sm mut">На прошлой неделе у тебя не было баллов. На этой — всё впереди!</p>';
-    else{var d=ib<0?null:ib-ia;h+='<p style="margin-top:8px">Ты был на <b>'+(ia+1)+'-м</b> месте'+(d==null?"":d>0?' — <b style="color:var(--ok)">поднялся на '+pn(d,"место","места","мест")+' ⬆</b>':d<0?' — опустился на '+pn(-d,"место","места","мест")+'. На этой неделе отыграешься!':" — удержал место 💪")+'</p>'}}
+  if(me){var ia=La.indexOf(me),ib=Lb.indexOf(me);if(ia<0)h+='<p class="sm mut">На прошлой неделе у '+(isParent()?kidNm(me):'тебя')+' не было баллов. На этой — всё впереди!</p>';
+    else{var d=ib<0?null:ib-ia;var pr=isParent(),w=pr?kidNm(me)+" "+kidV(me,"был","была"):"Ты был";h+='<p style="margin-top:8px">'+w+' на <b>'+(ia+1)+'-м</b> месте'+(d==null?"":d>0?' — <b style="color:var(--ok)">'+(pr?kidV(me,"поднялся","поднялась"):"поднялся")+' на '+pn(d,"место","места","мест")+' ⬆</b>':d<0?' — '+(pr?kidV(me,"опустился","опустилась"):"опустился")+' на '+pn(-d,"место","места","мест")+(pr?'. На этой неделе всё впереди!':'. На этой неделе отыграешься!'):" — "+(pr?kidV(me,"удержал","удержала"):"удержал")+" место 💪")+'</p>'}}
   return h+'</div>'}
 function vRatingPer(k){var sc=perScores(k),f=function(s){return sc[s.id]||0},L=actS().slice().sort(function(a,b){return f(b)-f(a)||a.name.localeCompare(b.name,"ru")});
   var h=k==="w"&&new Date().getDay()!==0&&new Date().getDay()<4?vWeekSum():"",m=meStudent&&by(meStudent);
@@ -3167,7 +3167,7 @@ function nav(){
 function vCeleb(){
   if(!celeb||!S)return"";var s=by(celeb.id);if(!s){celeb=null;return""}
   var l=lvl(s);
-  return '<div class="ov'+(celebShown?"":" anim")+'" data-a="closecel" style="align-items:center"><div class="sheet" style="border-radius:26px;max-width:420px;margin:16px"><div class="cel"><div style="display:flex;justify-content:center">'+avh(s,"xl")+'</div><h2>'+(celeb.lv?"Новое звание!":"Новый значок!")+'</h2><p style="font-size:18px">'+(celeb.lv?"Теперь ты <b style=\"color:"+l[4]+"\">"+l[2]+" "+l[1]+"</b>":"")+(celeb.b?'<br>'+celeb.b.map(function(b){return b.e+" "+b.n}).join(" · "):"")+'</p>'+say("sab","Ма ша Аллах! Так держать — я горжусь тобой!")+'<button class="btn pri" data-a="closecel" style="margin-top:16px">Ура!</button></div></div></div>';
+  return '<div class="ov'+(celebShown?"":" anim")+'" data-a="closecel" style="align-items:center"><div class="sheet" style="border-radius:26px;max-width:420px;margin:16px"><div class="cel"><div style="display:flex;justify-content:center">'+avh(s,"xl")+'</div><h2>'+(celeb.lv?"Новое звание!":"Новый значок!")+'</h2><p style="font-size:18px">'+(celeb.lv?(isParent()?kidNm(s)+" теперь ":"Теперь ты ")+"<b style=\"color:"+l[4]+"\">"+l[2]+" "+l[1]+"</b>":"")+(celeb.b?'<br>'+celeb.b.map(function(b){return b.e+" "+b.n}).join(" · "):"")+'</p>'+(isParent()?say("duo","Ма ша Аллах! "+kidNm(s)+" "+kidV(s,"молодец","молодец")+" — поздравляем и благодарим за поддержку!"):say("sab","Ма ша Аллах! Так держать — я горжусь тобой!"))+'<button class="btn pri" data-a="closecel" style="margin-top:16px">Ура!</button></div></div></div>';
 }
 function groupOfflineNotice(){
   var stamp=R.offline>1?new Date(R.offline):null;
@@ -3193,7 +3193,7 @@ function vGroup(){
   if(R.practice)return topbar(R.local?'<a class="lnk" href="#/offline">‹ Без интернета</a>':'<a class="lnk" href="#/parent">‹ Кабинет родителя</a>')+
     '<header class="top"><div class="gname">Самостоятельная практика</div></header>'+
     '<p class="box sm">Занятия и звёзды сохраняются на этом устройстве. Баллы ребёнка остаются в его кабинете.'+(guestDates()?' Поймано фиников на этом устройстве: '+guestDates()+'.':'')+'</p>'+vRepeat()+vSur()+vTjPop();
-  var body=({r:vRating,d:vHw,s:vSur,h:vHall,p:vRules,t:vTeacher,m:vMe,c:vChat,o:vHome2,w:vOasis}[R.tab]||vRating)();
+  var body=({r:vRating,d:vHw,s:vSur,h:vHall,p:vRules,t:vTeacher,m:vMe,c:vChat,o:vHome2,w:vOasis}[R.tab]||vRating)();if(isParent()&&(R.tab==='r'||R.tab==='c')){var PLg=parentsList().filter(function(x){return x.slug===G.slug});if(PLg.length)body=vParTodo(PLg)+body}
   bellTrackLevels();if(UI.bell)body+=vBellPanel();
   if(UI.lockmsg)body+='<div class="abov" data-a="lockok"><div class="abpop" data-a="abnop" style="text-align:center"><div style="display:flex;justify-content:center">'+mas("sab",110)+'</div><div class="abnm">🔒 '+esc(UI.lockmsg.t)+'</div><p style="margin:8px 0 14px;font-weight:700">'+esc(UI.lockmsg.m)+'</p><button class="btn pri" data-a="lockok">Понятно</button></div></div>';
   return groupHeader()+(R.offline?groupOfflineNotice():"")+vMoveNotice()+body+'<input id="hwfile" type="file" multiple hidden><input id="avfile" type="file" accept="image/*" hidden>'+nav()+(UI.sheet?vSheet():"")+vCeleb();
@@ -4686,6 +4686,9 @@ var PTOK=null,GATE=null,PV={};
 function vtok(){var o={};if(TOK&&!R.practice)o.p_token=TOK;if(STOK)o.p_stoken=STOK.t;if(PTOK)o.p_ptoken=PTOK.t;return o}
 function V_(o){var a=vtok();Object.keys(a).forEach(function(k){o[k]=a[k]});return o}
 function isParent(){return !!PTOK&&!STOK&&!teacherContext()}
+/* Для родителя тексты про ребёнка — в третьем лице: «Амир на 1-м месте», а не «Ты на 1-м месте» */
+function kidNm(s){return esc(String(s&&s.name||"Ребёнок").split(" ")[0])}
+function kidV(s,m,f){return s&&s.g==="f"?f:m}
 function parentsList(){return store.get("parents",[])}
 function parentsAdd(p){var L=parentsList().filter(function(x){return!(x.slug===p.slug&&x.sid===p.sid)});L.push(p);store.set("parents",L)}
 function parentsDrop(slug,sid){store.set("parents",parentsList().filter(function(x){return!(x.slug===slug&&(!sid||x.sid===sid))}))}
@@ -4931,13 +4934,35 @@ function pkoPanel(p,k){
   h+=oasisExtra(w,o.city);
   return h+'</div>';
 }
+/* Один кабинет для нескольких детей: сверху карточка про каждого ребёнка понятными словами, ниже — подробно о выбранном */
+function parKidCard(p,cur){
+  var k=pvKey(p),d=PV[k],nm=esc(p.name||"Ребёнок"),on=k===cur;
+  var head='<div class="pkc'+(on?" on":"")+'" data-a="pvsel" data-k="'+esc(k)+'" role="button" tabindex="0">';
+  if(!d||d.busy)return head+'<b>'+nm+'</b><p class="sm mut">Открываем сводку…</p></div>';
+  if(d.err)return head+'<b>'+nm+'</b><p class="sm mut">Нет связи. Нажмите, чтобы открыть подробнее.</p></div>';
+  if(d.preview||!d.data)return head+'<b>'+nm+'</b><p class="sm mut">Сохранённая сводка. Нажмите, чтобы открыть.</p></div>';
+  var S0=S,out="";
+  try{S=migrate(d.data);var st=by(d.student_id);
+    if(!st){S=S0;return head+'<b>'+nm+'</b><p class="sm mut">Ребёнка больше нет в группе.</p></div>'}
+    var l=lvl(st),a=attOf(st),N=ranked().length,ac=d.act||{},he=st.g==="f"?"она":"он",first=String(st.name).split(" ")[0];
+    var hw=parentHomework(p),wait=hw.filter(function(x){return x.status!=="accepted"&&x.status!=="sent"&&x.status!=="returned"}).length,ret=hw.filter(function(x){return x.status==="returned"}).length,chk=hw.filter(function(x){return x.status==="sent"}).length;
+    var lines=[];
+    lines.push('🏆 '+esc(first)+' сейчас на <b>'+place(st)+'-м месте из '+N+'</b> — '+pn(tot(st),"балл","балла","баллов")+', звание «'+esc(l[2])+'».');
+    lines.push('📅 На уроках в мечети '+(a.n?kidV(st,"был","была")+' '+a.p+' из '+a.n+'.':'отметок пока нет.'));
+    lines.push('📱 За неделю '+he+' заходил'+(st.g==="f"?"а":"")+' в приложение '+pn(ac.v7||0,"раз","раза","раз")+'.');
+    lines.push('📚 Задания: '+(!hw.length?'сейчас заданий нет.':wait||ret||chk?(wait?'ждут сдачи — '+wait:'')+(ret?(wait?', ':'')+'на доработке — '+ret:'')+(chk?(wait||ret?', ':'')+'на проверке у учителя — '+chk:''):'всё сдано.'));
+    var pt=parPrayTodo([p]).list.reduce(function(n,x){return n+_bits(x.wait)},0);
+    if(pt)lines.push('🕌 <b>Ждут вашего подтверждения: '+pn(pt,"намаз","намаза","намазов")+'.</b>');
+    out=head+'<div class="mecard" style="padding:0;border:0;box-shadow:none"><div class="av m cam" style="--c:'+l[4]+'">'+parCamel(p,st)+'<em>'+l[0]+'</em></div><div class="mid"><b style="font-size:18px">'+esc(st.name)+'</b><div class="sm mut">'+esc(d.name||p.gname||"")+'</div></div></div><ul class="pkl">'+lines.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul><div class="sm" style="color:var(--gold);font-weight:800">'+(on?'▼ Подробности ниже':'Нажмите, чтобы открыть подробно')+'</div></div>'
+  }catch(e){out=head+'<b>'+nm+'</b></div>'}
+  S=S0;return out}
 function vParent(){
   var L=parentsList(),h=topbar('<a class="lnk" href="#/" aria-label="Главная">‹<span class="bkt"> Главная</span></a>')+'<header class="top">'+brand()+'<div class="gname">🏡 Кабинет родителя</div></header>';
   h+=familyLink();
   h+=vParTodo(L);
   if(L.length)h+='<div class="box" style="display:flex;justify-content:flex-end;padding:10px 14px"><button class="btn dng sm" data-a="pallout">🚪 Выйти из кабинета родителя</button></div>'+pushBox();
   if(!L.length)h+=say("duo",'Ассаляму алейкум! Здесь вы увидите успехи своего ребёнка: баллы, посещения, задания и замечания учителя. Код родителя (6 цифр) выдаёт учитель.');
-  if(L.length>1){var wanted=R.homework&&L.find(function(p){return parentHomework(p).some(function(x){return x.id===R.homework})});var selected=UI.pvsel&&L.some(function(p){return pvKey(p)===UI.pvsel});var cur=wanted?pvKey(wanted):selected?UI.pvsel:pvKey(L[0]);h+='<div class="pvsel">'+L.map(function(p){var k0=pvKey(p);return '<button class="pk'+(k0===cur?" on":"")+'" data-a="pvsel" data-k="'+esc(k0)+'">'+esc(p.name||"Ребёнок")+'</button>'}).join("")+'</div>';L=L.filter(function(p){return pvKey(p)===cur})}
+  if(L.length>1){var wanted=R.homework&&L.find(function(p){return parentHomework(p).some(function(x){return x.id===R.homework})});var selected=UI.pvsel&&L.some(function(p){return pvKey(p)===UI.pvsel});var cur=wanted?pvKey(wanted):selected?UI.pvsel:pvKey(L[0]);h+='<div class="box"><h2>👨‍👩‍👧 Мои дети</h2><p class="mut sm" style="margin:-6px 0 10px">Всё о каждом ребёнке в одном месте. Нажмите на карточку, чтобы открыть подробности: неделю по дням, задания, оазис и чат с учителем.</p><div class="pkcs">'+L.map(function(p){return parKidCard(p,cur)}).join("")+'</div></div>';L=L.filter(function(p){return pvKey(p)===cur})}
   L.forEach(function(p){var k=pvKey(p),d=PV[k];
     h+='<div class="box">';
     if(d&&d.preview){
@@ -5062,7 +5087,10 @@ function parPrayTodo(L){var out=[],busy=false,any=false;
     var o=prpGet(p);if(o.busy){busy=true;return}if(o.err)return;
     [0,-1,-2].forEach(function(n){var day=prShift(o.today,n),r=prDay(o.rows,day),wait=r.m&~r.ok;if(wait)out.push({p:p,k:k,day:day,n:n,wait:wait,r:r})})});
   return {list:out,busy:busy,any:any}}
-function vParTodo(L){var t=parPrayTodo(L);if(!t.any)return "";
+function vParTodo(L){var t=parPrayTodo(L);
+  if(!L.length)return "";
+  if(!t.any){var ld=L.some(function(p){var d=PV[pvKey(p)];return !d||d.busy});
+    return '<div class="box"><b>🕌 Подтверждение намазов</b><p class="sm mut" style="margin:6px 0 0">'+(ld?'Загрузка…':'Когда ребёнок отметит намаз, здесь появится кнопка «Подтвердить». Сейчас в группе '+(L.length>1?'детей':'ребёнка')+' раздел «Намаз» не включён учителем — отметок нет.')+'</p></div>'}
   if(!t.list.length)return t.busy?'<div class="box"><b>🕌 Намазы на подтверждение</b><p class="mut sm" style="margin:6px 0 0">Загрузка…</p></div>':'<div class="box"><b>🕌 Намазы на подтверждение</b><p class="sm" style="margin:6px 0 0">✔ Всё подтверждено. Новых намазов от детей нет.</p></div>';
   var multi=L.length>1,tot=t.list.reduce(function(a,x){return a+_bits(x.wait)},0);
   var h='<div class="box" style="border:2px solid var(--n,#16a34a)"><b style="font-size:18px">🕌 Намазы на подтверждение</b><p class="sm mut" style="margin:4px 0 8px">Ребёнок отметил, что прочитал. Подтвердите, если видели: за каждый +1 балл и 2 финика.</p>';
