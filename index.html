@@ -1455,6 +1455,7 @@ function migrate(o){
     var wk={};if(s.wk&&typeof s.wk==="object")Object.keys(s.wk).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(s.wk[k]|0)>0)wk[k]=s.wk[k]|0});s.wk=wk;
     ["n","q","x","f","xp"].forEach(function(k){s[k]=Math.max(0,s[k]|0)});
     if(s.hid)s.hid=true;else delete s.hid;
+    if(s.fam)s.fam=String(s.fam).replace(/[^\w-]/g,"").slice(0,24);if(!s.fam)delete s.fam;
   });
   o.log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&CAT[e.t]&&!isNaN(new Date(e.d))}).slice(0,Math.max(400,Number(o.logKeep)||0));
   o.log.forEach(function(e){e.id=cid(e.id);e.s=cid(e.s);e.g=cid(e.g);e.v=e.v|0;e.note=String(e.note||"").slice(0,80);if(e.lid)e.lid=cid(e.lid);else delete e.lid});
@@ -2319,7 +2320,7 @@ function vTeacher(){
   L.forEach(function(s){h+='<div class="row" data-a="open" data-id="'+s.id+'" role="button" tabindex="0" style="padding:8px 12px">'+avh(s,"s")+'<div class="mid"><div style="font-weight:800">'+exName(s)+'</div><div class="sm mut">'+lvl(s)[2]+' · '+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</div></div><span class="mut">›</span></div>'});
   if(S.students.some(function(s){return s.ex}))h+='<button class="btn sm" data-a="clearex" style="margin-top:6px">Удалить все примеры</button>';
   h+='</div>';
-  h+=vPins();
+  h+=vPins();h+=vFamilies();
   h+=vActivity(L)+vJournal();
   if(HID.length){h+='<div class="box"><h2>🙈 Скрытые <small>'+HID.length+'</small></h2><p class="mut sm" style="margin:-6px 0 8px">Ушедшие ребята. Их нет в рейтинге и списках, но баллы, суры и значки сохранены. Вернуть можно в любой момент.</p>';
     HID.forEach(function(s){h+='<div class="lst">'+avh(s,"s")+'<span class="mid nm">'+esc(s.name)+'<br><small class="mut">'+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</small></span><button class="btn sm" data-a="unhide" data-id="'+s.id+'">↩ Вернуть</button></div>'});h+='</div>'}
@@ -2779,6 +2780,16 @@ function vPins(){
   L.forEach(function(s){var c=UI.pins[s.id]||{};h+='<div class="pinr"><div class="pinn">'+avh(s,"s")+'<b>'+esc(s.name)+'</b></div><div class="pinc"><span class="pinx"><small>ученик</small><b>'+esc(c.c||"—")+'</b></span><span class="pinx"><small>родитель</small><b>'+esc(c.p||"—")+'</b></span><button class="btn sm" data-a="pincopy1" data-id="'+s.id+'" aria-label="Скопировать сообщение для семьи">📋</button>'+(UI.confirm==="pin"+s.id?'<span class="btns"><button class="btn sm dng" data-a="pinnew" data-id="'+s.id+'">Новый PIN ученика</button><button class="btn sm dng" data-a="pinnewp" data-id="'+s.id+'">Новый код родителя</button><button class="btn sm" data-a="noconf">Отмена</button></span>':'<button class="btn sm" data-a="conf" data-k="pin'+s.id+'" aria-label="Выдать новый код">🔁</button>')+'</div></div>'});
   return h+'<div class="btns" style="margin-top:10px"><button class="btn" data-a="pinshide">Скрыть</button></div></div>';
 }
+/* Семьи: учитель отмечает братьев и сестёр одного родителя. Родитель входит по коду одного ребёнка — остальные появляются в его кабинете сами (родитель_siblings в базе) */
+function famGroups(){var m={};actS().forEach(function(s){if(s.fam)(m[s.fam]=m[s.fam]||[]).push(s)});return Object.keys(m).map(function(k){return{id:k,list:m[k]}}).filter(function(f){return f.list.length>1})}
+function vFamilies(){
+  var F=famGroups(),L=actS().slice().sort(function(a,b){return a.name.localeCompare(b.name,"ru")}),sel=UI.famSel||[];
+  var h='<div class="box"><h2>👨‍👩‍👧 Семьи <small>'+F.length+'</small></h2><p class="mut sm" style="margin:-6px 0 10px">Братья и сёстры одного родителя. Родителю хватит кода одного ребёнка: остальные дети сами появятся в его кабинете, рядом.</p>';
+  F.forEach(function(f){h+='<div class="row" style="padding:8px 12px;align-items:center"><div class="mid"><div style="font-weight:800">'+f.list.map(function(s){return esc(String(s.name).split(" ")[0])}).join(" · ")+'</div><div class="sm mut">'+f.list.map(function(s){return esc(s.name)}).join(", ")+'</div></div><button class="btn sm" data-a="famdrop" data-v="'+esc(f.id)+'">Разъединить</button></div>'});
+  if(!F.length)h+='<p class="sm mut" style="margin:0 0 8px">Пока никого не объединили.</p>';
+  h+='<div class="sec">Объединить</div><p class="mut sm" style="margin:-2px 0 8px">Отметьте двоих и больше, затем нажмите «Объединить».</p><div class="pick">'+L.map(function(s){var on=sel.indexOf(s.id)>-1;return '<button class="mk'+(on?" on":"")+'" data-a="famsel" data-id="'+esc(s.id)+'" aria-pressed="'+on+'">'+avh(s,"s")+'<span>'+esc(s.name)+(s.fam?' 👨‍👩‍👧':'')+'</span></button>'}).join("")+'</div>';
+  h+='<div class="btns" style="margin-top:10px"><button class="btn pri" data-a="famjoin"'+(sel.length<2?" disabled":"")+'>Объединить'+(sel.length>1?' ('+sel.length+')':'')+'</button>'+(sel.length?'<button class="btn" data-a="famno">Сбросить выбор</button>':'')+'</div></div>';
+  return h}
 function pinsMap(list){var m={};(list||[]).forEach(function(k){m[k.student_id]={c:k.pin,p:k.ppin||""}});return m}
 function refreshGroup(){
   if(!G)return Promise.resolve();
@@ -4897,7 +4908,7 @@ function gateLogin(parent){
     UI.gErr="";
     if(parent){PTOK={t:r.token,sid:r.student_id};store.set("ptok_"+slug,PTOK);parentsAdd({slug:slug,sid:r.student_id,t:r.token,gname:r.group||G.name,name:r.name||""})}
     else{STOK={t:r.token,sid:r.student_id};store.set("stok_"+slug,STOK)}
-    var viaAdd=parent&&UI.addKidFlow===slug;UI.addKidFlow=null;
+    var viaAdd=parent&&UI.addKidFlow===slug;UI.addKidFlow=null;if(parent)setTimeout(function(){parentSiblingsSync(true)},400);
     G=null;S=null;GATE=null;if(viaAdd){go("#/parent");return}route();
   }).catch(function(e){UI.gErr=emsg(e);render()});
 }
@@ -4950,6 +4961,21 @@ function parentBellItems(){
   })});
   list.sort(function(a,b){return String(b.t).localeCompare(String(a.t))});
   return {list:list.slice(0,30),lvNow:{}};
+}
+/* Братья и сёстры, которых учитель объединил в семью: подтягиваем их в кабинет родителя (нужна delta_family.sql; без неё тихо ничего не делаем) */
+var PSYNC=0;
+function parentSiblingsSync(force){
+  var L=parentsList(),now=Date.now();
+  if(!L.length||!CLOUD||(!force&&now-PSYNC<20000))return;PSYNC=now;
+  var changed=false;
+  Promise.all(L.filter(function(p){return !p.via}).map(function(p){
+    var have=L.filter(function(x){return x.slug===p.slug}).map(function(x){return x.sid});
+    return rpc("parent_siblings",{p_ptoken:p.t,p_have:have}).then(function(r){
+      if(!r||!r.ok)return;
+      (r.siblings||[]).forEach(function(x){parentsAdd({slug:p.slug,sid:x.student_id,t:x.token,gname:r.group||p.gname,name:x.name||"",via:p.sid});changed=true});
+      (r.drop||[]).forEach(function(sid){var e=parentsList().find(function(y){return y.slug===p.slug&&y.sid===sid&&y.via===p.sid});if(e){parentExit([e]);changed=true}});
+    }).catch(function(){})
+  })).then(function(){if(changed&&R.view==="parent"){pvLoad();render()}});
 }
 function pvLoad(){parentsList().forEach(function(p){
   var k=pvKey(p);pdLoad(p,true);
@@ -7156,6 +7182,15 @@ function act(a,b,e){
     case"attall":var aday2=attDay();actS().forEach(function(x){if(!(S.att[aday2]&&S.att[aday2][x.id])){var xid=x.id;mut(function(){if(!(S.att[aday2]&&S.att[aday2][xid]))attSet(xid,aday2,"p")})}});flash("Отмечено");break;
     case"attday":var nd=new Date(attDay()+"T12:00:00");nd.setDate(nd.getDate()+(parseInt(v,10)||0));if(nd.getDay()!==0)nd=lastSunday(nd);if(ymd(nd)>ymd(lastSunday()))nd=lastSunday();UI.attDay=ymd(nd);UI.dropKeep=true;break;
     case"atttable":UI.attTable=!UI.attTable;break;
+    case"famsel":if(s){UI.famSel=UI.famSel||[];var fj=UI.famSel.indexOf(s.id);if(fj>-1)UI.famSel.splice(fj,1);else UI.famSel.push(s.id)}break;
+    case"famno":UI.famSel=[];break;
+    case"famjoin":{var fids=(UI.famSel||[]).filter(function(x){return by(x)});if(fids.length<2){flash("Отметьте двоих и больше");break}
+      var fid=null;fids.forEach(function(x){if(!fid&&by(x).fam)fid=by(x).fam});if(!fid)fid="f"+Date.now().toString(36);
+      var old={};fids.forEach(function(x){if(by(x).fam)old[by(x).fam]=1});
+      var famIds=S.students.filter(function(t){return fids.indexOf(t.id)>-1||(t.fam&&old[t.fam])}).map(function(t){return t.id});
+      mut(function(){S.students.forEach(function(t){if(famIds.indexOf(t.id)>-1)t.fam=fid})});UI.famSel=[];flash("Объединили: "+famIds.length+" "+pl(famIds.length,"ребёнок","ребёнка","детей")+". Родители увидят их в кабинете при следующем входе")}break;
+    case"famdrop":{var dv=String(v||""),dIds=S.students.filter(function(t){return t.fam===dv}).map(function(t){return t.id});
+      mut(function(){S.students.forEach(function(t){if(t.fam===dv)delete t.fam})});flash("Семью разъединили")}break;
     case"sel":if(s){var j=UI.sel.indexOf(s.id);if(j>-1)UI.sel.splice(j,1);else UI.sel.push(s.id)}break;
     case"selall":UI.sel=actS().map(function(x){return x.id});break;
     case"selno":UI.sel=[];break;
@@ -7369,7 +7404,7 @@ function route(){
     var returning=R.view!=="parent";R=r;UI.bell=0;
     if(returning){PV={};window.scrollTo(0,0);pvLoad()}
     if(!PUSHV)pushInfo();else parentPushSync();
-    parentHomeworkLoad();render();return
+    parentHomeworkLoad();render();parentSiblingsSync();return
   }
   if(r.view==="offline"){R=r;LS=null;UI.tjpop=null;render();offScan();window.scrollTo(0,0);return}
   if(r.view==="family"){
