@@ -701,6 +701,13 @@ details.box summary{cursor:pointer}
 ::highlight(taj-qq){color:var(--taj-qq)}
 ::highlight(taj-sl){color:var(--taj-sl)}
 ::highlight(taj-iz){color:var(--taj-iz)}
+.mshw{padding:12px}.mshbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.mshj{flex:1 1 140px;min-width:0;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:inherit;font-weight:700}
+.mshv{overflow:hidden;touch-action:pan-y;border-radius:16px;border:2px solid var(--line);background:#fffaf0;color:#1c1917;margin:8px 0;user-select:none;-webkit-user-select:none}
+html[data-theme="dark"] .mshv{background:#1d1a14;color:#f3ead6}
+.mshk{display:flex;direction:ltr;will-change:transform}.mshp{flex:0 0 100%;box-sizing:border-box;padding:12px 14px 6px;direction:rtl;text-align:justify;font-family:'Hafs','Sch','Amiri','Noto Naskh Arabic',serif;font-size:27px;line-height:2.3;min-height:420px}
+.mshs{direction:ltr;text-align:center;margin:8px 0 6px;padding:8px;border:2px solid var(--gold,#c9a227);border-radius:12px;background:rgba(201,162,39,.12);font-family:'Nunito',system-ui,sans-serif}.mshs b{display:block;font-size:20px}.mshs small{font-size:12px;opacity:.75}
+.mshb{text-align:center;font-size:26px;margin:4px 0 6px}.mshay{display:inline}.mshf{direction:ltr;text-align:center;font:800 13px 'Nunito',sans-serif;opacity:.6;margin-top:10px}
+.mshnav{display:flex;align-items:center;justify-content:space-between;gap:8px}.mshnav span{text-align:center;display:grid;font-size:15px}.mshnav small{opacity:.7;font-size:12px}
 .tjayah{cursor:pointer}
 .verse-end{position:relative;display:inline-grid;place-items:center;inline-size:2.25em;block-size:2.25em;box-sizing:border-box;margin-inline-start:.15em;border:3px double currentColor;border-radius:50%;color:#805714;font-family:Tahoma,Arial,sans-serif;font-size:.64em;font-weight:700;line-height:1;vertical-align:.13em;white-space:nowrap;unicode-bidi:isolate}
 .verse-end::before{content:"";position:absolute;top:50%;left:50%;width:.19em;height:.19em;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 -1.11em currentColor,0 1.11em currentColor,-1.11em 0 currentColor,1.11em 0 currentColor,-.79em -.79em currentColor,.79em -.79em currentColor,-.79em .79em currentColor,.79em .79em currentColor;pointer-events:none}
@@ -1906,7 +1913,7 @@ setInterval(tapFlush,30000);document.addEventListener("visibilitychange",functio
 var TAPL={"tab:r":"Вкладка «Рейтинг»","tab:s":"Вкладка «Уроки»","tab:d":"Вкладка «Задания»","tab:m":"Вкладка «Я»","tab:o":"Вкладка «Главная»","tab:t":"Вкладка «Учитель»","tab:c":"Чат с учителем","open":"Карточка ученика","lopen:q":"Открыл суру","lopen:ab":"Открыл урок Алифбы","lopen:aq":"Открыл урок Акыды","lopen:fq":"Открыл урок Фикха","lstart":"Начал игру","lans":"Ответ в игре","lnext":"Кнопка «Дальше»","lquit":"Выход из урока","lplay":"Слушать аят","lplayall":"Слушать всю суру","tjtog":"Вкл/выкл таджвид","tjr":"Нажал на цветную букву","abpop:letter":"Открыл карточку буквы","gcflip":"Нажал на карточку","theme":"Сменил тему","rper:w":"Рейтинг недели","rper:d":"Рейтинг дня","rper:l":"Рейтинг по урокам","rper:s":"Рейтинг сезона","wopen":"Открыл сундук","wpick":"Выбрал подарок","wtry":"Примерил вещь","wbuild":"Построил часть мечети","wguest":"Зашёл в гости","course:q":"Предмет: Суры","course:ab":"Предмет: Алифба","course:aq":"Предмет: Акыда","course:fq":"Предмет: Фикх","pl":"Плеер сур","lord":"Порядок аятов","lbld":"Сборка слова"};
 var TAPL2={repgo:"«Пора повторить»",tjclose:"Закрыл правило таджвида",lwrd:"Собери аят из слов",lgord:"Шаги по порядку",gcplay:"Слушать суру в уроке",prmark:"Отметил намаз",tool:"Открыл инструмент"};
 function tapLab(a){if(TAPL[a])return TAPL[a];if(TAPL2[a])return TAPL2[a];var b=a.split(":")[0];if(b==="course"){var cc=a.split(":")[1],sj=SUBJ.filter(function(x){return x[0]===cc})[0];if(sj)return "Предмет: "+sj[2]}if(b==="wbuy")return "Купил вещь";if(b==="wtab")return "Оазис: вкладка";if(b==="wtry")return "Примерил вещь";if(b==="lopen")return "Открыл урок";return a}
-var TAPSCR={"tab:r":"Рейтинг","tab:s:l":"Уроки","tab:s:p":"Слушать","tab:s:r":"Рейтинг сур","tab:d":"Задания","tab:m":"Я","tab:o":"Главная","tab:w":"Оазис","tab:t":"Учитель","sheet":"Карточка ученика"};
+var TAPSCR={"tab:r":"Рейтинг","tab:s:l":"Уроки","tab:s:p":"Слушать","tab:s:r":"Мусхаф","tab:d":"Задания","tab:m":"Я","tab:o":"Главная","tab:w":"Оазис","tab:t":"Учитель","sheet":"Карточка ученика"};
 function scrLab(s){if(TAPSCR[s])return TAPSCR[s];if(s.indexOf("tab:w")===0)return "Оазис";if(s.indexOf("lesson:")===0){var p=s.split(":");return "Урок "+({q:"сур",ab:"Алифбы",aq:"Акыды",fq:"Фикха"}[p[1]]||"")+(p[2]==="intro"?" (знакомство)":p[2]==="game"?" (игра)":p[2]==="res"?" (итог)":"")}return s}
 function lesLab(c,l){if(c==="ab"){var i=+l.slice(1)-1;return "Алифба: "+(ABLES[i]?ABLES[i].t:l)}if(GC[c]){var j=+l.slice(c.length)-1;return GC[c].n+": "+(GC[c].les[j]?GC[c].les[j].t:l)}var n=+l.slice(1);return "Сура «"+(NAMES[n]||l)+"»"}
 // ---- экран для проектора: крупный рейтинг группы, сам обновляется ----
@@ -2024,10 +2031,42 @@ function logList(list,del){
 }
 function vSur(){
   var sg=UI.lseg||"l";if(LS&&sg!=="l")LS=null;
-  var top=LS?"":tabs4("lseg",sg,[["l","🎮","Учить"],["p","🎧","Слушать"],["r","📜","Рейтинг сур"]]);
+  var top=LS?"":tabs4("lseg",sg,[["l","🎮","Учить"],["p","🎧","Слушать"],["r","📖","Мусхаф"]]);
   if(sg==="l")return top+vLessons();
   if(sg==="p")return top+vListen();
-  return top+vSurRating()}
+  return vMushaf()}
+/* 📖 Мусхаф: Фатиха, 29-й и 30-й джузы по страницам мадинского мусхафа (604 стр.), листание пальцем, таджвид вкл/выкл */
+var MSH=[[1,1,1,1,7],[562,67,1,67,12],[563,67,13,67,26],[564,67,27,68,15],[565,68,16,68,42],[566,68,43,69,8],[567,69,9,69,34],[568,69,35,70,10],[569,70,11,70,39],[570,70,40,71,10],[571,71,11,71,28],[572,72,1,72,13],[573,72,14,72,28],[574,73,1,73,19],[575,73,20,74,17],[576,74,18,74,47],[577,74,48,75,19],[578,75,20,76,5],[579,76,6,76,25],[580,76,26,77,19],[581,77,20,77,50],[582,78,1,78,30],[583,78,31,79,15],[584,79,16,79,46],[585,80,1,80,42],[586,81,1,81,29],[587,82,1,83,6],[588,83,7,83,34],[589,83,35,84,25],[590,85,1,85,22],[591,86,1,87,15],[592,87,16,88,26],[593,89,1,89,23],[594,89,24,90,20],[595,91,1,92,14],[596,92,15,94,8],[597,95,1,96,19],[598,97,1,98,7],[599,98,8,100,9],[600,100,10,102,8],[601,103,1,105,5],[602,106,1,108,3],[603,109,1,111,5],[604,112,1,114,6]];   // [стр, сура начала, аят начала, сура конца, аят конца]
+function mshAy(i){var P=MSH[i],o=[];for(var n=P[1];n<=P[3];n++){var a0=n===P[1]?P[2]:1,a1=n===P[3]?P[4]:QD[n].ar.length;for(var a=a0;a<=a1;a++)o.push([n,a])}return o}
+function mshPane(i){
+  if(i<0||i>=MSH.length)return '<div class="mshp"></div>';
+  var h='<div class="mshp" dir="rtl">';
+  mshAy(i).forEach(function(x){var n=x[0],a=x[1],D=QD[n];
+    if(a===1){h+='<div class="mshs"><b>'+esc(NAMES[n])+'</b><small>сура '+n+' · '+pn(D.ar.length,"аят","аята","аятов")+'</small></div>';
+      if(n!==1&&n!==9&&QD["1"])h+='<div class="mshb">'+esc(QD["1"].ar[0])+'</div>'}
+    h+='<span class="mshay">'+tjw(D.ar[a-1],D.tj&&D.tj[a-1])+verseEnd(a)+' </span>'});
+  return h+'<div class="mshf">'+MSH[i][0]+'</div></div>'}
+function vMushaf(){
+  var top=tabs4("lseg",UI.lseg||"r",[["l","🎮","Учить"],["p","🎧","Слушать"],["r","📖","Мусхаф"]]);
+  if(!QD){qdLoad();return top+qdWait()}
+  var i=UI.mp;if(i==null)i=store.get("mshp",0);i=Math.max(0,Math.min(MSH.length-1,i|0));UI.mp=i;
+  var P=MSH[i],jz=P[0]===1?"Аль-Фатиха":P[0]<582?"29-й джуз":"30-й джуз",opts="";
+  var seen={};MSH.forEach(function(q,k){for(var n=q[1];n<=q[3];n++)if(!seen[n]&&(n===q[1]&&q[2]===1||n>q[1])){seen[n]=1;opts+='<option value="'+k+'"'+(k===i?" selected":"")+'>'+n+'. '+esc(NAMES[n])+'</option>'}});
+  return top+'<div class="box mshw"><div class="mshbar"><select class="mshj" aria-label="Перейти к суре">'+opts+'</select><button class="btn sm" data-a="mshp" data-v="j0">Фатиха</button><button class="btn sm" data-a="mshp" data-v="j29">29 джуз</button><button class="btn sm" data-a="mshp" data-v="j30">30 джуз</button></div>'+tjLeg()+
+    '<div class="mshv"><div class="mshk" style="transform:translateX(-100%)">'+mshPane(i+1)+mshPane(i)+mshPane(i-1)+'</div></div>'+
+    '<div class="mshnav"><button class="btn sm" data-a="mshp" data-v="-1"'+(i<=0?" disabled":"")+'>→ Назад</button><span><b>Стр. '+P[0]+'</b><small>'+jz+' · '+(i+1)+' из '+MSH.length+'</small></span><button class="btn sm pri" data-a="mshp" data-v="1"'+(i>=MSH.length-1?" disabled":"")+'>Дальше ←</button></div>'+
+    '<p class="sm mut cen" style="margin:6px 0 0">Листайте пальцем: влево-вправо, как настоящий мусхаф. Нажмите на цветную букву — откроется правило.</p></div>'}
+(function(){var d=null;
+  document.addEventListener("pointerdown",function(e){var v=e.target.closest&&e.target.closest(".mshv");if(!v||e.button>0)return;if(e.target.closest("button,select,a"))return;d={v:v,k:v.querySelector(".mshk"),x:e.clientX,y:e.clientY,w:v.clientWidth,t:Date.now(),on:false,dx:0,id:e.pointerId}});
+  document.addEventListener("pointermove",function(e){if(!d)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){d.on=true;d.k.style.transition="none";try{d.v.setPointerCapture(d.id)}catch(_){}}else if(Math.abs(dy)>12){d=null;return}}
+    if(d.on){var i=UI.mp||0;if(dx>0&&i>=MSH.length-1||dx<0&&i<=0)dx*=.25;d.dx=dx;d.k.style.transform="translateX("+(-d.w+dx)+"px)"}});
+  function end(cancel){if(!d)return;var o=d;d=null;if(!o.on)return;var dx=o.dx,sp=Math.abs(dx)/Math.max(1,Date.now()-o.t),i=UI.mp||0,go=(!cancel&&(Math.abs(dx)>o.w*.25||sp>.5))?(dx>0?1:-1):0;if(i+go<0||i+go>=MSH.length)go=0;
+    o.k.style.transition="transform .22s ease-out";o.k.style.transform="translateX("+(go>0?0:go<0?-2*o.w:-o.w)+"px)";
+    setTimeout(function(){if(go){UI.mp=i+go;store.set("mshp",UI.mp);window.scrollTo(0,0)}render()},go?230:200)}
+  document.addEventListener("pointerup",function(){end(false)});document.addEventListener("pointercancel",function(){end(true)});
+})();
+function mshGo(v){var i=UI.mp||0;if(v==="j0")i=0;else if(v==="j29")i=1;else if(v==="j30")i=21;else i+=+v;UI.mp=Math.max(0,Math.min(MSH.length-1,i));store.set("mshp",UI.mp);window.scrollTo(0,0);render()}
 function vSurRating(){
   var L=actS().sort(function(a,b){return surCount(b)-surCount(a)||b.sur.length-a.sur.length}),total=0;L.forEach(function(s){total+=surCount(s)});
   var h='<div class="box cen"><div class="big">📜</div><h2>Рейтинг по сурам</h2><p class="mut" style="margin:6px auto 12px;max-width:44ch">Кто сколько сур выучил наизусть — за всё время. Не обнуляется с новым сезоном и не идёт в общую таблицу, но за суры есть свои значки.</p><span class="chip">Всего выучено: <b style="color:var(--s)">'+pn(total,"сура","суры","сур")+'</b></span></div>';
@@ -6907,6 +6946,7 @@ function act(a,b,e){
   if(a==="move-parent-file"){moveParentFile(b.dataset.k,b.dataset.id);return}
   if(S&&G&&hwAct(a,b))return;
   if(/^(l(open|quit|play|playall|start|next|ans|ord|pl|pr|bld|wrd|gord|nx|pv|grid|nextl)|ab(pop|close|nop|say)|tj(tog|r|close))$/.test(a)){if(a!=="lopen"&&!LS)return;var lr=lessonAct(a,v,k);if(lr)render();return}
+  if(a==="mshp"){mshGo(v);return}
   if(a==="lseg"){UI.lseg=v;if(v!=="l"){laStop();LS=null}window.scrollTo(0,0);render();return}
   if(a==="actre"){ACTD=null;render();return}
   if(a==="weak-review"){
@@ -7092,6 +7132,7 @@ document.addEventListener("input",function(e){
 document.addEventListener("change",function(e){
   var t=e.target;
   if(t.id==="certr")UI.certReason=t.value;
+  if(t.classList&&t.classList.contains("mshj")){UI.mp=Math.max(0,Math.min(MSH.length-1,+t.value|0));store.set("mshp",UI.mp);window.scrollTo(0,0);render();return}
   if(t.id==="hwfile"&&t.files&&t.files.length&&UI.annPick){UI.annPick=false;var af=t.files[0];if(UI.ann&&af){if(af.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else{if(UI.ann.url)URL.revokeObjectURL(UI.ann.url);if(UI.ann.voice){URL.revokeObjectURL(UI.ann.voice.url);UI.ann.voice=null}UI.ann.file=af;UI.ann.url=/^image\//.test(af.type)?URL.createObjectURL(af):null}}render();return}
   if(t.id==="hwfile"&&t.files&&t.files.length){if(UI.chPick){UI.chPick=false;var cf=t.files[0];if(cf.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else chatSend({file:cf,sura:canEdit()?null:UI.chSura,dur:/^audio\//.test(cf.type)?0:null})}else addPicked(t.files);render()}
   if(t.id==="ch_sura")UI.chSura=t.value;
