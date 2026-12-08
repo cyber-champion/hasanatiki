@@ -1232,7 +1232,7 @@ var ADMIN_STATUS="";
 function rpc(fn,args){
   if(!CLOUD)return DEMO.call(fn,args||{});
   if(navigator.onLine===false)return Promise.reject(err("network"));
-  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|oasis_city_peek|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
+  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|oasis_city_peek|listens_stats|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
   var ctrl=reads.test(fn)||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort()},4200):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
@@ -2197,7 +2197,13 @@ function vMoveNotice(){
     '<button class="btn sm pri" data-a="move-link">Скопировать ссылку</button>'+
     '<button class="btn sm" data-a="move-dismiss">Закрыть</button></div></div>';
 }
-function surPick(s){var q=UI.surq.trim().toLowerCase();return SUR.filter(function(x){return!q||x.toLowerCase().indexOf(q)>-1||String(NUM[x]||"")===q}).map(function(x){var ask=UI.confirm==="sur"+s.id+x;return '<button class="pk'+(s.sur.indexOf(x)>-1?" on":"")+'" data-a="sur" data-id="'+s.id+'" data-v="'+esc(x)+'"'+(ask?' style="background:var(--err);color:#fff"':"")+'>'+(ask?"Убрать «"+esc(x)+"»?":(NUM[x]?'<span class="sm mut">'+NUM[x]+'.</span> ':"")+esc(x))+'</button>'}).join("")}
+/* Сколько раз ученик прослушал суру — подсказка учителю при приёме суры */
+var LSNS=null,LSNAT=0,LSNBUSY=false;
+function lsnLoad(){if(!CLOUD||!G||!canEdit()||LSNBUSY||(LSNS&&Date.now()-LSNAT<60000))return;LSNBUSY=true;
+  rpc("listens_stats",{p_slug:G.slug,p_token:TOK}).then(function(r){LSNS=r||{}}).catch(function(){LSNS=LSNS||{}}).then(function(){LSNBUSY=false;LSNAT=Date.now();render()})}
+function lsnN(sid,sura){lsnLoad();return LSNS&&LSNS[sid]&&LSNS[sid][sura]||0}
+function lsnLine(sid,sura){if(!sura||!canEdit())return "";var n=lsnN(sid,sura);if(!LSNS)return "";return '<div class="sm lsnline" style="margin:4px 0;color:'+(n?"var(--ok)":"var(--mut)")+'">🎧 '+(n?"Слушал суру «"+esc(sura)+"»: "+pn(n,"раз","раза","раз"):"Суру «"+esc(sura)+"» ещё не слушал в приложении")+'</div>'}
+function surPick(s){var q=UI.surq.trim().toLowerCase();return SUR.filter(function(x){return!q||x.toLowerCase().indexOf(q)>-1||String(NUM[x]||"")===q}).map(function(x){var ask=UI.confirm==="sur"+s.id+x;return '<button class="pk'+(s.sur.indexOf(x)>-1?" on":"")+'" data-a="sur" data-id="'+s.id+'" data-v="'+esc(x)+'"'+(ask?' style="background:var(--err);color:#fff"':"")+'>'+(ask?"Убрать «"+esc(x)+"»?":(NUM[x]?'<span class="sm mut">'+NUM[x]+'.</span> ':"")+esc(x)+(lsnN(s.id,x)?' <small class="sm" title="Прослушал раз">🎧'+lsnN(s.id,x)+'</small>':""))+'</button>'}).join("")}
 function certReasons(s){
   var r=[],p=place(s),l=lvl(s),sc=surCount(s);
   if(p<=3&&tot(s)>0)r.push("за "+p+" место в сезоне «"+S.season.name+"»");
@@ -2511,6 +2517,7 @@ function hwCardT(x){
       h+='<div class="sub"><div class="sh">'+avh(st,"s")+'<div class="mid"><b>'+esc(st.name)+'</b><div class="sm mut">'+rel(s.updated_at)+'</div></div><span class="tg '+stCls(s.status)+'">'+stName(s.status)+(s.status==="accepted"&&s.points?" · +"+s.points:"")+'</span></div>';
       if(s.note)h+='<p class="hwb" style="margin:8px 0">'+rich(s.note)+'</p>';
       h+=filesBlock(s.files,false);
+      h+=lsnLine(s.student_id,x.sura);
       if(s.teacher_note||s.teacher_voice){
         h+='<div class="sm" style="margin:6px 0"><b>Ваш комментарий</b>'+
           (s.teacher_note?'<div>'+rich(s.teacher_note)+'</div>':"")+reviewVoicePlayer(s.teacher_voice)+'</div>';
@@ -2767,6 +2774,7 @@ function hwMatch(sid,sura){
 }
 function chBtns(m,st){
   var h="",mt="margin-top:6px;margin-right:6px",hh=hwMatch(st.id,m.sura),isS=m.sura&&SUR.indexOf(m.sura)>-1,got=isS&&st.sur.indexOf(m.sura)>-1;
+  if(isS&&!got)h+=lsnLine(st.id,m.sura);
   if(isS&&!got)h+='<button class="btn sm pri" data-a="chsura" data-v="'+esc(m.sura)+'" style="'+mt+'">✅ Засчитать суру'+(hh?" и задание":"")+'</button>';
   else if(hh)h+='<button class="btn sm pri" data-a="chhw" data-id="'+hh.id+'" style="'+mt+'">📚 Принять задание «'+esc(hh.title)+'»'+(hh.points?" +"+hh.points:"")+'</button>';
   else if(got)h+='<div class="sm" style="margin-top:6px;color:var(--ok)">✓ сура засчитана</div>';
