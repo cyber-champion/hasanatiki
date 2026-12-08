@@ -2080,10 +2080,10 @@ function mshHi(){
   var box=document.querySelector(".mshtr");
   if(!cur||!app.querySelector(".mshv")){if(box)box.innerHTML="";return}
   var idx=-1;for(var k=0;k<MSH.length&&idx<0;k++){var q=MSH[k],n=+P.k,a=P.a;if((n>q[1]||n===q[1]&&a>=q[2])&&(n<q[3]||n===q[3]&&a<=q[4]))idx=k}
-  if(idx>=0&&idx!==UI.mp&&!MSHDRAG){UI.mp=idx;store.set("mshp",idx);render();return}
+  if(idx>=0&&idx!==UI.mp&&!MSHDRAG){UI.mp=idx;store.set("mshp",idx);MSHSCR=true;render();return}
   document.querySelectorAll('.mshay[data-ms="'+cur+'"]').forEach(function(e){e.classList.add("cur")});
   if(box&&QD&&QD[P.k]&&store.get("pltranslate",false)){var t=QD[P.k].ru[P.a-1];box.innerHTML=t?'<b>Аят '+P.a+'.</b> '+esc(ruT(t)):""}else if(box)box.innerHTML=""}
-var MSHDRAG=false;
+var MSHDRAG=false,MSHSCR=false;   // MSHSCR: после листания не прыгать вверх страницы приложения, а только подтянуть к началу листа, если ушли ниже
 function vMushaf(){
   var top=tabs4("lseg",UI.lseg||"r",[["l","🎮","Учить"],["p","🎧","Слушать"],["r","📖","Мусхаф"]]);
   if(!QD){qdLoad();return top+qdWait()}
@@ -2102,10 +2102,10 @@ window.addEventListener("resize",function(){if(document.querySelector(".mshv"))m
     if(d.on){var i=UI.mp||0;if(dx>0&&i>=MSH.length-1||dx<0&&i<=0)dx*=.25;d.dx=dx;d.k.style.transform="translateX("+(-d.w+dx)+"px)"}});
   function end(cancel){if(!d)return;var o=d;d=null;if(!o.on)return;var dx=o.dx,sp=Math.abs(dx)/Math.max(1,Date.now()-o.t),i=UI.mp||0,go=(!cancel&&(Math.abs(dx)>o.w*.25||sp>.5))?(dx>0?1:-1):0;if(i+go<0||i+go>=MSH.length)go=0;
     o.k.style.transition="transform .22s ease-out";o.k.style.transform="translateX("+(go>0?0:go<0?-2*o.w:-o.w)+"px)";
-    setTimeout(function(){MSHDRAG=false;if(go){UI.mp=i+go;store.set("mshp",UI.mp);window.scrollTo(0,0)}render()},go?230:200)}
+    setTimeout(function(){MSHDRAG=false;if(go){UI.mp=i+go;store.set("mshp",UI.mp);MSHSCR=true}render()},go?230:200)}
   document.addEventListener("pointerup",function(){end(false)});document.addEventListener("pointercancel",function(){end(true)});
 })();
-function mshGo(v){var i=UI.mp||0;if(v==="j0")i=0;else if(v==="j29")i=1;else if(v==="j30")i=21;else i+=+v;UI.mp=Math.max(0,Math.min(MSH.length-1,i));store.set("mshp",UI.mp);window.scrollTo(0,0);render()}
+function mshGo(v){var i=UI.mp||0;if(v==="j0")i=0;else if(v==="j29")i=1;else if(v==="j30")i=21;else i+=+v;UI.mp=Math.max(0,Math.min(MSH.length-1,i));store.set("mshp",UI.mp);MSHSCR=true;render()}
 function vSurRating(){
   var L=actS().sort(function(a,b){return surCount(b)-surCount(a)||b.sur.length-a.sur.length}),total=0;L.forEach(function(s){total+=surCount(s)});
   var h='<div class="box cen"><div class="big">📜</div><h2>Рейтинг по сурам</h2><p class="mut" style="margin:6px auto 12px;max-width:44ch">Кто сколько сур выучил наизусть — за всё время. Не обнуляется с новым сезоном и не идёт в общую таблицу, но за суры есть свои значки.</p><span class="chip">Всего выучено: <b style="color:var(--s)">'+pn(total,"сура","суры","сур")+'</b></span></div>';
@@ -3360,6 +3360,7 @@ function render(){
   if(app.querySelector('.lnode.big'))fitAb();
   shownSheet=UI.sheet;celebShown=!!celeb;
   window.scrollTo(0,y);
+  if(MSHSCR){MSHSCR=false;var mv=app.querySelector('.mshv');if(mv){var ty=mv.getBoundingClientRect().top+window.scrollY-6;if(window.scrollY>ty)window.scrollTo(0,Math.max(0,ty))}}
   if(R.view==="parent"&&R.homework&&!R.homeworkScrolled){var activeHomework=app.querySelector(".parent-hw[data-target]");if(activeHomework){R.homeworkScrolled=true;activeHomework.scrollIntoView({block:"start"})}}
   if(focusId){var el=document.getElementById(focusId);if(el){el.focus({preventScroll:true});try{if(selStart!=null)el.setSelectionRange(selStart,selStart)}catch(e){}}}
   plPos();if(PL)plHi();
@@ -7177,7 +7178,7 @@ document.addEventListener("input",function(e){
 document.addEventListener("change",function(e){
   var t=e.target;
   if(t.id==="certr")UI.certReason=t.value;
-  if(t.classList&&t.classList.contains("mshj")){UI.mp=Math.max(0,Math.min(MSH.length-1,+t.value|0));store.set("mshp",UI.mp);window.scrollTo(0,0);render();return}
+  if(t.classList&&t.classList.contains("mshj")){UI.mp=Math.max(0,Math.min(MSH.length-1,+t.value|0));store.set("mshp",UI.mp);MSHSCR=true;render();return}
   if(t.id==="hwfile"&&t.files&&t.files.length&&UI.annPick){UI.annPick=false;var af=t.files[0];if(UI.ann&&af){if(af.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else{if(UI.ann.url)URL.revokeObjectURL(UI.ann.url);if(UI.ann.voice){URL.revokeObjectURL(UI.ann.voice.url);UI.ann.voice=null}UI.ann.file=af;UI.ann.url=/^image\//.test(af.type)?URL.createObjectURL(af):null}}render();return}
   if(t.id==="hwfile"&&t.files&&t.files.length){if(UI.chPick){UI.chPick=false;var cf=t.files[0];if(cf.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else chatSend({file:cf,sura:canEdit()?null:UI.chSura,dur:/^audio\//.test(cf.type)?0:null})}else addPicked(t.files);render()}
   if(t.id==="ch_sura")UI.chSura=t.value;
