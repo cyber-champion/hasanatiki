@@ -1481,11 +1481,16 @@ var PH={},PHRE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 function phLoad(){if(!CLOUD||!G)return;var slug=G.slug;rpc("avatars_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug)return;PH={};Object.keys(r||{}).forEach(function(k){if(PHRE.test(r[k]))PH[k]=r[k]});render()}).catch(function(){})}
 /* Верблюд ученика вместо аватарки: Сабур в той одежде, что ученик купил в Оазисе. Вернуть аватарки — AVCAMEL=false */
 var AVCAMEL=true;
+var PEQ={};
+function peqGet(slug){if(!PEQ[slug])PEQ[slug]=store.get("peq:"+slug,{})||{};return PEQ[slug]}
 function camelEq(s){
-  if(STOK&&STOK.sid===s.id&&typeof WAL!=="undefined"&&WAL&&WAL.equip)return WAL.equip;
-  try{if(CLOUD&&G&&R.view==="group"){peekLoad();var o=PEEK&&PEEK.d&&PEEK.d[s.id];if(o&&o.equip)return o.equip}}catch(e){}
-  return {};
+  /* Один порядок для всех: верблюд в вещах, которые ученик купил, но только тех, что открыты его уровнем (как в Оазисе). */
+  var raw=null;
+  if(STOK&&STOK.sid===s.id&&typeof WAL!=="undefined"&&WAL&&WAL.equip)raw=WAL.equip;
+  else try{if(CLOUD&&G&&R.view==="group"){peekLoad();var o=PEEK&&PEEK.slug===G.slug&&PEEK.d&&PEEK.d[s.id];if(o&&o.equip)raw=o.equip;else if(!(PEEK&&PEEK.d)){var c=peqGet(G.slug)[s.id];if(c)raw=c}}}catch(e){}
+  return raw?eqLv(raw,lvl(s)[0]):{};
 }
+function hallAv(w){var st=w&&w.id?by(w.id):null;return camelAv(st||{id:""})}
 function camelAv(s){return '<svg viewBox="10 14 144 144" aria-hidden="true">'+sabSvg(camelEq(s))+'</svg>'}
 function avh(s,cls){var l=lvl(s),inner=AVCAMEL?camelAv(s):PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av);return '<div class="av'+(AVCAMEL?" cam":"")+' '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
 function daysLeft(){return Math.ceil((new Date(S.season.end+"T23:59:59")-new Date())/864e5)}
@@ -2038,7 +2043,7 @@ function vHall(){
   if(!S.hall.length)return '<div class="box cen"><div class="big">🏛️</div><h2>Зал славы пока пуст</h2><p class="mut" style="margin-top:6px">Когда учитель завершит сезон, победители навсегда останутся здесь.</p></div>';
   return S.hall.map(function(se){
     var h='<div class="box"><h2>🏆 '+esc(se.name)+'</h2><p class="mut sm" style="margin:-6px 0 10px">Закончился '+fdate(se.end+"T12:00:00",{day:"numeric",month:"long",year:"numeric"})+' · группа набрала '+pn(se.total||0,"балл","балла","баллов")+(se.target&&se.total>=se.target?" — общая цель выполнена 🎉":"")+'</p>';
-    (se.w||[]).forEach(function(w,i){if(i>2){h+='<div class="hall-w" style="padding:3px 0;opacity:.85"><span class="m" style="font-size:15px;width:26px;text-align:center;font-weight:900;color:var(--mut)">'+(i+1)+'</span><div class="av s" style="--c:var(--line);width:32px;height:32px">'+(AVM[w.av]?avSvg(avShown(w.av)):esc(w.av))+'</div><span class="mid nm" style="font-size:15px">'+esc(w.name)+'</span><b>'+w.p+'</b></div>';return}h+='<div class="hall-w"><span class="m">'+medal(i)+'</span><div class="av s" style="--c:var(--gold)">'+(AVM[w.av]?avSvg(avShown(w.av)):esc(w.av))+'</div><span class="mid nm" style="font-size:17px">'+esc(w.name)+'</span><b style="color:var(--gold)">'+w.p+'</b></div>'});
+    (se.w||[]).forEach(function(w,i){if(i>2){h+='<div class="hall-w" style="padding:3px 0;opacity:.85"><span class="m" style="font-size:15px;width:26px;text-align:center;font-weight:900;color:var(--mut)">'+(i+1)+'</span><div class="av s" style="--c:var(--line);width:32px;height:32px">'+hallAv(w)+'</div><span class="mid nm" style="font-size:15px">'+esc(w.name)+'</span><b>'+w.p+'</b></div>';return}h+='<div class="hall-w"><span class="m">'+medal(i)+'</span><div class="av s" style="--c:var(--gold)">'+hallAv(w)+'</div><span class="mid nm" style="font-size:17px">'+esc(w.name)+'</span><b style="color:var(--gold)">'+w.p+'</b></div>'});
     var b=se.best||{};
     if(b.n||b.q||b.x)h+='<div class="tags" style="margin-top:10px">'+(b.n?'<span class="tg tn">🕌 Больше всех намазов: '+esc(b.n.name)+' ('+b.n.v+')</span>':"")+(b.q?'<span class="tg tq">📖 Больше всех Корана: '+esc(b.q.name)+' ('+b.q.v+')</span>':"")+(b.x?'<span class="tg tx">⭐ Самый активный: '+esc(b.x.name)+'</span>':"")+'</div>';
     return h+'</div>';
@@ -2213,7 +2218,7 @@ function vSheet(){
   h+='<div class="sec">Суры · '+surCount(s)+(s.sur.indexOf(AYAT)>-1?" + Аят аль-Курси":"")+'</div>'+(s.sur.length?'<div class="tags">'+s.sur.map(function(x){return '<span class="tg ts">'+esc(x)+'</span>'}).join("")+'</div>':'<p class="mut sm">Пока нет выученных сур</p>');
   h+='<div class="sec">Последние баллы</div>'+logList(S.log.filter(function(e){return e.s===s.id}).slice(0,8),false);
   if(canEdit())h+=vMoveArchive(moveHistory(G.slug,s.id,"p_token",TOK))+teacherSheet(s);
-  else if(STOK&&STOK.sid===s.id)h+='<div class="sec" style="color:var(--gold)">Моя аватарка</div><p class="mut sm" style="margin-bottom:6px">Выбери персонажа или загрузи свою картинку.</p>'+avPicker(s);
+  else if(STOK&&STOK.sid===s.id)h+='<div class="sec" style="color:var(--gold)">Мой верблюд</div><p class="mut sm" style="margin-bottom:6px">Вместо аватарки везде виден твой верблюд. Одевай его в Оазисе: вещи надеваются по твоему уровню.</p>';
   return h+'</div></div>';
 }
 function avPicker(s){
@@ -2225,7 +2230,7 @@ function avPicker(s){
 function teacherSheet(s){
   var h='<div class="sec" style="color:var(--gold)">Для учителя</div><div class="qa">';
   ["n","q","x","f"].forEach(function(k){var c=CAT[k];h+='<div>'+c[0]+" "+(k==="x"?"Доп.":c[1])+'<b>'+s[k]+'</b><div class="btns"><button class="btn sm" data-a="dec" data-k="'+k+'" data-id="'+s.id+'" aria-label="Минус">−</button><button class="btn sm" data-a="inc" data-k="'+k+'" data-id="'+s.id+'" aria-label="Плюс">+</button></div></div>'});
-  h+='</div><div class="sec">Аватарка</div><div class="btns" style="align-items:center;margin-bottom:4px"><div class="seg"><button class="'+(s.g!=="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="m">Мальчик</button><button class="'+(s.g==="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="f">Девочка</button></div></div>'+avPicker(s);
+  h+='</div><div class="sec">Пол</div><div class="btns" style="align-items:center;margin-bottom:4px"><div class="seg"><button class="'+(s.g!=="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="m">Мальчик</button><button class="'+(s.g==="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="f">Девочка</button></div></div><p class="mut sm" style="margin:4px 0 8px">Вместо аватарки у ученика везде его верблюд — в той одежде, что открыта его уровнем.</p>';
   h+='<div class="sec">Отметить суры</div><p class="mut sm" style="margin:-2px 0 6px">'+(S.surPts>0?"За новую суру — +"+pn(S.surPts,"балл","балла","баллов")+" в рейтинг. ":"")+'Чтобы убрать суру, нажмите на неё два раза.</p><input id="surq" type="search" placeholder="Поиск суры по названию или номеру" value="'+esc(UI.surq)+'"><div class="pick" id="surlist">'+surPick(s)+'</div>';
   h+='<div class="sec">Имя</div><div class="btns" style="flex-wrap:nowrap;margin-bottom:10px"><input id="rename" type="text" maxlength="30" value="'+esc(s.name)+'"><button class="btn" data-a="rename" data-id="'+s.id+'">Сохранить</button></div>';
   h+='<div class="sec">Грамота</div><div class="field"><label for="certr">За что</label><select id="certr">'+certReasons(s).map(function(r){return '<option'+(r===UI.certReason?" selected":"")+'>'+esc(r)+'</option>'}).join("")+'</select></div><div class="btns"><button class="btn" data-a="mkcert" data-id="'+s.id+'">🖼️ Сделать грамоту</button></div>';
@@ -4752,7 +4757,7 @@ function vMe(){
   h+='<div class="row" style="padding:10px 12px"><span style="font-size:24px">📅</span><div class="mid"><b>Уроки в мечети</b><div class="sm mut">'+(a.n?"был "+a.p+" из "+a.n:"ещё не отмечали")+'</div></div></div>';
   h+='<div class="row" style="padding:10px 12px"><span style="font-size:24px">📜</span><div class="mid"><b>Суры наизусть</b><div class="sm mut">'+(s.sur.length?s.sur.map(esc).join(", "):"пока нет")+'</div></div></div></div>';
   h+='<div class="box"><h2>🏅 Мои значки <small>'+eb.filter(function(b){return b.ok}).length+' из '+eb.length+'</small></h2><div class="bgrid">'+eb.map(function(b){return '<div class="bd'+(b.ok?"":" off")+'"><i>'+b.e+'</i><b>'+b.n+'</b><span>'+(b.ok?"получен":b.r)+'</span></div>'}).join("")+'</div></div>';
-  h+='<div class="box"><h2>🎨 Моя аватарка</h2><p class="mut sm" style="margin:-6px 0 8px">Выбери персонажа или загрузи свою картинку.</p>'+avPicker(s)+'</div>';
+  h+='<div class="box"><h2>🐪 Мой верблюд</h2><p class="mut sm" style="margin:-6px 0 8px">Вместо аватарки везде виден твой верблюд. Одевай его в Оазисе: вещи надеваются по твоему уровню.</p></div>';
   h+='<div class="box"><button class="row" data-a="tab" data-v="p" style="width:100%;border:0;padding:10px 12px"><span style="font-size:24px">❓</span><div class="mid" style="text-align:left"><b>Правила</b><div class="sm mut">как получить баллы, уровни и значки</div></div><span class="mut">›</span></button>'+(S.hall&&S.hall.length?'<button class="row" data-a="tab" data-v="h" style="width:100%;border:0;padding:10px 12px"><span style="font-size:24px">🏛️</span><div class="mid" style="text-align:left"><b>Зал славы</b></div><span class="mut">›</span></button>':"")+'<button class="row" data-a="theme" style="width:100%;border:0;padding:10px 12px;margin:0"><span style="font-size:24px">'+(theme()==="dark"?"☀️":"🌙")+'</span><div class="mid" style="text-align:left"><b>'+(theme()==="dark"?"Светлая тема":"Тёмная тема")+'</b><div class="sm mut">можно менять в любой момент</div></div><span class="mut">›</span></button></div>';
   h+='<div class="box"><div class="btns" style="align-items:center;justify-content:space-between"><span class="sm mut">Телефоном пользуется брат или сестра? Выйди — и они войдут под своим именем.</span><button class="btn dng sm" data-a="sout2">🚪 Выйти</button></div></div>';
   return h;
@@ -4916,6 +4921,7 @@ function oasisExtra(w,city){
   }
   return h;
 }
+function parCamel(p,s){var po=PKO[pvKey(p)],eq=po&&po.wal&&po.wal.equip?eqLv(po.wal.equip,lvl(s)[0]):{};return '<svg viewBox="10 14 144 144" aria-hidden="true">'+sabSvg(eq)+'</svg>'}
 function pkoPanel(p,k){
   var o=pkoLoad(p,k);
   if(o.busy&&!o.wal)return beeWait("Открываем оазис…");
@@ -4942,8 +4948,8 @@ function vParent(){
     if(d.err){h+='<b>'+esc(p.name||"Ребёнок")+'</b> · '+esc(p.gname||"")+'<p class="note err" style="margin:8px 0">'+esc(d.err)+'</p><div class="btns"><a class="btn sm" href="#/g/'+encodeURIComponent(p.slug)+'">Войти снова</a><button class="btn sm" data-a="pvout" data-k="'+esc(k)+'">Убрать</button></div></div>';return}
     var S0=S;S=migrate(d.data);var s=by(d.student_id);
     if(!s){S=S0;h+='<p class="mut">Ребёнка больше нет в группе.</p></div>';return}
-    var l=lvl(s),a=attOf(s),N=ranked().length,ac=d.act||{},le=d.les||{},av=d.img&&PHRE.test(d.img)?'<img alt="" src="'+d.img+'">':avSvg(avShown(s.av)),eb=earned(s);
-    h+='<div class="mecard"><div class="av xl" style="--c:'+l[4]+'">'+av+'<em>'+l[0]+'</em></div><div class="mid"><div class="nm" style="font-size:22px">'+esc(s.name)+'</div><div class="sm mut">'+esc(d.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div class="sm">🏆 '+place(s)+' место из '+N+' · '+pn(tot(s),"балл","балла","баллов")+'</div></div></div>';
+    var l=lvl(s),a=attOf(s),N=ranked().length,ac=d.act||{},le=d.les||{},av=parCamel(p,s),eb=earned(s);
+    h+='<div class="mecard"><div class="av xl cam" style="--c:'+l[4]+'">'+av+'<em>'+l[0]+'</em></div><div class="mid"><div class="nm" style="font-size:22px">'+esc(s.name)+'</div><div class="sm mut">'+esc(d.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div class="sm">🏆 '+place(s)+' место из '+N+' · '+pn(tot(s),"балл","балла","баллов")+'</div></div></div>';
     h+='<div class="stats" style="margin-top:10px"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--f)">'+s.f+'</b><span>⚠️ Штраф</span></div></div>';
     h+='<div class="tags" style="margin:8px 0">'+'<span class="tg tn">📅 Уроки: '+(a.n?a.p+" из "+a.n:"—")+'</span><span class="tg tq">📱 За неделю: '+(ac.v7||0)+' '+pl(ac.v7||0,"заход","захода","заходов")+', '+dur(ac.s7)+'</span><span class="tg tx">🎓 Игры: ⭐'+(le.stars||0)+'</span><span class="tg ts">📜 Суры: '+surCount(s)+'</span><span class="tg">🏅 Значки: '+eb.length+'</span></div>';
     var subjL=parSubjRows(d.weekly);h+='</div>'+vParWeek(k)+vParSubj(subjL)+vParentWeekly(d)+vParNotes(k)+'<div class="box">';
@@ -6459,7 +6465,7 @@ function walLoad(force){
 function walDo(fn,args,ok){if(UI.wbusy)return;if(navigator.onLine===false){flash("Действия в оазисе доступны при подключении к интернету.");render();return}UI.wbusy=true;args.p_slug=G.slug;args.p_stoken=STOK.t;render();
   rpc(fn,args).then(function(w){UI.wbusy=false;if(WAL&&WAL.plim&&!w.plim)w.plim=WAL.plim;if(WAL&&WAL.today&&!w.today){w.today=WAL.today;w._day=WAL._day;w._at=WAL._at}WAL=w;WAL._k=G.slug+":"+STOK.sid;sabSync();if(ok)ok(w);render()}).catch(function(e){UI.wbusy=false;var c=e&&(e.message||e.code)||"";flash(/poor/.test(c)?"Пока не хватает — пройди ещё уроки":/owned/.test(c)?"Это у тебя уже есть":"Не получилось: "+emsg(e));render()})}
 function peekLoad(){if(PEEK&&PEEK.slug===G.slug&&Date.now()-PEEK.at<60000)return;PEEK={slug:G.slug,at:Date.now(),d:PEEK&&PEEK.slug===G.slug?PEEK.d:null,err:false};var me=PEEK;
-  rpc("wallet_peek",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null}).then(function(d){me.d=d||{};me.err=false;render()}).catch(function(){me.err=true;me.at=Date.now()-52000;if(!me.d)me.d=null;render()})}
+  rpc("wallet_peek",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null}).then(function(d){me.d=d||{};me.err=false;try{var q={};Object.keys(me.d).forEach(function(k){var o=me.d[k];if(o&&o.equip&&Object.keys(o.equip).length)q[k]=o.equip});PEQ[me.slug]=q;store.set("peq:"+me.slug,q)}catch(e){}render()}).catch(function(){me.err=true;me.at=Date.now()-52000;if(!me.d)me.d=null;render()})}
 function oasisAct(a,v,k){
   if(a==="wtab"){UI.wtab=v;UI.wtry=null;if(v==="city")cityRequest("view");return true}
   if(a==="wopen"){walDo("chest_open",{});return false}
@@ -6745,7 +6751,7 @@ function wrapText(x,t,cx,y,maxW,lh){var w=t.split(" "),line="",lines=[];w.forEac
 function makeCert(s,reason){
   var W=1754,H=1240,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
   var fonts=Promise.resolve();
-  var aid=avShown(s.av),avSrc=PH[s.id]?PH[s.id]:AVM[aid]?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400">'+AVM[aid][3]+'</svg>'):null;
+  var avSrc="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 14 144 144" width="400" height="400">'+sabSvg(camelEq(s))+'</svg>');
   return fonts.then(function(){return avSrc?loadImg(avSrc):null}).then(function(img){
     var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#fffaf0");g.addColorStop(1,"#fbecc8");x.fillStyle=g;x.fillRect(0,0,W,H);
     x.strokeStyle="#0f1d4a";x.lineWidth=30;x.strokeRect(40,40,W-80,H-80);
