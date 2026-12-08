@@ -2141,7 +2141,8 @@ function mshHi(){
   document.querySelectorAll(".mshay.cur").forEach(function(e){e.classList.remove("cur")});
   if(!cur||!app.querySelector(".mshv")){document.querySelectorAll('.mshtl p.cur').forEach(function(e){e.classList.remove('cur')});return}
   var idx=-1;for(var k=0;k<MSH.length&&idx<0;k++){var q=MSH[k],n=+P.k,a=P.a;if((n>q[1]||n===q[1]&&a>=q[2])&&(n<q[3]||n===q[3]&&a<=q[4]))idx=k}
-  if(idx>=0&&idx!==UI.mp&&!MSHDRAG){UI.mp=idx;store.set("mshp",idx);MSHSCR=true;render();return}
+  var cp=app.querySelectorAll(".mshp")[1],here=cp&&cp.querySelector('.mshay[data-ms="'+cur+'"]');   // аят переходит на эту страницу с предыдущей — остаёмся здесь
+  if(idx>=0&&idx!==UI.mp&&!here&&!MSHDRAG){UI.mp=idx;store.set("mshp",idx);MSHSCR=true;render();return}
   document.querySelectorAll('.mshay[data-ms="'+cur+'"]').forEach(function(e){e.classList.add("cur")});
   document.querySelectorAll('.mshtl p.cur').forEach(function(e){e.classList.remove('cur')});
   var tp=document.querySelector('.mshtl p[data-ms="'+cur+'"]');if(tp)tp.classList.add('cur');
