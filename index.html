@@ -287,6 +287,9 @@ div.fb{cursor:default}
 .annfile{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}
 .annimg{display:block;max-width:100%;max-height:220px;border-radius:14px;margin-top:8px}
 .annlist{display:grid;gap:6px;margin-top:8px}
+.annat{width:100%;padding:11px 12px;border:1.5px solid var(--line,#d8d2c2);border-radius:12px;font:inherit;background:var(--card,#fff);color:var(--tx)}
+.annq{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;border:1.5px solid var(--line,#d8d2c2);border-radius:12px}
+.annq .mid{flex:1;min-width:0}.annq .mid .sm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .annst{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
 .annst span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .annst i{font-style:normal;font-weight:900;color:var(--ok);min-width:18px;text-align:center}
@@ -1286,7 +1289,7 @@ function medal(i){return["🥇","🥈","🥉"][i]||String(i+1)}
 var TR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya","ә":"a","ө":"o","ү":"u","җ":"zh","ң":"n","һ":"h"};
 function slugify(s){return String(s||"").toLowerCase().split("").map(function(c){return TR[c]!=null?TR[c]:c}).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 function err(code){var e=new Error(code);e.code=code;return e}
-var ERR={student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
+var ERR={bad_time:"Выберите время в будущем (не позже чем через год)",student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
 function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
 
 /* ================= связь с базой ================= */
@@ -1297,7 +1300,7 @@ function rpc(fn,args){
   if(navigator.onLine===false)return Promise.reject(err("network"));
   var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|oasis_city_peek|listens_stats|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
   var ctrl=reads.test(fn)||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ctrl.abort()},4200):null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},/^(?:wallet_peek|oasis_city_peek|wallet_get)$/.test(fn)?15000:4200):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
   if(/^eyJ/.test(CFG.supabaseKey))h.Authorization="Bearer "+CFG.supabaseKey;
   return fetch(String(CFG.supabaseUrl).replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,
@@ -1560,6 +1563,7 @@ function save(){
 window.addEventListener("beforeunload",function(e){if(Q.length){e.preventDefault();e.returnValue=""}});
 document.addEventListener("visibilitychange",function(){if(document.hidden){if(Q.length)save()}else poll()});
 // живое обновление: на рейтинге — раз в 10 секунд, на других вкладках — раз в 45
+setInterval(function(){if(!CLOUD||!G||document.hidden||ANN_TICK_BAD||navigator.onLine===false)return;rpc("ann_tick",{p_slug:G.slug}).then(function(n){if(n>0){THR=null;if(R.view==="group"&&R.tab==="c")render()}}).catch(function(e){if(/Could not find|schema cache|404/i.test(String(e&&(e.code||e.message))))ANN_TICK_BAD=true})},60000);
 var pollAt=0;setInterval(function(){var fast=R.view==="group"&&(R.tab==="r"||R.tab==="s")&&!UI.sheet;if(Date.now()-pollAt>=(fast?10000:45000))poll()},2500);
 var BUMP={},bumpT=null;
 function bumpDiff(o,n){if(!o||!n)return;var m={};o.students.forEach(function(x){m[x.id]=tot(x)});var any=false;
@@ -2194,7 +2198,7 @@ function vSheet(){
   h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+s.xp+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего'+(s.f?" (−"+s.f+")":"")+'</span></div></div>';
   if(canEdit()&&!s.hid)h+=cityStudentSetting(s);
-  if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow&&((ow.items||[]).length||ow.mosque||ow.earned))h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(ow.equip||{},64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(ow.items||[],ow.equip||{},"В гостях у "+s.name,false):"")+oasisExtra(ow,cityPeekGet(s.id))}
+  if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow===undefined&&PEEK&&PEEK.d)ow={};if(ow)h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(ow.equip||{},64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(ow.items||[],ow.equip||{},"В гостях у "+s.name,false):"")+oasisExtra(ow,cityPeekGet(s.id));else if(PEEK&&PEEK.err)h+='<button class="shoas" data-a="peekretry"><div><b>Оазис '+esc(s.name)+'</b><small>Не загрузился — 👆 нажми, чтобы повторить</small></div></button>';else h+='<p class="sm mut" style="margin:0 0 10px">🏕 Загружаем оазис…</p>'}
   if(duAllowed()&&s.id!==STOK.sid&&!s.hid)h+='<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="duel" data-v="'+s.id+'">⚔️ Вызвать на дуэль</button></div>';
   var aS=attOf(s);if(aS.n)h+='<p class="sm mut" style="margin:-4px 0 10px">📅 На уроках: <b style="color:var(--tx)">'+aS.p+' из '+aS.n+'</b> ('+Math.round(aS.p/aS.n*100)+'%)</p>';
 
@@ -2785,7 +2789,13 @@ function chBody(b){return chQSplit(b).t}
 function chSnip(m){if(m.file&&m.dur!=null)return"🎙 Голосовое";if(m.file&&!chBody(m.body).trim())return"📎 Файл";var t=chBody(m.body).replace(/\s+/g," ").trim();return t.length>70?t.slice(0,70)+"…":t}
 function chAuthor(m){if(m.by_teacher)return m.teacher||"Учитель";if(CH&&isPth(CH.sid))return"Родитель";var st=CH&&thSt(CH.sid);return st?st.name:"Ученик"}
 /* ---- Объявления учителя: всем ученикам или выбранным, с фото; уходят сообщением в чат и push ---- */
-function annOpen(){UI.ann={text:"",all:true,sel:{},file:null,voice:null,busy:false,err:""}}
+var ASCH={list:null,busy:false,slug:""},ANN_TICK_BAD=false;
+function annLocal(d){function z(n){return(n<10?"0":"")+n}return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes())}
+function annDefAt(){var d=new Date(Date.now()+3600e3);d.setMinutes(0,0,0);return annLocal(d)}
+function annSchedLoad(force){if(!CLOUD||!G||!canEdit())return;if(ASCH.busy||(!force&&ASCH.list&&ASCH.slug===G.slug))return;ASCH.busy=true;ASCH.slug=G.slug;
+  rpc("ann_sched_list",A({p_slug:G.slug})).then(function(l){ASCH.list=l||[]}).catch(function(){ASCH.list=ASCH.list||[]}).then(function(){ASCH.busy=false;if(UI.ann)render()})}
+function annSchedFmt(iso){var d=new Date(iso);return d.toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}
+function annOpen(){UI.ann={text:"",all:true,sel:{},file:null,voice:null,busy:false,err:"",later:false,at:annDefAt()};ASCH.list=null;annSchedLoad(true)}
 function annStudents(){return (S&&S.students||[]).filter(function(x){return !x.hid}).sort(function(a,b){return a.name.localeCompare(b.name,"ru")})}
 function annCount(){var a=UI.ann;if(!a)return 0;return a.all?annStudents().length:Object.keys(a.sel).filter(function(k){return a.sel[k]}).length}
 function annSend(){
@@ -2795,13 +2805,17 @@ function annSend(){
   if(!t&&!att){a.err="Напишите текст, добавьте фото или запишите голос";render();return}
   if(!annCount()){a.err="Выберите хотя бы одного ученика";render();return}
   var ids=a.all?[]:Object.keys(a.sel).filter(function(k){return a.sel[k]});
+  var when=null;
+  if(a.later){var dt=new Date(a.at);if(!a.at||isNaN(dt.getTime())){a.err="Выберите дату и время";render();return}if(dt.getTime()<Date.now()+20000){a.err="Время уже прошло — выберите позже";render();return}when=dt.toISOString()}
   a.busy=true;a.err="";render();
   var p=Promise.resolve(null);
   if(att)p=rpc("ann_file_begin",A({p_slug:G.slug,p_name:att.name||"фото",p_mime:att.type||"",p_size:att.size})).then(function(r){
     return fetch(surl(r.path),{method:"POST",headers:shead({"Content-Type":att.type||"application/octet-stream","x-upsert":"false"}),body:att})
       .catch(function(){throw err("network")}).then(function(x){if(!x.ok)throw err("upload_failed");return rpc("file_done",A({p_slug:G.slug,p_id:r.id}))}).then(function(){return r.id})});
-  p.then(function(fid){return rpc("ann_send",A({p_slug:G.slug,p_body:t,p_file:fid,p_students:ids.length?ids:null,p_dur:a.voice?a.voice.dur:null}))})
-   .then(function(r){UI.ann=null;THR=null;flash("📢 Объявление отправлено: "+pn(r&&r.sent||0,"ученику","ученикам","ученикам"));render()})
+  p.then(function(fid){var args={p_slug:G.slug,p_body:t,p_file:fid,p_students:ids.length?ids:null,p_dur:a.voice?a.voice.dur:null};
+    if(when){args.p_at=when;return rpc("ann_schedule",A(args)).then(function(r){r=r||{};r.sched=when;return r})}
+    return rpc("ann_send",A(args))})
+   .then(function(r){UI.ann=null;THR=null;if(r&&r.sched){flash("⏰ Объявление уйдёт "+annSchedFmt(r.sched));ASCH.list=null}else flash("📢 Объявление отправлено: "+pn(r&&r.sent||0,"ученику","ученикам","ученикам"));render()})
    .catch(function(x){if(UI.ann){UI.ann.busy=false;UI.ann.err=emsg(x);render()}});
 }
 function vAnn(){
@@ -2823,9 +2837,13 @@ function vAnn(){
     L.forEach(function(s){var on=!!a.sel[s.id];h+='<button class="annst'+(on?" on":"")+'" data-a="annpick" data-id="'+esc(s.id)+'" aria-pressed="'+on+'">'+avh(s,"s")+'<span>'+esc(s.name)+'</span><i>'+(on?"✓":"")+'</i></button>'});
     h+='</div>';
   }
+  h+='<div class="sec" style="margin-top:12px">Когда</div><div class="annrow"><button class="btn sm'+(a.later?"":" pri")+'" data-a="annwhen" data-v="0">Сейчас</button><button class="btn sm'+(a.later?" pri":"")+'" data-a="annwhen" data-v="1">⏰ Отложить</button></div>';
+  if(a.later)h+='<div class="annrow"><input type="datetime-local" id="ann_at" class="annat" value="'+esc(a.at||"")+'" min="'+annLocal(new Date())+'" '+(a.busy?"disabled":"")+'></div><p class="sm mut" style="margin:2px 0 0">Уйдёт само в это время — в чат и уведомлением.</p>';
   if(a.err)h+='<p class="note err">'+esc(a.err)+'</p>';
-  h+='<button class="btn pri" data-a="annsend" style="width:100%;margin-top:12px" '+(a.busy?"disabled":"")+'>'+(a.busy?"Отправляю…":"📢 Отправить"+(annCount()?" · "+pn(annCount(),"ученику","ученикам","ученикам"):""))+'</button></div>';
-  return h;
+  h+='<button class="btn pri" data-a="annsend" style="width:100%;margin-top:12px" '+(a.busy?"disabled":"")+'>'+(a.busy?(a.later?"Планирую…":"Отправляю…"):(a.later?"⏰ Запланировать":"📢 Отправить")+(annCount()?" · "+pn(annCount(),"ученику","ученикам","ученикам"):""))+'</button>';
+  if(ASCH.list&&ASCH.list.length){h+='<div class="sec" style="margin-top:16px">⏰ Ждут отправки</div>';
+    ASCH.list.forEach(function(x){h+='<div class="annq"><div class="mid"><b>'+esc(annSchedFmt(x.at))+'</b><div class="sm mut">'+(x.body?esc(x.body):x.voice?"🎙 Голосовое":"📷 Фото")+(x.n?" · "+pn(x.n,"ученик","ученика","учеников"):" · все")+'</div></div><button class="btn sm dng" data-a="anncancel" data-id="'+esc(x.id)+'">Отменить</button></div>'})}
+  return h+'</div>';
 }
 function chatSend(o){   // o: {body, file, dur, sura, auto}
   var sid=chatSid();if(!sid||!CH)return;
@@ -3061,6 +3079,8 @@ function chatAct(a,b){
     case"seg":UI.seg=v;if(v==="chat"){cancelReviewRecording();if(canEdit()){UI.chat=null;THR=null}CH=null}window.scrollTo(0,0);break;
     case"annnew":annOpen();break;
     case"annclose":if(UI.annRec){UI.annRec=false;recCancel()}if(UI.ann&&UI.ann.url)URL.revokeObjectURL(UI.ann.url);UI.ann=null;break;
+    case"annwhen":if(UI.ann){UI.ann.text=val("ann_text");UI.ann.later=b.dataset.v==="1";UI.ann.err=""}break;
+    case"anncancel":if(ASCH.list){var cid=id;ASCH.list=ASCH.list.filter(function(x){return x.id!==cid})}rpc("ann_sched_cancel",A({p_slug:G.slug,p_id:id})).then(function(){flash("Отменено");annSchedLoad(true)}).catch(function(x){flash(emsg(x));annSchedLoad(true)});break;
     case"annall":if(UI.ann){UI.ann.all=b.dataset.v==="1";UI.ann.err=""}break;
     case"annpick":if(UI.ann){UI.ann.sel[id]=!UI.ann.sel[id];UI.ann.err=""}break;
     case"annphoto":if(UI.ann){UI.ann.text=val("ann_text");UI.annPick=true;var fa=document.getElementById("hwfile");if(fa){fa.value="";fa.accept="image/*";fa.multiple=false;fa.click()}}return true;
@@ -6409,8 +6429,8 @@ function walLoad(force){
 }
 function walDo(fn,args,ok){if(UI.wbusy)return;if(navigator.onLine===false){flash("Действия в оазисе доступны при подключении к интернету.");render();return}UI.wbusy=true;args.p_slug=G.slug;args.p_stoken=STOK.t;render();
   rpc(fn,args).then(function(w){UI.wbusy=false;if(WAL&&WAL.plim&&!w.plim)w.plim=WAL.plim;if(WAL&&WAL.today&&!w.today){w.today=WAL.today;w._day=WAL._day;w._at=WAL._at}WAL=w;WAL._k=G.slug+":"+STOK.sid;sabSync();if(ok)ok(w);render()}).catch(function(e){UI.wbusy=false;var c=e&&(e.message||e.code)||"";flash(/poor/.test(c)?"Пока не хватает — пройди ещё уроки":/owned/.test(c)?"Это у тебя уже есть":"Не получилось: "+emsg(e));render()})}
-function peekLoad(){if(PEEK&&PEEK.slug===G.slug&&Date.now()-PEEK.at<60000)return;PEEK={slug:G.slug,at:Date.now(),d:PEEK&&PEEK.slug===G.slug?PEEK.d:null};
-  rpc("wallet_peek",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null}).then(function(d){PEEK.d=d||{};render()}).catch(function(){PEEK.d=PEEK.d||{}})}
+function peekLoad(){if(PEEK&&PEEK.slug===G.slug&&Date.now()-PEEK.at<60000)return;PEEK={slug:G.slug,at:Date.now(),d:PEEK&&PEEK.slug===G.slug?PEEK.d:null,err:false};var me=PEEK;
+  rpc("wallet_peek",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null}).then(function(d){me.d=d||{};me.err=false;render()}).catch(function(){me.err=true;me.at=Date.now()-52000;if(!me.d)me.d=null;render()})}
 function oasisAct(a,v,k){
   if(a==="wtab"){UI.wtab=v;UI.wtry=null;if(v==="city")cityRequest("view");return true}
   if(a==="wopen"){walDo("chest_open",{});return false}
@@ -6421,6 +6441,7 @@ function oasisAct(a,v,k){
   if(a==="wbuild"){var m0=WAL.mosques||0;walDo("mosque_build",{},function(w){if((w.mosques||0)>m0){UI.mqdone=w.mosques;flash("🕌 Ма ша Аллах! Мечеть № "+w.mosques+" построена!")}else flash("🕌 Построено: "+MOSQ[w.mosque-1][0]+"!")});return false}
   if(a==="wmqnext"){UI.mqdone=null;return true}
   if(a==="wguest"){UI.wguest=UI.wguest===v?null:v;return true}
+  if(a==="peekretry"){if(PEEK)PEEK.at=0;return true}
   if(a==="wtinc"){UI.tinc=UI.tinc===v?null:v;UI.dropKeep=true;return true}
   if(a==="wtin"){UI.tin=v||null;if(!v){UI.tinc=null;UI.pkt=null}TSX=180;return true}
   return false}
@@ -6807,7 +6828,7 @@ function act(a,b,e){
   if(a==="ptadj"){if(canEdit())mut(function(){if(!S.pt)S.pt={};var o=(S.pt.o||[0,0,0,0,0,0]).slice();o[+v]=Math.max(-60,Math.min(60,(o[+v]||0)+(+k)));S.pt.o=o});render();return}
   if(/^(tool|toolx|tbtap|tbreset)$/.test(a)){if(a==="tool"){UI.tool=v;UI.tb=null;window.scrollTo(0,0)}else if(a==="toolx"){UI.tool=null}else if(a==="tbreset"){UI.tb={i:0,n:0}}else if(!tbTap())return;render();return}
   if(/^(sj(on|x|all|l|hide|move)|gcflip|gcplay|limset|teenon|duelson|chk)$/.test(a)){if(subjAct(a,v,k))render();return}
-  if(/^w(tab|open|pick|try|buy|eq|build|guest|tinc|tin|mqnext)$/.test(a)){if(oasisAct(a,v,k))render();return}
+  if(/^(?:w(tab|open|pick|try|buy|eq|build|guest|tinc|tin|mqnext)|peekretry)$/.test(a)){if(oasisAct(a,v,k))render();return}
   if(a==="pl"){if(PL&&PL.k===v&&!PL.hw)plToggle();else plStart(v);return}
   if(a==="plhw"){var hx=HW&&HW.items?HW.items.filter(function(q){return q.id===id})[0]:null,hk=hx&&plFind(hx.sura||hx.title);
     if(hk){var left=hx.listen?Math.max(1,hx.listen-(hx.my_listens||0)):1;plStart(hk,{times:left,hw:hx.id})}return}
@@ -7000,6 +7021,7 @@ document.addEventListener("input",function(e){
   else if(t.id==="note")UI.note=t.value;
   else if(t.id==="ch_text"){UI.chDraft=t.value}
   else if(t.id==="ann_text"&&UI.ann){UI.ann.text=t.value}
+  else if(t.id==="ann_at"&&UI.ann){UI.ann.at=t.value}
   else if(t.id==="surq"){UI.surq=t.value;var s=by(UI.sheet),box=document.getElementById("surlist");if(s&&box)box.innerHTML=surPick(s)}
 });
 document.addEventListener("change",function(e){
