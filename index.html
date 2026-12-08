@@ -45,7 +45,7 @@ p{margin:0}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:34px}
 .topbar>*{min-width:0}.topbar>.lnk{flex-shrink:0}.topbar .lnk,.topbar .wchip,.topbar .wchip *{white-space:nowrap}.topbar .wchip{flex-shrink:0}.topbar .thbtn{flex-shrink:0}
 .topbar .tbr{display:flex;gap:8px;align-items:center;min-width:0;justify-content:flex-end}.topbar .tbr>.lnk{min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;max-width:34vw}
-@media(max-width:400px){.topbar>.lnk:not(.grpb){font-size:26px;padding:0 10px 4px 2px;line-height:1}.topbar>.lnk.grpb{font-size:13px}.topbar{gap:4px}.topbar .tbr{gap:4px}.topbar .wchip{padding:5px 8px;gap:4px}.topbar .bkt{display:none}}
+@media(max-width:400px){.topbar>.lnk:not(.grpb){font-size:26px;padding:0 10px 4px 2px;line-height:1}.topbar>.lnk.grpb{font-size:13px}.topbar{gap:4px}.topbar .tbr{gap:4px}.topbar .wchip{padding:5px 8px;gap:4px}.topbar .bkt{display:none}}@media(max-width:400px) and (min-width:350px){.topbar .bkt{display:inline}.topbar>.lnk:not(.grpb){font-size:16px;padding:6px 12px 6px 8px}}
 .lnk{background:none;border:0;color:var(--mut);font-weight:800;font-size:14px;cursor:pointer;padding:6px 4px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .lnk:hover{color:var(--tx)}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 16px}
@@ -556,6 +556,13 @@ html[data-theme=dark] .lsnbox .ayah{background:rgba(31,38,74,.88);border-color:#
 html[data-theme=dark] .lsfs{--sc1:#1B2350;--sc1b:#151C40;--sc2:#2A2F5E;--sc3:rgba(255,255,255,.07);--sc4:rgba(251,191,36,.18)}
 .lsscn{position:absolute;left:0;right:0;bottom:0;height:34vh;height:min(34dvh,100%);overflow:hidden;pointer-events:none;z-index:0}.lsscn svg{width:100%;height:100%;display:block}
 .lsfs>.box.ls2{background:transparent;border:0;box-shadow:none;position:relative;z-index:1;padding-inline:max(14px,env(safe-area-inset-left))}
+@media(max-width:349px){.topbar>.lnk:first-child:not(.grpb){font-size:26px;padding:0 12px 4px 8px}}
+.shopit .lkd{color:var(--warn)}.trylock{grid-column:1/-1;margin:-2px 0 6px;padding:8px 12px;border-radius:12px;background:rgba(251,191,36,.14);color:var(--tx);font-size:14px;line-height:1.4}
+.lsx.lsxt{width:auto;padding:0 16px 0 12px;font-size:16px;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line)}.lsx.lsxt b{font-size:22px;line-height:1}
+.lqb{font-size:16px;padding:8px 14px;border:2px solid var(--line)}
+.topbar>.lnk:first-child:not(.grpb){background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 14px 6px 10px;min-height:38px;color:var(--tx);font-size:16px}
+.topbar>.lnk.grpb{border:2px solid var(--line);color:var(--tx);font-size:15px;padding:6px 14px}
+button.lnk[data-a$="-close"]{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 16px;color:var(--tx);font-size:16px;margin-bottom:8px}
 .lstop{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .lsx{width:42px;height:42px;border-radius:14px;border:0;background:var(--card);color:var(--tx);font:900 18px var(--font);cursor:pointer;flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,.08)}
 .lsdots{flex:1;display:flex;gap:4px;align-items:center;min-width:0}.lsdots i{flex:1;height:10px;border-radius:6px;background:var(--card);opacity:.8}.lsdots i.on{background:#22C55E;opacity:1}.lsdots i.cur{background:#FBBF24;opacity:1}
@@ -1677,11 +1684,16 @@ function vHome(){
   var h=topbar()+'<header class="top">'+(ICON?'<img class="logo" alt="" src="'+esc(ICON)+'">':"")+brand()+'</header>'+demoNote();
   if(INFO&&INFO.has_admin===false)return h+vSetup();
   if(CLOUD&&(navigator.onLine===false||INFO&&INFO.offline))h+='<p class="note sm">Без интернета доступны сохранённые группы и учебные материалы.</p>';
+  var PL0=parentsList();
+  if(PL0.length){   // родителю на главной сразу самое важное: подтвердить намазы всех детей (все дети — в одном кабинете)
+    if(!Object.keys(PV).length)setTimeout(pvLoad,0);
+    h+=vParTodo(PL0)+'<a class="box row" href="#/parent" style="display:flex"><span style="font-size:30px">🏡</span><div class="mid"><b>Кабинет родителя'+(PL0.length>1?' · детей: '+PL0.length:'')+'</b><div class="sm mut">Все дети в одном кабинете: баллы, посещения, задания, замечания</div></div><span class="mut">›</span></a>';
+  }
   h+=say("duo",'Ассаляму алейкум! Я верблюжонок <b style="color:var(--gold)">Сабур</b>, а это моя помощница — пчёлка <b style="color:var(--gold)">Асаль</b>. Открывай свою группу — будем вместе собирать хасанаты!'+(TTSOK?' <button class="btn sm" data-a="read-hello" aria-label="Послушать приветствие" style="margin-top:6px">🔊 Послушать</button>':''));
   h+='<div class="box"><h2>Открыть свою группу</h2><p class="mut sm" style="margin:-6px 0 10px">Код группы даёт учитель. Он же есть в ссылке, которую прислали в чат.</p>'+
     '<div class="btns" style="flex-wrap:nowrap"><input id="code" type="text" maxlength="12" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="k7m2qa" style="font-size:20px;letter-spacing:2px;text-transform:lowercase"><button class="btn pri" data-a="opencode">Открыть</button></div>'+
     (UI.formErr?'<p class="note err" style="margin-top:10px">'+esc(UI.formErr)+'</p>':"")+'</div>';
-  h+='<a class="box row" href="#/parent" style="display:flex"><span style="font-size:30px">🏡</span><div class="mid"><b>Кабинет родителя</b><div class="sm mut">Баллы, посещения, задания и замечания учителя о вашем ребёнке</div></div><span class="mut">›</span></a>';
+  if(!PL0.length)h+='<a class="box row" href="#/parent" style="display:flex"><span style="font-size:30px">🏡</span><div class="mid"><b>Кабинет родителя</b><div class="sm mut">Баллы, посещения, задания и замечания учителя о вашем ребёнке</div></div><span class="mut">›</span></a>';
   var mine=store.get("recent",[]);
   if(mine.length)h+='<div class="box"><h2>Недавно открытые</h2>'+mine.map(function(g){return '<a class="row" href="#/g/'+encodeURIComponent(g.slug)+'"><span style="font-size:26px">🕌</span><div class="mid"><div style="font-weight:800">'+esc(g.name)+'</div></div><span class="mut">›</span></a>'}).join("")+'</div>';
   if(ME&&ME.groups.length)h+='<div class="box"><h2>Мои группы (учитель)</h2>'+ME.groups.map(function(g){return '<a class="row" href="#/g/'+encodeURIComponent(g.slug)+'/teacher"><span style="font-size:24px">🧑‍🏫</span><div class="mid"><div style="font-weight:800">'+esc(g.name)+'</div><div class="sm mut">код: '+esc(g.slug)+'</div></div><span class="mut">›</span></a>'}).join("")+'</div>';
@@ -3240,7 +3252,7 @@ function plFind(t){
   return null;
 }
 function plBtn(t,label){var k=plFind(t);return k?'<button class="btn sm" data-a="pl" data-v="'+k+'">'+(label||"🎧 Слушать")+'</button>':""}
-function plFirst(k){return (k==="k"||k==="1")?1:0}   // перед сурой — басмала (у Фатихи она первый аят)
+function plFirst(k){return (k==="k"||k==="1"||!store.get("plbas",true))?1:0}   // перед сурой — басмала (у Фатихи она первый аят)
 function plStart(k,o){
   kulievStop();ttsCancel();laStop();
   if(!plA){plA=new Audio();plA.preload="auto";
@@ -3430,6 +3442,7 @@ function plRender(forceFollow){
   h+='<div class="opt"><span class="sm mut">Пауза после аята:</span><select data-p="gap" aria-label="Пауза после аята, чтобы повторить">';
   PLGAPS.forEach(function(g){h+='<option value="'+g[0]+'"'+(P.gap===g[0]?" selected":"")+'>'+g[1]+'</option>'});
   h+='</select></div>';
+  if(P.k!=="k"&&P.k!=="1")h+='<label class="chk"><input type="checkbox" data-p="bas"'+(store.get("plbas",true)?' checked':'')+'> Читать «Бисмиллях» перед сурой</label>';
   h+='<label class="chk"><input type="checkbox" data-p="translate"'+(P.translate?' checked':'')+'> Перевод после каждого аята</label>';
   h+='<div class="opt"><span class="sm mut">Каждый аят:</span><select data-p="rep" aria-label="Сколько раз повторять аят">';
   [1,2,3,5,10].forEach(function(n){h+='<option value="'+n+'"'+(P.rep===n?" selected":"")+'>'+(n===1?"1 раз":n+" раз"+(n<5?"а":""))+'</option>'});
@@ -3465,7 +3478,8 @@ document.getElementById("pl").addEventListener("click",function(e){
 window.addEventListener("resize",function(){plPos();if(PL)plHi(true)});
 document.getElementById("pl").addEventListener("change",function(e){
   var t=e.target;if(!PL||!t.dataset||!t.dataset.p)return;var v=parseInt(t.value,10)||1,P=PL;
-  if(t.dataset.p==="translate"){P.translate=t.checked;P.translationWarning="";store.set("pltranslate",P.translate);if(P.translate&&P.k!=="k")qdLoad();return}
+  if(t.dataset.p==="bas"){store.set("plbas",!!t.checked);if(!t.checked&&P.a===0){P.a=P.from;P.cnt=0;plPlay()}else plRender();return}
+    if(t.dataset.p==="translate"){P.translate=t.checked;P.translationWarning="";store.set("pltranslate",P.translate);if(P.translate&&P.k!=="k")qdLoad();return}
   if(t.dataset.p==="rep"){P.rep=v;P.cnt=0;plRender();return}
   if(t.dataset.p==="gap"){P.gap=parseFloat(t.value)||0;store.set("plgap",P.gap);if(P.wait&&!P.gap){plGapStop();plNext()}else plRender();return}
   if(t.dataset.p==="times"){P.times=parseInt(t.value,10)||0;P.heard=0;P.done=false;plRender();return}
@@ -4444,7 +4458,7 @@ function lsTotal(){return (LS.ln||0)+(LS.tasks?LS.tasks.length:0)}
 function lsPos(){return LS.step==="learn"?LS.li:LS.step==="game"?(LS.ln||0)+LS.k:LS.step==="res"?lsTotal():0}
 function lsTop(title){var T=lsTotal(),P=lsPos(),d="";
   if(T&&T<=18){for(var i=0;i<T;i++)d+='<i class="'+(i<P?"on":i===P&&LS.step!=="res"?"cur":"")+'"></i>'}else d='<b class="lsbar"><u style="width:'+(T?Math.round(P/T*100):0)+'%"></u></b>';
-  return '<div class="lstop"><button class="lsx" data-a="lquit" aria-label="Выйти из урока">✕</button><div class="lsdots">'+d+'</div>'+vBtn()+'</div>'+(title?'<div class="lstitle">'+title+'</div>':"")}
+  return '<div class="lstop"><button class="lsx lsxt" data-a="lquit" aria-label="Выйти из урока"><b>←</b> Назад</button><div class="lsdots">'+d+'</div>'+vBtn()+'</div>'+(title?'<div class="lstitle">'+title+'</div>':"")}
 var SCN={q:"oasis",q29:"oasis",fq:"msq",nm:"msq",du:"home",aq:"sky",an:"sky",h4:"book",hd:"book",ax:"dune",si:"dune",tj:"paper",ab:"paper"};
 function lsScene(){if(!LS)return "";var c=LS.gc!=null?LS.gc:LS.ab!=null?"ab":LS.du?"sky":(LS.n>=67&&LS.n<=77?"q29":"q");return SCN[c]||"sky"}
 function sceneSvg(k){var S={
@@ -5249,7 +5263,7 @@ function wrLevelTile(w,i){
   return '<button class="wr-lv" style="--lc:'+WR_COL[i]+'" data-a="write-level" data-v="'+i+'"><span class="wr-n" aria-hidden="true">'+WR_ICO[i]+'</span><b>'+(i+1)+'. '+esc(WRITE_LEVELS[i])+'</b>'+wrStarRow(stars)+'<span class="wr-bar"><i style="width:'+pct+'%"></i></span><small>'+q.done+' из '+q.total+'</small></button>';
 }
 function writingView(){
-  var w=writingGet(),h='<section class="box writing"><button class="lnk" data-a="write-close">‹ К Алифба</button><h2>✍️ Учусь писать</h2>';
+  var w=writingGet(),h='<section class="box writing"><button class="lnk" data-a="write-close">← К Алифба</button><h2>✍️ Учусь писать</h2>';
   if(!w.run){
     var total=0;for(var i=0;i<10;i++)total+=wrLevelStars(w.progress,i);
     return h+wrBubble("sab",esc(WR_MENU),true)+'<div class="wr-pills"><span>⭐ '+total+' из 30</span></div><button class="btn pri wr-test" data-a="write-test">🎯 Узнать свой уровень</button><div class="wr-levels">'+WRITE_LEVELS.map(function(_,i){return wrLevelTile(w,i)}).join("")+'</div>'+wrBubble("asl","Звёздочки считаются по заданиям уровня: треть даёт первую, две трети вторую, все задания — третью."+(R.local?" Прогресс хранится на этом устройстве.":" Каждая новая звезда — +1 балл в рейтинг."),false)+'</section>';
@@ -5873,7 +5887,7 @@ function asmaTreeBranches(){
 }
 function asmaTreeView(){
   var state=asmaTreeState(),branches=asmaTreeBranches();
-  var h='<section class="box asma-tree"><button class="lnk" data-a="asma-close">‹ К урокам</button><h2>🌿 Дерево имён Аллаха</h2>';
+  var h='<section class="box asma-tree"><button class="lnk" data-a="asma-close">← К урокам</button><h2>🌿 Дерево имён Аллаха</h2>';
   if(!branches.length)return h+'<p class="mut">Листочки появятся, когда откроется первый урок.</p></section>';
   if(branches.indexOf(state.branch)<0){state.branch=branches[0];state.selected=null}
   var at=branches.indexOf(state.branch),start=state.branch*10,leaves=ASMA.slice(start,start+10);
@@ -6255,7 +6269,7 @@ function duQuestionMarkup(value){
 }
 function secs(ms){return Math.round(ms/1000)+" с"}
 function vDuel(){var du=LS.du,op=by(du.opp),on=op?op.name:"соперник",C=GC[du.course];
-  var h='<div class="box gcbox duel" style="--gcc:'+C.col+'"><div class="btns" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><b style="font-size:18px">⚔️ Дуэль · соперник: '+esc(on)+'</b><span class="lqx">'+vBtn()+'<button class="btn sm" data-a="lquit">✕ Выйти</button></span></div><p class="sm mut" style="margin:2px 0 8px">'+C.ic+' '+C.n+' · одна попытка на вопрос · считается и время</p>';
+  var h='<div class="box gcbox duel" style="--gcc:'+C.col+'"><div class="btns" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><b style="font-size:18px">⚔️ Дуэль · соперник: '+esc(on)+'</b><span class="lqx">'+vBtn()+'<button class="btn sm lqb" data-a="lquit">← Назад</button></span></div><p class="sm mut" style="margin:2px 0 8px">'+C.ic+' '+C.n+' · одна попытка на вопрос · считается и время</p>';
   if(LS.step==="res"){var r=LS.res;h+='<div class="cen" style="padding:8px 0"><div style="font-size:52px">⚔️</div>'+(r.r?'<h2>'+r.sc+' из '+LS.tasks.length+' за '+secs(r.ms)+'</h2>':"");
     if(r.busy)h+='<p class="mut">Сохраняю…</p>';else if(r.err)h+='<p style="color:var(--err)">'+esc(r.err)+'</p><button class="btn sm" data-a="duretry">Отправить ответы ещё раз</button>';
     else if(!du.accepting)h+='<p>Вызов отправлен! Теперь '+esc(on)+' ответит на те же вопросы. Результат появится в рейтинге, в разделе «Дуэли».</p>';
@@ -6288,14 +6302,17 @@ function duelAct(a,v){
 /* ================= Оазис: финики, жемчужины, сундуки, наряды Сабура, шатёр, мечеть ================= */
 var WAL=null,WALbusy=false,WALfailure=null,PEEK=null;
 var SHOP=[
-  {id:"h_tub",slot:"hat",n:"Тюбетейка зелёная",c:"d",p:40},{id:"h_tub2",slot:"hat",n:"Тюбетейка синяя",c:"d",p:50},{id:"h_kuf",slot:"hat",n:"Белая чалма",c:"d",p:70},{id:"h_gold",slot:"hat",n:"Золотая тюбетейка",c:"p",p:2},
-  {id:"sc_red",slot:"sc",n:"Красный шарф",c:"d",p:25},{id:"sc_grn",slot:"sc",n:"Зелёный шарф",c:"d",p:25},{id:"sc_str",slot:"sc",n:"Полосатый шарф",c:"d",p:45},
-  {id:"bl_tur",slot:"bl",n:"Бирюзовая попона",c:"d",p:50},{id:"bl_blu",slot:"bl",n:"Синяя попона",c:"d",p:70},{id:"bl_grn",slot:"bl",n:"Зелёная попона",c:"d",p:70},{id:"bl_gold",slot:"bl",n:"Золотая попона",c:"p",p:3},
-  {id:"t_rug",slot:"tent",n:"Ковёр",c:"d",p:40},{id:"t_pil",slot:"tent",n:"Подушки",c:"d",p:25},{id:"t_lamp",slot:"tent",n:"Фонарь",c:"d",p:30},{id:"t_shelf",slot:"tent",n:"Полка с книгами",c:"d",p:60},
-  {id:"t_rehal",slot:"tent",n:"Рехяль для Корана",c:"d",p:50},{id:"t_palm",slot:"tent",n:"Финиковая пальма",c:"d",p:45},{id:"t_jug",slot:"tent",n:"Кувшин с водой",c:"d",p:20},{id:"t_fanus",slot:"tent",n:"Фанус (светильник)",c:"p",p:2}];
+  {id:"h_tub",lv:2,slot:"hat",n:"Тюбетейка зелёная",c:"d",p:40},{id:"h_tub2",lv:3,slot:"hat",n:"Тюбетейка синяя",c:"d",p:50},{id:"h_kuf",lv:5,slot:"hat",n:"Белая чалма",c:"d",p:70},{id:"h_gold",lv:7,slot:"hat",n:"Золотая тюбетейка",c:"p",p:2},
+  {id:"sc_red",lv:1,slot:"sc",n:"Красный шарф",c:"d",p:25},{id:"sc_grn",lv:2,slot:"sc",n:"Зелёный шарф",c:"d",p:25},{id:"sc_str",lv:4,slot:"sc",n:"Полосатый шарф",c:"d",p:45},
+  {id:"bl_tur",lv:2,slot:"bl",n:"Бирюзовая попона",c:"d",p:50},{id:"bl_blu",lv:4,slot:"bl",n:"Синяя попона",c:"d",p:70},{id:"bl_grn",lv:4,slot:"bl",n:"Зелёная попона",c:"d",p:70},{id:"bl_gold",lv:8,slot:"bl",n:"Золотая попона",c:"p",p:3},
+  {id:"t_rug",lv:1,slot:"tent",n:"Ковёр",c:"d",p:40},{id:"t_pil",lv:1,slot:"tent",n:"Подушки",c:"d",p:25},{id:"t_lamp",lv:2,slot:"tent",n:"Фонарь",c:"d",p:30},{id:"t_shelf",lv:4,slot:"tent",n:"Полка с книгами",c:"d",p:60},
+  {id:"t_rehal",lv:3,slot:"tent",n:"Рехяль для Корана",c:"d",p:50},{id:"t_palm",lv:3,slot:"tent",n:"Финиковая пальма",c:"d",p:45},{id:"t_jug",lv:2,slot:"tent",n:"Кувшин с водой",c:"d",p:20},{id:"t_fanus",lv:6,slot:"tent",n:"Фанус (светильник)",c:"p",p:2}];
 var SLOTN={hat:"🎩 Шапки",sc:"🧣 Шарфы",bl:"🟥 Попоны",tent:"⛺ Для шатра"};
 var TENTIC={t_rug:"🟥",t_pil:"🛋️",t_lamp:"🏮",t_shelf:"📚",t_rehal:"📖",t_palm:"🌴",t_jug:"🏺",t_fanus:"🪔"};
 var MOSQ=[["Фундамент",30,0],["Стены",50,0],["Дверь и окна",70,0],["Крыша",90,0],["Купол",110,1],["Минарет",140,1],["Место для омовения",170,2]];
+/* Вещи открываются по уровню рейтинга ученика (LV): дорогое не купить раньше времени, даже если хватает фиников и жемчужин. */
+function shopMyLv(){var st=STOK&&!teacherContext()?by(STOK.sid):null;return st?lvl(st)[0]:99}
+function shopNeed(x){return x&&x.lv&&x.lv>shopMyLv()?LV[x.lv-1]:null}
 function shopItem(id){for(var i=0;i<SHOP.length;i++)if(SHOP[i].id===id)return SHOP[i];return null}
 function cur(c,n){return c==="p"?n+" 💎":n+" <i class=dti></i>"}
 function isKid(){return !!(STOK&&!teacherContext()&&by(STOK.sid))}
@@ -6348,7 +6365,7 @@ function oasisAct(a,v,k){
   if(a==="wopen"){walDo("chest_open",{});return false}
   if(a==="wpick"){var o=WAL&&WAL.offer&&WAL.offer[+v];walDo("chest_pick",{p_idx:+v},function(){if(o)UI.wgot=o;setTimeout(function(){UI.wgot=null;render()},2600)});return false}
   if(a==="wtry"){UI.wtry=UI.wtry===v?null:v;return true}
-  if(a==="wbuy"){var it=shopItem(v);if(!it)return false;walDo("shop_buy",{p_item:v},function(){UI.wtry=null;flash("🎉 "+it.n+" — твоё!")});return false}
+  if(a==="wbuy"){var it=shopItem(v);if(!it)return false;var nd=shopNeed(it);if(nd){flash("🔒 Откроется на уровне "+nd[0]+" «"+nd[2]+"»");return false}walDo("shop_buy",{p_item:v},function(){UI.wtry=null;flash("🎉 "+it.n+" — твоё!")});return false}
   if(a==="weq"){var it2=shopItem(v);walDo("shop_equip",{p_slot:k,p_item:v||""});return false}
   if(a==="wbuild"){var m0=WAL.mosques||0;walDo("mosque_build",{},function(w){if((w.mosques||0)>m0){UI.mqdone=w.mosques;flash("🕌 Ма ша Аллах! Мечеть № "+w.mosques+" построена!")}else flash("🕌 Построено: "+MOSQ[w.mosque-1][0]+"!")});return false}
   if(a==="wmqnext"){UI.mqdone=null;return true}
@@ -6540,12 +6557,12 @@ function mosqueMini(){return '<svg viewBox="0 0 40 36" width="30" height="27"><r
 function chestSvg(){return '<svg viewBox="0 0 100 80" width="86" height="70"><rect x="10" y="34" width="80" height="40" rx="6" fill="#B45309"/><path d="M10 38Q10 12 50 12Q90 12 90 38Z" fill="#D97706"/><rect x="10" y="34" width="80" height="7" fill="#92400E"/><g fill="#FBBF24"><rect x="44" y="30" width="12" height="16" rx="2"/><rect x="18" y="14" width="6" height="58" rx="2" opacity=".85"/><rect x="76" y="14" width="6" height="58" rx="2" opacity=".85"/></g><circle cx="50" cy="40" r="2.4" fill="#92400E"/></svg>'}
 function offerCard(o,i){var ic,t;if(o.k==="d"){ic="<i class=dti></i>";t=o.n+" фиников"}else if(o.k==="p"){ic="💎";t=o.n+" жемчужина"}else{var it=shopItem(o.id);ic=it&&it.slot!=="tent"?'<span class="ofsab">'+sabInline((function(){var e={};e[it.slot]=it.id;return e})(),70)+'</span>':(TENTIC[o.id]||"⛺");t=it?it.n:o.id}
   return i<0?'<div class="offer on"><span class="ofic">'+ic+'</span><b>'+t+'</b></div>':'<button class="offer" data-a="wpick" data-v="'+i+'"'+(UI.wbusy?" disabled":"")+'><span class="ofic">'+ic+'</span><b>'+t+'</b><small>Выбрать</small></button>'}
-function shopCard(x,items,eq){var own=items.indexOf(x.id)>-1,on=eq[x.slot]===x.id,poor=x.c==="p"?WAL.pearls<x.p:WAL.dates<x.p,tr=UI.wtry===x.id;
+function shopCard(x,items,eq){var own=items.indexOf(x.id)>-1,on=eq[x.slot]===x.id,poor=x.c==="p"?WAL.pearls<x.p:WAL.dates<x.p,tr=UI.wtry===x.id,need=own?null:shopNeed(x);
   var pv=x.slot==="tent"?'<span class="shpv">'+(TENTIC[x.id]||"⛺")+'</span>':'<span class="shpv sv">'+sabInline((function(){var e={};e[x.slot]=x.id;return e})(),58)+'</span>';
-  var btn=own?(x.slot==="tent"?'<small class="ok">есть в шатре ✓</small>':on?'<small class="ok">надето ✓</small>':'<small>нажми — надеть</small>'):'<small>'+cur(x.c,x.p)+'</small>';
+  var btn=own?(x.slot==="tent"?'<small class="ok">есть в шатре ✓</small>':on?'<small class="ok">надето ✓</small>':'<small>нажми — надеть</small>'):(need?'<small class="lkd">🔒 уровень '+need[0]+' «'+need[2]+'»</small>':'<small>'+cur(x.c,x.p)+'</small>');
   var act=own?(x.slot==="tent"?"":' data-a="weq" data-k="'+x.slot+'" data-v="'+x.id+'"'):' data-a="wtry" data-v="'+x.id+'"';
   var h='<button class="shopit'+(on?" on":"")+(tr?" try":"")+(own?" own":"")+'"'+act+'>'+pv+'<b>'+x.n+'</b>'+btn+'</button>';
-  if(tr&&!own)h+='<div class="trybar"><span>'+(x.slot==="tent"?"":"Сабур примерил: ")+x.n+' — '+cur(x.c,x.p)+'</span><button class="btn pri sm" data-a="wbuy" data-v="'+x.id+'"'+(poor||UI.wbusy?" disabled":"")+'>'+(poor?"Не хватает":"Купить")+'</button></div>';
+  if(tr&&!own)h+='<div class="trybar"><span>'+(x.slot==="tent"?"":"Сабур примерил: ")+x.n+' — '+cur(x.c,x.p)+'</span><button class="btn pri sm" data-a="wbuy" data-v="'+x.id+'"'+(need||poor||UI.wbusy?" disabled":"")+'>'+(need?"🔒 Уровень "+need[0]:poor?"Не хватает":"Купить")+'</button></div>'+(need?'<div class="trylock">'+need[1]+' Откроется, когда ты станешь «'+need[2]+'» (уровень '+need[0]+' в рейтинге). Пока можно только примерить.</div>':"");
   return h}
 function guestsHtml(){peekLoad();var d=PEEK&&PEEK.d;if(!d)return "";var me=STOK&&STOK.sid;
   var list=S.students.filter(function(s){return s.id!==me&&d[s.id]&&((d[s.id].items||[]).length||d[s.id].mosque||d[s.id].mosques)});
