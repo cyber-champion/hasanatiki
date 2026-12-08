@@ -2113,10 +2113,10 @@ function mshPane(i){
 function mshFit(){
   var v=app.querySelector(".mshv");if(!v)return;
   if(MSHLAND){mshFitLand(v);return}
-  var w=v.clientWidth,land=window.innerWidth>window.innerHeight&&window.innerHeight<560,z=+store.get("mshz",1.2)||1.2,H=land?Math.max(280,window.innerHeight-130):Math.round(Math.max(480,Math.min(window.innerHeight-150,w*2.2))*z*z);
+  var w=v.clientWidth,land=window.innerWidth>window.innerHeight&&window.innerHeight<560,H=land?Math.max(280,window.innerHeight-130):Math.round(Math.max(480,Math.min(window.innerHeight-150,w*2.2)));
   v.style.setProperty("--mh",H+"px");
   v.querySelectorAll(".mshp").forEach(function(p){var c=p.querySelector(".mshc");if(!c)return;
-    var lo=19,hi=48,best=lo;
+    var lo=19,hi=30,best=lo;
     for(var k=0;k<7;k++){var m=(lo+hi)/2;p.style.fontSize=m+"px";if(c.offsetHeight<=H-44){best=m;lo=m}else hi=m}
     p.style.fontSize=best+"px";
     if(c.offsetHeight>H-44){p.style.height="auto"}
@@ -2154,7 +2154,7 @@ function vMushaf(){
   var i=UI.mp;if(i==null)i=store.get("mshp",0);i=Math.max(0,Math.min(MSH.length-1,i|0));UI.mp=i;
   var P=MSH[i],jz=P[0]===1?"Аль-Фатиха":P[0]<582?"29-й джуз":"30-й джуз",opts="";
   var seen={};MSH.forEach(function(q,k){for(var n=q[1];n<=q[3];n++)if(!seen[n]&&(n===q[1]&&q[2]===1||n>q[1])){seen[n]=1;opts+='<option value="'+k+'"'+(k===i?" selected":"")+'>'+n+'. '+esc(NAMES[n])+' — '+esc(MSHT[n]||"")+'</option>'}});
-  return top+'<div class="box mshw"><div class="mshbar"><select class="mshj" aria-label="Перейти к суре">'+opts+'</select><button class="btn sm" data-a="mshp" data-v="j0">Фатиха</button><button class="btn sm" data-a="mshp" data-v="j29">29 джуз</button><button class="btn sm" data-a="mshp" data-v="j30">30 джуз</button>'+(MSHLAND?'':'<button class="btn sm" data-a="mshz" data-v="-1" aria-label="Шрифт меньше">А−</button><button class="btn sm" data-a="mshz" data-v="1" aria-label="Шрифт крупнее">А+</button>')+'<button class="btn sm mshexb'+(store.get("mshexact",false)?' pri':'')+'" data-a="mshexact" title="Строки как в печатном мусхафе (мелкий шрифт)">📐 Как в мусхафе</button><button class="btn sm mshx" data-a="lseg" data-v="l">✕ Меню</button></div>'+tjLeg()+
+  return top+'<div class="box mshw"><div class="mshbar"><select class="mshj" aria-label="Перейти к суре">'+opts+'</select><button class="btn sm" data-a="mshp" data-v="j0">Фатиха</button><button class="btn sm" data-a="mshp" data-v="j29">29 джуз</button><button class="btn sm" data-a="mshp" data-v="j30">30 джуз</button><button class="btn sm mshexb'+(store.get("mshexact",false)?' pri':'')+'" data-a="mshexact" title="Строки как в печатном мусхафе (мелкий шрифт)">📐 Как в мусхафе</button><button class="btn sm mshx" data-a="lseg" data-v="l">✕ Меню</button></div>'+tjLeg()+
     mshListen(P)+'<div class="mshv"><div class="mshk" style="transform:translateX(-100%)">'+mshPane(i+1)+mshPane(i)+mshPane(i-1)+'</div></div>'+
     '<div class="mshnav"><button class="btn sm" data-a="mshp" data-v="-1"'+(i<=0?" disabled":"")+'>→ Назад</button><span><b>Стр. '+P[0]+'</b><small>'+jz+' · '+(i+1)+' из '+MSH.length+'</small></span><button class="btn sm pri" data-a="mshp" data-v="1"'+(i>=MSH.length-1?" disabled":"")+'>Дальше ←</button></div>'+
     '<p class="sm mut cen" style="margin:6px 0 0">Листайте пальцем: влево-вправо, как настоящий мусхаф. Нажмите на цветную букву — откроется правило.</p>'+mshTrans(i)+'</div>'+vTjPop()}
@@ -7062,7 +7062,6 @@ function act(a,b,e){
   if(/^(l(open|quit|play|playall|start|next|ans|ord|pl|pr|bld|wrd|gord|nx|pv|grid|nextl)|ab(pop|close|nop|say)|tj(tog|r|close))$/.test(a)){if(a!=="lopen"&&!LS&&!/^tj/.test(a))return;var lr=lessonAct(a,v,k);if(lr)render();return}
   if(a==="mshp"){mshGo(v);return}
   if(a==="mshlisten"){if(PL&&PL.k===v&&!PL.hw)plToggle();else plStart(v);render();return}
-  if(a==="mshz"){var zz=Math.max(1,Math.min(1.9,(+store.get("mshz",1.2)||1.2)+(+v)*.12));store.set("mshz",+zz.toFixed(2));render();return}
   if(a==="mshexact"){store.set("mshexact",!store.get("mshexact",false));render();return}
   if(a==="mshtr"){var tv=!store.get("pltranslate",false);store.set("pltranslate",tv);if(PL){PL.translate=tv;PL.translationWarning="";if(tv&&PL.k!=="k")qdLoad()}else if(tv)qdLoad();render();return}
   if(a==="mshplay"){var pa=String(v).split(":");UI.mshsel=String(v);plStart(pa[0]);if(PL&&+pa[1]>0){PL.a=+pa[1];plPlay()}render();return}
