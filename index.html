@@ -6411,7 +6411,7 @@ function shopLadder(items){
 function shopWardNote(items){
   var L=shopMyLv(),w=SHOP.filter(function(x){return items.indexOf(x.id)>-1&&x.lv>L}).sort(function(a,b){return a.lv-b.lv});
   if(!w.length)return "";
-  return '<div class="wardnote"><b>👜 В гардеробе ждут своего часа</b>'+w.map(function(x){return '<div>'+(x.slot==="tent"?(TENTIC[x.id]||"⛺"):SLIC[x.slot])+' '+x.n+' — наденешь на уровне '+x.lv+' «'+LV[x.lv-1][2]+'»</div>'}).join("")+'<small>Они уже твои и никуда не денутся. А финики пока потрать на то, что открыто сейчас 😉</small></div>';
+  return '<div class="wardnote"><b>👜 В гардеробе ждут своего часа</b>'+w.map(function(x){return '<div>'+(x.slot==="tent"?(TENTIC[x.id]||"⛺"):SLIC[x.slot])+' '+x.n+' — наденешь на уровне '+x.lv+' «'+LV[x.lv-1][2]+'»</div>'}).join("")+'<small>Они уже твои и никуда не денутся.</small></div>';
 }
 function shopItem(id){for(var i=0;i<SHOP.length;i++)if(SHOP[i].id===id)return SHOP[i];return null}
 function cur(c,n){return c==="p"?n+" 💎":n+" <i class=dti></i>"}
