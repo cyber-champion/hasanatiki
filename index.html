@@ -2127,7 +2127,7 @@ function mshListen(P){var n=mshSura(UI.mp||0),on=PL&&PL.k===n&&(PL.playing||PL.w
   return '<div class="mshls"><button class="btn sm pri" data-a="mshlisten" data-v="'+n+'">'+(on?'⏸ Пауза':PL&&PL.k===n?'▶ Продолжить':'🎧 Слушать суру «'+esc(NAMES[n])+'»')+'</button><button class="btn sm'+(tr?' pri':'')+'" data-a="mshtr">🌐 Перевод: '+(tr?'вкл':'выкл')+'</button></div><div class="mshtr sm">'+mshTrBox(mshCur())+'</div>'}
 function mshTrBox(key){   // карточка перевода выбранного/читаемого аята — прилипает к верху экрана
   if(!store.get("pltranslate",false))return "";
-  if(!key)return '<span class="mut">Нажмите на аят — здесь появится его перевод.</span>';
+  if(!key)return "";
   var k=key.split(":"),D=QD&&QD[k[0]],t=D&&D.ru[k[1]-1];
   return t?'<b>'+esc(NAMES[k[0]])+', аят '+k[1]+'.</b> '+esc(ruT(t)):""}
 function mshCur(){var P=PL;return P&&P.a>0&&(P.playing||P.wait||P.hold)?P.k+":"+P.a:(UI.mshsel||"")}
