@@ -4764,6 +4764,7 @@ function pkoPanel(p,k){
 function vParent(){
   var L=parentsList(),h=topbar('<a class="lnk" href="#/" aria-label="Главная">‹<span class="bkt"> Главная</span></a>')+'<header class="top">'+brand()+'<div class="gname">🏡 Кабинет родителя</div></header>';
   h+=familyLink();
+  h+=vParTodo(L);
   if(L.length)h+='<div class="box" style="display:flex;justify-content:flex-end;padding:10px 14px"><button class="btn dng sm" data-a="pallout">🚪 Выйти из кабинета родителя</button></div>'+pushBox();
   if(!L.length)h+=say("duo",'Ассаляму алейкум! Здесь вы увидите успехи своего ребёнка: баллы, посещения, задания и замечания учителя. Код родителя (6 цифр) выдаёт учитель.');
   if(L.length>1){var wanted=R.homework&&L.find(function(p){return parentHomework(p).some(function(x){return x.id===R.homework})});var selected=UI.pvsel&&L.some(function(p){return pvKey(p)===UI.pvsel});var cur=wanted?pvKey(wanted):selected?UI.pvsel:pvKey(L[0]);h+='<div class="pvsel">'+L.map(function(p){var k0=pvKey(p);return '<button class="pk'+(k0===cur?" on":"")+'" data-a="pvsel" data-k="'+esc(k0)+'">'+esc(p.name||"Ребёнок")+'</button>'}).join("")+'</div>';L=L.filter(function(p){return pvKey(p)===cur})}
@@ -4883,6 +4884,23 @@ function vParPray(p){var k=pvKey(p),o=PRP[k];if(!o){PRP[k]={busy:1};rpc("pray_pa
   [0,-1,-2].forEach(function(n){var d=prShift(o.today,n),r=prDay(o.rows,d),wait=r.m&~r.ok;
     h+='<div class="prpar"><b>'+(n===0?"Сегодня":n===-1?"Вчера":new Date(d+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"}))+'</b><span>'+PRB.map(function(b,i){return '<i class="'+(r.ok&b?"ok":r.m&b?"on":"")+'" title="'+PRNM[i]+'">'+PRNM[i][0]+'</i>'}).join("")+'</span>'+(wait?'<button class="btn sm pri" data-a="prok" data-v="'+k+'" data-k="'+d+'">Подтвердить '+_bits(wait)+'</button>':r.m?'<small class="mut">✔ подтверждено</small>':'<small class="mut">не отмечено</small>')+'</div>'});
   return h+'<p class="sm mut">Ребёнок сам отмечает прочитанные намазы. Подтвердите, если видели, — за каждый +1 балл в рейтинг и 2 финика, за все пять за день ещё 5 фиников.</p>'}
+/* Главное в кабинете родителя: намазы всех детей на подтверждение — сверху, в одном месте */
+function prpGet(p){var k=pvKey(p),o=PRP[k];if(!o){PRP[k]={busy:1};rpc("pray_parent_get",{p_slug:p.slug,p_ptoken:p.t,p_days:7}).then(function(r){PRP[k]=r;render()}).catch(function(e){PRP[k]={err:emsg(e)};render()});return PRP[k]}return o}
+function parPrayTodo(L){var out=[],busy=false,any=false;
+  L.forEach(function(p){var k=pvKey(p),d=PV[k];if(!d||d.busy||d.err||d.preview||!d.data)return;
+    var S0=S,on=false;try{S=migrate(d.data);on=subjOn("tr")}catch(e){}S=S0;if(!on)return;any=true;
+    var o=prpGet(p);if(o.busy){busy=true;return}if(o.err)return;
+    [0,-1,-2].forEach(function(n){var day=prShift(o.today,n),r=prDay(o.rows,day),wait=r.m&~r.ok;if(wait)out.push({p:p,k:k,day:day,n:n,wait:wait,r:r})})});
+  return {list:out,busy:busy,any:any}}
+function vParTodo(L){var t=parPrayTodo(L);if(!t.any)return "";
+  if(!t.list.length)return t.busy?'<div class="box"><b>🕌 Намазы на подтверждение</b><p class="mut sm" style="margin:6px 0 0">Загрузка…</p></div>':'<div class="box"><b>🕌 Намазы на подтверждение</b><p class="sm" style="margin:6px 0 0">✔ Всё подтверждено. Новых намазов от детей нет.</p></div>';
+  var multi=L.length>1,tot=t.list.reduce(function(a,x){return a+_bits(x.wait)},0);
+  var h='<div class="box" style="border:2px solid var(--n,#16a34a)"><b style="font-size:18px">🕌 Намазы на подтверждение</b><p class="sm mut" style="margin:4px 0 8px">Ребёнок отметил, что прочитал. Подтвердите, если видели: за каждый +1 балл и 2 финика.</p>';
+  t.list.forEach(function(x){var nm=x.p.name||"Ребёнок";
+    h+='<div class="prpar">'+(multi?'<b>'+esc(nm)+' · ':'<b>')+(x.n===0?"сегодня":x.n===-1?"вчера":new Date(x.day+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"}))+'</b><span>'+PRB.map(function(b,i){return '<i class="'+(x.r.ok&b?"ok":x.r.m&b?"on":"")+'" title="'+PRNM[i]+'">'+PRNM[i][0]+'</i>'}).join("")+'</span><button class="btn sm pri" data-a="prok" data-v="'+esc(x.k)+'" data-k="'+x.day+'">Подтвердить '+_bits(x.wait)+'</button></div>'});
+  if(t.list.length>1)h+='<div class="btns" style="margin-top:10px"><button class="btn pri" data-a="prokall">✅ Подтвердить всё ('+tot+')</button></div>';
+  return h+'</div>'}
+function prOkAll(L){parPrayTodo(L).list.forEach(function(x){prOk(x.k,x.day)})}
 function prOk(k,d){var p=parentsList().filter(function(x){return pvKey(x)===k})[0],o=PRP[k];if(!p||!o)return;var r=prDay(o.rows,d);
   rpc("pray_confirm",{p_slug:p.slug,p_ptoken:p.t,p_day:d,p_mask:r.m}).then(function(x){r.ok=x.ok;if(o.rows.indexOf(r)<0)o.rows.push(r);if(x.points)flash("+"+pn(x.points,"балл","балла","баллов")+(x.dates?" и +"+x.dates+" фиников":"")+" ребёнку");pvLoad();render()}).catch(function(e){flash(emsg(e))})}
 /* ================= Тасбих после намаза ================= */
@@ -6485,7 +6503,7 @@ function act(a,b,e){
   if(a==="projon"){UI.proj=1;window.scrollTo(0,0);try{var de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen().catch(function(){})}catch(e){}render();return}
   if(a==="projoff"){UI.proj=0;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}render();return}
   if(a==="projk"){UI.projk=v;render();return}
-  if(a==="prmark"){prMark(v,+k);return}if(a==="prok"){prOk(v,k);return}if(a==="qstart"){qhStart();return}
+  if(a==="prmark"){prMark(v,+k);return}if(a==="prok"){prOk(v,k);return}if(a==="prokall"){prOkAll(parentsList());return}if(a==="qstart"){qhStart();return}
   if(a==="ptadj"){if(canEdit())mut(function(){if(!S.pt)S.pt={};var o=(S.pt.o||[0,0,0,0,0,0]).slice();o[+v]=Math.max(-60,Math.min(60,(o[+v]||0)+(+k)));S.pt.o=o});render();return}
   if(/^(tool|toolx|tbtap|tbreset)$/.test(a)){if(a==="tool"){UI.tool=v;UI.tb=null;window.scrollTo(0,0)}else if(a==="toolx"){UI.tool=null}else if(a==="tbreset"){UI.tb={i:0,n:0}}else if(!tbTap())return;render();return}
   if(/^(sj(on|x|all|l|hide|move)|gcflip|gcplay|limset|teenon|duelson|chk)$/.test(a)){if(subjAct(a,v,k))render();return}
