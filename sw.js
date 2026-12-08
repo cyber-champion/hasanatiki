@@ -32,10 +32,36 @@ self.addEventListener("install", function(e){
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
 
 async function audioResponse(request) {
-  var full;
-  try { full = await (await caches.open(OFF_AUDIO)).match(request.url); }
+  var full, cache;
+  try { cache = await caches.open(OFF_AUDIO); full = await cache.match(request.url); }
   catch (e) { return fetch(request); }
-  if (!full) return fetch(request);
+  if (!full) {
+    // Первое прослушивание: скачиваем файл целиком один раз и оставляем в телефоне — дальше без трафика.
+    try {
+      var net = await fetch(request.url);
+      if (net.ok && net.status === 200) { await cache.put(request.url, net.clone()); full = net; }
+      else return fetch(request);
+    } catch (e) { return fetch(request); }
+  }
+  return sliceAudio(full, request);
+}
+
+// Русский перевод (Кулиев) — один mp3 на суру с чужого сайта: сохраняем целиком после первого прослушивания.
+var EXT_AUDIO = "hs-ext-audio-v1";
+async function extAudioResponse(request, url) {
+  var key = url.origin + url.pathname, cache, full;
+  try { cache = await caches.open(EXT_AUDIO); full = await cache.match(key); } catch (e) { return fetch(request); }
+  if (!full) {
+    try {
+      var net = await fetch(key, { mode: "cors" });
+      if (net.ok && net.status === 200) { await cache.put(key, net.clone()); full = net; }
+      else return fetch(request);
+    } catch (e) { return fetch(request); }
+  }
+  return sliceAudio(full, request);
+}
+
+async function sliceAudio(full, request) {
   var range = request.headers.get("Range");
   if (!range) return full;
   var blob = await full.blob();
@@ -60,6 +86,10 @@ async function audioResponse(request) {
 
 self.addEventListener("fetch", function (e) {
   var r = e.request, url = new URL(r.url), scope = self.registration.scope;
+  if (r.method === "GET" && url.hostname === "s2.musulmanin.com" && /^\/quran-rus\/quran-rus\/(?:001|06[7-9]|0[7-9]\d|10\d|11[0-4])\.mp3$/.test(url.pathname)) {   // только короткие суры (Фатиха, 67–114)
+    e.respondWith(extAudioResponse(r, url));
+    return;
+  }
   if (r.method !== "GET" || url.origin !== self.location.origin || !url.href.startsWith(scope)) return;
   var path = url.pathname.slice(new URL(scope).pathname.length);
   if (/^audio\/(?:(?:(?:h|hm)\/\d{6}|voice\/[a-f0-9]{24}|voice-demo\/[a-z]+(?:-salam(?:-v2)?)?)\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path) || LETTERS.indexOf(path)>=0) {
