@@ -2376,8 +2376,16 @@ function vTeacher(){
   h+=vRewBox();h+=vCatsBox();
   h+='<div class="box"><h2>🏁 Сезон и общая цель</h2><div class="grid2"><div class="field"><label for="sname">Название сезона</label><input id="sname" type="text" maxlength="40" value="'+esc(S.season.name)+'"></div><div class="field"><label for="send">Последний день сезона</label><input id="send" type="date" value="'+esc(S.season.end)+'"></div><div class="field"><label for="gtarget">Общая цель, баллов (0 — без цели)</label><input id="gtarget" type="number" min="0" max="100000" value="'+(S.goal.target|0)+'"></div><div class="field"><label for="gprize">Приз за цель</label><input id="gprize" type="text" maxlength="60" value="'+esc(S.goal.prize)+'" placeholder="Например: поездка всей группой"></div></div><div class="btns"><button class="btn pri" data-a="saveseason">Применить</button><button class="btn" data-a="goalsug">💡 Предложить цель</button>'+confirmBtn("season","🏁 Завершить сезон","endseason")+'</div>'+vGoalSug()+'<p class="mut sm" style="margin-top:8px">При завершении таблица обнулится, десятка лидеров попадёт в Зал славы. Опыт, звания и суры у ребят останутся.</p></div>';
   h+='<div class="box"><h2>💬 Итоги недели для родителей</h2><p class="mut sm" style="margin:-6px 0 8px">Готовый текст за последние 7 дней — скопируйте и отправьте в чат.</p><textarea id="wtext" readonly>'+esc(weekText())+'</textarea><div class="btns" style="margin-top:8px"><button class="btn pri" data-a="copyweek">📋 Скопировать</button></div></div>';
-  h+='<div class="box"><h2>💾 Резервная копия</h2><p class="mut sm" style="margin:-6px 0 10px">Скачивайте копию после каждого сезона. Из неё можно всё восстановить, в том числе из старых Савабиков.</p><div class="btns"><button class="btn" data-a="backup">⬇️ Скачать копию</button><button class="btn" data-a="restore">⬆️ Восстановить из файла</button></div><input id="rfile" type="file" accept=".json,application/json" hidden>';
+  h+='<div class="box"><h2>💾 Резервная копия</h2><p class="mut sm" style="margin:-6px 0 10px">Скачивайте копию после каждого сезона. Из неё можно всё восстановить, в том числе из старых Савабиков.</p><div class="field" style="margin:0 0 10px"><label for="bkpass">🔒 Пароль для копии (необязательно)</label><input id="bkpass" type="password" maxlength="72" autocomplete="new-password" placeholder="от 6 символов — копия будет зашифрована"></div><div class="btns"><button class="btn" data-a="backup">⬇️ Скачать копию</button><button class="btn" data-a="restore">⬆️ Восстановить из файла</button></div><input id="rfile" type="file" accept=".json,application/json" hidden>';
+  if(UI.restoreEnc)h+='<div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--card2)"><b>🔒 Копия зашифрована</b><div class="field" style="margin:8px 0"><label for="rspass">Пароль от копии</label><input id="rspass" type="password" maxlength="72" autocomplete="off"></div><span class="btns"><button class="btn sm pri" data-a="decrypt">Расшифровать</button><button class="btn sm" data-a="norestore">Отмена</button></span></div>';
   if(UI.restore)h+='<div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--fbg)"><b>Заменить данные группы копией?</b><p class="sm" style="margin:4px 0 8px">В файле: '+pn(UI.restore.students.length,"ученик","ученика","учеников")+', '+pn(UI.restore.hall.length,"сезон","сезона","сезонов")+' в Зале славы. Текущие данные группы «'+esc(G.name)+'» будут заменены.</p><span class="btns"><button class="btn sm dng" data-a="dorestore">Да, заменить</button><button class="btn sm" data-a="norestore">Отмена</button></span></div>';
+  h+='<details class="sec-d" data-open-key="secinfo" style="margin-top:12px"><summary><b>🔒 Как защищены данные</b></summary><div class="sm mut" style="margin-top:6px;line-height:1.5">'+
+    '<p style="margin:4px 0">• Связь с базой — только по HTTPS (шифруется при передаче).</p>'+
+    '<p style="margin:4px 0">• База Supabase хранит данные на зашифрованных дисках (AES-256) — это делает сам Supabase.</p>'+
+    '<p style="margin:4px 0">• Пароли учителей хранятся в виде bcrypt-хешей, ключи входа — в виде SHA-256; прочитать пароль из базы нельзя.</p>'+
+    '<p style="margin:4px 0">• PIN-коды учеников и родителей учитель видит в кабинете, поэтому они хранятся в читаемом виде; защита — лимит попыток и блокировка на время.</p>'+
+    '<p style="margin:4px 0">• Резервная копия с паролем шифруется на вашем устройстве (AES-256-GCM): без пароля её не открыть, пароль нигде не сохраняется.</p>'+
+    '<p style="margin:4px 0">Полное сквозное шифрование данных группы (чтобы не читал даже сервер) сломало бы баллы, рейтинг, уведомления и вход родителей — поэтому его нет.</p></div></details>';
   h+='</div>';
   return h+logoutBox();
 }
@@ -7040,6 +7048,14 @@ function makeCert(s,reason){
     return c;
   });
 }
+/* зашифрованная копия: пароль → ключ (PBKDF2-SHA256, 600 000 кругов) → AES-256-GCM; пароль нигде не хранится */
+function b64e(u){var t="",i;for(i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)}
+function b64d(t){var r=atob(t),u=new Uint8Array(r.length),i;for(i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
+function bkKey(pass,salt,it){return crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]).then(function(k){return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:it,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
+function bkEnc(text,pass){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=600000;
+  return bkKey(pass,salt,it).then(function(k){return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(text))}).then(function(ct){return JSON.stringify({hsn:1,enc:"aes-256-gcm",kdf:"pbkdf2-sha256",it:it,salt:b64e(salt),iv:b64e(iv),ct:b64e(new Uint8Array(ct))})})}
+function bkDec(o,pass){var it=Math.max(100000,Math.min(2000000,o.it|0||600000));
+  return bkKey(pass,b64d(o.salt),it).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(o.iv)},k,b64d(o.ct))}).then(function(pt){return new TextDecoder().decode(pt)})}
 function download(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ================= действия ================= */
@@ -7297,10 +7313,17 @@ function act(a,b,e){
     case"copyweek":copy(weekText(),"Скопировано — вставьте в чат",function(){var ta=document.getElementById("wtext");if(ta){ta.focus();ta.select()}});return;
     case"showall":UI.showAll=true;break;
     case"rev":if(S.log.some(function(x){return x.id===id})){mut(function(){revert(id)});flash("Запись отменена")}break;
-    case"backup":download(slugify(APP)+"-"+G.slug+"-"+ymd(new Date())+".json",new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));flash("Копия скачана");break;
+    case"backup":var bp=val("bkpass"),bn=slugify(APP)+"-"+G.slug+"-"+ymd(new Date());
+      if(bp&&bp.length<6){flash("Пароль для копии — от 6 символов");break}
+      if(!bp){download(bn+".json",new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));flash("Копия скачана без пароля");break}
+      if(!window.crypto||!crypto.subtle){flash("Этот браузер не умеет шифровать — скачайте копию без пароля");break}
+      flash("Шифрую копию…");
+      bkEnc(JSON.stringify(S),bp).then(function(tx){download(bn+"-зашифрована.json",new Blob([tx],{type:"application/json"}));flash("🔒 Зашифрованная копия скачана. Пароль нигде не хранится — не потеряйте его");render()}).catch(function(){flash("Не удалось зашифровать копию");render()});return true;
+    case"decrypt":if(UI.restoreEnc){var rp=val("rspass");if(!rp){flash("Введите пароль от копии");break}
+      bkDec(UI.restoreEnc,rp).then(function(tx){var o=JSON.parse(tx);if(!o||!Array.isArray(o.students)||!o.students.every(function(s){return s&&typeof s.name==="string"}))throw 0;o.hall=o.hall||[];UI.restore=o;UI.restoreEnc=null;render()}).catch(function(){flash("Неверный пароль или файл повреждён");render()});return true}break;
     case"restore":var f=document.getElementById("rfile");if(f){f.value="";f.click()}return;
     case"dorestore":if(UI.restore){var nd=migrate(UI.restore);nd.log.forEach(function(e){delete e.award});mut(function(){S=JSON.parse(JSON.stringify(nd))});UI.restore=null;UI.sel=[];UI.dropKeep=true;flash("Данные восстановлены")}break;
-    case"norestore":UI.restore=null;break;
+    case"norestore":UI.restore=null;UI.restoreEnc=null;break;
     case"mkcert":if(s){var cs=document.getElementById("certr");UI.certReason=cs?cs.value:certReasons(s)[0];makeCert(s,UI.certReason).then(function(c){UI.certFor=s.id;UI.certCanvas=c;UI.certImg=c.toDataURL("image/jpeg",.85);render()})}return;
     case"dlcert":if(UI.certCanvas&&s)UI.certCanvas.toBlob(function(bl){download("Грамота — "+s.name+".png",bl);flash("Грамота скачана");render()},"image/png");return;
     default:return;
@@ -7366,7 +7389,7 @@ document.addEventListener("change",function(e){
       var d=c.toDataURL("image/jpeg",.82);
       return rpc("avatar_set",A({p_slug:G.slug,p_student:sidA,p_img:d})).then(function(r){PH[sidA]=d;if(r&&r.version&&!Q.length&&!saving&&G.version+1===r.version)G.version=r.version;flash("Аватарка обновлена");render()})
     }).catch(function(x){flash(emsg(x));render()})}
-  if(t.id==="rfile"&&t.files&&t.files[0]){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.students)||!o.students.every(function(s){return s&&typeof s.name==="string"}))throw 0;o.hall=o.hall||[];UI.restore=o}catch(x){flash("Этот файл не похож на копию рейтинга")}render()};r.readAsText(t.files[0])}
+  if(t.id==="rfile"&&t.files&&t.files[0]){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o&&o.hsn===1&&o.enc==="aes-256-gcm"&&o.ct&&o.salt&&o.iv){UI.restoreEnc=o;UI.restore=null;render();return}if(!o||!Array.isArray(o.students)||!o.students.every(function(s){return s&&typeof s.name==="string"}))throw 0;o.hall=o.hall||[];UI.restore=o}catch(x){flash("Этот файл не похож на копию рейтинга")}render()};r.readAsText(t.files[0])}
 });
 
 /* ================= праздник при новом звании ================= */
@@ -7424,7 +7447,7 @@ function route(){
       if(!R.practice&&(R.tab==="d"||!HW))hwLoad();lessonFlush();return
     }
     if(Q.length&&G)save();
-    R=r;S=null;G=null;R.err="";UI.sel=[];UI.restore=null;UI.showAll=false;HW=null;HWerr="";STOK=null;PH={};CH=null;THR=null;LP=null;LS=null;ACTD=null;if(!r.chat){UI.seg="hw";UI.chat=null}UI.hwForm=null;UI.subm=null;UI.pins=null;UI.hwOpen=null;UI.pinErr="";UI.pinSid="";render();
+    R=r;S=null;G=null;R.err="";UI.sel=[];UI.restore=null;UI.restoreEnc=null;UI.showAll=false;HW=null;HWerr="";STOK=null;PH={};CH=null;THR=null;LP=null;LS=null;ACTD=null;if(!r.chat){UI.seg="hw";UI.chat=null}UI.hwForm=null;UI.subm=null;UI.pins=null;UI.hwOpen=null;UI.pinErr="";UI.pinSid="";render();
     GATE=null;STOK=r.practice?null:store.get("stok_"+r.slug,null);PTOK=store.get("ptok_"+r.slug,null);
     // «Добавить ещё ребёнка»: показываем выбор имени и код родителя, даже если здесь уже есть сохранённый вход первого ребёнка (или учителя)
     var addKid=!r.practice&&UI.addKid===r.slug;UI.addKid=null;if(addKid){UI.addKidFlow=r.slug;STOK=null;PTOK=null}
