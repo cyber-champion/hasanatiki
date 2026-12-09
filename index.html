@@ -6764,7 +6764,6 @@ function oasisAct(a,v,k){
 var CITY_BUILDINGS={
   well:["🪣","Колодец","Вода для 12 жителей"],
   house:["🏠","Дом","Жильё для 4 человек"],
-  road:["🛤️","Дорога","Доступ к домам для 12 жителей"],
   mosque:["🕌","Мечеть","Место для намаза и изучения Корана"],
   garden:["🌴","Финиковый сад","Здесь выращивают финики"],
   bakery:["🍞","Пекарня","Здесь пекут хлеб"],
@@ -6891,9 +6890,18 @@ function vCity(){
   var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>🏘️ '+cityLevelName(data.population)+'</span><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map">'+cityMapSvg(plots,state.slot,data.population,true)+'</div>';
   if(state.error)h+='<p class="note err" role="status">'+esc(state.error)+'</p>';
   var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
-  var life=!data.population?"Первые мусульманские семьи заселятся, когда в городе будут вода, дорога и жильё.":owned.indexOf("mosque")<0?"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.":"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.";
+  var life=!data.population?"Первые мусульманские семьи заселятся, когда в городе будут вода и жильё. Улицы уже есть.":owned.indexOf("mosque")<0?"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.":"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.";
   h+='<p class="sm mut city-life">👪 '+life+'</p>';
-  var suggested=owned.indexOf("well")<0?["well"]:!data.population?["house"]:!data.specialty?["bakery","garden"]:["mosque","school"];
+  var cnt=function(k){return owned.filter(function(x){return x===k}).length},housing=cnt("house")*4+cnt("tower")*12,water=cnt("well")*12,suggested;
+  if(owned.indexOf("well")<0)suggested=["well"];
+  else if(!cnt("house")&&!cnt("tower"))suggested=["house"];
+  else if(!data.specialty)suggested=["bakery","garden"];
+  else{
+    suggested=(housing>water?["well"]:[]).concat(["mosque","school","park","clinic","tower","university"].filter(function(k){return !cnt(k)}));
+    if(water>housing)suggested.splice(Math.min(1,suggested.length),0,"house");
+    suggested=suggested.slice(0,2);
+    if(!suggested.length)suggested=["house","well"];
+  }
   if(state.move!==null&&plots[state.move]){
     var mv=CITY_BUILDINGS[plots[state.move]];
     h+='<div class="city-plan"><b>↔️ Куда перенести: '+mv[0]+' '+mv[1]+'?</b><div class="sm mut">Нажми на свободный участок на карте. Перенос бесплатный.</div><div class="btns"><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button></div></div>';
