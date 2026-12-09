@@ -6774,7 +6774,7 @@ var CITY_BUILDINGS={
   tower:["🏢","Многоэтажка","Жильё для 12 человек"],
   university:["🎓","Университет","Здесь изучают науку и готовят учителей"]
 };
-var CITY=null;
+var CITY=null,CITY_SLOTS=32;
 function cityGroupEnabled(){return !!(S&&S.city===true)}
 function cityAllowedFor(s){return !!(s&&!s.hid&&(typeof s.city==="boolean"?s.city:cityGroupEnabled()))}
 function cityEnabled(){return !!(!R.practice&&S&&STOK&&cityAllowedFor(by(STOK.sid)))}
@@ -6792,7 +6792,7 @@ function citySetting(){
 function cityModel(){
   if(!cityEnabled()||!isKid())return null;
   var key=G.slug+":"+STOK.sid,token=STOK.t;
-  if(!CITY||CITY.key!==key||CITY.token!==token)CITY={key:key,token:token,slot:null,all:false,data:null,error:"",busy:false};
+  if(!CITY||CITY.key!==key||CITY.token!==token)CITY={key:key,token:token,slot:null,all:false,data:null,error:"",busy:false,move:null,ask:false};
   return CITY;
 }
 function cityGood(key,n){
@@ -6803,17 +6803,21 @@ function cityRequest(action,code){
   if(!state||state.busy||!CLOUD||R.offline||navigator.onLine===false)return;
   state.busy=true;state.error="";
   if(action!=="view")render();
-  rpc("oasis_city",{p_slug:G.slug,p_stoken:state.token,p_action:action,p_code:code||null,p_slot:action==="build"?state.slot:null})
+  var pslot=action==="build"||action==="demolish"?state.slot:action==="move"?state.move:null;
+  if(action==="move")code=String(state.slot);
+  rpc("oasis_city",{p_slug:G.slug,p_stoken:state.token,p_action:action,p_code:code||null,p_slot:pslot})
     .then(function(data){
       if(cityModel()!==state)return;
       state.data=data;
       if(WAL)WAL.dates=data.balance;
       if(action==="build")state.slot=null;
-      var message={build:"Построено!",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"}[action];
+      if(action==="move"){state.move=null}
+      if(action==="demolish"){state.ask=false;state.slot=null}
+      var message={build:"Построено!",move:"Здание перенесено",demolish:"Здание снесено",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"}[action];
       if(message)flash(message);
     }).catch(function(e){
       if(cityModel()!==state)return;
-      var message={city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников."};
+      var message={city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников.",bad_input:"Так сделать нельзя. Выбери другой участок."};
       state.error=message[e.code]||emsg(e);
     }).finally(function(){
       state.busy=false;
@@ -6843,26 +6847,25 @@ function cityBld(code,nt){
   return s}
 function cityMapSvg(plots,slot,pop,interactive){
   var nt=cityNight(),sky1=nt?"#1b2a55":"#8fd3ff",sky2=nt?"#3b4a86":"#e3f6ff",gr1=nt?"#2f6b45":"#8fd072",gr2=nt?"#285c3b":"#7bc25e",road=nt?"#8f8670":"#e3d5b5";
-  var x0=25,y0=142,cw=70,ch=78,gx=80,gy=94,s='<svg viewBox="0 0 360 620" class="citysvg" role="group" aria-label="Карта города"><defs><linearGradient id="csk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky1+'"/><stop offset="1" stop-color="'+sky2+'"/></linearGradient><linearGradient id="crv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4aa8e6"/><stop offset="1" stop-color="#6cc4f2"/></linearGradient></defs>';
-  s+='<rect width="360" height="620" fill="'+gr1+'"/><rect width="360" height="112" fill="url(#csk)"/>';
+  var ROWS=8,H=142+(ROWS-1)*94+78+24,x0=25,y0=142,cw=70,ch=78,gx=80,gy=94,s='<svg viewBox="0 0 360 '+H+'" class="citysvg" role="group" aria-label="Карта города"><defs><linearGradient id="csk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky1+'"/><stop offset="1" stop-color="'+sky2+'"/></linearGradient><linearGradient id="crv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4aa8e6"/><stop offset="1" stop-color="#6cc4f2"/></linearGradient></defs>';
+  s+='<rect width="360" height="'+H+'" fill="'+gr1+'"/><rect width="360" height="112" fill="url(#csk)"/>';
   if(nt)s+='<g fill="#fff" opacity=".85"><circle cx="40" cy="20" r="1.2"/><circle cx="110" cy="42" r="1"/><circle cx="190" cy="16" r="1.3"/><circle cx="260" cy="38" r="1"/><circle cx="320" cy="22" r="1.2"/></g><circle cx="300" cy="34" r="14" fill="#f5f1d0"/><circle cx="306" cy="30" r="12" fill="#2b3a6e"/>';
   else s+='<circle cx="300" cy="36" r="17" fill="#ffd95a"/><circle cx="300" cy="36" r="24" fill="#ffd95a" opacity=".25"/><g fill="#fff" opacity=".9" class="cy-cloud"><ellipse cx="70" cy="34" rx="26" ry="9"/><ellipse cx="88" cy="28" rx="16" ry="9"/></g><g fill="#fff" opacity=".8" class="cy-cloud cy-cloud2"><ellipse cx="200" cy="52" rx="22" ry="7"/><ellipse cx="214" cy="47" rx="12" ry="7"/></g>';
   s+='<path d="M0 112Q50 62 110 96T230 84T360 100V114H0Z" fill="'+(nt?"#244d3a":"#a8dc8c")+'"/><path d="M0 114Q80 90 170 108T360 106V118H0Z" fill="'+(nt?"#2a5a43":"#8fd072")+'"/>';
   s+='<rect x="0" y="108" width="360" height="26" fill="url(#crv)"/><g fill="none" stroke="#fff" stroke-width="1.4" opacity=".6" class="cy-wave"><path d="M10 116q10-5 20 0t20 0t20 0M150 126q10-5 20 0t20 0t20 0M250 114q10-5 20 0t20 0t20 0"/></g>';
   s+='<rect x="158" y="104" width="44" height="34" rx="4" fill="#b9854f"/><path d="M158 112h44M158 120h44M158 128h44" stroke="#8b5a2b" stroke-width="1.5"/>';
-  if(nt)s+='<rect width="360" height="620" fill="#0b1530" opacity=".22"/>';
+  if(nt)s+='<rect width="360" height="'+H+'" fill="#0b1530" opacity=".22"/>';
   // дороги
   s+='<rect x="0" y="134" width="360" height="12" fill="'+road+'"/>';
-  for(var r=0;r<5;r++)s+='<rect x="0" y="'+(y0+r*gy+ch)+'" width="360" height="'+(gy-ch)+'" fill="'+road+'"/>';
-  for(var c=0;c<3;c++)s+='<rect x="'+(x0+cw+c*gx)+'" y="134" width="'+(gx-cw)+'" height="'+(y0+4*gy+ch+16-134)+'" fill="'+road+'"/>';
-  s+='<rect x="0" y="134" width="360" height="486" fill="none"/>';
+  for(var r=0;r<ROWS;r++)s+='<rect x="0" y="'+(y0+r*gy+ch)+'" width="360" height="'+(gy-ch)+'" fill="'+road+'"/>';
+  for(var c=0;c<3;c++)s+='<rect x="'+(x0+cw+c*gx)+'" y="134" width="'+(gx-cw)+'" height="'+(y0+(ROWS-1)*gy+ch+16-134)+'" fill="'+road+'"/>';
   s+='<g fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="6 6" opacity=".6">';
-  for(var r2=0;r2<5;r2++)s+='<path d="M0 '+(y0+r2*gy+ch+(gy-ch)/2)+'H360"/>';
+  for(var r2=0;r2<ROWS;r2++)s+='<path d="M0 '+(y0+r2*gy+ch+(gy-ch)/2)+'H360"/>';
   s+='</g>';
   // обочины-деревья
-  [[10,190],[350,250],[12,350],[348,430],[10,520],[350,560]].forEach(function(t){s+='<g transform="translate('+t[0]+' '+t[1]+')"><rect x="-2" y="0" width="4" height="12" fill="#7c4a1e"/><circle cy="-2" r="9" fill="'+(nt?"#2e7d46":"#4cb85a")+'"/></g>'});
+  [[10,190],[350,250],[12,350],[348,430],[10,520],[350,560],[12,640],[348,700],[10,780],[350,840]].forEach(function(t){s+='<g transform="translate('+t[0]+' '+t[1]+')"><rect x="-2" y="0" width="4" height="12" fill="#7c4a1e"/><circle cy="-2" r="9" fill="'+(nt?"#2e7d46":"#4cb85a")+'"/></g>'});
   // участки
-  for(var j=0;j<20;j++){
+  for(var j=0;j<CITY_SLOTS;j++){
     var col=j%4,row=Math.floor(j/4),x=x0+col*gx,y=y0+row*gy,code=plots[j],d=CITY_BUILDINGS[code],sel=slot===j,tag=interactive?' data-a="city-slot" data-v="'+j+'" role="button" tabindex="0" style="cursor:pointer"':' role="img"';
     s+='<g transform="translate('+x+' '+y+')"'+tag+' aria-label="'+(d?d[1]:"Свободный участок")+', участок '+(j+1)+'">';
     s+='<rect x="-2" y="0" width="74" height="'+(ch+2)+'" rx="10" fill="'+(d&&code!=="road"?gr2:d?"none":(nt?"#3a7d52":"#a6e08a"))+'" '+(d?"":'stroke="'+(sel?"#f59e0b":"#fff")+'" stroke-width="'+(sel?3:2)+'" stroke-dasharray="'+(sel?"0":"7 5")+'"')+(sel&&d?' stroke="#f59e0b" stroke-width="3"':"")+'/>';
@@ -6873,7 +6876,7 @@ function cityMapSvg(plots,slot,pop,interactive){
   }
   // жители
   var n=Math.min(pop||0,14),cols=["#e76f51","#2a9d8f","#e9c46a","#457b9d","#9b5de5","#f4a261","#06d6a0"];
-  for(var i=0;i<n;i++){var ry=y0+(i%5)*gy+ch+(gy-ch)/2+2,dur=16+(i*7)%11,beg=-(i*3.1),dir=i%2,p=dir?"M345 "+ry+"H15H345":"M15 "+ry+"H345H15";
+  for(var i=0;i<n;i++){var ry=y0+(i%ROWS)*gy+ch+(gy-ch)/2+2,dur=16+(i*7)%11,beg=-(i*3.1),dir=i%2,p=dir?"M345 "+ry+"H15H345":"M15 "+ry+"H345H15";
     s+='<g><circle cy="-10" r="3" fill="#f5d0a9"/><rect x="-3" y="-7" width="6" height="9" rx="3" fill="'+cols[i%cols.length]+'"/><animateMotion dur="'+dur+'s" begin="'+beg+'s" repeatCount="indefinite" path="'+p+'"/></g>'}
   return s+'</svg>'}
 function vCity(){
@@ -6883,7 +6886,7 @@ function vCity(){
     return '<h3 class="oash">🏙️ Мой город</h3>'+(off?'<p class="sm mut">Город откроется, когда появится интернет.</p>':state.error?'<p class="note err">'+esc(state.error)+'</p>'+cityButton("view","Попробовать снова",false):beeWait("Открываем город…"));
   }
   var plots=data.plots,firstEmpty=null;
-  for(var i=0;i<20;i++)if(!plots[i]){firstEmpty=i;break}
+  for(var i=0;i<CITY_SLOTS;i++)if(!plots[i]){firstEmpty=i;break}
   if(state.slot===null)state.slot=firstEmpty;
   var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>🏘️ '+cityLevelName(data.population)+'</span><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map">'+cityMapSvg(plots,state.slot,data.population,true)+'</div>';
   if(state.error)h+='<p class="note err" role="status">'+esc(state.error)+'</p>';
@@ -6891,8 +6894,14 @@ function vCity(){
   var life=!data.population?"Первые мусульманские семьи заселятся, когда в городе будут вода, дорога и жильё.":owned.indexOf("mosque")<0?"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.":"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.";
   h+='<p class="sm mut city-life">👪 '+life+'</p>';
   var suggested=owned.indexOf("well")<0?["well"]:!data.population?["house"]:!data.specialty?["bakery","garden"]:["mosque","school"];
-  if(taken){
-    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+'</b><div class="sm mut">'+taken[2]+'</div>'+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'</div>';
+  if(state.move!==null&&plots[state.move]){
+    var mv=CITY_BUILDINGS[plots[state.move]];
+    h+='<div class="city-plan"><b>↔️ Куда перенести: '+mv[0]+' '+mv[1]+'?</b><div class="sm mut">Нажми на свободный участок на карте. Перенос бесплатный.</div><div class="btns"><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button></div></div>';
+  }else if(taken){
+    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+'</b><div class="sm mut">'+taken[2]+'</div>';
+    if(state.ask)h+='<p class="note err" role="status">Снести «'+esc(taken[1])+'»? Финики за постройку не вернутся.</p><div class="btns">'+cityButton("demolish","🗑️ Да, снести",busy)+'<button class="btn sm" data-a="city-action" data-k="askno">Отмена</button></div>';
+    else h+='<div class="btns">'+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'<button class="btn sm" data-a="city-action" data-k="movemode"'+(firstEmpty===null||busy?' disabled':'')+'>↔️ Переместить</button><button class="btn sm" data-a="city-action" data-k="ask"'+(busy?' disabled':'')+'>🗑️ Снести</button></div>';
+    h+='</div>';
   }else if(firstEmpty!==null){
     h+='<div class="city-plan"><b>'+(suggested[0]==="well"?"Построй колодец, чтобы у жителей была вода":!data.population?"Построй дом, и в город приедут первые жители":!data.specialty?"Выбери, что будет производить твой город":"Строй город дальше")+'</b><div class="city-options">';
     var choices=state.all?Object.keys(CITY_BUILDINGS):suggested;
@@ -7081,8 +7090,19 @@ function act(a,b,e){
   }
   if(a==="city-slot"||a==="city-catalog"||a==="city-action"){
     var city=cityModel();if(!city||UI.wtab!=="city")return;
-    if(a==="city-action")cityRequest(k,v);
-    else{if(a==="city-slot")city.slot=+v;else city.all=!city.all;render()}
+    if(a==="city-action"){
+      if(k==="movemode"){city.move=city.slot;city.ask=false;render();return}
+      if(k==="moveno"){city.move=null;render();return}
+      if(k==="ask"){city.ask=true;render();return}
+      if(k==="askno"){city.ask=false;render();return}
+      cityRequest(k,v);return}
+    if(a==="city-slot"){
+      var cj=+v;
+      if(city.move!==null){
+        if(city.data&&city.data.plots[cj]){city.move=null;city.slot=cj;city.ask=false;render();return}
+        city.slot=cj;cityRequest("move");return}
+      city.slot=cj;city.ask=false;render();return}
+    city.all=!city.all;render();
     return;
   }
   if(a==="bell"){var sd=bellSeen();UI.bellPrev=sd.k.slice();var r=bellItems();sd.k=r.list.map(function(x){return x.k}).concat(sd.k).slice(0,300);store.set(bellKey(),sd);UI.bell=1;if(R.view==="parent")parentHomeworkLoad();render();return}
