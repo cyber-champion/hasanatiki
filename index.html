@@ -6837,8 +6837,12 @@ function cityButton(action,label,disabled,code){
 /* ---- Красивая карта города: рисованная сцена с рекой, дорогами, зданиями, жителями; ночью окна светятся ---- */
 function cityNight(){var h=new Date().getHours();return h<6||h>=19}
 function cityLevelName(n){return n<=0?"Пустырь":n<5?"Деревня":n<12?"Посёлок":n<25?"Город":"Большой город"}
-var CITY_VIEW=(function(){var v=store.get("city_view",null);return v&&isFinite(v.yaw)&&isFinite(v.pitch)?{yaw:+v.yaw,pitch:Math.max(.3,Math.min(.7,+v.pitch))}:{yaw:0,pitch:.5}})(),CITY_LAST=null,CITY_DRAG=0;
-function citySaveView(){store.set("city_view",{yaw:Math.round(CITY_VIEW.yaw*1000)/1000,pitch:Math.round(CITY_VIEW.pitch*1000)/1000})}
+var CITY_VIEW=(function(){var v=store.get("city_view",null);return v&&isFinite(v.yaw)&&isFinite(v.pitch)?{yaw:+v.yaw,pitch:Math.max(.3,Math.min(.7,+v.pitch)),zoom:isFinite(v.zoom)?Math.max(.85,Math.min(2.6,+v.zoom)):1,px:0,py:0}:{yaw:0,pitch:.5,zoom:1,px:0,py:0}})(),CITY_LAST=null,CITY_DRAG=0,CITY_PINCH=false;
+function citySaveView(){store.set("city_view",{yaw:Math.round(CITY_VIEW.yaw*1000)/1000,pitch:Math.round(CITY_VIEW.pitch*1000)/1000,zoom:Math.round(CITY_VIEW.zoom*1000)/1000})}
+function cityClampView(){var V=CITY_VIEW;V.zoom=Math.max(.85,Math.min(2.6,V.zoom||1));var mx=V.zoom>1?(360-360/V.zoom)/2+20:0,my=V.zoom>1?(330-330/V.zoom)/2+20:0;V.px=Math.max(-mx,Math.min(mx,V.px||0));V.py=Math.max(-my,Math.min(my,V.py||0))}
+function cityZoomTo(z1,keep){var m=document.querySelector(".city-map"),z0=CITY_VIEW.zoom,t0=null;if(!m)return;z1=Math.max(.85,Math.min(2.6,z1));CITY_VIEW.zt=z1;
+  function step(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/200),e=k*k*(3-2*k);CITY_VIEW.zoom=z0+(z1-z0)*e;cityClampView();cityRefresh(m);if(k<1)requestAnimationFrame(step);else{CITY_VIEW.zt=null;citySaveView()}}
+  requestAnimationFrame(step)}
 function cityMix(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),m=function(sh){return Math.round(((A>>sh)&255)*(1-t)+((B>>sh)&255)*t)};return "#"+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1)}
 var CITY_TALL={well:24,house:26,mosque:50,garden:36,bakery:32,school:30,park:26,flowers:10,palms:36,fountain:30,market:20,bathhouse:24,workshop:26,library:30,madrasa:34,clinic:30,tower:62,university:38};
 function cityShore(a){return 4.95+.15*Math.sin(2*a+.6)+.1*Math.sin(5*a+2.1)+.05*Math.sin(7*a+1)}
@@ -6959,9 +6963,10 @@ function cityGoals(plots,pop,paved,claimed,busy){
 function cityMapSvg(plots,slot,pop,interactive,paved){
   var nt=cityNight(),N=6,H=330,cam=cityCamera(nt),C=cam.C,t=cam.t,S=cam.S,
     blob=function(pad,fill,extra){var a=[];for(var k=0;k<56;k++){var ang=k/56*Math.PI*2,r=cityShore(ang)+pad;a.push([Math.cos(ang)*r,Math.sin(ang)*r,0])}return '<polygon points="'+cam.pts(a)+'" fill="'+fill+'" '+(extra||"")+' stroke-linejoin="round"/>'},
-    s='<svg viewBox="0 0 360 '+H+'" class="citysvg" role="group" aria-label="Карта города"><defs><linearGradient id="csk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(nt?"#1b2a55":"#8fd3ff")+'"/><stop offset="1" stop-color="'+(nt?"#3b4a86":"#e3f6ff")+'"/></linearGradient><linearGradient id="csea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+C("#6cc3ee")+'"/><stop offset="1" stop-color="'+C("#2f86c9")+'"/></linearGradient></defs>';
+    zz=CITY_VIEW.zoom||1,vw=360/zz,vh=H/zz,
+    s='<svg viewBox="'+(180-vw/2+(CITY_VIEW.px||0)).toFixed(2)+' '+(H/2-vh/2+(CITY_VIEW.py||0)).toFixed(2)+' '+vw.toFixed(2)+' '+vh.toFixed(2)+'" class="citysvg" role="group" aria-label="Карта города"><defs><linearGradient id="csk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="'+(nt?"#1b2a55":"#8fd3ff")+'"/><stop offset="1" stop-color="'+(nt?"#3b4a86":"#e3f6ff")+'"/></linearGradient><linearGradient id="csea" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="'+H+'"><stop offset="0" stop-color="'+C("#6cc3ee")+'"/><stop offset="1" stop-color="'+C("#2f86c9")+'"/></linearGradient></defs>';
   CITY_LAST={plots:plots,slot:slot,pop:pop,interactive:interactive,paved:paved};
-  s+='<rect width="360" height="'+H+'" fill="url(#csea)"/><rect width="360" height="100" fill="url(#csk)"/>';
+  s+='<rect x="-400" y="-400" width="1160" height="'+(H+800)+'" fill="url(#csea)"/><rect x="-400" y="-400" width="1160" height="500" fill="url(#csk)"/>';
   if(nt)s+='<g fill="#fff" opacity=".85"><circle cx="40" cy="20" r="1.2"/><circle cx="110" cy="42" r="1"/><circle cx="190" cy="16" r="1.3"/><circle cx="260" cy="38" r="1"/><circle cx="320" cy="22" r="1.2"/></g><circle cx="300" cy="34" r="14" fill="#f5f1d0"/><circle cx="306" cy="30" r="12" fill="#2b3a6e"/>';
   else s+='<circle cx="300" cy="36" r="17" fill="#ffd95a"/><circle cx="300" cy="36" r="24" fill="#ffd95a" opacity=".25"/><g fill="#fff" opacity=".9" class="cy-cloud"><ellipse cx="70" cy="34" rx="26" ry="9"/><ellipse cx="88" cy="28" rx="16" ry="9"/></g><g fill="#fff" opacity=".8" class="cy-cloud cy-cloud2"><ellipse cx="200" cy="56" rx="22" ry="7"/><ellipse cx="214" cy="51" rx="13" ry="7"/></g>';
   s+='<path d="M0 100Q50 62 110 88T230 78T360 92V102H0Z" fill="'+C("#a8dc8c")+'"/><path d="M0 102Q80 84 170 98T360 96V104H0Z" fill="'+C("#8fd072")+'"/>';
@@ -7001,16 +7006,23 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
   var bp=pe(r1+.55,.75);items.push({d:cam.depth(bp[0],bp[1]),f:function(){var p=cam.proj(bp[0],bp[1],0);return '<ellipse cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" rx="10" ry="'+(10*t).toFixed(1)+'" fill="'+C("#7a4a24")+'"/><ellipse cx="'+p[0].toFixed(1)+'" cy="'+(p[1]-1.5).toFixed(1)+'" rx="8" ry="'+(8*t).toFixed(1)+'" fill="'+C("#c98f55")+'"/><path d="M'+p[0].toFixed(1)+' '+(p[1]-2).toFixed(1)+'v'+(-17*cam.zf).toFixed(1)+'" stroke="'+C("#5b3a1a")+'" stroke-width="1.2"/><path d="M'+(p[0]+1).toFixed(1)+' '+(p[1]-3).toFixed(1)+'l9 '+(-1).toFixed(1)+'-9 '+(-14*cam.zf).toFixed(1)+'Z" fill="'+C("#ffffff")+'" stroke="'+C("#d1d5db")+'" stroke-width=".6"/>'}});
   items.sort(function(a,b){return a.d-b.d});
   items.forEach(function(it){s+=it.f()});
-  if(nt)s+='<rect width="360" height="'+H+'" fill="#0b1530" opacity=".12" style="pointer-events:none"/>';
+  if(nt)s+='<rect x="-400" y="-400" width="1160" height="'+(H+800)+'" fill="#0b1530" opacity=".12" style="pointer-events:none"/>';
   return s+'</svg>'}
 function cityRefresh(m){var L=CITY_LAST;if(!L||!m)return;m.innerHTML=cityMapSvg(L.plots,L.slot,L.pop,L.interactive,L.paved)}
 function cityCam(dy,dp){var m=document.querySelector(".city-map"),y0=CITY_VIEW.yaw,p0=CITY_VIEW.pitch,y1=y0+dy,p1=Math.max(.3,Math.min(.7,p0+dp)),t0=null;
   function step(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/260),e=k*k*(3-2*k);CITY_VIEW.yaw=y0+(y1-y0)*e;CITY_VIEW.pitch=p0+(p1-p0)*e;cityRefresh(m);if(k<1)requestAnimationFrame(step);else citySaveView()}
   if(!m)return;requestAnimationFrame(step)}
-function cityCamBar(){return '<div class="city-cam" role="group" aria-label="Камера"><button class="btn sm" data-a="city-cam" data-k="rl">↺ Влево</button><button class="btn sm" data-a="city-cam" data-k="rr">↻ Вправо</button><button class="btn sm" data-a="city-cam" data-k="tu">⬆️ Выше</button><button class="btn sm" data-a="city-cam" data-k="td">⬇️ Ниже</button><button class="btn sm" data-a="city-cam" data-k="rs" aria-label="Сбросить вид">🧭</button></div><p class="sm mut city-hint">Покрути город пальцем влево и вправо, чтобы посмотреть со всех сторон.</p>'}
+function cityCamBar(){return '<div class="city-cam" role="group" aria-label="Камера"><button class="btn sm" data-a="city-cam" data-k="rl">↺ Влево</button><button class="btn sm" data-a="city-cam" data-k="rr">↻ Вправо</button><button class="btn sm" data-a="city-cam" data-k="tu">⬆️ Выше</button><button class="btn sm" data-a="city-cam" data-k="td">⬇️ Ниже</button><button class="btn sm" data-a="city-cam" data-k="zi" aria-label="Приблизить">➕</button><button class="btn sm" data-a="city-cam" data-k="zo" aria-label="Отдалить">➖</button><button class="btn sm" data-a="city-cam" data-k="rs" aria-label="Сбросить вид">🧭</button></div><p class="sm mut city-hint">Покрути город пальцем, чтобы посмотреть со всех сторон. Двумя пальцами можно приближать и отдалять.</p>'}
 (function(){var dn=null;
   document.addEventListener("pointerdown",function(e){var m=e.target.closest&&e.target.closest(".city-map");if(!m||!CITY_LAST||(e.pointerType==="mouse"&&e.button!==0))return;dn={x:e.clientX,yaw:CITY_VIEW.yaw,m:m,moved:false,id:e.pointerId}});
-  document.addEventListener("pointermove",function(e){if(!dn||e.pointerId!==dn.id)return;var dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<9)return;dn.moved=true;CITY_VIEW.yaw=dn.yaw+dx*.012;cityRefresh(dn.m)});
+  document.addEventListener("pointermove",function(e){if(CITY_PINCH||!dn||e.pointerId!==dn.id)return;var dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<9)return;dn.moved=true;CITY_VIEW.yaw=dn.yaw-dx*.012;cityRefresh(dn.m)});
+  var pz=null;
+  function td(t){var a=t[0],b=t[1];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}}
+  document.addEventListener("touchstart",function(e){var m=e.target.closest&&e.target.closest(".city-map");if(!m||!CITY_LAST||e.touches.length!==2)return;e.preventDefault();CITY_PINCH=true;dn=null;var g=td(e.touches);pz={m:m,d:g.d,x:g.x,y:g.y,z:CITY_VIEW.zoom,px:CITY_VIEW.px,py:CITY_VIEW.py}},{passive:false});
+  document.addEventListener("touchmove",function(e){if(!pz||e.touches.length!==2)return;e.preventDefault();var g=td(e.touches),r=pz.m.getBoundingClientRect(),u=(360/pz.z)/(r.width||360);CITY_VIEW.zoom=pz.z*g.d/pz.d;CITY_VIEW.px=pz.px-(g.x-pz.x)*u;CITY_VIEW.py=pz.py-(g.y-pz.y)*u;cityClampView();cityRefresh(pz.m)},{passive:false});
+  function tend(e){if(pz&&e.touches.length<2){pz=null;CITY_DRAG=Date.now();citySaveView();setTimeout(function(){CITY_PINCH=false},60)}}
+  document.addEventListener("touchend",tend);document.addEventListener("touchcancel",tend);
+  document.addEventListener("wheel",function(e){var m=e.target.closest&&e.target.closest(".city-map");if(!m||!CITY_LAST||!e.ctrlKey)return;e.preventDefault();CITY_VIEW.zoom*=e.deltaY<0?1.1:1/1.1;cityClampView();cityRefresh(m);citySaveView()},{passive:false});
   function up(){if(dn&&dn.moved){CITY_DRAG=Date.now();citySaveView()}dn=null}
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
   document.addEventListener("click",function(e){if(Date.now()-CITY_DRAG<350&&e.target.closest&&e.target.closest(".city-map")){e.stopPropagation();e.preventDefault()}},true)})();
@@ -7234,8 +7246,9 @@ function act(a,b,e){
     return;
   }
   if(a==="city-cam"){
-    if(k==="rl")cityCam(-Math.PI/4,0);else if(k==="rr")cityCam(Math.PI/4,0);else if(k==="tu")cityCam(0,.1);else if(k==="td")cityCam(0,-.1);
-    else if(k==="rs")cityCam((Math.round(CITY_VIEW.yaw/(Math.PI*2))*Math.PI*2)-CITY_VIEW.yaw,.5-CITY_VIEW.pitch);
+    if(k==="rl")cityCam(Math.PI/4,0);else if(k==="rr")cityCam(-Math.PI/4,0);else if(k==="tu")cityCam(0,.1);else if(k==="td")cityCam(0,-.1);
+    else if(k==="zi")cityZoomTo((CITY_VIEW.zt||CITY_VIEW.zoom)*1.3);else if(k==="zo")cityZoomTo((CITY_VIEW.zt||CITY_VIEW.zoom)/1.3);
+    else if(k==="rs"){CITY_VIEW.px=0;CITY_VIEW.py=0;cityZoomTo(1);cityCam((Math.round(CITY_VIEW.yaw/(Math.PI*2))*Math.PI*2)-CITY_VIEW.yaw,.5-CITY_VIEW.pitch)}
     return;
   }
   if(a==="city-slot"||a==="city-catalog"||a==="city-action"){
