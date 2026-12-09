@@ -261,6 +261,15 @@ div.fb{cursor:default}
 .fv{background:var(--card2);border-radius:14px;padding:10px;margin:-2px 0 4px}
 .fv img,.fv video{max-width:100%;border-radius:10px;display:block;margin:0 auto 8px;max-height:70vh}
 .fv audio{width:100%;display:block;margin-bottom:8px}
+.fv img[data-a=fimg]{cursor:zoom-in}
+.lbx{position:fixed;inset:0;z-index:9000;background:#0a0c10;display:flex;flex-direction:column;color:#fff}
+.lbx .lbt{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 8px calc(10px + env(safe-area-inset-left,0px))}
+.lbx .lbt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;opacity:.85}
+.lbx .lbt .btn{flex:none;background:rgba(255,255,255,.14);color:#fff;border:0;min-width:44px}
+.lbx .lbs{flex:1;min-height:0;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;padding:0 0 env(safe-area-inset-bottom,0px)}
+.lbx .lbs img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;-webkit-user-select:none;user-select:none}
+.lbx .lbs img.z{max-width:none;max-height:none;width:240%;cursor:zoom-out}
+.lbx .lbh{text-align:center;font-size:12px;opacity:.6;padding:4px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .sub{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:10px}
 .sub .sh{display:flex;align-items:center;gap:10px}
 .rv{margin-top:8px;display:flex;flex-direction:column;gap:8px}
@@ -2540,13 +2549,20 @@ function fileChip(f,del){
   var c=FC[f.id],k=fkind(f.mime,f.name),open=c&&c.open&&c.url;
   var h='<div class="fl"><button class="fb'+(open?" on":"")+'" data-a="fopen" data-id="'+f.id+'"><i>'+FICO[k]+'</i><span>'+esc(f.name)+'<small>'+(c&&c.loading?"загружаю…":c&&c.err?esc(c.err):fsize(f.size)+(k==="aud"?" · слушать":k==="vid"?" · смотреть":k==="img"||k==="pdf"?" · открыть":" · скачать"))+'</small></span></button>'+(del?'<button class="x" data-a="fdel" data-id="'+f.id+'" aria-label="Удалить файл">✕</button>':"")+'</div>';
   if(open){
-    h+='<div class="fv" data-keep="fv_'+f.id+'">'+(k==="img"?'<img alt="'+esc(f.name)+'" src="'+c.url+'">':k==="aud"?'<audio controls preload="metadata" src="'+c.url+'"></audio>':k==="vid"?'<video controls playsinline preload="metadata" src="'+c.url+'"></video>':k==="pdf"?'<p class="mut sm">PDF откроется в новой вкладке.</p>':'<p class="mut sm">Этот файл открывается в другой программе — скачайте его.</p>')+
+    h+='<div class="fv" data-keep="fv_'+f.id+'">'+(k==="img"?'<img alt="'+esc(f.name)+'" src="'+c.url+'" data-a="fimg" data-id="'+f.id+'">':k==="aud"?'<audio controls preload="metadata" src="'+c.url+'"></audio>':k==="vid"?'<video controls playsinline preload="metadata" src="'+c.url+'"></video>':k==="pdf"?'<p class="mut sm">PDF откроется в новой вкладке.</p>':'<p class="mut sm">Этот файл открывается в другой программе — скачайте его.</p>')+
       '<div class="btns">'+(k==="pdf"?'<button class="btn sm pri" data-a="fview" data-id="'+f.id+'">📄 Открыть</button>':"")+'<button class="btn sm" data-a="fsave" data-id="'+f.id+'">⬇️ Скачать</button></div></div>';
-  }
+  }else if(k==="img"&&!c&&f.size<=8388608)fileAuto(f.id);   // фото показываем сами, без нажатия
   return h;
 }
+// авто-загрузка фото: не больше двух одновременно, каждое один раз (ошибка — повтор по нажатию)
+var FAUTO={},FAQ=[],FAN=0;
+function fileAuto(id){if(FAUTO[id]||FC[id])return;FAUTO[id]=1;FAQ.push(id);setTimeout(fileAutoRun,0)}
+function fileAutoRun(){while(FAN<2&&FAQ.length){var id=FAQ.shift();if(FC[id])continue;FAN++;fileOpen(id,function(){FAN--;fileAutoRun()})}}
+// просмотр фото на весь экран: касание — увеличить/уменьшить, щипок — масштаб, «назад» закрывает
+function vLbx(){var c=UI.lbx&&FC[UI.lbx];if(!c||!c.url)return "";
+  return '<div class="lbx" data-keep="lbx_'+esc(UI.lbx)+'" role="dialog" aria-modal="true" aria-label="Просмотр фото"><div class="lbt"><span>'+esc(c.name||"Фото")+'</span><button class="btn sm" data-a="fsave" data-id="'+esc(UI.lbx)+'">⬇️ Скачать</button><button class="btn sm" data-a="lbx" aria-label="Закрыть">✕</button></div><div class="lbs"><img data-a="lbz" alt="'+esc(c.name||"Фото")+'" src="'+c.url+'"></div><div class="lbh">Нажмите на фото, чтобы приблизить</div></div>'}
 function filesBlock(list,del){return list&&list.length?'<div class="fls">'+list.map(function(f){return fileChip(f,del)}).join("")+'</div>':""}
-function fileOpen(id){
+function fileOpen(id,done){
   var c=FC[id];
   if(c&&c.url){c.open=!c.open;render();return}
   if(c&&c.loading)return;
@@ -2557,7 +2573,7 @@ function fileOpen(id){
       FC[id]={url:URL.createObjectURL(bl),blob:bl,name:r.name,mime:mime,open:true};
       if(fkind(mime,r.name)==="oth"||/^(doc|xls|ppt)$/.test(fkind(mime,r.name)))download(r.name,bl);
     });
-  }).catch(function(x){FC[id]={err:emsg(x)}}).then(render);
+  }).catch(function(x){FC[id]={err:emsg(x)}}).then(function(){render();if(done)done()});
 }
 function upFile(hid,file){
   return rpc("file_begin",A({p_slug:G.slug,p_homework:hid,p_name:file.name||"файл",p_mime:file.type||"",p_size:file.size})).then(function(r){
@@ -2867,6 +2883,9 @@ function hwAct(a,b){
     case"rec":recStart();return true;
     case"recstop":recStop();return true;
     case"fopen":fileOpen(id);return true;
+    case"fimg":if(FC[id]&&FC[id].url){UI.lbx=id;UI.dropKeep=true}break;
+    case"lbx":UI.lbx=null;UI.dropKeep=true;break;
+    case"lbz":b.classList.toggle("z");return true;
     case"fview":if(FC[id]&&FC[id].url)window.open(FC[id].url,"_blank");return true;
     case"fsave":if(FC[id]&&FC[id].blob){download(FC[id].name,FC[id].blob);flash("Файл скачан")}break;
     case"fdel":rpc("file_delete",A({p_slug:G.slug,p_id:id})).then(function(){delete FC[id];return hwLoad()}).catch(function(e){flash(emsg(e));render()});return true;
@@ -3420,8 +3439,8 @@ function emify(root){if(!EMRE||!root)return;var w=document.createTreeWalker(root
 /* ===== «назад» (телефонная кнопка и жест): каждое внутреннее состояние (окно, урок, диалог, предмет) = запись истории =====
    Вкладки и разделы по-прежнему живут в адресе (#/g/…), а всё, что адреса не меняет, фиксируется здесь:
    открыли — запись добавилась, закрыли кнопкой ✕ — запись снялась, нажали «назад» — закрылось последнее открытое. */
-var NAVK=["sheet","form","subm","hwForm","dupick","tjpop","abpop","seg","course","chat","tool","lseg","chMenu","chDel","bell","asmaTree","certFor","avFor","moveSid","llOpen"],
-    NAVO=["sheet","form","subm","hwForm","dupick","tjpop","abpop","chat","chMenu","chDel","bell","asmaTree","certFor","avFor","moveSid","llOpen"],
+var NAVK=["sheet","form","subm","hwForm","dupick","tjpop","abpop","seg","course","chat","tool","lseg","chMenu","chDel","bell","asmaTree","certFor","avFor","moveSid","llOpen","lbx"],
+    NAVO=["sheet","form","subm","hwForm","dupick","tjpop","abpop","chat","chMenu","chDel","bell","asmaTree","certFor","avFor","moveSid","llOpen","lbx"],
     NAVPOP=0,NAVBACK=0,NAVHASH=location.hash;
 function navSnap(){var o={};NAVK.forEach(function(k){var v=UI[k];o[k]=v&&typeof v==="object"?"@":v==null||v===false||v===0||v===""?null:v});o.ls=LS?1:0;return o}
 function navStr(o){return JSON.stringify(o)}
@@ -3467,6 +3486,7 @@ function render(){
   teenSync();lmodSync();
   var html=R.view==="group"?vGroup():R.view==="privacy"?vPrivacy():R.view==="offline"?vOffline():R.view==="family"?vFamily():R.view==="parent"?vParent():R.view==="login"?vLogin():R.view==="cab"?vCab():R.view==="home"?vHome():'<div class="loading">Загрузка…</div>';
   if(R.view==="parent"&&UI.bell)html+=vBellPanel();
+  if(UI.lbx)html+=vLbx();
   app.innerHTML=html+(toastMsg?'<div class="toast" role="status">'+esc(toastMsg)+(toastUndo?' <button class="btn sm" data-a="undog" data-v="'+esc(toastUndo)+'" style="margin-left:8px;padding:6px 12px">↩ Отменить</button>':"")+'</div>':"");
   Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=keep[id];else el.value=keep[id]});
   app.querySelectorAll("[data-keep]").forEach(function(el){var o=kept[el.dataset.keep];if(o&&o!==el)el.replaceWith(o)});
