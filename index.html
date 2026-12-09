@@ -1489,7 +1489,7 @@ function migrate(o){
   o.surPts=Math.max(0,Math.min(10,o.surPts|0));
   // начисления дома: ls — за прослушивание суры, lr — за повтор за чтецом, lc — потолок баллов в день за прослушивание (читает сервер listen_score)
   var rw=o.rew&&typeof o.rew==="object"?o.rew:{},hf=function(v,d,hi){v=+v;if(!isFinite(v)||v<0)v=d;return Math.min(hi,Math.round(v*2)/2)};
-  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,.5,10),lc:Math.min(500,Math.round(isFinite(+rw.lc)&&+rw.lc>=0&&rw.lc!==""&&rw.lc!=null?+rw.lc:50))};
+  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,1,10),lc:Math.min(500,Math.round(isFinite(+rw.lc)&&+rw.lc>=0&&rw.lc!==""&&rw.lc!=null?+rw.lc:50))};
   o.v=4;return o;
 }
 var S=null,G=null;           // данные открытой группы и {slug,name,version}
@@ -1624,7 +1624,7 @@ var BUMP={},bumpT=null;
 function bumpDiff(o,n){if(!o||!n)return;var m={};o.students.forEach(function(x){m[x.id]=tot(x)});var any=false;
   n.students.forEach(function(x){if(m[x.id]!=null&&tot(x)!==m[x.id]){BUMP[x.id]=tot(x)-m[x.id];any=true}});
   if(any){if(bumpT)clearTimeout(bumpT);bumpT=setTimeout(function(){BUMP={};render()},4000)}}
-function bumpH(s){var b=BUMP[s.id];return b?'<span class="bump'+(b<0?" neg":"")+'">'+(b>0?"+":"−")+Math.abs(b)+'</span>':""}
+function bumpH(s){var b=BUMP[s.id];return b?'<span class="bump'+(b<0?" neg":"")+'">'+(b>0?"+":"−")+fp(Math.abs(b))+'</span>':""}
 function groupCacheKey(slug,viewer){
   if(!viewer)return "";
   var id=viewer.t||viewer.s||viewer.p;
@@ -1918,7 +1918,7 @@ function vRating(){
   if(m)h+=rkMe(L,tot,m,"баллов за сезон",1);
   h+=rkPodium(L,tot)+rkList(L,tot,3);
   var tg=S.goal.target|0;
-  if(tg>0){var sum=seasonTotal(),gp=Math.min(100,Math.round(sum/tg*100));h+='<div class="rkgoal"><div><b>🎯 Цель группы</b><span>'+sum+' из '+tg+'</span></div><div class="rkbar"><i style="width:'+gp+'%"></i></div>'+(S.goal.prize?'<small>Приз: '+esc(S.goal.prize)+'</small>':"")+'</div>'}
+  if(tg>0){var sum=seasonTotal(),gp=Math.min(100,Math.round(sum/tg*100));h+='<div class="rkgoal"><div><b>🎯 Цель группы</b><span>'+fp(sum)+' из '+tg+'</span></div><div class="rkbar"><i style="width:'+gp+'%"></i></div>'+(S.goal.prize?'<small>Приз: '+esc(S.goal.prize)+'</small>':"")+'</div>'}
   h+='<p class="rkhow">'+(isKid()?'Баллы бывают двух видов: 🕌 в мечети — учитель ставит за занятия, намаз, суры и поведение; 📱 дома — за уроки в приложении и намазы, которые подтвердили родители. Нажми на имя — увидишь, за что баллы.':'Баллы складываются из занятий в мечети (ставите вы) и занятий дома (уроки в приложении, намазы с подтверждением родителей). Нажмите на ученика, чтобы увидеть подробности.')+'</p>';
   return h+vDuels()+'<details class="box rklog"'+(canEdit()?" open":"")+'><summary><b>Последние баллы</b></summary>'+logList(S.log.slice(0,8),false)+'</details>'+vDuelPick();
 }
@@ -1927,12 +1927,12 @@ function vRating(){
 function homePts(id){var n=0;(S.log||[]).forEach(function(e){if(e.s===id&&e.t!=="f"&&e.v>0&&e.note&&(e.note.indexOf("🎓")===0||e.note.indexOf("🎧")===0||e.note.indexOf("подтвердил родитель")>-1))n+=e.v});return n}
 function rkSplit(s){var t=Math.max(0,tot(s)),hm=Math.min(t,homePts(s.id));return '<div class="rksp"><span>🕌 в мечети <b>'+fp(t-hm)+'</b></span><span>📱 дома <b>'+fp(hm)+'</b></span></div>'}
 function rkMe(L,sc,m,unit,split){var i=L.indexOf(m);if(i<0)return "";var v=sc(m),up=i>0?L[i-1]:null,d=up?sc(up)-v+1:0,pc=up?Math.max(6,Math.min(100,Math.round(v/Math.max(1,sc(up)+1)*100))):100;
-  return '<div class="rkme" data-a="open" data-id="'+m.id+'" role="button" tabindex="0">'+avh(m,"l")+'<div class="rkmi"><small>'+(isParent()?kidNm(m):"Ты")+'</small><b>'+(i+1)+'-е место</b><span>'+v+' '+esc(unit)+'</span>'+(split?rkSplit(m):"")+'</div><div class="rkmg">'+(up?'<small>до '+i+'-го места</small><b>'+d+'</b><div class="rkbar"><i style="width:'+pc+'%"></i></div>':'<small>'+(isParent()?kidNm(m)+' впереди всех':'ты впереди всех')+'</small><b>👑</b>')+'</div></div>'}
+  return '<div class="rkme" data-a="open" data-id="'+m.id+'" role="button" tabindex="0">'+avh(m,"l")+'<div class="rkmi"><small>'+(isParent()?kidNm(m):"Ты")+'</small><b>'+(i+1)+'-е место</b><span>'+fp(v)+' '+esc(unit)+'</span>'+(split?rkSplit(m):"")+'</div><div class="rkmg">'+(up?'<small>до '+i+'-го места</small><b>'+d+'</b><div class="rkbar"><i style="width:'+pc+'%"></i></div>':'<small>'+(isParent()?kidNm(m)+' впереди всех':'ты впереди всех')+'</small><b>👑</b>')+'</div></div>'}
 function rkPodium(L,sc){var T=L.slice(0,3).filter(function(s){return sc(s)>0});if(!T.length)return "";
-  var p=function(s,i){if(!s)return '<div class="rkp e"></div>';return '<div class="rkp p'+(i+1)+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0">'+(i===0?'<span class="rkcr">👑</span>':"")+avh(s,i===0?"xl":"l")+'<b class="rkpn">'+esc(s.name)+'</b><div class="rkst"><span class="rkpl">'+(i+1)+'</span><span class="rkpp">'+sc(s)+bumpH(s)+'</span></div></div>'};
+  var p=function(s,i){if(!s)return '<div class="rkp e"></div>';return '<div class="rkp p'+(i+1)+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0">'+(i===0?'<span class="rkcr">👑</span>':"")+avh(s,i===0?"xl":"l")+'<b class="rkpn">'+esc(s.name)+'</b><div class="rkst"><span class="rkpl">'+(i+1)+'</span><span class="rkpp">'+fp(sc(s))+bumpH(s)+'</span></div></div>'};
   return '<div class="rkpod">'+p(T[1],1)+p(T[0],0)+p(T[2],2)+'</div>'}
 function rkList(L,sc,from){var R=L.slice(from);if(!R.length)return "";var mx=Math.max(1,sc(L[0]));
-  return '<div class="box rkl">'+R.map(function(s,k){var i=k+from,l=lvl(s),v=sc(s);return '<div class="rkr'+(s.id===meStudent?" me":"")+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0"><span class="rkn">'+(i+1)+'</span>'+avh(s)+'<div class="rkmid"><b>'+exName(s)+'</b><small style="color:'+l[4]+'">'+l[1]+' '+l[2]+'</small><div class="rkbar"><i style="width:'+Math.max(3,Math.round(v/mx*100))+'%"></i></div></div><span class="rkv">'+bumpH(s)+v+'</span></div>'}).join("")+'</div>'}
+  return '<div class="box rkl">'+R.map(function(s,k){var i=k+from,l=lvl(s),v=sc(s);return '<div class="rkr'+(s.id===meStudent?" me":"")+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0"><span class="rkn">'+(i+1)+'</span>'+avh(s)+'<div class="rkmid"><b>'+exName(s)+'</b><small style="color:'+l[4]+'">'+l[1]+' '+l[2]+'</small><div class="rkbar"><i style="width:'+Math.max(3,Math.round(v/mx*100))+'%"></i></div></div><span class="rkv">'+bumpH(s)+fp(v)+'</span></div>'}).join("")+'</div>'}
 
 
 
@@ -1958,7 +1958,7 @@ function vProjBox(){return '<div class="box"><h2>📺 Экран для прое
 function vProj(){if(!PROJT)PROJT=setInterval(function(){if(!UI.proj){clearInterval(PROJT);PROJT=null;return}refreshGroup().then(render).catch(function(){})},60000);
   var k=UI.projk||"w",sc=k==="s"?null:perScores(k),f=function(x){return sc?sc[x.id]||0:tot(x)},L=actS().slice().sort(function(a,b){return f(b)-f(a)||a.name.localeCompare(b.name,"ru")}).slice(0,12);
   var h='<div class="proj"><div class="projh"><b>🏆 '+esc(G.name||"")+'</b><span class="seg">'+[["w","Неделя"],["d","Сегодня"],["s","Сезон"]].map(function(x){return '<button class="'+(k===x[0]?"on":"")+'" data-a="projk" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</span><button class="btn" data-a="projoff">✕ Закрыть</button></div><div class="projl">';
-  L.forEach(function(x,i){h+='<div class="projr'+(i<3?" top":"")+'"><span class="rk">'+medal(i)+'</span>'+avh(x)+'<span class="nm">'+esc(x.name)+'</span><b>'+f(x)+'</b></div>'});
+  L.forEach(function(x,i){h+='<div class="projr'+(i<3?" top":"")+'"><span class="rk">'+medal(i)+'</span>'+avh(x)+'<span class="nm">'+esc(x.name)+'</span><b>'+fp(f(x))+'</b></div>'});
   if(!L.length)h+='<p class="mut">Пока нет учеников.</p>';
   return h+'</div><p class="projf">'+new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"})+' · обновлено в '+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+'</p></div>'}
 // ---- справочник иконок предметов (чтобы новые совпадали) ----
@@ -2303,7 +2303,7 @@ function attTable(L){
 }
 // «Начисления»: баллы дома (читает сервер) и посещения — всё в одном месте, с телефона
 function vRewBox(){
-  var R=S.rew||{ls:.5,lr:.5,lc:50},H=[0,.5,1,1.5,2,3],C=[10,20,30,50,100,200];
+  var R=S.rew||{ls:.5,lr:1,lc:50},H=[0,.5,1,1.5,2,3],C=[10,20,30,50,100,200];
   var sel=function(id,lab,val,opts,off,fmt){opts=opts.slice();if(opts.indexOf(val)<0){opts.push(val);opts.sort(function(a,b){return a-b})}return '<div class="field" style="margin:0 0 10px"><label for="'+id+'">'+lab+'</label><select id="'+id+'">'+opts.map(function(n){return '<option value="'+n+'"'+(n===val?" selected":"")+'>'+(n?fmt(n):off)+'</option>'}).join("")+'</select></div>'};
   var pts=function(n){return "+"+pn(n,"балл","балла","баллов")};
   var fix=function(e,t,d){return '<div class="rule" style="margin:0 0 6px;background:var(--bg2,rgba(127,127,127,.08))"><div class="e">'+e+'</div><div><h3>'+t+'</h3>'+d+'</div></div>'};
@@ -7362,7 +7362,7 @@ document.addEventListener("input",function(e){
   if(t.id==="amt")UI.amt=t.value;
   if(t.id==="g_sid")UI.gSid=t.value;
   if(t.id==="pday"){var pv=t.value;UI.pday=/^\d{4}-\d{2}-\d{2}$/.test(pv)&&pv<=ymd(new Date())?pv:"";render()}
-  if(/^rew_(ls|lr|lc)$/.test(t.id)&&canEdit()){var rk=t.id.slice(4),rv=parseFloat(t.value);if(isFinite(rv)&&rv>=0){mut(function(){S.rew=S.rew||{ls:.5,lr:.5,lc:50};S.rew[rk]=rv});flash("Начисление сохранено");render()}}
+  if(/^rew_(ls|lr|lc)$/.test(t.id)&&canEdit()){var rk=t.id.slice(4),rv=parseFloat(t.value);if(isFinite(rv)&&rv>=0){mut(function(){S.rew=S.rew||{ls:.5,lr:1,lc:50};S.rew[rk]=rv});flash("Начисление сохранено");render()}}
   if(t.id==="surpts"&&canEdit()){var spv=parseInt(t.value,10)||0;mut(function(){S.surPts=spv});flash(spv?"За новую суру: +"+pn(spv,"балл","балла","баллов"):"За суры баллы в рейтинг не начисляются");render()}
   else if(t.id==="note")UI.note=t.value;
   else if(t.id==="ch_text"){UI.chDraft=t.value}

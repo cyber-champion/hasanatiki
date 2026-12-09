@@ -1,6 +1,6 @@
--- Прослушивание суры: 0,5 балла (вместо 1 и 2). Размер начисления и дневной потолок теперь задаёт учитель:
+-- Прослушивание суры: 0,5 балла, повтор за чтецом (с паузами после аятов): 1 балл (было 1 и 2). Размер начисления и дневной потолок теперь задаёт учитель:
 -- ⚙️ Ещё → 💰 Начисления (хранится в groups.data->'rew': ls — за прослушивание, lr — за повтор за чтецом, lc — потолок баллов в день).
--- Если настройки ещё нет — берутся 0,5 / 0,5 / 50.
+-- Если настройки ещё нет — берутся 0,5 / 1 / 50.
 -- Выполнять в Supabase → SQL Editor → Run. Безопасно запускать повторно.
 
 -- 1) Дробные баллы: суточный счётчик баллов за прослушивание теперь с десятыми
@@ -30,7 +30,7 @@ begin
   -- настройки учителя (с запасными значениями)
   rw := case when jsonb_typeof(g.data->'rew') = 'object' then g.data->'rew' else '{}'::jsonb end;
   per := case when coalesce(p_rep, false)
-              then case when rw->>'lr' ~ '^[0-9]+(\.[0-9]+)?$' then (rw->>'lr')::numeric else 0.5 end
+              then case when rw->>'lr' ~ '^[0-9]+(\.[0-9]+)?$' then (rw->>'lr')::numeric else 1 end
               else case when rw->>'ls' ~ '^[0-9]+(\.[0-9]+)?$' then (rw->>'ls')::numeric else 0.5 end end;
   per := round(round(least(10, greatest(0, per)) * 2) / 2, 1);
   cap := case when rw->>'lc' ~ '^[0-9]+(\.[0-9]+)?$' then (rw->>'lc')::numeric else 50 end;
@@ -65,12 +65,12 @@ revoke all on function listen_score(text, text, text, boolean) from public;
 grant execute on function listen_score(text, text, text, boolean) to anon, authenticated;
 
 -- 3) Пересчёт за 8 и 9 декабря 2026 для «Мухаммад М.» и «Абдульмалик Р.»:
---    каждое засчитанное прослушивание = 0,5 балла (не больше 50 за день). Баллы в рейтинге, опыт, записи журнала и
+--    обычное прослушивание = 0,5 балла, «Повторял за чтецом» = 1 балл (не больше 50 за день). Баллы в рейтинге, опыт, записи журнала и
 --    суточный счётчик исправляются вместе. Если для ученика найдётся не один человек с таким началом имени — ничего не меняется.
 do $$
 declare
   pat text; ng int; names text; gid uuid; g groups; sid text; sname text; idx int; st jsonb; d jsonb; lg jsonb; entry jsonb;
-  dy date; cnt int; had numeric; fixed numeric; ent int; target numeric; deficit numeric; fin numeric; dday numeric; dall numeric;
+  dy date; cnt int; had numeric; fixed numeric; ent int; nsum numeric; target numeric; deficit numeric; fin numeric; dday numeric; dall numeric;
 begin
   foreach pat in array array['Мухаммад М%', 'Абдульмалик Р%'] loop
     select count(*), string_agg(gg.name || ' / ' || (x->>'name'), '; ') into ng, names
@@ -94,21 +94,24 @@ begin
       select count(*) into ent from jsonb_array_elements(lg) e
        where e->>'s' = sid and e->>'k' = 'listen' and coalesce(e->>'fix', '') <> 'true' and ((e->>'d')::timestamptz at time zone 'Europe/Samara')::date = dy;
       -- обычные записи дня → по 0,5
+      -- обычное прослушивание → 0,5; запись «Повторял за чтецом» → 1
+      select coalesce(sum(case when e->>'note' like '🎧 Повторял%' then 1 else 0.5 end), 0) into nsum from jsonb_array_elements(lg) e
+       where e->>'s' = sid and e->>'k' = 'listen' and coalesce(e->>'fix', '') <> 'true' and ((e->>'d')::timestamptz at time zone 'Europe/Samara')::date = dy;
       select coalesce(jsonb_agg(case when e->>'s' = sid and e->>'k' = 'listen' and coalesce(e->>'fix', '') <> 'true'
                                       and ((e->>'d')::timestamptz at time zone 'Europe/Samara')::date = dy
-                                     then jsonb_set(e, '{v}', '0.5'::jsonb) else e end order by o), '[]'::jsonb)
+                                     then jsonb_set(e, '{v}', (case when e->>'note' like '🎧 Повторял%' then '1' else '0.5' end)::jsonb) else e end order by o), '[]'::jsonb)
         into lg from jsonb_array_elements(lg) with ordinality as t(e, o);
       target := least(50, cnt * 0.5);
-      deficit := target - ent * 0.5 - fixed;           -- прослушивания, по которым записи не было (лимит и т. п.)
+      deficit := target - nsum - fixed;           -- прослушивания, по которым записи не было (лимит и т. п.)
       if deficit > 0 then
         entry := jsonb_build_object('id', encode(extensions.gen_random_bytes(6), 'hex'), 's', sid, 't', 'q', 'v', deficit, 'k', 'listen', 'fix', true,
                   'g', encode(extensions.gen_random_bytes(6), 'hex'),
-                  'note', '🎧 Пересчёт прослушиваний ' || to_char(dy, 'DD.MM') || ' (0,5 за каждое)',
+                  'note', '🎧 Пересчёт прослушиваний ' || to_char(dy, 'DD.MM') || ' (по 0,5 за каждое)',
                   'd', to_char(least(now(), (dy + time '20:00') at time zone 'Europe/Samara') at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'));
         lg := jsonb_build_array(entry) || lg;
       else deficit := 0;
       end if;
-      fin := ent * 0.5 + fixed + deficit;
+      fin := nsum + fixed + deficit;
       dday := fin - had; dall := dall + dday;
       insert into student_activity as sa (group_id, student_id, day, lspts) values (g.id, sid, dy, greatest(0, dday))
         on conflict (group_id, student_id, day) do update set lspts = greatest(0, sa.lspts + dday);
