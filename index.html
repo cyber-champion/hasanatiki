@@ -1313,8 +1313,9 @@ function avShown(id){if(!SYMBOLS_ONLY||!AVM[id]||AVM[id][2]==="n")return id;var 
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var sess={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function pl(n,a,b,c){var m=Math.abs(n)%100,k=m%10;return (m>10&&m<20)?c:k===1?a:(k>1&&k<5)?b:c}
-function pn(n,a,b,c){return n+" "+pl(n,a,b,c)}
+function fp(n){n=Math.round((+n||0)*2)/2;return String(n).replace(".",",")}
+function pl(n,a,b,c){if(n%1)return b;var m=Math.abs(n)%100,k=m%10;return (m>10&&m<20)?c:k===1?a:(k>1&&k<5)?b:c}
+function pn(n,a,b,c){return (n%1?fp(n):n)+" "+pl(n,a,b,c)}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function wkey(d){d=new Date(d);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
@@ -1454,12 +1455,12 @@ function migrate(o){
     if(!AVM[s.av])s.av=OLD_EMOJI[s.av]&&AVM[OLD_EMOJI[s.av]]?OLD_EMOJI[s.av]:avDefault(s.g);
     s.sur=(Array.isArray(s.sur)?s.sur:[]).filter(function(x,i,a){return SUR.indexOf(x)>-1&&a.indexOf(x)===i});
     var wk={};if(s.wk&&typeof s.wk==="object")Object.keys(s.wk).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(s.wk[k]|0)>0)wk[k]=s.wk[k]|0});s.wk=wk;
-    ["n","q","x","f","xp"].forEach(function(k){s[k]=Math.max(0,s[k]|0)});
+    ["n","q","x","f","xp"].forEach(function(k){s[k]=Math.max(0,Math.round((+s[k]||0)*2)/2)});
     if(s.hid)s.hid=true;else delete s.hid;
     if(s.fam)s.fam=String(s.fam).replace(/[^\w-]/g,"").slice(0,24);if(!s.fam)delete s.fam;
   });
   o.log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&CAT[e.t]&&!isNaN(new Date(e.d))}).slice(0,Math.max(400,Number(o.logKeep)||0));
-  o.log.forEach(function(e){e.id=cid(e.id);e.s=cid(e.s);e.g=cid(e.g);e.v=e.v|0;e.note=String(e.note||"").slice(0,80);if(e.lid)e.lid=cid(e.lid);else delete e.lid});
+  o.log.forEach(function(e){e.id=cid(e.id);e.s=cid(e.s);e.g=cid(e.g);e.v=Math.round((+e.v||0)*2)/2;e.note=String(e.note||"").slice(0,80);if(e.lid)e.lid=cid(e.lid);else delete e.lid});
   o.hall=(Array.isArray(o.hall)?o.hall:[]).filter(function(h){return h&&typeof h==="object"});
   o.hall.forEach(function(h){h.name=String(h.name||"Сезон");if(!/^\d{4}-\d{2}-\d{2}$/.test(h.end||""))h.end="2026-01-01";h.total=h.total|0;h.target=h.target|0;h.prize=String(h.prize||"");
     h.w=(Array.isArray(h.w)?h.w:[]).slice(0,10).map(function(w){var o={name:String(w.name||""),av:AVM[w.av]?w.av:(OLD_EMOJI[w.av]||"n-star"),p:w.p|0};if(w.id)o.id=cid(w.id);return o});
@@ -1470,13 +1471,16 @@ function migrate(o){
     Object.keys(o.att[d]).forEach(function(id){var x=o.att[d][id];if(x&&/^[pea]$/.test(x.st))m[cid(id)]={st:x.st,lid:x.lid?cid(x.lid):""}});att[d]=m});
   // за что баллы: настраивает учитель. k: n — намаз, q — Коран, x — доп. баллы, f — штраф
   var cats=(Array.isArray(o.cats)?o.cats:[]).filter(function(c){return c&&typeof c==="object"&&/^[nqxf]$/.test(c.k)}).slice(0,24).map(function(c){
-    return {id:cid(c.id),k:c.k,e:String(c.e||"").slice(0,4)||({n:"🕌",q:"📖",x:"⭐",f:"⚠️"})[c.k],name:String(c.name||"").slice(0,30)||CAT[c.k][1],pts:Math.max(1,Math.min(50,c.pts|0||1)),off:!!c.off}});
+    return {id:cid(c.id),k:c.k,e:String(c.e||"").slice(0,4)||({n:"🕌",q:"📖",x:"⭐",f:"⚠️"})[c.k],name:String(c.name||"").slice(0,30)||CAT[c.k][1],pts:Math.max(.5,Math.min(50,Math.round((+c.pts||1)*2)/2)),off:!!c.off}});
   if(!cats.some(function(c){return c.id==="n"}))cats.unshift({id:"n",k:"n",e:"🕌",name:"Намаз",pts:1,off:false});
   if(!cats.some(function(c){return c.id==="q"}))cats.splice(1,0,{id:"q",k:"q",e:"📖",name:"Коран",pts:1,off:false});
   if((o.catsV|0)<2){if(!cats.some(function(c){return /ахляк/i.test(c.name)}))cats.push({id:"akh",k:"x",e:"🌸",name:"Ахляк (поведение)",pts:1,off:false});o.catsV=2}
   o.cats=cats;
   o.att=att;o.attPts=[0,1,2,3].indexOf(o.attPts)>-1?o.attPts:1;
   o.surPts=Math.max(0,Math.min(10,o.surPts|0));
+  // начисления дома: ls — за прослушивание суры, lr — за повтор за чтецом, lc — потолок баллов в день за прослушивание (читает сервер listen_score)
+  var rw=o.rew&&typeof o.rew==="object"?o.rew:{},hf=function(v,d,hi){v=+v;if(!isFinite(v)||v<0)v=d;return Math.min(hi,Math.round(v*2)/2)};
+  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,.5,10),lc:Math.min(500,Math.round(isFinite(+rw.lc)&&+rw.lc>=0&&rw.lc!==""&&rw.lc!=null?+rw.lc:50))};
   o.v=4;return o;
 }
 var S=null,G=null;           // данные открытой группы и {slug,name,version}
@@ -1880,7 +1884,7 @@ function groupHeader(){
   }
   return h;
 }
-function tagsOf(s){return '<div class="tags"><span class="tg tn">🕌 Намаз '+s.n+'</span><span class="tg tq">📖 Коран '+s.q+'</span><span class="tg tx">⭐ Доп. '+s.x+'</span><span class="tg ts">📜 Суры '+surCount(s)+'</span>'+(s.f?'<span class="tg tf">⚠️ −'+s.f+'</span>':"")+'</div>'}
+function tagsOf(s){return '<div class="tags"><span class="tg tn">🕌 Намаз '+fp(s.n)+'</span><span class="tg tq">📖 Коран '+fp(s.q)+'</span><span class="tg tx">⭐ Доп. '+fp(s.x)+'</span><span class="tg ts">📜 Суры '+surCount(s)+'</span>'+(s.f?'<span class="tg tf">⚠️ −'+fp(s.f)+'</span>':"")+'</div>'}
 function vRankExplanation(mode){
   var text={
     s:"За сезон складываются баллы за намаз, Коран и дополнительные дела. Снятые баллы вычитаются. При равенстве выше ученик с большим опытом, затем места распределяются по имени.",
@@ -1912,7 +1916,7 @@ function vRating(){
 // ---- общие части рейтинга: «я», пьедестал, список ----
 // баллы делятся на «в мечети» (ставит учитель) и «дома» (уроки в приложении и намазы, подтверждённые родителями)
 function homePts(id){var n=0;(S.log||[]).forEach(function(e){if(e.s===id&&e.t!=="f"&&e.v>0&&e.note&&(e.note.indexOf("🎓")===0||e.note.indexOf("🎧")===0||e.note.indexOf("подтвердил родитель")>-1))n+=e.v});return n}
-function rkSplit(s){var t=Math.max(0,tot(s)),hm=Math.min(t,homePts(s.id));return '<div class="rksp"><span>🕌 в мечети <b>'+(t-hm)+'</b></span><span>📱 дома <b>'+hm+'</b></span></div>'}
+function rkSplit(s){var t=Math.max(0,tot(s)),hm=Math.min(t,homePts(s.id));return '<div class="rksp"><span>🕌 в мечети <b>'+fp(t-hm)+'</b></span><span>📱 дома <b>'+fp(hm)+'</b></span></div>'}
 function rkMe(L,sc,m,unit,split){var i=L.indexOf(m);if(i<0)return "";var v=sc(m),up=i>0?L[i-1]:null,d=up?sc(up)-v+1:0,pc=up?Math.max(6,Math.min(100,Math.round(v/Math.max(1,sc(up)+1)*100))):100;
   return '<div class="rkme" data-a="open" data-id="'+m.id+'" role="button" tabindex="0">'+avh(m,"l")+'<div class="rkmi"><small>'+(isParent()?kidNm(m):"Ты")+'</small><b>'+(i+1)+'-е место</b><span>'+v+' '+esc(unit)+'</span>'+(split?rkSplit(m):"")+'</div><div class="rkmg">'+(up?'<small>до '+i+'-го места</small><b>'+d+'</b><div class="rkbar"><i style="width:'+pc+'%"></i></div>':'<small>'+(isParent()?kidNm(m)+' впереди всех':'ты впереди всех')+'</small><b>👑</b>')+'</div></div>'}
 function rkPodium(L,sc){var T=L.slice(0,3).filter(function(s){return sc(s)>0});if(!T.length)return "";
@@ -2049,7 +2053,7 @@ function vRatingPer(k){var sc=perScores(k),f=function(s){return sc[s.id]||0},L=a
 function logList(list,del){
   if(!list.length)return '<p class="mut">Пока ничего нет</p>';
   return list.map(function(e){var s=by(e.s),c=CAT[e.t];if(!s||!c)return"";
-    var txt=e.t==="s"?esc(s.name)+(s.g==="f"?" выучила суру":" выучил суру"):e.t==="f"?(e.v>0?esc(s.name)+" −"+e.v+" штраф":esc(s.name)+": штраф уменьшен на "+(-e.v)):esc(s.name)+" "+(e.v>0?"+":"−")+Math.abs(e.v)+" "+c[1];
+    var txt=e.t==="s"?esc(s.name)+(s.g==="f"?" выучила суру":" выучил суру"):e.t==="f"?(e.v>0?esc(s.name)+" −"+fp(e.v)+" штраф":esc(s.name)+": штраф уменьшен на "+fp(-e.v)):esc(s.name)+" "+(e.v>0?"+":"−")+fp(Math.abs(e.v))+" "+c[1];
     return '<div class="lg"><div class="ic" style="background:var('+c[3]+')">'+c[0]+'</div><div class="lt">'+txt+(e.note?'<small>'+esc(e.note)+'</small>':"")+'</div><div class="dt">'+rel(e.d)+'</div>'+(del?'<button class="x" data-a="rev" data-id="'+e.id+'" aria-label="Отменить запись">✕</button>':"")+'</div>'}).join("");
 }
 function vSur(){
@@ -2288,17 +2292,35 @@ function attTable(L){
     h+='<td style="text-align:center;font-weight:800">'+(a.n?Math.round(a.p/a.n*100)+"%":"—")+'</td></tr>'});
   return h+'</table></div>';
 }
+// «Начисления»: баллы дома (читает сервер) и посещения — всё в одном месте, с телефона
+function vRewBox(){
+  var R=S.rew||{ls:.5,lr:.5,lc:50},H=[0,.5,1,1.5,2,3],C=[10,20,30,50,100,200];
+  var sel=function(id,lab,val,opts,off,fmt){opts=opts.slice();if(opts.indexOf(val)<0){opts.push(val);opts.sort(function(a,b){return a-b})}return '<div class="field" style="margin:0 0 10px"><label for="'+id+'">'+lab+'</label><select id="'+id+'">'+opts.map(function(n){return '<option value="'+n+'"'+(n===val?" selected":"")+'>'+(n?fmt(n):off)+'</option>'}).join("")+'</select></div>'};
+  var pts=function(n){return "+"+pn(n,"балл","балла","баллов")};
+  var fix=function(e,t,d){return '<div class="rule" style="margin:0 0 6px;background:var(--bg2,rgba(127,127,127,.08))"><div class="e">'+e+'</div><div><h3>'+t+'</h3>'+d+'</div></div>'};
+  return '<div class="box" id="rewbox"><h2>💰 Начисления</h2><p class="mut sm" style="margin:-6px 0 10px">Все правила, по которым ученик получает баллы. Меняйте здесь, с телефона тоже — новое действует сразу, уже начисленное не пересчитывается.</p>'+
+    '<div class="sec" style="margin-top:0">🏠 Дома, в своём кабинете</div>'+
+    sel("rew_ls","🎧 За прослушивание суры целиком",R.ls,H,"не начислять",pts)+
+    sel("rew_lr","🔁 За повтор суры за чтецом (с паузами)",R.lr,H,"не начислять",pts)+
+    sel("rew_lc","📅 Не больше в день за прослушивание",R.lc,C,"",function(n){return pn(n,"балла","балла","баллов")})+
+    '<div class="sec">🕌 В мечети</div>'+
+    sel("attpts","📅 За приход на урок",S.attPts,[0,1,2,3],"не начислять",pts)+
+    '<p class="mut sm" style="margin:-4px 0 10px">Остальные пункты — «за намаз», «за Коран», «Ахляк» и свои — настраиваются ниже, в блоке «Настройка баллов». Баллы за выученную суру — там же.</p>'+
+    '<div class="sec">🔒 Задаются в базе</div>'+
+    fix("🎓","Уроки в приложении","+1 балл за каждую новую звезду, не больше 30 баллов в день.")+
+    fix("🕌","Намаз дома","+1 балл за намаз, который подтвердил родитель.")+
+    '<p class="mut sm" style="margin:6px 0 0">Эти два правила пока меняются только через базу данных — напишите, если нужно сделать их настраиваемыми.</p></div>'}
 // настройка «за что баллы»: правится в черновике UI.cats, сохраняется кнопкой
 function vCatsBox(){
   var D=UI.cats;
   var h='<div class="box" id="catbox"><h2>⭐ Настройка баллов</h2><p class="mut sm" style="margin:-6px 0 10px">За что и сколько баллов дают кнопки на вкладке «⭐ Баллы». Можно менять количество, название и значок, добавлять свои пункты и штрафы.</p>';
   var sp='<div class="field" style="margin:4px 0 10px;max-width:320px"><label for="surpts">📜 Баллы за выученную суру</label><select id="surpts">'+[0,1,2,3,5,10].map(function(n){return '<option value="'+n+'"'+(S.surPts===n?" selected":"")+'>'+(n?"+"+pn(n,"балл","балла","баллов")+" в рейтинг":"не начислять (только рейтинг сур)")+'</option>'}).join("")+'</select></div>';
-  if(!D){h+=sp+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'+S.cats.map(function(c){return '<span class="tg '+(c.k==="f"?"tf":c.off?"":"tx")+'"'+(c.off?' style="opacity:.5"':"")+'>'+(c.k==="f"?"−":"+")+c.pts+' '+esc(c.e)+' '+esc(c.name)+(c.off?" (выкл.)":"")+'</span>'}).join("")+'</div><button class="btn sm" data-a="catedit">✏️ Изменить</button></div>';return h}
+  if(!D){h+=sp+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'+S.cats.map(function(c){return '<span class="tg '+(c.k==="f"?"tf":c.off?"":"tx")+'"'+(c.off?' style="opacity:.5"':"")+'>'+(c.k==="f"?"−":"+")+fp(c.pts)+' '+esc(c.e)+' '+esc(c.name)+(c.off?" (выкл.)":"")+'</span>'}).join("")+'</div><button class="btn sm" data-a="catedit">✏️ Изменить</button></div>';return h}
   D.forEach(function(c,i){var base=c.id==="n"||c.id==="q";
     h+='<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px'+(c.off?";opacity:.6":"")+'"><div style="display:grid;grid-template-columns:56px 1fr 74px;gap:6px;align-items:end">'+
       '<div class="field" style="margin:0"><label for="ce_'+i+'">Знак</label><input id="ce_'+i+'" type="text" maxlength="4" value="'+esc(c.e)+'" style="text-align:center;font-size:20px;padding:8px 4px"></div>'+
       '<div class="field" style="margin:0"><label for="cn_'+i+'">'+(base?"Название (основной пункт)":"За что")+'</label><input id="cn_'+i+'" type="text" maxlength="30" value="'+esc(c.name)+'" placeholder="'+(c.k==="f"?"Например: Опоздание":"Например: Ахляк (поведение)")+'"></div>'+
-      '<div class="field" style="margin:0"><label for="cp_'+i+'">Баллы</label><input id="cp_'+i+'" type="number" min="1" max="50" value="'+c.pts+'"></div></div>'+
+      '<div class="field" style="margin:0"><label for="cp_'+i+'">Баллы</label><input id="cp_'+i+'" type="number" min="0.5" max="50" step="0.5" value="'+c.pts+'"></div></div>'+
       '<div class="btns" style="margin-top:8px;align-items:center">'+(base?'':'<div class="seg"><button class="'+(c.k!=="f"?"on":"")+'" data-a="catkind" data-v="'+i+'" data-k="x">➕ баллы</button><button class="'+(c.k==="f"?"on":"")+'" data-a="catkind" data-v="'+i+'" data-k="f">➖ штраф</button></div>')+
       '<button class="btn sm" data-a="catoff" data-v="'+i+'">'+(c.off?"👁 Показать":"🙈 Скрыть")+'</button>'+(base?'':'<button class="btn sm dng" data-a="catdel" data-v="'+i+'">Удалить</button>')+'</div></div>'});
   h+='<div class="btns"><button class="btn sm" data-a="catadd" data-k="x">+ Пункт с баллами</button><button class="btn sm" data-a="catadd" data-k="f">+ Штраф</button></div>';
@@ -2306,7 +2328,7 @@ function vCatsBox(){
   h+='<p class="mut sm" style="margin-top:8px">Изменения действуют на новые баллы. Уже начисленные баллы не меняются.</p></div>';
   return h;
 }
-function catsRead(){if(!UI.cats)return;UI.cats.forEach(function(c,i){var e=document.getElementById("ce_"+i),n=document.getElementById("cn_"+i),p=document.getElementById("cp_"+i);if(e)c.e=e.value.trim().slice(0,4);if(n)c.name=n.value.trim().slice(0,30);if(p)c.pts=Math.max(1,Math.min(50,parseInt(p.value,10)||1))})}
+function catsRead(){if(!UI.cats)return;UI.cats.forEach(function(c,i){var e=document.getElementById("ce_"+i),n=document.getElementById("cn_"+i),p=document.getElementById("cp_"+i);if(e)c.e=e.value.trim().slice(0,4);if(n)c.name=n.value.trim().slice(0,30);if(p)c.pts=Math.max(.5,Math.min(50,Math.round((parseFloat(String(p.value).replace(",","."))||1)*2)/2))})}
 function JOURNAL_BOX(lg){return '<div class="box"><h2>🧾 Журнал</h2><p class="mut sm" style="margin:-6px 0 6px">Ошиблись — нажмите ✕, и запись отменится вместе с баллами.</p>'+logList(lg,true)+(S.log.length>12&&!UI.showAll?'<button class="btn sm" data-a="showall" style="margin-top:8px">Показать больше</button>':"")+'</div>'}
 function tabs4(act,cur,list){return '<div class="tabs4" role="tablist">'+list.map(function(t){return '<button role="tab" aria-selected="'+(cur===t[0])+'" class="'+(cur===t[0]?"on":"")+'" data-a="'+act+'" data-v="'+t[0]+'"><i>'+t[1]+'</i><span>'+t[2]+'</span></button>'}).join("")+'</div>'}
 function vTeacher(){
@@ -2324,7 +2346,7 @@ function vTeacher(){
     h+='<div class="btns" style="align-items:center;margin-bottom:8px"><span class="sm mut">День:</span><input id="pday" type="date" value="'+(pd||tdy)+'" max="'+tdy+'" style="width:auto;padding:8px 10px">'+(pd&&pd!==tdy?'<span class="tg tf">⚠️ баллы пойдут задним числом</span><button class="btn sm" data-a="pdaynow">Сегодня</button>':'<span class="sm mut">сегодня</span>')+'</div>';
     h+='<div class="btns"><button class="btn sm" data-a="selall">Выбрать всех</button><button class="btn sm" data-a="selno">Снять выбор</button><button class="btn sm" data-a="undo"'+(S.log.length?"":" disabled")+'>↩ Отменить последнее</button></div><div class="mark">';
     L.forEach(function(s){var on=UI.sel.indexOf(s.id)>-1;h+='<button class="mk'+(on?" on":"")+'" data-a="sel" data-id="'+s.id+'" aria-pressed="'+on+'">'+avh(s,"s")+'<span>'+esc(s.name)+'</span></button>'});
-    h+='</div><div class="sticky"><div class="btns" style="align-items:center">'+S.cats.filter(function(c){return !c.off}).map(function(c){return '<button class="btn '+(c.k==="f"?"dng":"pri")+'" data-a="mass" data-k="'+c.k+'" data-v="'+c.id+'">'+(c.k==="f"?"−":"+")+c.pts+' '+esc(c.e)+' '+esc(c.name)+'</button>'}).join("")+'<span class="sm mut">Выбрано: <b style="color:var(--tx)">'+UI.sel.length+'</b></span></div></div>';
+    h+='</div><div class="sticky"><div class="btns" style="align-items:center">'+S.cats.filter(function(c){return !c.off}).map(function(c){return '<button class="btn '+(c.k==="f"?"dng":"pri")+'" data-a="mass" data-k="'+c.k+'" data-v="'+c.id+'">'+(c.k==="f"?"−":"+")+fp(c.pts)+' '+esc(c.e)+' '+esc(c.name)+'</button>'}).join("")+'<span class="sm mut">Выбрано: <b style="color:var(--tx)">'+UI.sel.length+'</b></span></div></div>';
     h+='<button class="btn sm" data-a="catgo" style="margin:4px 0 6px">⚙️ Настроить кнопки: за что и сколько баллов</button><div class="sec">Другое количество баллов</div><div class="grid2"><div class="field"><label for="amt">Сколько баллов</label><input id="amt" type="number" min="1" max="50" value="'+esc(UI.amt)+'"></div><div class="field"><label for="note">За что (необязательно)</label><input id="note" type="text" maxlength="60" placeholder="Например: рассказал хадис" value="'+esc(UI.note)+'"></div></div><div class="btns"><button class="btn" data-a="mass" data-k="x">⭐ Добавить доп. баллы</button><button class="btn dng" data-a="mass" data-k="f">➖ Снять баллы</button></div>';
   }
   h+='</div>';
@@ -2342,7 +2364,7 @@ function vTeacher(){
   if(HID.length){h+='<div class="box"><h2>🙈 Скрытые <small>'+HID.length+'</small></h2><p class="mut sm" style="margin:-6px 0 8px">Ушедшие ребята. Их нет в рейтинге и списках, но баллы, суры и значки сохранены. Вернуть можно в любой момент.</p>';
     HID.forEach(function(s){h+='<div class="lst">'+avh(s,"s")+'<span class="mid nm">'+esc(s.name)+'<br><small class="mut">'+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</small></span><button class="btn sm" data-a="unhide" data-id="'+s.id+'">↩ Вернуть</button></div>'});h+='</div>'}
   return h}
-  h+=vCatsBox();
+  h+=vRewBox();h+=vCatsBox();
   h+='<div class="box"><h2>🏁 Сезон и общая цель</h2><div class="grid2"><div class="field"><label for="sname">Название сезона</label><input id="sname" type="text" maxlength="40" value="'+esc(S.season.name)+'"></div><div class="field"><label for="send">Последний день сезона</label><input id="send" type="date" value="'+esc(S.season.end)+'"></div><div class="field"><label for="gtarget">Общая цель, баллов (0 — без цели)</label><input id="gtarget" type="number" min="0" max="100000" value="'+(S.goal.target|0)+'"></div><div class="field"><label for="gprize">Приз за цель</label><input id="gprize" type="text" maxlength="60" value="'+esc(S.goal.prize)+'" placeholder="Например: поездка всей группой"></div></div><div class="btns"><button class="btn pri" data-a="saveseason">Применить</button><button class="btn" data-a="goalsug">💡 Предложить цель</button>'+confirmBtn("season","🏁 Завершить сезон","endseason")+'</div>'+vGoalSug()+'<p class="mut sm" style="margin-top:8px">При завершении таблица обнулится, десятка лидеров попадёт в Зал славы. Опыт, звания и суры у ребят останутся.</p></div>';
   h+='<div class="box"><h2>💬 Итоги недели для родителей</h2><p class="mut sm" style="margin:-6px 0 8px">Готовый текст за последние 7 дней — скопируйте и отправьте в чат.</p><textarea id="wtext" readonly>'+esc(weekText())+'</textarea><div class="btns" style="margin-top:8px"><button class="btn pri" data-a="copyweek">📋 Скопировать</button></div></div>';
   h+='<div class="box"><h2>💾 Резервная копия</h2><p class="mut sm" style="margin:-6px 0 10px">Скачивайте копию после каждого сезона. Из неё можно всё восстановить, в том числе из старых Савабиков.</p><div class="btns"><button class="btn" data-a="backup">⬇️ Скачать копию</button><button class="btn" data-a="restore">⬆️ Восстановить из файла</button></div><input id="rfile" type="file" accept=".json,application/json" hidden>';
@@ -2375,8 +2397,8 @@ function vSheet(){
   var s=by(UI.sheet);if(!s){UI.sheet=null;return""}
   var l=lvl(s),nx=nextLvl(s),pc=nx?Math.round((s.xp-l[3])/(nx[3]-l[3])*100):100,bs=badges(s),st=streak(s);
   var h='<div class="ov'+(shownSheet===UI.sheet?"":" anim")+'" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(s.name)+'"><div class="grab"></div><div class="shd">'+avh(s,"xl")+'<div class="mid"><div class="nm" style="font-size:24px">'+exName(s)+'</div><div class="lvl" style="color:'+l[4]+';font-size:17px">'+l[1]+" "+l[2]+'</div><div class="sm mut">'+place(s)+' место в сезоне'+(st?" · 🔥 "+pn(st,"неделя","недели","недель")+" подряд":"")+'</div></div><button class="close" data-a="close" aria-label="Закрыть">✕</button></div>';
-  h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+s.xp+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
-  h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего'+(s.f?" (−"+s.f+")":"")+'</span></div></div>';
+  h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+fp(s.xp)+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
+  h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+fp(tot(s))+'</b><span>Всего'+(s.f?" (−"+fp(s.f)+")":"")+'</span></div></div>';
   if(canEdit()&&!s.hid)h+=cityStudentSetting(s);
   if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow===undefined&&PEEK&&PEEK.d)ow={};if(ow)h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(eqLv(ow.equip,lvOfSid(s.id)),64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(itemsLv(ow.items,lvOfSid(s.id)),eqLv(ow.equip,lvOfSid(s.id)),"В гостях у "+s.name,false):"")+oasisExtra(ow,cityPeekGet(s.id));else if(PEEK&&PEEK.err)h+='<button class="shoas" data-a="peekretry"><div><b>Оазис '+esc(s.name)+'</b><small>Не загрузился — 👆 нажми, чтобы повторить</small></div></button>';else h+='<p class="sm mut" style="margin:0 0 10px">🏕 Загружаем оазис…</p>'}
   if(duAllowed()&&s.id!==STOK.sid&&!s.hid)h+='<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="duel" data-v="'+s.id+'">⚔️ Вызвать на дуэль</button></div>';
@@ -3622,7 +3644,7 @@ function plCounted(P){
   rpc("listen_score",{p_slug:slug,p_stoken:STOK.t,p_sura:name,p_rep:P.gap>0}).then(function(r){
     if(G&&G.slug===slug&&STOK&&STOK.t===credit.token&&r&&r.ok&&r.points>0){flash("🎧 +"+pn(r.points,"балл","балла","баллов")+(P.gap>0?" за повторение за чтецом":" за прослушивание суры"));sfx("ok");refreshGroup().then(render)}
     if(PL!==P)return;
-    if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Баллы за прослушивание на сегодня закончились (до 50 в день). Слушай дальше — завтра баллы пойдут снова";if(HW&&HW.items)HW.items.forEach(function(h){if(h.sura===name&&h.my_listens!=null)h.my_listens++});render()}
+    if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Баллы за прослушивание на сегодня закончились (до "+pn(S&&S.rew&&S.rew.lc!=null?S.rew.lc:50,"балла","балла","баллов")+" в день). Слушай дальше — завтра баллы пойдут снова";if(HW&&HW.items)HW.items.forEach(function(h){if(h.sura===name&&h.my_listens!=null)h.my_listens++});render()}
     else P.msg=r&&r.why==="limit"?"На сегодня прослушиваний достаточно":"Это прослушивание не засчитано: запись проиграна слишком быстро";
     plRender();
   }).catch(function(){if(PL===P){P.msg="Нет связи — прослушивание не засчитано";plRender()}});
@@ -4937,7 +4959,7 @@ function vMe(){
   var l=lvl(s),nx=nextLvl(s),pc=nx?Math.round((s.xp-l[3])/(nx[3]-l[3])*100):100,a=attOf(s),eb=badges(s),st=0;LMOD.list.forEach(function(n){st+=LP&&LP["s"+n]||0});
   var done=0,wait=0,todo=0;(HW&&HW.items||[]).forEach(function(x){if(x.my&&x.my.status==="accepted")done++;else if(x.my&&x.my.status==="sent")wait++;else todo++});
   var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+' · '+place(s)+' место</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
-  h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего</span></div></div>';
+  h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего</span></div></div>';
   if(TTSOK)h+='<div class="box"><div class="sjrow" style="border:0;padding:0"><button class="sw'+(vOn()?" on":"")+'" data-a="vtog" aria-label="Читать задания вслух"><i></i></button><b>🔊 Читать задания вслух<small class="mut" style="display:block;font-weight:600">Для тех, кто ещё не читает: приложение само прочитает вопрос и подсказки. Нажми на ответ — услышишь его, нажми ещё раз — ответишь.</small></b></div></div>';
   h+='<div class="box"><h2>📋 Мои дела</h2>';
   h+='<a class="row" href="#/g/'+encodeURIComponent(G.slug)+'/hw" style="padding:10px 12px"><span style="font-size:24px">📚</span><div class="mid"><b>Задания</b><div class="sm mut">надо сделать: '+todo+' · на проверке: '+wait+' · принято: '+done+'</div></div><span class="mut">›</span></a>';
@@ -5175,7 +5197,7 @@ function vParent(){
     if(!s){S=S0;h+='<p class="mut">Ребёнка больше нет в группе.</p></div>';return}
     var l=lvl(s),a=attOf(s),N=ranked().length,ac=d.act||{},le=d.les||{},av=parCamel(p,s),eb=earned(s);
     h+='<div class="mecard"><div class="av xl cam" style="--c:'+l[4]+'">'+av+'<em>'+l[0]+'</em></div><div class="mid"><div class="nm" style="font-size:22px">'+esc(s.name)+'</div><div class="sm mut">'+esc(d.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div class="sm">🏆 '+place(s)+' место из '+N+' · '+pn(tot(s),"балл","балла","баллов")+'</div></div></div>';
-    h+='<div class="stats" style="margin-top:10px"><div class="st"><b style="color:var(--n)">'+s.n+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+s.q+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+s.x+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--f)">'+s.f+'</b><span>⚠️ Штраф</span></div></div>';
+    h+='<div class="stats" style="margin-top:10px"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--f)">'+s.f+'</b><span>⚠️ Штраф</span></div></div>';
     h+='<div class="tags" style="margin:8px 0">'+'<span class="tg tn">📅 Уроки: '+(a.n?a.p+" из "+a.n:"—")+'</span><span class="tg tq">📱 За неделю: '+(ac.v7||0)+' '+pl(ac.v7||0,"заход","захода","заходов")+', '+dur(ac.s7)+'</span><span class="tg tx">🎓 Игры: ⭐'+(le.stars||0)+'</span><span class="tg ts">📜 Суры: '+surCount(s)+'</span><span class="tg">🏅 Значки: '+eb.length+'</span></div>';
     var subjL=parSubjRows(d.weekly);h+='</div>'+vParWeek(k)+vParSubj(subjL)+vParentWeekly(d)+vParNotes(k)+'<div class="box">';
     h+='<div class="btns"><a class="btn sm pri" href="#/g/'+encodeURIComponent(p.slug)+'/practice">🎓 Пройти урок самому</a><a class="btn sm" href="#/offline">Слушать Коран</a></div>'+(CLOUD?'<div class="btns" style="margin-top:8px"><button class="btn sm" data-a="pko" data-v="'+esc(k)+'" aria-expanded="'+(UI.pko===k)+'">'+(UI.pko===k?'✕ Закрыть оазис ребёнка':'🏕 Оазис ребёнка: шатёр, мечеть, город')+'</button></div>'+(UI.pko===k?pkoPanel(p,k):""):"");
@@ -6991,7 +7013,7 @@ function makeCert(s,reason){
     var fs=104;x.font="900 "+fs+"px system-ui, sans-serif";while(x.measureText(s.name).width>1300&&fs>50){fs-=6;x.font="900 "+fs+"px system-ui, sans-serif"}
     x.fillStyle="#a8770c";x.fillText(s.name,W/2,630);
     x.font="700 50px system-ui, sans-serif";x.fillStyle="#0f1d4a";var n=wrapText(x,reason,W/2,730,1280,66);
-    x.font="600 34px system-ui, sans-serif";x.fillStyle="#7a6233";x.fillText("Звание: "+lvl(s)[2]+" · опыт "+s.xp+" · выучено "+pn(surCount(s),"сура","суры","сур"),W/2,730+n*66+30);
+    x.font="600 34px system-ui, sans-serif";x.fillStyle="#7a6233";x.fillText("Звание: "+lvl(s)[2]+" · опыт "+fp(s.xp)+" · выучено "+pn(surCount(s),"сура","суры","сур"),W/2,730+n*66+30);
     x.font="700 36px system-ui, sans-serif";x.fillStyle="#0f1d4a";x.textAlign="left";x.fillText("Учитель ____________________",190,H-170);
     x.textAlign="right";x.fillText(new Date().toLocaleDateString("ru",{day:"numeric",month:"long",year:"numeric"}),W-190,H-170);
     x.textAlign="center";x.font="700 34px system-ui, sans-serif";x.fillStyle="#7a6233";x.fillText(APP+" · "+G.name,W/2,H-118);
@@ -7297,6 +7319,7 @@ document.addEventListener("input",function(e){
   if(t.id==="amt")UI.amt=t.value;
   if(t.id==="g_sid")UI.gSid=t.value;
   if(t.id==="pday"){var pv=t.value;UI.pday=/^\d{4}-\d{2}-\d{2}$/.test(pv)&&pv<=ymd(new Date())?pv:"";render()}
+  if(/^rew_(ls|lr|lc)$/.test(t.id)&&canEdit()){var rk=t.id.slice(4),rv=parseFloat(t.value);if(isFinite(rv)&&rv>=0){mut(function(){S.rew=S.rew||{ls:.5,lr:.5,lc:50};S.rew[rk]=rv});flash("Начисление сохранено");render()}}
   if(t.id==="surpts"&&canEdit()){var spv=parseInt(t.value,10)||0;mut(function(){S.surPts=spv});flash(spv?"За новую суру: +"+pn(spv,"балл","балла","баллов"):"За суры баллы в рейтинг не начисляются");render()}
   else if(t.id==="note")UI.note=t.value;
   else if(t.id==="ch_text"){UI.chDraft=t.value}
