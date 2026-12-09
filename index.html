@@ -5170,7 +5170,7 @@ function oasisExtra(w,city){
   h+='<p class="sm mut" style="margin:4px 0">Сейчас строится мечеть № '+(mq+1)+': готово частей '+part+' из '+MOSQ.length+(part<MOSQ.length?' (дальше — «'+MOSQ[part][0]+'»)':"")+'.</p>'+mosqueSvg(part);
   if(city){
     var plots=city.plots||{};
-    h+='<h3 class="oash">🏙️ Город ребёнка</h3><div class="city-status"><span>🏘️ '+cityLevelName(city.population||0)+'</span><span>👥 '+pn(city.population||0,"житель","жителя","жителей")+'</span></div><div class="city-map">'+cityMapSvg(plots,-1,city.population||0,false,city.paved)+'</div>'+cityCamBar();
+    CITY_LV=city.levels||{};h+='<h3 class="oash">🏙️ Город ребёнка</h3><div class="city-status"><span>🏘️ '+cityLevelName(city.population||0)+'</span><span>👥 '+pn(city.population||0,"житель","жителя","жителей")+'</span></div><div class="city-map">'+cityMapSvg(plots,-1,city.population||0,false,city.paved)+'</div>'+cityCamBar();
   }
   return h;
 }
@@ -6810,7 +6810,7 @@ function cityRequest(action,code){
   if(!state||state.busy||!CLOUD||R.offline||navigator.onLine===false)return;
   state.busy=true;state.error="";
   if(action!=="view")render();
-  var pslot=action==="build"||action==="demolish"?state.slot:action==="move"?state.move:null;
+  var pslot=action==="build"||action==="demolish"||action==="upgrade"?state.slot:action==="move"?state.move:null;
   if(action==="move")code=String(state.slot);
   rpc("oasis_city",{p_slug:G.slug,p_stoken:state.token,p_action:action,p_code:code||null,p_slot:pslot})
     .then(function(data){
@@ -6820,11 +6820,11 @@ function cityRequest(action,code){
       if(action==="build")state.slot=null;
       if(action==="move"){state.move=null}
       if(action==="demolish"){state.ask=false;state.slot=null}
-      var message={pave:"Дороги заасфальтированы!",build:"Построено!",move:"Здание перенесено",demolish:"Здание снесено",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"}[action];
+      var message={claim:"Награда получена: +5 фиников!",upgrade:"Здание улучшено!",pave:"Дороги заасфальтированы!",build:"Построено!",move:"Здание перенесено",demolish:"Здание снесено",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"}[action];
       if(message)flash(message);
     }).catch(function(e){
       if(cityModel()!==state)return;
-      var message={city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_paved:"Дороги уже заасфальтированы.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников.",bad_input:"Так сделать нельзя. Выбери другой участок."};
+      var message={city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_paved:"Дороги уже заасфальтированы.",city_claimed:"Эту награду уже получили.",city_goal:"Цель ещё не выполнена.",city_maxed:"Здание уже улучшено.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников.",bad_input:"Так сделать нельзя. Выбери другой участок."};
       state.error=message[e.code]||emsg(e);
     }).finally(function(){
       state.busy=false;
@@ -6922,31 +6922,39 @@ function cityIsoBld(code,cam,col,row){
     s+=line(0,0,50,58,"#555",1.4)}
   else if(code==="university"){s=bx(-.85,-.7,.85,.7,14,"#e2c999")+winY(-.7,-.5,4,10,.7)+winY(-.3,-.1,4,10,.7)+winY(.15,.35,4,10,.7)+winY(.55,.75,4,10,.7)+winX(-.45,-.2,4,10,.85)+winX(.2,.45,4,10,.85)+dome(0,0,14,11,10,"#7c5cd6")+line(0,0,24,31,Y,1.4)}
   return s}
+var CITY_LV={};function cityBoost(base,k){return CITY_LV[k]==="2"?Math.ceil(base*1.5):base}
 var CITY_JOBS={bakery:6,garden:6,market:8,workshop:10,school:6,clinic:6,mosque:3,library:3,madrasa:5,university:8,bathhouse:3},CITY_JOY={park:3,flowers:1,palms:2,fountain:3,bathhouse:3,mosque:2,library:2,madrasa:1};
 function cityNeeds(plots,pop){
   if(!pop)return "";
   var jobs=0,joy=0;
-  Object.keys(plots).forEach(function(k){var c=plots[k];jobs+=CITY_JOBS[c]||0;joy+=CITY_JOY[c]||0});
+  Object.keys(plots).forEach(function(k){var c=plots[k];jobs+=cityBoost(CITY_JOBS[c]||0,k);joy+=cityBoost(CITY_JOY[c]||0,k)});
   var needJ=Math.ceil(pop/2),needF=Math.ceil(pop/3),pj=Math.min(100,Math.round(jobs*100/needJ)),pf=Math.min(100,Math.round(joy*100/needF)),
     bar=function(ic,name,have,need,pc){return '<div class="city-need"><span>'+ic+' '+name+'</span><div class="cn-bar" role="img" aria-label="'+name+': '+pc+'%"><i style="width:'+pc+'%"></i></div><b>'+have+' / '+need+'</b></div>'},
     tip=pj<100?"Нужны рабочие места: построй рынок, мастерскую или пекарню.":pf<100?"Жителям не хватает радости: парк, баня, фонтан или клумбы.":"Жители довольны: работа есть, настроение хорошее. Маша Аллах!";
   return '<div class="city-needs">'+bar("💼","Работа",jobs,needJ,pj)+bar("😊","Радость",joy,needF,pf)+'<p class="sm mut">'+tip+'</p></div>'}
-function cityGoals(plots,pop,paved){
+function cityGoals(plots,pop,paved,claimed,busy){
   var all=Object.keys(plots).map(function(k){return plots[k]}),cnt=function(k){return all.filter(function(x){return x===k}).length},has=function(k){return cnt(k)>0},
-    jobs=0,joy=0;
-  all.forEach(function(c){jobs+=CITY_JOBS[c]||0;joy+=CITY_JOY[c]||0});
-  var housing=cnt("house")*4+cnt("tower")*12,water=cnt("well")*12,
-    g=[["👪","Первые жители",pop>=4,"Построй колодец и дом"],
-       ["🛣️","Асфальт на дорогах",!!paved,"Купи асфальт за 20 фиников"],
-       ["🕌","Намаз вместе",has("mosque"),"Построй мечеть"],
-       ["💧","Воды хватает всем",housing>0&&water>=housing,"Колодцев должно хватать на все дома"],
-       ["💼","Работа для всех",pop>0&&jobs>=Math.ceil(pop/2),"Рынок, мастерская или пекарня"],
-       ["😊","Жители радуются",pop>0&&joy>=Math.ceil(pop/3),"Парк, баня или фонтан"],
-       ["🌷","Зелёный город",has("park")&&has("flowers")&&has("palms"),"Парк, клумба и пальмовая роща"],
-       ["📚","Город знаний",has("school")&&has("library")&&has("madrasa"),"Школа, библиотека и медресе"],
-       ["🏘️","20 жителей",pop>=20,"Строй жильё и воду"]],
-    done=g.filter(function(x){return x[2]}).length,next=g.filter(function(x){return !x[2]}).slice(0,3);
-  return '<div class="city-plan"><b>🎯 Цели города: '+done+' из '+g.length+'</b>'+(next.length?next.map(function(x){return '<div class="city-goal"><span>'+x[0]+' '+x[1]+'</span><small>'+x[3]+'</small></div>'}).join(""):'<p class="sm">Все цели выполнены. Маша Аллах!</p>')+(done?'<p class="sm mut">Готово: '+g.filter(function(x){return x[2]}).map(function(x){return x[0]}).join(" ")+'</p>':"")+'</div>'}
+    jobs=0,joy=0,housing=0;
+  claimed=claimed||[];
+  Object.keys(plots).forEach(function(k){var c=plots[k];jobs+=cityBoost(CITY_JOBS[c]||0,k);joy+=cityBoost(CITY_JOY[c]||0,k);housing+=c==="house"?cityBoost(4,k)===4?4:6:c==="tower"?cityBoost(12,k)===12?12:18:0});
+  var water=cnt("well")*12,
+    g=[["👪","Первые жители",pop>=4,"Построй колодец и дом","first"],
+       ["🛣️","Асфальт на дорогах",!!paved,"Купи асфальт за 20 фиников","paved"],
+       ["🕌","Намаз вместе",has("mosque"),"Построй мечеть","mosque"],
+       ["💧","Воды хватает всем",housing>0&&water>=housing,"Колодцев должно хватать на все дома","water"],
+       ["💼","Работа для всех",pop>0&&jobs>=Math.ceil(pop/2),"Рынок, мастерская или пекарня","work"],
+       ["😊","Жители радуются",pop>0&&joy>=Math.ceil(pop/3),"Парк, баня или фонтан","joy"],
+       ["🌷","Зелёный город",has("park")&&has("flowers")&&has("palms"),"Парк, клумба и пальмовая роща","green"],
+       ["📚","Город знаний",has("school")&&has("library")&&has("madrasa"),"Школа, библиотека и медресе","knowledge"],
+       ["🏘️","20 жителей",pop>=20,"Строй жильё и воду","pop20"]],
+    done=g.filter(function(x){return x[2]}).length,
+    ready=g.filter(function(x){return x[2]&&claimed.indexOf(x[4])<0}),
+    next=g.filter(function(x){return !x[2]}).slice(0,3);
+  return '<div class="city-plan"><b>🎯 Цели города: '+done+' из '+g.length+'</b>'
+    +ready.map(function(x){return '<div class="city-option"><div><b>'+x[0]+' '+x[1]+'</b><small>Цель выполнена!</small></div>'+cityButton("claim",'🎁 +5 <i class=dti></i>',busy,x[4])+'</div>'}).join("")
+    +next.map(function(x){return '<div class="city-goal"><span>'+x[0]+' '+x[1]+'</span><small>'+x[3]+'</small></div>'}).join("")
+    +(!next.length&&!ready.length?'<p class="sm">Все цели выполнены и награды получены. Маша Аллах!</p>':'')
+    +'<p class="sm mut">За каждую цель один раз дают 5 фиников.</p></div>'}
 function cityMapSvg(plots,slot,pop,interactive,paved){
   var nt=cityNight(),N=6,H=330,cam=cityCamera(nt),C=cam.C,t=cam.t,S=cam.S,
     blob=function(pad,fill,extra){var a=[];for(var k=0;k<56;k++){var ang=k/56*Math.PI*2,r=cityShore(ang)+pad;a.push([Math.cos(ang)*r,Math.sin(ang)*r,0])}return '<polygon points="'+cam.pts(a)+'" fill="'+fill+'" '+(extra||"")+' stroke-linejoin="round"/>'},
@@ -6977,6 +6985,7 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
       tag=interactive?' data-a="city-slot" data-v="'+j+'" role="button" tabindex="0" style="cursor:pointer"':' role="img"',o='<g'+tag+' aria-label="'+(dd?dd[1]:"Свободный участок")+', участок '+(j+1)+'">';
     o+='<polygon class="ct" points="'+tile+'" fill="'+C(dd?"#7bc25e":"#a6e08a")+'" stroke="'+(sel?"#f59e0b":dd?C("#e9e1c8"):"#fff")+'" stroke-width="'+(sel?3:dd?1.4:1.6)+'" stroke-linejoin="round"'+(dd||sel?"":' stroke-dasharray="5 4"')+'/>';
     if(dd)o+=cityIsoBld(code,cam,col,row);
+    if(dd&&CITY_LV[j]==="2")o+='<text x="'+c[0].toFixed(1)+'" y="'+(c[1]-CITY_TALL[code]*cam.zf-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#f59e0b" stroke="#fff" stroke-width=".7">★</text>';
     else o+='<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="6.5" fill="#fff" opacity=".85"/><path d="M'+c[0].toFixed(1)+' '+(c[1]-3.2).toFixed(1)+'v6.4M'+(c[0]-3.2).toFixed(1)+' '+c[1].toFixed(1)+'h6.4" stroke="#16a34a" stroke-width="2.3" stroke-linecap="round"/>';
     if(sel){var ay=c[1]-(dd?CITY_TALL[code]:10)*cam.zf-22;o+='<g class="cy-arrow"><path d="M'+(c[0]-8).toFixed(1)+' '+ay.toFixed(1)+'h16l-8 11Z" fill="#f59e0b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g>'}
     return o+'<polygon points="'+pitch+'" fill="#000" fill-opacity="0" style="pointer-events:all"/></g>'}})})(j)}
@@ -7013,7 +7022,7 @@ function vCity(){
   var plots=data.plots,firstEmpty=null;
   for(var i=0;i<CITY_SLOTS;i++)if(!plots[i]){firstEmpty=i;break}
   if(state.slot===null)state.slot=firstEmpty;
-  var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>🏘️ '+cityLevelName(data.population)+'</span><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map">'+cityMapSvg(plots,state.slot,data.population,true,data.paved)+'</div>'+cityCamBar()+cityNeeds(plots,data.population)+cityGoals(plots,data.population,data.paved);
+  CITY_LV=data.levels||{};var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>🏘️ '+cityLevelName(data.population)+'</span><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map">'+cityMapSvg(plots,state.slot,data.population,true,data.paved)+'</div>'+cityCamBar()+cityNeeds(plots,data.population)+cityGoals(plots,data.population,data.paved,data.goals,busy);
   if(state.error)h+='<p class="note err" role="status">'+esc(state.error)+'</p>';
   var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
   var life=!data.population?"Первые мусульманские семьи заселятся, когда в городе будут вода и жильё. Улицы уже есть.":owned.indexOf("mosque")<0?"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.":"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.";
@@ -7032,9 +7041,9 @@ function vCity(){
     var mv=CITY_BUILDINGS[plots[state.move]];
     h+='<div class="city-plan"><b>↔️ Куда перенести: '+mv[0]+' '+mv[1]+'?</b><div class="sm mut">Нажми на свободный участок на карте. Перенос бесплатный.</div><div class="btns"><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button></div></div>';
   }else if(taken){
-    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+'</b><div class="sm mut">'+taken[2]+'</div>';
+    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+(CITY_LV[state.slot]==="2"?' ★':'')+'</b><div class="sm mut">'+taken[2]+(CITY_LV[state.slot]==="2"?' Улучшено: больше работы, радости или жителей.':' Улучшение даёт +50% работы или радости, дому +2 жителя.')+'</div>';
     if(state.ask)h+='<p class="note err" role="status">Снести «'+esc(taken[1])+'»? Финики за постройку не вернутся.</p><div class="btns">'+cityButton("demolish","🗑️ Да, снести",busy)+'<button class="btn sm" data-a="city-action" data-k="askno">Отмена</button></div>';
-    else h+='<div class="btns">'+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'<button class="btn sm" data-a="city-action" data-k="movemode"'+(firstEmpty===null||busy?' disabled':'')+'>↔️ Переместить</button><button class="btn sm" data-a="city-action" data-k="ask"'+(busy?' disabled':'')+'>🗑️ Снести</button></div>';
+    else h+='<div class="btns">'+(plots[state.slot]&&CITY_LV[state.slot]!=="2"&&data.catalog[plots[state.slot]]?cityButton("upgrade",'⭐ Улучшить '+data.catalog[plots[state.slot]].cost+' <i class=dti></i>',busy||data.balance<data.catalog[plots[state.slot]].cost):"")+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'<button class="btn sm" data-a="city-action" data-k="movemode"'+(firstEmpty===null||busy?' disabled':'')+'>↔️ Переместить</button><button class="btn sm" data-a="city-action" data-k="ask"'+(busy?' disabled':'')+'>🗑️ Снести</button></div>';
     h+='</div>';
   }else if(firstEmpty!==null){
     h+='<div class="city-plan"><b>'+(suggested[0]==="well"?"Построй колодец, чтобы у жителей была вода":!data.population?"Построй дом, и в город приедут первые жители":!data.specialty?"Выбери, что будет производить твой город":"Строй город дальше")+'</b><div class="city-options">';
