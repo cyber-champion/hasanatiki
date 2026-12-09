@@ -6990,9 +6990,11 @@ function cityGoals(plots,pop,paved,claimed,busy){
     +next.map(function(x){return '<div class="city-goal"><span>'+x[0]+' '+x[1]+'</span><small>'+x[3]+'</small></div>'}).join("")
     +(!next.length&&!ready.length?'<p class="sm">Все цели выполнены и награды получены. Маша Аллах!</p>':'')
     +'<p class="sm mut">За каждую цель один раз дают 5 фиников.</p></div>'}
-var CITY_ASP=330/360,CITY_GEO={bw:360,h:330},CITY_BOAT={a:.9,a0:.9,r:6.4,dir:1,sx:1,lx:0,drag:false,back:true},CITY_READY=0;
+var CITY_ASP=330/360,CITY_GEO={bw:360,h:330,yh:100,x0:0,x1:360,y1:330},CITY_BOAT={a:.9,a0:.9,r:6.4,dir:1,sx:1,lx:0,drag:false,back:true},CITY_READY=0;
 function cityRidge(y0,amp,ph,fill,C){var p=[];for(var x=-320;x<=680;x+=14){var u=x*.02+ph;p.push(x+","+(y0-amp*(.55+.3*Math.sin(u)+.15*Math.sin(u*2.7+ph*1.7))).toFixed(1))}return '<polygon points="-320,'+(y0+8)+' '+p.join(" ")+' 680,'+(y0+8)+'" fill="'+C(fill)+'"/>'}
-function cityBoatPos(cam){var B=CITY_BOAT,r=Math.max(cityShore(B.a)+1.4,Math.min(8.3,B.r));B.r=r;var x=Math.cos(B.a)*r,y=Math.sin(B.a)*r;return {p:cam.proj(x,y,0),back:cam.depth(x,y)<0}}
+function cityBoatPos(cam){var B=CITY_BOAT,lo=cityShore(B.a)+1.4,r=Math.max(lo,Math.min(60,B.r)),x=Math.cos(B.a)*r,y=Math.sin(B.a)*r,p=cam.proj(x,y,0);
+  while(r>lo&&(p[1]<CITY_GEO.yh+16||p[0]<CITY_GEO.x0+22||p[0]>CITY_GEO.x1-22||(CITY_GEO.y1&&CITY_GEO.live&&p[1]>CITY_GEO.y1-70))){r=Math.max(lo,r-.3);x=Math.cos(B.a)*r;y=Math.sin(B.a)*r;p=cam.proj(x,y,0)}
+  B.r=r;return {p:p,back:cam.depth(x,y)<0}}
 function cityBoatSvg(cam,b){var C=cam.C,k=1.2;
   return '<g id="cboat" data-boat="1" transform="translate('+b.p[0].toFixed(1)+' '+b.p[1].toFixed(1)+')" style="cursor:grab;touch-action:none"><g id="cboatf" transform="scale('+(CITY_BOAT.sx*k).toFixed(2)+' '+k+')">'
    +'<ellipse cx="0" cy="3" rx="26" ry="6.5" fill="#ffffff" opacity=".38"/><ellipse cx="1" cy="4" rx="18" ry="4" fill="#06335f" opacity=".3"/>'
@@ -7007,7 +7009,7 @@ function cityBoatUpdate(m){var g=m&&m.querySelector("#cboat");if(!g||!CITY_LAST)
   var dx=b.p[0]-B.lx;if(Math.abs(dx)>.02){B.sx=dx>0?1:-1;B.lx=b.p[0]}
   g.setAttribute("transform","translate("+b.p[0].toFixed(1)+" "+b.p[1].toFixed(1)+")");var f=g.querySelector("#cboatf");if(f)f.setAttribute("transform","scale("+(B.sx*1.2).toFixed(2)+" 1.2)")}
 (function(){var last=0;function loop(ts){requestAnimationFrame(loop);if(!last)last=ts;var dt=Math.min(80,ts-last);last=ts;var B=CITY_BOAT;if(B.drag||document.hidden||!CITY_LAST)return;var m=document.querySelector(".city-map");if(!m)return;
-  B.a+=B.dir*dt*.00011;if(B.a-B.a0>.85)B.dir=-1;else if(B.a-B.a0<-.85)B.dir=1;B.r+=Math.sin(ts/1700)*.0012*dt/16;cityBoatUpdate(m)}
+  var kk=Math.min(1,6.5/Math.max(1,B.r));B.a+=B.dir*dt*.00011*kk;if(B.a-B.a0>.85*kk)B.dir=-1;else if(B.a-B.a0<-.85*kk)B.dir=1;B.r+=Math.sin(ts/1700)*.0012*dt/16;cityBoatUpdate(m)}
   requestAnimationFrame(loop)})();
 function cityMapSvg(plots,slot,pop,interactive,paved){
   var td=tod(),cam=cityCamera(td),nt=td==="night",C=cam.C,t=cam.t,S=cam.S,N=6,
@@ -7021,7 +7023,7 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
     ux=vx+vw*(td==="morning"?.24:td==="evening"?.76:.78),uy=td==="morning"?yh-30:td==="evening"?yh-22:vy+Math.min(sh*.38,90),
     s='<svg viewBox="'+vx.toFixed(2)+' '+vy.toFixed(2)+' '+vw.toFixed(2)+' '+vh.toFixed(2)+'" preserveAspectRatio="xMidYMid meet" class="citysvg" role="group" aria-label="Карта города"><defs><linearGradient id="csk" gradientUnits="userSpaceOnUse" x1="0" y1="'+(yh-sh-60)+'" x2="0" y2="'+yh+'"><stop offset="0" stop-color="'+P.sky[0]+'"/><stop offset="1" stop-color="'+P.sky[1]+'"/></linearGradient><linearGradient id="csea" gradientUnits="userSpaceOnUse" x1="0" y1="'+yh+'" x2="0" y2="'+(yh+H*.8)+'"><stop offset="0" stop-color="'+P.sea[0]+'"/><stop offset="1" stop-color="'+P.sea[1]+'"/></linearGradient><radialGradient id="cgr" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="'+C("#b4ea7c")+'"/><stop offset="1" stop-color="'+C("#5eb54e")+'"/></radialGradient></defs>';
   var bw=CITY_BOAT,bpos=cityBoatPos(cam);bw.back=bpos.back;
-  CITY_GEO={bw:BW,h:H};CITY_LAST={plots:plots,slot:slot,pop:pop,interactive:interactive,paved:paved};
+  CITY_GEO={live:interactive,bw:BW,h:H,yh:yh,x0:vx,x1:vx+vw,y1:vy+vh};CITY_LAST={plots:plots,slot:slot,pop:pop,interactive:interactive,paved:paved};
   s+='<rect x="-600" y="-900" width="1800" height="'+(yh+900)+'" fill="url(#csk)"/>';
   if(nt){s+='<g fill="#fff" opacity=".85">';for(var q=0;q<40;q++)s+='<circle cx="'+(vx+((q*97)%101)/101*vw).toFixed(0)+'" cy="'+(vy+((q*53)%97)/97*sh*.9).toFixed(0)+'" r="'+(.6+(q%3)*.4)+'"/>';s+='</g><circle cx="'+ux.toFixed(0)+'" cy="'+uy.toFixed(0)+'" r="15" fill="#f5f1d0"/><circle cx="'+(ux+6).toFixed(0)+'" cy="'+(uy-4).toFixed(0)+'" r="12.5" fill="#1a2760"/>'}
   else{var sc=td==="day"?"#ffd95a":td==="morning"?"#ffb347":"#ff7a3d";s+='<circle cx="'+ux.toFixed(0)+'" cy="'+uy.toFixed(0)+'" r="46" fill="'+sc+'" opacity=".16"/><circle cx="'+ux.toFixed(0)+'" cy="'+uy.toFixed(0)+'" r="30" fill="'+sc+'" opacity=".26"/><circle cx="'+ux.toFixed(0)+'" cy="'+uy.toFixed(0)+'" r="17" fill="'+sc+'"/>'}
@@ -7084,7 +7086,7 @@ function cityCamBar(ic){var B=[["rl",ic?"↺":"↺ Влево","Влево"],["r
   document.addEventListener("pointermove",function(e){if(CITY_PINCH||!dn||e.pointerId!==dn.id)return;var dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<9)return;dn.moved=true;CITY_VIEW.yaw=dn.yaw-dx*.012;cityRefresh(dn.m)});
   var bd=null;
   document.addEventListener("pointerdown",function(e){var g=e.target.closest&&e.target.closest("[data-boat]");if(!g||(e.pointerType==="mouse"&&e.button!==0))return;bd={id:e.pointerId,m:g.closest(".city-map")};CITY_BOAT.drag=true;CITY_DRAG=Date.now();try{g.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()},true);
-  document.addEventListener("pointermove",function(e){if(!bd||e.pointerId!==bd.id)return;var svg=bd.m&&bd.m.querySelector("svg");if(!svg||!svg.getScreenCTM)return;var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var q=pt.matrixTransform(svg.getScreenCTM().inverse()),V=CITY_VIEW,cs=Math.cos(V.yaw),sn=Math.sin(V.yaw),a=(q.x-180)/24,b=(q.y+12-205)/(24*V.pitch),rx=(a+b)/2,ry=(b-a)/2,x=rx*cs+ry*sn,y=-rx*sn+ry*cs;CITY_BOAT.a=CITY_BOAT.a0=Math.atan2(y,x);CITY_BOAT.r=Math.hypot(x,y);cityBoatUpdate(bd.m);CITY_DRAG=Date.now()});
+  document.addEventListener("pointermove",function(e){if(!bd||e.pointerId!==bd.id)return;var svg=bd.m&&bd.m.querySelector("svg");if(!svg||!svg.getScreenCTM)return;var pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;var q=pt.matrixTransform(svg.getScreenCTM().inverse()),V=CITY_VIEW,cs=Math.cos(V.yaw),sn=Math.sin(V.yaw),a=(q.x-180)/24,b=(q.y+12-205)/(24*V.pitch),rx=(a+b)/2,ry=(b-a)/2,x=rx*cs+ry*sn,y=-rx*sn+ry*cs;var aa=Math.atan2(y,x),rr=Math.hypot(x,y);if(rr<cityShore(aa)+1.4)return;CITY_BOAT.a=CITY_BOAT.a0=aa;CITY_BOAT.r=rr;cityBoatUpdate(bd.m);CITY_DRAG=Date.now()});
   function bup(){if(bd){bd=null;CITY_BOAT.drag=false;CITY_BOAT.dir=Math.random()<.5?-1:1;CITY_DRAG=Date.now()}}
   document.addEventListener("pointerup",bup);document.addEventListener("pointercancel",bup);
   var pz=null;
