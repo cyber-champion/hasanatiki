@@ -6837,7 +6837,8 @@ function cityButton(action,label,disabled,code){
 /* ---- Красивая карта города: рисованная сцена с рекой, дорогами, зданиями, жителями; ночью окна светятся ---- */
 function cityNight(){var h=new Date().getHours();return h<6||h>=19}
 function cityLevelName(n){return n<=0?"Пустырь":n<5?"Деревня":n<12?"Посёлок":n<25?"Город":"Большой город"}
-var CITY_VIEW={yaw:0,pitch:.5},CITY_LAST=null,CITY_DRAG=0;
+var CITY_VIEW=(function(){var v=store.get("city_view",null);return v&&isFinite(v.yaw)&&isFinite(v.pitch)?{yaw:+v.yaw,pitch:Math.max(.3,Math.min(.7,+v.pitch))}:{yaw:0,pitch:.5}})(),CITY_LAST=null,CITY_DRAG=0;
+function citySaveView(){store.set("city_view",{yaw:Math.round(CITY_VIEW.yaw*1000)/1000,pitch:Math.round(CITY_VIEW.pitch*1000)/1000})}
 function cityMix(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),m=function(sh){return Math.round(((A>>sh)&255)*(1-t)+((B>>sh)&255)*t)};return "#"+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1)}
 var CITY_TALL={well:24,house:26,mosque:50,garden:36,bakery:32,school:30,park:26,flowers:10,palms:36,fountain:30,market:20,bathhouse:24,workshop:26,library:30,madrasa:34,clinic:30,tower:62,university:38};
 function cityShore(a){return 4.95+.15*Math.sin(2*a+.6)+.1*Math.sin(5*a+2.1)+.05*Math.sin(7*a+1)}
@@ -7004,13 +7005,13 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
   return s+'</svg>'}
 function cityRefresh(m){var L=CITY_LAST;if(!L||!m)return;m.innerHTML=cityMapSvg(L.plots,L.slot,L.pop,L.interactive,L.paved)}
 function cityCam(dy,dp){var m=document.querySelector(".city-map"),y0=CITY_VIEW.yaw,p0=CITY_VIEW.pitch,y1=y0+dy,p1=Math.max(.3,Math.min(.7,p0+dp)),t0=null;
-  function step(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/260),e=k*k*(3-2*k);CITY_VIEW.yaw=y0+(y1-y0)*e;CITY_VIEW.pitch=p0+(p1-p0)*e;cityRefresh(m);if(k<1)requestAnimationFrame(step)}
+  function step(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/260),e=k*k*(3-2*k);CITY_VIEW.yaw=y0+(y1-y0)*e;CITY_VIEW.pitch=p0+(p1-p0)*e;cityRefresh(m);if(k<1)requestAnimationFrame(step);else citySaveView()}
   if(!m)return;requestAnimationFrame(step)}
 function cityCamBar(){return '<div class="city-cam" role="group" aria-label="Камера"><button class="btn sm" data-a="city-cam" data-k="rl">↺ Влево</button><button class="btn sm" data-a="city-cam" data-k="rr">↻ Вправо</button><button class="btn sm" data-a="city-cam" data-k="tu">⬆️ Выше</button><button class="btn sm" data-a="city-cam" data-k="td">⬇️ Ниже</button><button class="btn sm" data-a="city-cam" data-k="rs" aria-label="Сбросить вид">🧭</button></div><p class="sm mut city-hint">Покрути город пальцем влево и вправо, чтобы посмотреть со всех сторон.</p>'}
 (function(){var dn=null;
   document.addEventListener("pointerdown",function(e){var m=e.target.closest&&e.target.closest(".city-map");if(!m||!CITY_LAST||(e.pointerType==="mouse"&&e.button!==0))return;dn={x:e.clientX,yaw:CITY_VIEW.yaw,m:m,moved:false,id:e.pointerId}});
   document.addEventListener("pointermove",function(e){if(!dn||e.pointerId!==dn.id)return;var dx=e.clientX-dn.x;if(!dn.moved&&Math.abs(dx)<9)return;dn.moved=true;CITY_VIEW.yaw=dn.yaw+dx*.012;cityRefresh(dn.m)});
-  function up(){if(dn&&dn.moved)CITY_DRAG=Date.now();dn=null}
+  function up(){if(dn&&dn.moved){CITY_DRAG=Date.now();citySaveView()}dn=null}
   document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
   document.addEventListener("click",function(e){if(Date.now()-CITY_DRAG<350&&e.target.closest&&e.target.closest(".city-map")){e.stopPropagation();e.preventDefault()}},true)})();
 function vCity(){
