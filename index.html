@@ -944,7 +944,8 @@ var LV=[[1,"🌱","Новичок",0,"#94a3b8"],[2,"📗","Ученик",15,"#4a
 (function(){var nm=["Знаток сур","Чтец","Хранитель","Светоч","Мудрый","Лев знаний","Опора джамаата","Звезда","Мастер мастеров","Защитник","Старейшина","Гордость группы","Эмир знаний","Покоритель вершин","Султан знаний","Хранитель мудрости","Великий наставник","Золотой чтец","Звезда востока","Хранитель джамаата","Вечная легенда"],
  em=["📜","📖","🗝️","🕯️","🦅","🦁","🏛️","⭐","💎","🛡️","🌴","🏅","🧭","⛰️","🌙","🔮","🎓","🥇","🌠","🕌","🌟"],
  cl=["#38bdf8","#34d399","#a3e635","#fbbf24","#fb923c","#f87171","#f472b6","#c084fc","#818cf8"],t=650;
- nm.forEach(function(n,i){t+=120+15*i;LV.push([10+i,em[i],n,Math.round(t/5)*5,cl[i%cl.length]])})})();
+ nm.forEach(function(n,i){t+=120+15*i;LV.push([10+i,em[i],n,Math.round(t/5)*5,cl[i%cl.length]])});
+ for(var k=1;k<=70;k++)LV.push([30+k,"🌟","Вечная легенда ★"+k,6320+1500*k,cl[k%cl.length]])})();
 var NAMES=["","Аль-Фатиха","Аль-Бакара","Али Имран","Ан-Ниса","Аль-Маида","Аль-Анам","Аль-Араф","Аль-Анфаль","Ат-Тауба","Юнус","Худ","Юсуф","Ар-Раад","Ибрахим","Аль-Хиджр","Ан-Нахль","Аль-Исра","Аль-Кахф","Марьям","Та Ха","Аль-Анбия","Аль-Хаджж","Аль-Муминун","Ан-Нур","Аль-Фуркан","Аш-Шуара","Ан-Намль","Аль-Касас","Аль-Анкабут","Ар-Рум","Лукман","Ас-Саджда","Аль-Ахзаб","Саба","Фатыр","Йа Син","Ас-Саффат","Сад","Аз-Зумар","Гафир","Фуссылат","Аш-Шура","Аз-Зухруф","Ад-Духан","Аль-Джасия","Аль-Ахкаф","Мухаммад","Аль-Фатх","Аль-Худжурат","Каф","Аз-Зарият","Ат-Тур","Ан-Наджм","Аль-Камар","Ар-Рахман","Аль-Вакиа","Аль-Хадид","Аль-Муджадаля","Аль-Хашр","Аль-Мумтахана","Ас-Сафф","Аль-Джумуа","Аль-Мунафикун","Ат-Тагабун","Ат-Таляк","Ат-Тахрим","Аль-Мульк","Аль-Калам","Аль-Хакка","Аль-Мааридж","Нух","Аль-Джинн","Аль-Музаммиль","Аль-Муддассир","Аль-Кыяма","Аль-Инсан","Аль-Мурсалят","Ан-Наба","Ан-Назиат","Абаса","Ат-Таквир","Аль-Инфитар","Аль-Мутаффифин","Аль-Иншикак","Аль-Бурудж","Ат-Тарик","Аль-Аля","Аль-Гашия","Аль-Фаджр","Аль-Балад","Аш-Шамс","Аль-Лейль","Ад-Духаа","Аш-Шарх","Ат-Тин","Аль-Алак","Аль-Кадр","Аль-Баййина","Аз-Зальзаля","Аль-Адият","Аль-Кариа","Ат-Такасур","Аль-Аср","Аль-Хумаза","Аль-Филь","Курайш","Аль-Маун","Аль-Кяусар","Аль-Кафирун","Ан-Наср","Аль-Масад","Аль-Ихлас","Аль-Фалак","Ан-Нас"];
 var AYAT="Аят аль-Курси";
 var SUR=[];for(var i=1;i<=114;i++)SUR.push(NAMES[i]);SUR.push(AYAT);   // по порядку 1…114, затем Аят аль-Курси
@@ -1525,7 +1526,7 @@ function juz(s){return s.sur.filter(function(x){return JUZ.indexOf(x)>-1}).lengt
 function surCount(s){return s.sur.filter(function(x){return x!==AYAT}).length}
 function badges(s){
   var out=[],bs=bestStreak(s),sc=surCount(s);
-  LV.slice(1).forEach(function(l){out.push({e:l[1],n:l[2],r:"от "+l[3]+" опыта",ok:s.xp>=l[3],k:"l"})});
+  LV.slice(1,30).forEach(function(l){out.push({e:l[1],n:l[2],r:"от "+l[3]+" опыта",ok:s.xp>=l[3],k:"l"})});out.push({e:"🌟",n:"Вечная легенда ★",r:"каждые 1500 опыта после 6320",ok:s.xp>=7820,k:"l"});
   SB.forEach(function(b){out.push({e:b[1],n:b[2],r:b[0]===114?"все 114 сур":"выучить "+pn(b[0],"суру","суры","сур"),ok:sc>=b[0],k:"s"})});
   out.push({e:"📘",n:"Джуз Амма",r:"все суры 30-го джуза",ok:juz(s)>=JUZ.length,k:"s"});
   STK.forEach(function(b){out.push({e:b[1],n:b[2],r:"намаз в мечети "+b[0]+" нед. подряд",ok:bs>=b[0],k:"w"})});
@@ -3529,7 +3530,7 @@ function render(){
   if(WR&&WR.pending){var wp=WR.pending;WR.pending=null;setTimeout(function(){if(WR)ttsRead(wp)},60)}
   document.body.classList.toggle('mshon',!!app.querySelector('.mshv'));
   document.body.classList.toggle('cityon',!!app.querySelector('.city-stage'));
-  if(document.body.classList.contains('cityon')){var nv=document.querySelector('.nav');document.documentElement.style.setProperty('--navh',(nv?nv.offsetHeight:0)+'px');cityMeasure()}
+  if(document.body.classList.contains('cityon')){var nv=document.querySelector('.nav');document.documentElement.style.setProperty('--navh',(nv?nv.offsetHeight:0)+'px');cityMeasure();cityWalkEnsure()}
   if(app.querySelector('.mshv'))mshFit();
   tjPaint();
   if(app.querySelector('.lsab'))sabPlace();
@@ -6778,6 +6779,7 @@ function walLoad(force){
     if(!current())return;
     WAL=w;WAL._k=slug+":"+account.sid;WAL._at=Date.now();WAL._day=limDay();WALfailure=null;sabSync();
     if(w&&w.mcredit>0)flash("🕌 +"+w.mcredit+" фиников за старание в мечети!");
+    else if(w&&w.ppay&&(w.ppay.lvl>0||w.ppay.sur>0||w.ppay.pray>0)){var pp=w.ppay,pt=pp.lvl+pp.sur+pp.pray,why=[];if(pp.lvl>0)why.push(pp.lvl===1?"новый уровень":"уровни");if(pp.sur>0)why.push("выученные суры");if(pp.pray>0)why.push("30 подтверждённых намазов");flash("💎 +"+pt+" жемчужин: "+why.join(", ")+"!")}
   }).catch(function(e){
     if(current())WALfailure={scope:scope,until:Date.now()+15000,message:emsg(e)};
   }).finally(function(){WALbusy=false;render()});
@@ -7074,7 +7076,7 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
       tile=cam.pts([[x-f,y-f,0],[x+f,y-f,0],[x+f,y+f,0],[x-f,y+f,0]]),pitch=cam.pts([[x-.5,y-.5,0],[x+.5,y-.5,0],[x+.5,y+.5,0],[x-.5,y+.5,0]]),c=cam.proj(x,y,0),
       tag=interactive?' data-a="city-slot" data-v="'+j+'" role="button" tabindex="0" style="cursor:pointer"':' role="img"',o='<g'+tag+' aria-label="'+(dd?dd[1]:"Свободный участок")+', участок '+(j+1)+'">';
     o+='<polygon class="ct" points="'+tile+'" fill="'+C(dd?"#88cc62":"#a6e08a")+'" stroke="'+(sel?"#f59e0b":dd?C("#e9e1c8"):"#fff")+'" stroke-width="'+(sel?3:dd?1.4:1.6)+'" stroke-linejoin="round"'+(dd||sel?"":' stroke-dasharray="5 4"')+'/>';
-    if(dd){var sp=cam.proj(x+.14,y+.14,0);o+='<ellipse cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" rx="17" ry="'+(17*t).toFixed(1)+'" fill="#0a1a05" opacity=".22"/>'+cityIsoBld(code,cam,col,row)}
+    if(dd){var sp=cam.proj(x+.14,y+.14,0);o+='<ellipse cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" rx="17" ry="'+(17*t).toFixed(1)+'" fill="#0a1a05" opacity=".22"/>'+(CITY_LITE?cityLiteBld(code,cam,col,row):cityIsoBld(code,cam,col,row))}
     if(dd&&CITY_LV[j]==="2")o+='<text x="'+c[0].toFixed(1)+'" y="'+(c[1]-CITY_TALL[code]*cam.zf-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#f59e0b" stroke="#fff" stroke-width=".7">★</text>';
     else o+='<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="6.5" fill="#fff" opacity=".85"/><path d="M'+c[0].toFixed(1)+' '+(c[1]-3.2).toFixed(1)+'v6.4M'+(c[0]-3.2).toFixed(1)+' '+c[1].toFixed(1)+'h6.4" stroke="#16a34a" stroke-width="2.3" stroke-linecap="round"/>';
     if(sel){var ay=c[1]-(dd?CITY_TALL[code]:10)*cam.zf-22;o+='<g class="cy-arrow"><path d="M'+(c[0]-8).toFixed(1)+' '+ay.toFixed(1)+'h16l-8 11Z" fill="#f59e0b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g>'}
@@ -7084,19 +7086,47 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
   for(var bq=0;bq<10;bq++){(function(bq){var ang=bq*.66+.15,r=cityShore(ang)-.75-(bq%3)*.18,x=Math.cos(ang)*r,y=Math.sin(ang)*r;if(Math.abs(x)<3.2&&Math.abs(y)<3.2)return;items.push({d:cam.depth(x,y),f:function(){var p=cam.proj(x,y,0),g1=["#3f9a4a","#2f8a45","#4cb35a"][bq%3];return '<ellipse cx="'+p[0].toFixed(1)+'" cy="'+(p[1]-1).toFixed(1)+'" rx="7" ry="4.2" fill="'+C(g1)+'"/><circle cx="'+(p[0]-2.5).toFixed(1)+'" cy="'+(p[1]-4).toFixed(1)+'" r="4.2" fill="'+C(cityMix(g1,"#ffffff",.18))+'"/><circle cx="'+(p[0]+2.5).toFixed(1)+'" cy="'+(p[1]-3.5).toFixed(1)+'" r="3.6" fill="'+C(cityMix(g1,"#ffffff",.1))+'"/><circle cx="'+(p[0]+1).toFixed(1)+'" cy="'+(p[1]-5).toFixed(1)+'" r="1.1" fill="'+C(["#ff5d8f","#ffd23f","#ffffff"][bq%3])+'"/>'}})})(bq)}
   for(var q2=0;q2<8;q2++){(function(q2){var ang=q2*.82+.1,r=cityShore(ang)+.12,x=Math.cos(ang)*r,y=Math.sin(ang)*r;items.push({d:cam.depth(x,y),f:function(){var p=cam.proj(x,y,0),rr=3.5+q2%3;return '<ellipse cx="'+p[0].toFixed(1)+'" cy="'+(p[1]-1).toFixed(1)+'" rx="'+(rr+1.4)+'" ry="'+((rr+1.4)*.5).toFixed(1)+'" fill="#06335f" opacity=".22"/><ellipse cx="'+p[0].toFixed(1)+'" cy="'+(p[1]-2).toFixed(1)+'" rx="'+rr+'" ry="'+(rr*.68).toFixed(1)+'" fill="'+C("#7f8794")+'"/><ellipse cx="'+(p[0]-1).toFixed(1)+'" cy="'+(p[1]-3.4).toFixed(1)+'" rx="'+(rr*.55).toFixed(1)+'" ry="'+(rr*.34).toFixed(1)+'" fill="'+C("#b9c0cb")+'"/>'}})})(q2)}
   items.sort(function(a,b){return a.d-b.d});
-  items.forEach(function(it){s+=it.f()});
-  // жители ходят по дорогам, рисуются поверх зданий, чтобы всегда были видны
-  var n=CITY_LITE?0:Math.min(pop||0,14),cols=["#e76f51","#2a9d8f","#e9c46a","#457b9d","#9b5de5","#f4a261","#06d6a0"];
-  for(var i=0;i<n;i++){var lane=-2.5+(i%(N+1))-.5+.5-.5+.5,k=-3+(i%(N+1)),horiz=i%2===0,a=horiz?cam.proj(-2.9,k,0):cam.proj(k,-2.9,0),b=horiz?cam.proj(2.9,k,0):cam.proj(k,2.9,0),dur=16+(i*7)%11,beg=-(i*3.1),pth=i%4<2?"M"+a[0].toFixed(1)+" "+a[1].toFixed(1)+"L"+b[0].toFixed(1)+" "+b[1].toFixed(1)+"L"+a[0].toFixed(1)+" "+a[1].toFixed(1):"M"+b[0].toFixed(1)+" "+b[1].toFixed(1)+"L"+a[0].toFixed(1)+" "+a[1].toFixed(1)+"L"+b[0].toFixed(1)+" "+b[1].toFixed(1);
-    s+='<g><circle cy="-8" r="2.4" fill="#f5d0a9"/><rect x="-2.4" y="-5.6" width="4.8" height="7.4" rx="2.4" fill="'+cols[i%cols.length]+'"/><animateMotion dur="'+dur+'s" begin="'+beg+'s" repeatCount="indefinite" path="'+pth+'"/></g>'}
+  var wk=interactive&&!CITY_LITE&&(pop||0)>0;CITY_CAMO=cam;CITY_WD=items.map(function(it){return it.d});CITY_NW=wk?Math.min(pop||0,14):0;
+  items.forEach(function(it,ii){s+=it.f();if(wk)s+='<g class="cwl"></g>'});
+  // жители рисуются скриптом (cityWalkInit): в слои между зданиями по глубине, чтобы заходили за дома, а не висели на стенах
   if(!bpos.back)s+=cityBoatSvg(cam,bpos);
   var tint={morning:["#ffb070",.1],evening:["#ff7a3a",.13],night:["#0b1530",.14]}[td];
   if(tint)s+='<rect x="-600" y="-900" width="1800" height="'+(vy+vh+1800)+'" fill="'+tint[0]+'" opacity="'+tint[1]+'" style="pointer-events:none"/>';
   return s+'</svg>'}
+/* облегчённое здание (3 многоугольника) для кадров во время жеста: сцена на слабом телефоне перерисовывается заметно быстрее */
+function cityLiteBld(code,cam,col,row){
+  var cx=col-2.5,cy=row-2.5,f=.236,h=(CITY_TALL[code]||30)*.8,C=cam.C,pal=["#d9b97a","#e0957a","#8fbfdc","#ecd07f","#bba8dc","#99d3a5"],base=pal[(code.charCodeAt(0)+code.length)%6],s="";
+  var P=function(x,y,z){var q=cam.proj(x,y,z);return q[0].toFixed(1)+","+q[1].toFixed(1)};
+  var sh=function(nx,ny){var r=cam.rot(nx,ny),d=(r[0]-r[1])/1.4142;return cityMix(base,"#000000",Math.max(0,Math.min(.3,.11+.155*d)))};
+  [[1,0,cx+f,cy-f,cx+f,cy+f],[0,1,cx+f,cy+f,cx-f,cy+f],[-1,0,cx-f,cy+f,cx-f,cy-f],[0,-1,cx-f,cy-f,cx+f,cy-f]].forEach(function(e){var r=cam.rot(e[0],e[1]);if(r[0]+r[1]>.001)s+='<polygon points="'+P(e[2],e[3],0)+" "+P(e[4],e[5],0)+" "+P(e[4],e[5],h)+" "+P(e[2],e[3],h)+'" fill="'+C(sh(e[0],e[1]))+'"/>'});
+  return s+'<polygon points="'+P(cx-f,cy-f,h)+" "+P(cx+f,cy-f,h)+" "+P(cx+f,cy+f,h)+" "+P(cx-f,cy+f,h)+'" fill="'+C(cityMix(base,"#ffffff",.3))+'"/>'}
+/* жители: позиция считается скриптом, слой выбирается по глубине между зданиями */
+var CITY_CAMO=null,CITY_WD=[],CITY_NW=0,CITY_WALK=null,CITY_WRAF=0,CITY_WLAST=0;
+function cityWalkInit(m){
+  CITY_WALK=null;if(!m||!CITY_CAMO||!CITY_NW)return;
+  var layers=[].slice.call(m.querySelectorAll(".cwl")),cols=["#e76f51","#2a9d8f","#e9c46a","#457b9d","#9b5de5","#f4a261","#06d6a0"],ws=[];
+  if(!layers.length)return;
+  for(var i=0;i<CITY_NW;i++){var g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.innerHTML='<circle cy="-8" r="2.4" fill="#f5d0a9"/><rect x="-2.4" y="-5.6" width="4.8" height="7.4" rx="2.4" fill="'+cols[i%cols.length]+'"/>';
+    ws.push({g:g,cur:-1,hz:i%2===0,k:-3+(i%7),dur:16+(i*7)%11,off:i*3.1,rev:i%4>=2})}
+  CITY_WALK={m:m,cam:CITY_CAMO,wd:CITY_WD,layers:layers,ws:ws};
+  cityWalkStep();if(!CITY_WRAF)CITY_WRAF=requestAnimationFrame(cityWalkTick)}
+function cityWalkStep(){
+  var W=CITY_WALK;if(!W)return;var t=Date.now()/1000;
+  W.ws.forEach(function(w){var p=((t+w.off)/w.dur)%1,u=p<.5?p*2:2-p*2;if(w.rev)u=1-u;
+    var x=w.hz?-2.9+5.8*u:w.k,y=w.hz?w.k:-2.9+5.8*u,q=W.cam.proj(x,y,0),d=W.cam.depth(x,y),lo=0,hi=W.wd.length;
+    while(lo<hi){var mid=(lo+hi)>>1;if(W.wd[mid]<=d)lo=mid+1;else hi=mid}
+    var li=Math.max(0,Math.min(W.layers.length-1,lo-1));
+    if(li!==w.cur){W.layers[li].appendChild(w.g);w.cur=li}
+    w.g.setAttribute("transform","translate("+q[0].toFixed(1)+" "+q[1].toFixed(1)+")")})}
+function cityWalkTick(ts){CITY_WRAF=0;var W=CITY_WALK;if(!W||!W.m.isConnected)return;CITY_WRAF=requestAnimationFrame(cityWalkTick);if(document.hidden||ts-CITY_WLAST<66)return;CITY_WLAST=ts;cityWalkStep()}
+function cityWalkEnsure(){var m=document.querySelector(".city-map.stage");if(!m||!CITY_LAST||!CITY_NW)return;if(CITY_WALK&&CITY_WALK.m===m&&m.querySelector(".cwl"))return;cityWalkInit(m)}
+/* щипок и перетаскивание: двигаем область просмотра готовой картинки, не пересобирая сцену */
+function cityApplyView(m){var svg=m&&m.querySelector&&m.querySelector("svg");if(!svg||!CITY_GEO||!CITY_GEO.live)return false;var V=CITY_VIEW,z=V.zoom||1,vw=CITY_GEO.bw/z,vh=CITY_GEO.h/z,vx=180-vw/2+(V.px||0),vy=205-vh*.47+(V.py||0);svg.setAttribute("viewBox",vx.toFixed(2)+" "+vy.toFixed(2)+" "+vw.toFixed(2)+" "+vh.toFixed(2));return true}
 function cityMeasure(){var m=document.querySelector(".city-map.stage");if(!m||!CITY_LAST)return;var r=m.getBoundingClientRect();if(!r.width||!r.height)return;var a=r.height/r.width;if(Math.abs(a-CITY_ASP)>.02){CITY_ASP=a;cityRefresh(m)}}
 window.addEventListener("resize",function(){cityMeasure()});
 var CITY_LITE=false,CITY_LL=false,CITY_RAF=0,CITY_RM=null;
-function cityDoRefresh(){CITY_RAF=0;var L=CITY_LAST,m=CITY_RM;if(!L||!m||!m.isConnected)return;CITY_LITE=CITY_LL;try{m.innerHTML=cityMapSvg(L.plots,L.slot,L.pop,L.interactive,L.paved)}finally{CITY_LITE=false}}
+function cityDoRefresh(){CITY_RAF=0;var L=CITY_LAST,m=CITY_RM;if(!L||!m||!m.isConnected)return;CITY_LITE=CITY_LL;try{m.innerHTML=cityMapSvg(L.plots,L.slot,L.pop,L.interactive,L.paved)}finally{CITY_LITE=false}if(!CITY_LL)cityWalkInit(m);else CITY_WALK=null}
 /* lite=true: во время жеста рисуем облегчённую сцену (без цветов, травы, волн и жителей), не чаще одного раза за кадр; в конце жеста — полная */
 function cityRefresh(m,lite){if(!CITY_LAST||!m)return;CITY_RM=m;CITY_LL=!!lite;if(lite){if(!CITY_RAF)CITY_RAF=requestAnimationFrame(cityDoRefresh);return}if(CITY_RAF){cancelAnimationFrame(CITY_RAF);CITY_RAF=0}cityDoRefresh()}
 function cityCam(dy,dp){var m=document.querySelector(".city-map"),y0=CITY_VIEW.yaw,p0=CITY_VIEW.pitch,y1=y0+dy,p1=Math.max(.3,Math.min(.7,p0+dp)),t0=null;
@@ -7116,7 +7146,7 @@ function cityCamBar(ic){var I=function(k,t){return ic?'<svg viewBox="0 0 24 24" 
   var pz=null;
   function td(t){var a=t[0],b=t[1];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}}
   var tlast=0;
-  function tmv(e){if(!pz||e.touches.length!==2)return;e.preventDefault();if(e.timeStamp===tlast)return;tlast=e.timeStamp;var g=td(e.touches),r=pz.m.getBoundingClientRect(),u=(CITY_GEO.bw/pz.z)/(r.width||360);CITY_VIEW.zoom=pz.z*g.d/pz.d;CITY_VIEW.px=pz.px-(g.x-pz.x)*u;CITY_VIEW.py=pz.py-(g.y-pz.y)*u;cityClampView();cityRefresh(pz.m,true)}
+  function tmv(e){if(!pz||e.touches.length!==2)return;e.preventDefault();if(e.timeStamp===tlast)return;tlast=e.timeStamp;var g=td(e.touches),r=pz.m.getBoundingClientRect(),u=(CITY_GEO.bw/pz.z)/(r.width||360);CITY_VIEW.zoom=pz.z*g.d/pz.d;CITY_VIEW.px=pz.px-(g.x-pz.x)*u;CITY_VIEW.py=pz.py-(g.y-pz.y)*u;cityClampView();if(!cityApplyView(pz.m))cityRefresh(pz.m,true)}
   function tend(e){if(pz&&e.touches.length<2){var mm=pz.m;pz=null;CITY_DRAG=Date.now();citySaveView();cityRefresh(mm);setTimeout(function(){CITY_PINCH=false},60)}}
   /* Касание шлёт события тому узлу, где началось. Картинка города перерисовывается на ходу и узел пропадает из документа, поэтому слушаем сам узел, а не только document. */
   function tbind(n){if(!n||n.__cp||!n.addEventListener)return;n.__cp=1;n.addEventListener("touchmove",tmv,{passive:false});n.addEventListener("touchend",tend);n.addEventListener("touchcancel",tend)}
@@ -7248,7 +7278,7 @@ function vOasis(){
   var w=WAL,tab=UI.wtab||(w.chests||w.offer?"c":"s"),eq=eqLv(w.equip||{},shopMyLv()),items=w.items||[],itemsV=itemsLv(items,shopMyLv());
   if(tab==="city"&&!cityEnabled())tab=UI.wtab=w.chests||w.offer?"c":"s";
   var h='<div class="box oas"><div class="oashead"><div class="oassab">'+sabInline(UI.wtry&&shopItem(UI.wtry)&&shopItem(UI.wtry).slot!=="tent"?(function(){var e=JSON.parse(JSON.stringify(eq));e[shopItem(UI.wtry).slot]=UI.wtry;return e})():eq,110)+'</div><div><h2 style="margin:0 0 6px">Мой оазис</h2><div class="oasbal"><span><i class=dti></i> <b>'+w.dates+'</b><small>финики</small></span><span>💎 <b>'+w.pearls+'</b><small>жемчужины</small></span><span>🔥 <b>'+(w.streak||0)+'</b><small>дней подряд</small></span></div></div></div>';
-  h+='<p class="sm mut" style="margin:8px 0"><i class=dti></i> Финики — за каждый верный ответ в уроках. 💎 Жемчужины — за каждые 5 уроков и каждые 3 дня подряд. 🎁 Сундук — за каждые 3 урока.</p>';
+  h+='<p class="sm mut" style="margin:8px 0"><i class=dti></i> Финики — за каждый верный ответ в уроках. 💎 Жемчужины — за каждые 5 уроков, каждые 3 дня подряд, новый уровень, выученную суру и каждые 30 подтверждённых родителем намазов. 🎁 Сундук — за каждые 8 уроков.</p>';
   var tabs=[["c","🎁 Сундуки"],["s","🐪 Сабур"],["t","⛺ Шатёр"],["m","🕌 Мечеть"]];
   if(cityEnabled())tabs.push(["city","🏙️ Мой город"]);
   h+='<div class="seg wide2 oastabs'+(cityEnabled()?' city-tabs':'')+'">'+tabs.map(function(x){return '<button class="'+(tab===x[0]?"on":"")+'" data-a="wtab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
