@@ -824,7 +824,7 @@ html[data-theme="dark"] .wr-lv{background:color-mix(in srgb,var(--lc) 22%,#1b223
 html[data-theme="dark"] .wr-intro{background:color-mix(in srgb,var(--lc) 22%,#1b2236);color:#e8ecf8}
 .kid-start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kid-start .btn{min-width:0;min-height:54px;display:grid;place-content:center;gap:2px;text-align:center;line-height:1.2}.kid-start small{font-size:12px;font-weight:600}.kid-home .home-tools{margin-top:12px}
 .oastabs{margin:6px 0 10px}.oastabs button{font-size:13px;padding-left:4px;padding-right:4px}
-.city-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:20px;background:#d5e6c1;margin:10px 0}.city-plot{aspect-ratio:1;min-width:0;border:0;border-radius:10px;background:#eaf5dc;color:#365034;display:grid;place-content:center;justify-items:center;gap:2px;font:inherit;cursor:pointer;padding:2px}.city-plot span{font-size:clamp(21px,7vw,35px);line-height:1}.city-plot small{font-weight:800;font-size:clamp(8px,2.35vw,11px);line-height:1;overflow-wrap:anywhere;text-align:center}.city-plot.empty{border:1px dashed #7e956f;background:#deebd0}.city-plot.road{background:#e9cf94}.city-plot[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:-3px}.city-status{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.city-status>span{background:var(--soft);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:800}.city-plan{background:var(--soft);border-radius:16px;padding:12px;margin:8px 0}.city-options{display:grid;gap:6px;margin:8px 0}.city-option{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px}.city-option b,.city-option small{display:block}.city-option small{color:var(--mut);line-height:1.25}.city-option .btn{min-width:78px;white-space:nowrap}.city-market{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.city-market .btns{margin:8px 0}.oastabs.city-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.oastabs.city-tabs button:last-child{grid-column:1/-1}html[data-theme=dark] .city-map{background:#31483e}html[data-theme=dark] .city-plot{background:#405948;color:#f2f6e9}html[data-theme=dark] .city-plot.empty{background:#263e34}html[data-theme=dark] .city-plot.road{background:#625747}
+.city-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:20px;background:#d5e6c1;margin:10px 0}.city-plot{aspect-ratio:1;min-width:0;border:0;border-radius:10px;background:#eaf5dc;color:#365034;display:grid;place-content:center;justify-items:center;gap:2px;font:inherit;cursor:pointer;padding:2px}.city-plot span{font-size:clamp(21px,7vw,35px);line-height:1}.city-plot small{font-weight:800;font-size:clamp(8px,2.35vw,11px);line-height:1;overflow-wrap:anywhere;text-align:center}.city-plot.empty{border:1px dashed #7e956f;background:#deebd0}.city-plot.road{background:#e9cf94}.city-plot[aria-pressed=true]{outline:3px solid var(--brand);outline-offset:-3px}.city-status{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}.city-status>span{background:var(--soft);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:800}.city-needs{background:var(--soft);border-radius:16px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}.city-need{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;font-size:13px;font-weight:800}.cn-bar{height:10px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden}.cn-bar i{display:block;height:100%;background:#16a34a;border-radius:6px}.city-needs p{margin:0}.city-plan{background:var(--soft);border-radius:16px;padding:12px;margin:8px 0}.city-options{display:grid;gap:6px;margin:8px 0}.city-option{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px}.city-option b,.city-option small{display:block}.city-option small{color:var(--mut);line-height:1.25}.city-option .btn{min-width:78px;white-space:nowrap}.city-market{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.city-market .btns{margin:8px 0}.oastabs.city-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.oastabs.city-tabs button:last-child{grid-column:1/-1}html[data-theme=dark] .city-map{background:#31483e}html[data-theme=dark] .city-plot{background:#405948;color:#f2f6e9}html[data-theme=dark] .city-plot.empty{background:#263e34}html[data-theme=dark] .city-plot.road{background:#625747}
 .oash{margin:14px 0 6px;font-size:16px}
 .chests{display:flex;justify-content:center;gap:6px;margin:10px 0;flex-wrap:wrap}.chest{animation:wob 2s ease-in-out infinite}.chest.off{filter:grayscale(1);opacity:.45;animation:none}
 .btn.big{font-size:18px;padding:12px 22px}
@@ -6772,6 +6772,11 @@ var CITY_BUILDINGS={
   flowers:["🌷","Клумба","Цветы украшают город"],
   palms:["🌴","Пальмовая роща","Тень и прохлада для жителей"],
   fountain:["⛲","Фонтан","Украшение городской площади"],
+  market:["🛒","Рынок","Халяльная торговля: 8 рабочих мест"],
+  bathhouse:["🛁","Баня","Чистота и отдых жителей"],
+  workshop:["🛠️","Мастерская","Ремесло: 10 рабочих мест"],
+  library:["📚","Библиотека","Книги и тишина для чтения"],
+  madrasa:["📖","Медресе","Здесь учат Коран и таджвид"],
   clinic:["🏥","Больница","Здесь лечат жителей"],
   tower:["🏢","Многоэтажка","Жильё для 12 человек"],
   university:["🎓","Университет","Здесь изучают науку и готовят учителей"]
@@ -6834,7 +6839,7 @@ function cityNight(){var h=new Date().getHours();return h<6||h>=19}
 function cityLevelName(n){return n<=0?"Пустырь":n<5?"Деревня":n<12?"Посёлок":n<25?"Город":"Большой город"}
 var CITY_VIEW={yaw:0,pitch:.5},CITY_LAST=null,CITY_DRAG=0;
 function cityMix(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),m=function(sh){return Math.round(((A>>sh)&255)*(1-t)+((B>>sh)&255)*t)};return "#"+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1)}
-var CITY_TALL={well:24,house:26,mosque:50,garden:36,bakery:32,school:30,park:26,flowers:10,palms:36,fountain:30,clinic:30,tower:62,university:38};
+var CITY_TALL={well:24,house:26,mosque:50,garden:36,bakery:32,school:30,park:26,flowers:10,palms:36,fountain:30,market:20,bathhouse:24,workshop:26,library:30,madrasa:34,clinic:30,tower:62,university:38};
 function cityShore(a){return 4.95+.15*Math.sin(2*a+.6)+.1*Math.sin(5*a+2.1)+.05*Math.sin(7*a+1)}
 function cityCamera(nt){
   var V=CITY_VIEW,cs=Math.cos(V.yaw),sn=Math.sin(V.yaw),t=V.pitch,zf=Math.sqrt(1-t*t)/.866,S=24,ox=180,oy=205;
@@ -6899,11 +6904,33 @@ function cityIsoBld(code,cam,col,row){
     s=bx(-.9,-.9,.9,.9,1.5,"#e9e1c8")+'<ellipse cx="'+fx0.toFixed(1)+'" cy="'+(fy0-1.5*zf).toFixed(1)+'" rx="14" ry="'+(14*t).toFixed(1)+'" fill="'+C("#c9c9c9")+'"/><ellipse cx="'+fx0.toFixed(1)+'" cy="'+(fy0-1.5*zf-bh2*.5).toFixed(1)+'" rx="12" ry="'+(12*t).toFixed(1)+'" fill="'+C("#5bb4e8")+'"/>'
      +line(0,0,2,16,"#d9d9d9",3.2)+'<ellipse cx="'+fx0.toFixed(1)+'" cy="'+(fy0-16*zf).toFixed(1)+'" rx="6" ry="'+(6*t).toFixed(1)+'" fill="'+C("#c9c9c9")+'"/>'
      +'<path d="M'+fx0.toFixed(1)+' '+(fy0-17*zf).toFixed(1)+'q-9 '+(-9*zf).toFixed(1)+' -13 '+(7*zf).toFixed(1)+'M'+fx0.toFixed(1)+' '+(fy0-17*zf).toFixed(1)+'q9 '+(-9*zf).toFixed(1)+' 13 '+(7*zf).toFixed(1)+'M'+fx0.toFixed(1)+' '+(fy0-17*zf).toFixed(1)+'v'+(-6*zf).toFixed(1)+'" stroke="#bfe6ff" stroke-width="1.6" fill="none" stroke-linecap="round" class="cy-sm"/>'}
+  else if(code==="market"){var aw=["#d94a3d","#ffffff","#d94a3d","#ffffff"];
+    s=bx(-.85,-.55,.85,.55,2,"#e9d3a1")+bx(-.8,-.5,.8,-.2,12,"#f1c27d");
+    for(var m=0;m<4;m++){var a0=-.8+m*.4;s+=quad(0,1,[[a0,.55,9],[a0+.4,.55,9],[a0+.4,.55,13],[a0,.55,13]],aw[m])}
+    s+=dot(-.5,.25,4,2.2,"#e76f51")+dot(-.2,.3,4,2.2,"#f4a261")+dot(.2,.25,4,2.2,"#9bd16a")+dot(.5,.3,4,2.2,"#e9c46a")+line(-.8,.55,2,10,"#8b5a2b",1.2)+line(.8,.55,2,10,"#8b5a2b",1.2)}
+  else if(code==="bathhouse"){s=bx(-.75,-.65,.75,.65,12,"#e8f1f5")+winY(-.55,-.3,4,8,.65)+winY(.3,.55,4,8,.65)+quad(0,1,[[-.15,.65,0],[.15,.65,0],[.15,.65,7],[-.15,.65,7]],"#3b7fb5")
+     +dome(-.35,-.2,12,12,9,"#5bb4e8")+dome(.35,.2,12,9,7,"#7cc8f0")+dot(-.35,-.2,23,2,"#fff").replace('<circle','<circle class="cy-sm" opacity=".8"')}
+  else if(code==="workshop"){s=bx(.35,-.55,.6,-.3,26,"#a1583a")+dot(.47,-.42,32,3,"#d1d5db").replace('<circle','<circle class="cy-sm" opacity=".8"')
+     +bx(-.8,-.6,.8,.6,12,"#d9c19a")+roof(-.8,-.6,.8,.6,12,8,"#8a5a3a",.06)+quad(0,1,[[-.3,.6,0],[.3,.6,0],[.3,.6,9],[-.3,.6,9]],D)+winY(-.7,-.45,4,8,.6)+winY(.5,.7,4,8,.6)}
+  else if(code==="library"){s=bx(-.85,-.6,.85,.6,16,"#f3e3c3");
+    for(var c2=0;c2<5;c2++)s+=line(-.7+c2*.35,.6,0,14,"#fff7e0",2.2);
+    s+=roof(-.85,-.6,.85,.6,16,7,"#7c5cd6",.1)+winX(-.45,-.15,5,11,.85)+winX(.15,.45,5,11,.85)}
+  else if(code==="madrasa"){s=bx(-.9,-.9,-.65,-.65,34,"#f6ead2")+dome(-.78,-.78,34,4.5,6,G)+dot(-.78,-.78,42,2,Y)
+     +bx(-.6,-.65,.8,.65,12,"#f6ead2")+winY(-.45,-.2,4,9,.65)+winY(.1,.35,4,9,.65)+winY(.5,.7,4,9,.65)+quad(0,1,[[-.5,.65,0],[-.2,.65,0],[-.2,.65,8],[-.5,.65,8]],D)+dome(.1,0,12,8,7,G)+dot(.1,0,19,1.8,Y)}
   else if(code==="clinic"){s=bx(-.7,-.7,.7,.7,16,"#ffffff")+wq(0,1,[[-.1,.7,5],[.1,.7,5],[.1,.7,13],[-.1,.7,13]],"#16a34a")+wq(0,1,[[-.3,.7,8],[.3,.7,8],[.3,.7,10],[-.3,.7,10]],"#16a34a")+wq(1,0,[[.7,-.1,5],[.7,.1,5],[.7,.1,13],[.7,-.1,13]],"#16a34a")+wq(1,0,[[.7,-.3,8],[.7,.3,8],[.7,.3,10],[.7,-.3,10]],"#16a34a")+winY(-.55,-.35,4,10,.7)+winY(.35,.55,4,10,.7)}
   else if(code==="tower"){s=bx(-.6,-.6,.6,.6,50,"#cdd6e6");for(var r=0;r<5;r++)for(var c=0;c<2;c++){s+=winY(-.45+c*.55,-.2+c*.55,4+r*9,9+r*9,.6)+winX(-.45+c*.55,-.2+c*.55,4+r*9,9+r*9,.6)}
     s+=line(0,0,50,58,"#555",1.4)}
   else if(code==="university"){s=bx(-.85,-.7,.85,.7,14,"#e2c999")+winY(-.7,-.5,4,10,.7)+winY(-.3,-.1,4,10,.7)+winY(.15,.35,4,10,.7)+winY(.55,.75,4,10,.7)+winX(-.45,-.2,4,10,.85)+winX(.2,.45,4,10,.85)+dome(0,0,14,11,10,"#7c5cd6")+line(0,0,24,31,Y,1.4)}
   return s}
+var CITY_JOBS={bakery:6,garden:6,market:8,workshop:10,school:6,clinic:6,mosque:3,library:3,madrasa:5,university:8,bathhouse:3},CITY_JOY={park:3,flowers:1,palms:2,fountain:3,bathhouse:3,mosque:2,library:2,madrasa:1};
+function cityNeeds(plots,pop){
+  if(!pop)return "";
+  var jobs=0,joy=0;
+  Object.keys(plots).forEach(function(k){var c=plots[k];jobs+=CITY_JOBS[c]||0;joy+=CITY_JOY[c]||0});
+  var needJ=Math.ceil(pop/2),needF=Math.ceil(pop/3),pj=Math.min(100,Math.round(jobs*100/needJ)),pf=Math.min(100,Math.round(joy*100/needF)),
+    bar=function(ic,name,have,need,pc){return '<div class="city-need"><span>'+ic+' '+name+'</span><div class="cn-bar" role="img" aria-label="'+name+': '+pc+'%"><i style="width:'+pc+'%"></i></div><b>'+have+' / '+need+'</b></div>'},
+    tip=pj<100?"Нужны рабочие места: построй рынок, мастерскую или пекарню.":pf<100?"Жителям не хватает радости: парк, баня, фонтан или клумбы.":"Жители довольны: работа есть, настроение хорошее. Маша Аллах!";
+  return '<div class="city-needs">'+bar("💼","Работа",jobs,needJ,pj)+bar("😊","Радость",joy,needF,pf)+'<p class="sm mut">'+tip+'</p></div>'}
 function cityMapSvg(plots,slot,pop,interactive,paved){
   var nt=cityNight(),N=6,H=330,cam=cityCamera(nt),C=cam.C,t=cam.t,S=cam.S,
     blob=function(pad,fill,extra){var a=[];for(var k=0;k<56;k++){var ang=k/56*Math.PI*2,r=cityShore(ang)+pad;a.push([Math.cos(ang)*r,Math.sin(ang)*r,0])}return '<polygon points="'+cam.pts(a)+'" fill="'+fill+'" '+(extra||"")+' stroke-linejoin="round"/>'},
@@ -6970,7 +6997,7 @@ function vCity(){
   var plots=data.plots,firstEmpty=null;
   for(var i=0;i<CITY_SLOTS;i++)if(!plots[i]){firstEmpty=i;break}
   if(state.slot===null)state.slot=firstEmpty;
-  var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>🏘️ '+cityLevelName(data.population)+'</span><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map">'+cityMapSvg(plots,state.slot,data.population,true,data.paved)+'</div>'+cityCamBar();
+  var busy=state.busy||off,h='<h3 class="oash">🏙️ Мой город</h3><div class="city-status"><span>🏘️ '+cityLevelName(data.population)+'</span><span>👥 '+pn(data.population,"житель","жителя","жителей")+'</span><span><i class=dti></i> '+data.balance+' на строительство</span></div><div class="city-map">'+cityMapSvg(plots,state.slot,data.population,true,data.paved)+'</div>'+cityCamBar()+cityNeeds(plots,data.population);
   if(state.error)h+='<p class="note err" role="status">'+esc(state.error)+'</p>';
   var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
   var life=!data.population?"Первые мусульманские семьи заселятся, когда в городе будут вода и жильё. Улицы уже есть.":owned.indexOf("mosque")<0?"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.":"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.";
@@ -6980,7 +7007,7 @@ function vCity(){
   else if(!cnt("house")&&!cnt("tower"))suggested=["house"];
   else if(!data.specialty)suggested=["bakery","garden"];
   else{
-    suggested=(housing>water?["well"]:[]).concat(["mosque","school","park","flowers","fountain","palms","clinic","tower","university"].filter(function(k){return !cnt(k)}));
+    suggested=(housing>water?["well"]:[]).concat(["mosque","market","school","park","workshop","flowers","bathhouse","library","fountain","madrasa","palms","clinic","tower","university"].filter(function(k){return !cnt(k)}));
     if(water>housing)suggested.splice(Math.min(1,suggested.length),0,"house");
     suggested=suggested.slice(0,2);
     if(!suggested.length)suggested=["house","well"];
