@@ -6886,7 +6886,7 @@ function cityButton(action,label,disabled,code){
 }
 /* ---- Красивая карта города: рисованная сцена с рекой, дорогами, зданиями, жителями; ночью окна светятся ---- */
 function cityNight(){var h=new Date().getHours();return h<6||h>=19}
-function cityLevelName(n){return n<=0?"Пустырь":n<5?"Деревня":n<12?"Посёлок":n<25?"Город":"Большой город"}
+function cityLevelName(n){return n<=0?"Пустырь":n<5?"Деревня":n<12?"Посёлок":n<25?"Город":n<60?"Большой город":n<150?"Мегаполис":"Столица"}
 var CITY_VIEW=(function(){var v=store.get("city_view",null);return v&&isFinite(v.yaw)&&isFinite(v.pitch)?{yaw:+v.yaw,pitch:Math.max(.3,Math.min(.7,+v.pitch)),zoom:isFinite(v.zoom)?Math.max(.85,Math.min(2.6,+v.zoom)):1.12,px:0,py:0}:{yaw:0,pitch:.5,zoom:1.12,px:0,py:0}})(),CITY_LAST=null,CITY_DRAG=0,CITY_PINCH=false;
 function citySaveView(){store.set("city_view",{yaw:Math.round(CITY_VIEW.yaw*1000)/1000,pitch:Math.round(CITY_VIEW.pitch*1000)/1000,zoom:Math.round(CITY_VIEW.zoom*1000)/1000})}
 function cityClampView(){var V=CITY_VIEW;V.zoom=Math.max(.85,Math.min(2.6,V.zoom||1));var gw=CITY_GEO.bw,gh=CITY_GEO.h,mx=V.zoom>1?(gw-gw/V.zoom)/2+20:0,my=V.zoom>1?(gh-gh/V.zoom)/2+20:0;V.px=Math.max(-mx,Math.min(mx,V.px||0));V.py=Math.max(-my,Math.min(my,V.py||0))}
@@ -6977,7 +6977,9 @@ function cityIsoBld(code,cam,col,row){
     s+=line(0,0,50,58,"#555",1.4)}
   else if(code==="university"){s=bx(-.85,-.7,.85,.7,14,"#e2c999")+winY(-.7,-.5,4,10,.7)+winY(-.3,-.1,4,10,.7)+winY(.15,.35,4,10,.7)+winY(.55,.75,4,10,.7)+winX(-.45,-.2,4,10,.85)+winX(.2,.45,4,10,.85)+dome(0,0,14,11,10,"#7c5cd6")+line(0,0,24,31,Y,1.4)}
   return s}
-var CITY_LV={};function cityBoost(base,k){return CITY_LV[k]==="2"?Math.ceil(base*1.5):base}
+var CITY_LV={},CITY_UP={},CITY_MULT=[1,1,1.5,2,3],CITY_HCAP=[0,4,6,9,13],CITY_TCAP=[0,12,18,27,40];
+function cityLv(k){var v=parseInt(CITY_LV[k],10);return v>=2&&v<=4?v:1}
+function cityBoost(base,k){return Math.ceil(base*CITY_MULT[cityLv(k)])}
 var CITY_JOBS={bakery:6,garden:6,market:8,workshop:10,school:6,clinic:6,mosque:3,library:3,madrasa:5,university:8,bathhouse:3},CITY_JOY={park:3,flowers:1,palms:2,fountain:3,bathhouse:3,mosque:2,library:2,madrasa:1};
 function cityNeeds(plots,pop){
   if(!pop)return "";
@@ -6989,11 +6991,10 @@ function cityNeeds(plots,pop){
   return '<div class="city-needs">'+bar("💼","Работа",jobs,needJ,pj)+bar("😊","Радость",joy,needF,pf)+'<p class="sm mut">'+tip+'</p></div>'}
 function cityGoals(plots,pop,paved,claimed,busy){
   var all=Object.keys(plots).map(function(k){return plots[k]}),cnt=function(k){return all.filter(function(x){return x===k}).length},has=function(k){return cnt(k)>0},
-    jobs=0,joy=0,housing=0;
+    jobs=0,joy=0,housing=0,water=0;
   claimed=claimed||[];
-  Object.keys(plots).forEach(function(k){var c=plots[k];jobs+=cityBoost(CITY_JOBS[c]||0,k);joy+=cityBoost(CITY_JOY[c]||0,k);housing+=c==="house"?cityBoost(4,k)===4?4:6:c==="tower"?cityBoost(12,k)===12?12:18:0});
-  var water=cnt("well")*12,
-    g=[["👪","Первые жители",pop>=4,"Построй колодец и дом","first"],
+  Object.keys(plots).forEach(function(k){var c=plots[k];jobs+=cityBoost(CITY_JOBS[c]||0,k);joy+=cityBoost(CITY_JOY[c]||0,k);housing+=c==="house"?CITY_HCAP[cityLv(k)]:c==="tower"?CITY_TCAP[cityLv(k)]:0;if(c==="well")water+=CITY_TCAP[cityLv(k)]});
+  var g=[["👪","Первые жители",pop>=4,"Построй колодец и дом","first"],
        ["🛣️","Асфальт на дорогах",!!paved,"Купи асфальт за 20 фиников","paved"],
        ["🕌","Намаз вместе",has("mosque"),"Построй мечеть","mosque"],
        ["💧","Воды хватает всем",housing>0&&water>=housing,"Колодцев должно хватать на все дома","water"],
@@ -7077,7 +7078,7 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
       tag=interactive?' data-a="city-slot" data-v="'+j+'" role="button" tabindex="0" style="cursor:pointer"':' role="img"',o='<g'+tag+' aria-label="'+(dd?dd[1]:"Свободный участок")+', участок '+(j+1)+'">';
     o+='<polygon class="ct" points="'+tile+'" fill="'+C(dd?"#88cc62":"#a6e08a")+'" stroke="'+(sel?"#f59e0b":dd?C("#e9e1c8"):"#fff")+'" stroke-width="'+(sel?3:dd?1.4:1.6)+'" stroke-linejoin="round"'+(dd||sel?"":' stroke-dasharray="5 4"')+'/>';
     if(dd){var sp=cam.proj(x+.14,y+.14,0);o+='<ellipse cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" rx="17" ry="'+(17*t).toFixed(1)+'" fill="#0a1a05" opacity=".22"/>'+(CITY_LITE?cityLiteBld(code,cam,col,row):cityIsoBld(code,cam,col,row))}
-    if(dd&&CITY_LV[j]==="2")o+='<text x="'+c[0].toFixed(1)+'" y="'+(c[1]-CITY_TALL[code]*cam.zf-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#f59e0b" stroke="#fff" stroke-width=".7">★</text>';
+    if(dd&&cityLv(j)>1)o+='<text x="'+c[0].toFixed(1)+'" y="'+(c[1]-CITY_TALL[code]*cam.zf-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#f59e0b" stroke="#fff" stroke-width=".7">'+(cityLv(j)===2?"★":cityLv(j)===3?"★★":"★★★")+'</text>';
     else o+='<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="6.5" fill="#fff" opacity=".85"/><path d="M'+c[0].toFixed(1)+' '+(c[1]-3.2).toFixed(1)+'v6.4M'+(c[0]-3.2).toFixed(1)+' '+c[1].toFixed(1)+'h6.4" stroke="#16a34a" stroke-width="2.3" stroke-linecap="round"/>';
     if(sel){var ay=c[1]-(dd?CITY_TALL[code]:10)*cam.zf-22;o+='<g class="cy-arrow"><path d="M'+(c[0]-8).toFixed(1)+' '+ay.toFixed(1)+'h16l-8 11Z" fill="#f59e0b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g>'}
     return o+'<polygon points="'+pitch+'" fill="#000" fill-opacity="0" style="pointer-events:all"/></g>'}})})(j)}
@@ -7166,7 +7167,7 @@ function vCity(){
   var plots=data.plots,firstEmpty=null;
   for(var i=0;i<CITY_SLOTS;i++)if(!plots[i]){firstEmpty=i;break}
   if(state.slot===null)state.slot=firstEmpty;
-  CITY_LV=data.levels||{};var busy=state.busy||off,nvEl=document.querySelector(".nav");
+  CITY_LV=data.levels||{};CITY_UP=data.upcost||{};var busy=state.busy||off,nvEl=document.querySelector(".nav");
   CITY_ASP=Math.max(.8,(window.innerHeight-(nvEl?nvEl.offsetHeight:60))/Math.max(300,window.innerWidth));
   var h='<p class="sm mut city-hint">Крути город пальцем, двумя пальцами приближай и отдаляй. Лодку можно перетаскивать.</p>'+cityIncome(data,busy)+cityNeeds(plots,data.population)+cityGoals(plots,data.population,data.paved,data.goals,busy);
   var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
@@ -7186,9 +7187,10 @@ function vCity(){
     var mv=CITY_BUILDINGS[plots[state.move]];
     h+='<div class="city-plan"><b>↔️ Куда перенести: '+mv[0]+' '+mv[1]+'?</b><div class="sm mut">Нажми на свободный участок на карте. Перенос бесплатный.</div><div class="btns"><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button></div></div>';
   }else if(taken){
-    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+(CITY_LV[state.slot]==="2"?' ★':'')+'</b> <span class="city-have">'+(CITY_LV[state.slot]==="2"?'уровень 2 из 2 (самый высокий)':'уровень 1 из 2')+'</span><div class="sm mut">'+taken[2]+(CITY_LV[state.slot]==="2"?' Улучшено: больше работы, радости или жителей.':' Улучшение даёт +50% работы или радости, дому +2 жителя.')+'</div>';
+    var lv=cityLv(state.slot),stars=lv>1?" "+(lv===2?"★":lv===3?"★★":"★★★"):"",upc=CITY_UP[state.slot];
+    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+stars+'</b> <span class="city-have">'+(lv>=4?'уровень 4 из 4 (самый высокий)':'уровень '+lv+' из 4')+'</span><div class="sm mut">'+taken[2]+(lv>=4?' Улучшено до предела.':' Улучшение: работы и радости ×'+CITY_MULT[lv+1]+', дом даёт '+CITY_HCAP[lv+1]+' жителей, колодец и башня — больше воды и жильцов.')+'</div>';
     if(state.ask)h+='<p class="note err" role="status">Снести «'+esc(taken[1])+'»? Финики за постройку не вернутся.</p><div class="btns">'+cityButton("demolish","🗑️ Да, снести",busy)+'<button class="btn sm" data-a="city-action" data-k="askno">Отмена</button></div>';
-    else h+='<div class="btns">'+(plots[state.slot]&&CITY_LV[state.slot]!=="2"&&data.catalog[plots[state.slot]]?cityButton("upgrade",'⭐ Улучшить '+data.catalog[plots[state.slot]].cost+' <i class=dti></i>',busy||data.balance<data.catalog[plots[state.slot]].cost):"")+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'<button class="btn sm" data-a="city-action" data-k="movemode"'+(firstEmpty===null||busy?' disabled':'')+'>↔️ Переместить</button><button class="btn sm" data-a="city-action" data-k="ask"'+(busy?' disabled':'')+'>🗑️ Снести</button></div>';
+    else h+='<div class="btns">'+(plots[state.slot]&&lv<4&&upc?cityButton("upgrade",'⭐ Улучшить до '+(lv+1)+' ур. · '+upc+' <i class=dti></i>',busy||data.balance<upc):"")+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'<button class="btn sm" data-a="city-action" data-k="movemode"'+(firstEmpty===null||busy?' disabled':'')+'>↔️ Переместить</button><button class="btn sm" data-a="city-action" data-k="ask"'+(busy?' disabled':'')+'>🗑️ Снести</button></div>';
     h+='</div>';
   }else if(firstEmpty!==null){
     h+='<div class="city-plan"><b>'+(suggested[0]==="well"?"Построй колодец, чтобы у жителей была вода":!data.population?"Построй дом, и в город приедут первые жители":!data.specialty?"Выбери, что будет производить твой город":"Строй город дальше")+'</b><div class="city-options">';
