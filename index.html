@@ -588,7 +588,7 @@ body.cityon{overflow:hidden;padding-left:0;padding-right:0}
 .city-stage .city-cam{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;flex-wrap:wrap;gap:6px;max-height:calc(100% - 90px);z-index:3}
 .city-stage .city-cam .btn{width:44px;height:44px;padding:0;border-radius:14px;font-size:20px;line-height:1;background:rgba(10,20,50,.66);color:#fff;border:0;backdrop-filter:blur(4px)}
 .city-bar{position:absolute;left:8px;right:64px;bottom:8px;z-index:3;display:flex;gap:8px;align-items:center}
-.city-bar .city-go{flex:1;min-height:46px;font-size:16px}
+.city-bar .city-go{flex:1;min-height:46px;font-size:16px}.city-bar .city-cash{min-height:46px;font-size:16px;background:#f5b324;color:#3a2600;border-color:#c98a00}.city-income{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card2,rgba(255,255,255,.06));border-radius:14px;padding:10px 12px;margin:8px 0}
 .city-moving{flex:1;background:rgba(10,20,50,.8);color:#fff;border-radius:14px;padding:12px;font-weight:800}
 .city-err{position:absolute;left:8px;right:64px;top:56px;z-index:3;margin:0}
 .city-sheet{position:absolute;left:0;right:0;bottom:0;max-height:56%;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:12px 14px 18px;z-index:5;box-shadow:0 -8px 28px rgba(0,0,0,.4);display:none;-webkit-overflow-scrolling:touch}
@@ -6838,16 +6838,21 @@ function cityRequest(action,code){
       if(/^(build|demolish|move|upgrade|pave|claim)$/.test(action))UI.citysheet=false;
       if(action==="move"){state.move=null}
       if(action==="demolish"){state.ask=false;state.slot=null}
-      var message={claim:"Награда получена: +5 фиников!",upgrade:"Здание улучшено!",pave:"Дороги заасфальтированы!",build:"Построено!",move:"Здание перенесено",demolish:"Здание снесено",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"}[action];
+      var message={income:"Финики из города собраны!",claim:"Награда получена: +5 фиников!",upgrade:"Здание улучшено!",pave:"Дороги заасфальтированы!",build:"Построено!",move:"Здание перенесено",demolish:"Здание снесено",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"}[action];
       if(message)flash(message);
     }).catch(function(e){
       if(cityModel()!==state)return;
-      var message={city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_paved:"Дороги уже заасфальтированы.",city_claimed:"Эту награду уже получили.",city_goal:"Цель ещё не выполнена.",city_maxed:"Здание уже улучшено.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников.",bad_input:"Так сделать нельзя. Выбери другой участок."};
+      var message={city_income_wait:"Пока нечего собирать. Загляни позже.",city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_paved:"Дороги уже заасфальтированы.",city_claimed:"Эту награду уже получили.",city_goal:"Цель ещё не выполнена.",city_maxed:"Здание уже улучшено.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников.",bad_input:"Так сделать нельзя. Выбери другой участок."};
       state.error=message[e.code]||emsg(e);
     }).finally(function(){
       state.busy=false;
       if(cityModel()===state&&R.tab==="w"&&UI.wtab==="city")render();
     });
+}
+function cityIncome(data,busy){
+  var n=+data.income||0,r=+data.income_rate||0;
+  if(!r)return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">Построй несколько зданий, и город начнёт приносить финики.</span></div>';
+  return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">Примерно '+String(r).replace(".",",")+' в день. Копятся до двух суток.</span>'+cityButton("income",n?"💰 Собрать +"+n:"Пока копится…",busy||!n)+'</div>';
 }
 function cityButton(action,label,disabled,code){
   return '<button class="btn sm'+(action==="build"?' pri':'')+'" data-a="city-action" data-k="'+action+'"'+(code?' data-v="'+esc(code)+'"':"")+(disabled?' disabled':'')+'>'+label+'</button>';
@@ -7098,7 +7103,7 @@ function vCity(){
   if(state.slot===null)state.slot=firstEmpty;
   CITY_LV=data.levels||{};var busy=state.busy||off,nvEl=document.querySelector(".nav");
   CITY_ASP=Math.max(.8,(window.innerHeight-(nvEl?nvEl.offsetHeight:60))/Math.max(300,window.innerWidth));
-  var h='<p class="sm mut city-hint">Крути город пальцем, двумя пальцами приближай и отдаляй. Лодку можно перетаскивать.</p>'+cityNeeds(plots,data.population)+cityGoals(plots,data.population,data.paved,data.goals,busy);
+  var h='<p class="sm mut city-hint">Крути город пальцем, двумя пальцами приближай и отдаляй. Лодку можно перетаскивать.</p>'+cityIncome(data,busy)+cityNeeds(plots,data.population)+cityGoals(plots,data.population,data.paved,data.goals,busy);
   var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
   var life=!data.population?"Первые мусульманские семьи заселятся, когда в городе будут вода и жильё. Улицы уже есть.":owned.indexOf("mosque")<0?"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.":"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.";
   h+='<p class="sm mut city-life">👪 '+life+'</p>';
@@ -7152,7 +7157,7 @@ function vCity(){
     +'<div class="city-chips"><button class="btn sm city-back" data-a="wtab" data-v="s" aria-label="Назад к оазису">←</button><span>🏘️ '+lvl+'</span><span>👥 '+data.population+'</span><span><i class=dti></i> '+data.balance+'</span></div>'
     +cityCamBar(true)
     +(state.error?'<p class="note err city-err" role="status">'+esc(state.error)+'</p>':'')
-    +'<div class="city-bar">'+(state.move!==null?'<span class="city-moving">↔️ Нажми на свободный участок</span><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button>':'<button class="btn pri city-go" data-a="city-sheet">🏗️ Строить и цели'+(CITY_READY?' · 🎁 '+CITY_READY:'')+'</button>')+'</div>'
+    +'<div class="city-bar">'+(state.move!==null?'<span class="city-moving">↔️ Нажми на свободный участок</span><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button>':(data.income>0?'<button class="btn city-cash" data-a="city-action" data-k="income"'+(busy?' disabled':'')+'>💰 +'+data.income+'</button>':'')+'<button class="btn pri city-go" data-a="city-sheet">🏗️ Строить и цели'+(CITY_READY?' · 🎁 '+CITY_READY:'')+'</button>')+'</div>'
     +'<div class="city-sheet'+(open?' open':'')+'"><button class="btn sm city-close" data-a="city-sheet">⬇ Свернуть</button>'+h+'</div></div>';
   return stage;
 }
