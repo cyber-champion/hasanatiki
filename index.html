@@ -1504,7 +1504,7 @@ function migrate(o){
   o.surPts=Math.max(0,Math.min(10,o.surPts|0));
   // начисления дома: ls — за прослушивание суры, lr — за повтор за чтецом, lc — потолок баллов в день за прослушивание (читает сервер listen_score)
   var rw=o.rew&&typeof o.rew==="object"?o.rew:{},hf=function(v,d,hi){v=+v;if(!isFinite(v)||v<0)v=d;return Math.min(hi,Math.round(v*2)/2)};
-  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,1,10),lc:Math.min(500,Math.round(isFinite(+rw.lc)&&+rw.lc>=0&&rw.lc!==""&&rw.lc!=null?+rw.lc:50))};
+  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,1,10),lc:Math.min(500,Math.round(isFinite(+rw.lc)&&+rw.lc>=0&&rw.lc!==""&&rw.lc!=null?+rw.lc:50)),cd:isFinite(+rw.cd)&&+rw.cd>=0&&rw.cd!==""&&rw.cd!=null?Math.min(50,Math.round(+rw.cd*2)/2):3.5,cm:isFinite(+rw.cm)&&+rw.cm>=0&&rw.cm!==""&&rw.cm!=null?Math.min(100,Math.round(+rw.cm)):10};
   o.v=4;return o;
 }
 var S=null,G=null;           // данные открытой группы и {slug,name,version}
@@ -2319,6 +2319,7 @@ function attTable(L){
 // «Начисления»: баллы дома (читает сервер) и посещения — всё в одном месте, с телефона
 function vRewBox(){
   var R=S.rew||{ls:.5,lr:1,lc:50},H=[0,.5,1,1.5,2,3],C=[10,20,30,50,100,200];
+  var cd=R.cd!=null?R.cd:3.5,cm=R.cm!=null?R.cm:10;
   var sel=function(id,lab,val,opts,off,fmt){opts=opts.slice();if(opts.indexOf(val)<0){opts.push(val);opts.sort(function(a,b){return a-b})}return '<div class="field" style="margin:0 0 10px"><label for="'+id+'">'+lab+'</label><select id="'+id+'">'+opts.map(function(n){return '<option value="'+n+'"'+(n===val?" selected":"")+'>'+(n?fmt(n):off)+'</option>'}).join("")+'</select></div>'};
   var pts=function(n){return "+"+pn(n,"балл","балла","баллов")};
   var fix=function(e,t,d){return '<div class="rule" style="margin:0 0 6px;background:var(--bg2,rgba(127,127,127,.08))"><div class="e">'+e+'</div><div><h3>'+t+'</h3>'+d+'</div></div>'};
@@ -2327,6 +2328,10 @@ function vRewBox(){
     sel("rew_ls","🎧 За прослушивание суры целиком",R.ls,H,"не начислять",pts)+
     sel("rew_lr","🔁 За повтор суры за чтецом (с паузами)",R.lr,H,"не начислять",pts)+
     sel("rew_lc","📅 Не больше в день за прослушивание",R.lc,C,"",function(n){return pn(n,"балла","балла","баллов")})+
+    '<div class="sec">🏙️ Город ребёнка</div>'+
+    sel("rew_cd","🏗️ Сколько зданий дают 1 финик в день",cd,[0,2,3,3.5,5,7,10],"город не приносит финики",function(n){return String(n).replace(".",",")+" "+(n<5?"здания":"зданий")})+
+    sel("rew_cm","📅 Не больше фиников в день от города",cm,[3,5,10,20,30],"",function(n){return pn(n,"финик","финика","фиников")})+
+    '<p class="mut sm" style="margin:-4px 0 10px">Финики копятся до двух суток, ученик забирает их кнопкой «Собрать» в городе. Новое правило действует сразу.</p>'+
     '<div class="sec">🕌 В мечети</div>'+
     sel("attpts","📅 За приход на урок",S.attPts,[0,1,2,3],"не начислять",pts)+
     '<p class="mut sm" style="margin:-4px 0 10px">Остальные пункты — «за намаз», «за Коран», «Ахляк» и свои — настраиваются ниже, в блоке «Настройка баллов». Баллы за выученную суру — там же.</p>'+
@@ -5183,8 +5188,8 @@ function cityPeekGet(sid){
 }
 function oasisExtra(w,city){
   var mq=w.mosques||0,part=w.mosque||0,h="";
-  h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<span title="Мечеть № '+(i+1)+'">'+mosqueMini()+'</span>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Первая мечеть ещё строится.</small>')+'</div></div>';
-  h+='<p class="sm mut" style="margin:4px 0">Сейчас строится мечеть № '+(mq+1)+': готово частей '+part+' из '+MOSQ.length+(part<MOSQ.length?' (дальше — «'+MOSQ[part][0]+'»)':"")+'.</p>'+mosqueSvg(part);
+  h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<span title="Мечеть № '+(i+1)+'">'+mosqueMini(i+1)+'</span>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Первая мечеть ещё строится.</small>')+'</div></div>';
+  h+='<p class="sm mut" style="margin:4px 0">Сейчас строится мечеть № '+(mq+1)+': готово частей '+part+' из '+MOSQ.length+(part<MOSQ.length?' (дальше — «'+MOSQ[part][0]+'»)':"")+'.</p>'+mosqueSvg(part,mq+1);
   if(city){
     var plots=city.plots||{};
     CITY_LV=city.levels||{};h+='<h3 class="oash">🏙️ Город ребёнка</h3><div class="city-status"><span>🏘️ '+cityLevelName(city.population||0)+'</span><span>👥 '+pn(city.population||0,"житель","жителя","жителей")+'</span></div><div class="city-map">'+cityMapSvg(plots,-1,city.population||0,false,city.paved)+'</div>'+cityCamBar();
@@ -7183,14 +7188,23 @@ function tentSvg(items,eq){var has=function(x){return items.indexOf(x)>-1};
   if(has("t_lamp"))s+='<g transform="translate(150 70)"><path d="M0 0v18" stroke="#8B5A2B" stroke-width="1.6"/><path d="M-7 18h14l-2 16h-10Z" fill="#F59E0B"/><circle cx="0" cy="26" r="9" fill="#FDE68A" opacity=".35"/></g>';
   if(has("t_fanus"))s+='<g transform="translate(212 66)"><path d="M0 0v14" stroke="#B8860B" stroke-width="1.6"/><path d="M0 14l9 8v14l-9 8-9-8V22Z" fill="#D4A017"/><path d="M0 18l5 6v10l-5 6-5-6V24Z" fill="#FFF3B0"/><circle cx="0" cy="30" r="18" fill="#FDE68A" opacity=".25"/></g>';
   s+='<g transform="translate(14 112) scale(.48)">'+sabSvg(eq)+'</g></svg>';return s}
-function mosqueSvg(n){var s='<svg viewBox="0 0 360 240" class="tent" aria-hidden="true"><defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tsk1)"/><stop offset="1" stop-color="var(--tsk2)"/></linearGradient></defs><rect width="360" height="240" fill="url(#msky)"/><path d="M0 206Q120 196 240 204T360 200V240H0Z" fill="#E9C896"/>';
+var MOSV=[
+  {name:"Классическая",w:"#F5EBDD",t:"#D6C3A3",d:"#E7E5E4",f:"#A8A29E",c:"#7C4A1E",win:"#7DD3FC",m:[297],cap:"#E7E5E4",doms:[[180,62,44,0]]},
+  {name:"Османская",w:"#F3EFE4",t:"#CFC4A8",d:"#3E9E78",f:"#C9A227",c:"#6B3F1D",win:"#7DD3FC",m:[68,292],cap:"#3E9E78",doms:[[180,62,44,0]]},
+  {name:"Индийская",w:"#E3B58C",t:"#C48F63",d:"#F2E6D3",f:"#C9A227",c:"#7A3B1E",win:"#F8D9A0",m:[297],cap:"#F2E6D3",doms:[[180,60,40,1],[124,92,22,1],[236,92,22,1]]},
+  {name:"Магрибская",w:"#FBFAF6",t:"#DAD3C2",d:"#2F9E6E",f:"#2F9E6E",c:"#5B3A1E",win:"#4FB3A3",m:[297],cap:"#2F9E6E",sq:1,doms:[[180,84,28,0]]},
+  {name:"Татарская",w:"#EAF2F8",t:"#B8CCDD",d:"#4F8FD6",f:"#C9A227",c:"#5A3A22",win:"#9BD0F5",m:[68,292],cap:"#4F8FD6",doms:[[180,62,44,0]]}
+];
+function mosqueDome(d,col,fin){var cx=d[0],tp=d[1],r=d[2],y=112,p=d[3]?'M'+(cx-r*.7)+' '+y+'C'+(cx-r*1.15)+' '+(y-14)+' '+(cx-r*.5)+' '+(tp+18)+' '+cx+' '+tp+'C'+(cx+r*.5)+' '+(tp+18)+' '+(cx+r*1.15)+' '+(y-14)+' '+(cx+r*.7)+' '+y+'Z':'M'+(cx-r)+' '+y+'Q'+(cx-r)+' '+(tp+6)+' '+cx+' '+tp+'Q'+(cx+r)+' '+(tp+6)+' '+(cx+r)+' '+y+'Z';
+  return '<path d="'+p+'" fill="'+col+'"/><path d="M'+cx+' '+tp+'v-10" stroke="'+fin+'" stroke-width="3"/><circle cx="'+cx+'" cy="'+(tp-12)+'" r="2.5" fill="'+fin+'"/>'}
+function mosqueSvg(n,num){var V=MOSV[((num||1)-1)%MOSV.length],s='<svg viewBox="0 0 360 240" class="tent" aria-hidden="true"><defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tsk1)"/><stop offset="1" stop-color="var(--tsk2)"/></linearGradient></defs><rect width="360" height="240" fill="url(#msky)"/><path d="M0 206Q120 196 240 204T360 200V240H0Z" fill="#E9C896"/>';
   if(n<1)s+='<rect x="90" y="190" width="180" height="14" rx="2" fill="none" stroke="#B08850" stroke-width="2" stroke-dasharray="6 5"/><text x="180" y="150" text-anchor="middle" font-size="14" fill="#8A6A3A" font-weight="800">Здесь будет твоя мечеть</text>';
   if(n>=1)s+='<rect x="84" y="192" width="192" height="14" rx="2" fill="#A8A29E"/><g stroke="#78716C" stroke-width="1"><path d="M110 192v14M140 192v14M170 192v14M200 192v14M230 192v14M260 192v14"/></g>';
-  if(n>=2)s+='<rect x="96" y="120" width="168" height="72" fill="#F5EBDD"/><g stroke="#E2D2B8" stroke-width="1"><path d="M96 138h168M96 156h168M96 174h168"/></g>';
-  if(n>=3)s+='<path d="M166 192v-30q14-16 28 0v30Z" fill="#7C4A1E"/><path d="M116 166v-18q9-10 18 0v18Z" fill="#7DD3FC"/><path d="M226 166v-18q9-10 18 0v18Z" fill="#7DD3FC"/>';
-  if(n>=4)s+='<rect x="90" y="112" width="180" height="10" rx="2" fill="#D6C3A3"/>';
-  if(n>=5)s+='<path d="M136 112Q136 68 180 62Q224 68 224 112Z" fill="#E7E5E4"/><path d="M180 62v-10" stroke="#A8A29E" stroke-width="3"/>';
-  if(n>=6)s+='<rect x="286" y="84" width="22" height="122" fill="#F5EBDD"/><rect x="282" y="120" width="30" height="6" fill="#D6C3A3"/><path d="M286 84L297 56L308 84Z" fill="#E7E5E4"/>';
+  if(n>=2)s+='<rect x="96" y="120" width="168" height="72" fill="'+V.w+'"/><g stroke="'+V.t+'" stroke-width="1"><path d="M96 138h168M96 156h168M96 174h168"/></g>';
+  if(n>=3)s+='<path d="M166 192v-30q14-16 28 0v30Z" fill="'+V.c+'"/><path d="M116 166v-18q9-10 18 0v18Z" fill="'+V.win+'"/><path d="M226 166v-18q9-10 18 0v18Z" fill="'+V.win+'"/>';
+  if(n>=4)s+='<rect x="90" y="112" width="180" height="10" rx="2" fill="'+V.t+'"/>';
+  if(n>=5)V.doms.forEach(function(d){s+=mosqueDome(d,V.d,V.f)});
+  if(n>=6)V.m.forEach(function(x){s+='<rect x="'+(x-11)+'" y="84" width="22" height="122" fill="'+V.w+'"/><rect x="'+(x-15)+'" y="120" width="30" height="6" fill="'+V.t+'"/>'+(V.sq?'<rect x="'+(x-14)+'" y="74" width="28" height="12" fill="'+V.cap+'"/><path d="M'+(x-9)+' 74Q'+x+' 56 '+(x+9)+' 74Z" fill="'+V.cap+'"/>':'<path d="M'+(x-11)+' 84L'+x+' 56L'+(x+11)+' 84Z" fill="'+V.cap+'"/>')});
   if(n>=7)s+='<g transform="translate(40 206)"><rect x="-26" y="-22" width="52" height="22" rx="3" fill="#E7E5E4"/><g fill="#38BDF8"><circle cx="-14" cy="-26" r="3"/><circle cx="0" cy="-28" r="3"/><circle cx="14" cy="-26" r="3"/></g><path d="M-14-22v-6M0-22v-8M14-22v-6" stroke="#94A3B8" stroke-width="2"/></g>';
   return s+'</svg>'}
 function vOasis(){
@@ -7220,15 +7234,18 @@ function vOasis(){
   }else if(tab==="t"){
     h+='<button class="tentbtn" data-a="wtin" data-v="me">'+tentSvg(itemsV,eq)+'<span>👆 Зайти в шатёр</span></button>'+guestsHtml()+'<h3 class="oash">'+SLOTN.tent+'</h3><div class="shop">'+shopSorted("tent").map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'+shopLadder(items)+shopWardNote(items);
   }else{
-    var mq=w.mosques||0;h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<span title="Мечеть № '+(i+1)+'">'+mosqueMini()+'</span>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Построй первую — по частям, за финики и жемчужины.</small>')+'</div></div>';
-    if(UI.mqdone){h+='<div class="mqdone">'+mosqueSvg(7)+'<h3>Ма ша Аллах! Мечеть № '+UI.mqdone+' построена 🎉</h3><button class="btn pri big" data-a="wmqnext">🔨 Строить мечеть № '+(UI.mqdone+1)+'</button></div>';return h+'</div>'}
-    h+='<h3 class="oash">Строим мечеть № '+(mq+1)+'</h3>'+mosqueSvg(w.mosque||0)+'<p class="sm mut cen" style="margin:8px 0">Мечеть строится по частям. Она простая и скромная — в мечети главное не украшения, а намаз и знания. Построишь — начнёшь следующую!</p>';
+    var mq=w.mosques||0;h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<span title="Мечеть № '+(i+1)+'">'+mosqueMini(i+1)+'</span>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Построй первую — по частям, за финики и жемчужины.</small>')+'</div></div>';
+    if(UI.mqdone){h+='<div class="mqdone">'+mosqueSvg(7,UI.mqdone)+'<h3>Ма ша Аллах! Мечеть № '+UI.mqdone+' построена 🎉</h3><button class="btn pri big" data-a="wmqnext">🔨 Строить мечеть № '+(UI.mqdone+1)+'</button></div>';return h+'</div>'}
+    h+='<h3 class="oash">Строим мечеть № '+(mq+1)+'</h3>'+mosqueSvg(w.mosque||0,mq+1)+'<p class="sm mut cen" style="margin:8px 0">Мечеть строится по частям. Она простая и скромная — в мечети главное не украшения, а намаз и знания. Построишь — начнёшь следующую!</p>';
     h+='<div class="mqlist">'+MOSQ.map(function(m,i){var done=i<w.mosque,next=i===w.mosque;return '<div class="mq'+(done?" done":next?" next":"")+'"><span>'+(done?"✅":next?"🔨":"🔒")+'</span><b>'+m[0]+'</b><small>'+(done?"построено":m[1]+" <i class=dti></i>"+(m[2]?" + "+m[2]+" 💎":""))+'</small></div>'}).join("")+'</div>';
     var m=MOSQ[w.mosque],can=w.dates>=m[1]&&w.pearls>=m[2];h+='<div class="cen" style="margin-top:10px"><button class="btn pri big" data-a="wbuild"'+(!can||UI.wbusy?" disabled":"")+'>🔨 Построить: '+m[0]+'</button>'+(can?"":'<p class="sm mut">Нужно '+m[1]+' <i class=dti></i>'+(m[2]?" и "+m[2]+" 💎":"")+'</p>')+'</div>';
   }
   if(UI.tin){if(UI.tin==="me")h+=tentRoom(itemsV,eq,"Мой шатёр",true);else{var gd=PEEK&&PEEK.d&&PEEK.d[UI.tin],gs=by(UI.tin);if(gd)h+=tentRoom(itemsLv(gd.items,lvOfSid(UI.tin)),eqLv(gd.equip,lvOfSid(UI.tin)),"В гостях у "+(gs?gs.name:""),false)}}
   return h+'</div>'}
-function mosqueMini(){return '<svg viewBox="0 0 40 36" width="30" height="27"><rect x="6" y="18" width="24" height="16" fill="#F5EBDD"/><path d="M10 18Q10 8 18 7Q26 8 26 18Z" fill="#E7E5E4"/><rect x="31" y="10" width="5" height="24" fill="#F5EBDD"/><path d="M31 10l2.5-6 2.5 6Z" fill="#E7E5E4"/><path d="M15 34v-7q3-4 6 0v7Z" fill="#7C4A1E"/><rect x="4" y="33" width="34" height="3" fill="#A8A29E"/></svg>'}
+function mosqueMini(num){var V=MOSV[((num||1)-1)%MOSV.length],o=V.doms[0][3],two=V.m.length>1,x0=two?9:6,x1=two?31:30;
+  return '<svg viewBox="0 0 40 36" width="30" height="27" title="'+V.name+'"><rect x="'+x0+'" y="18" width="'+(x1-x0)+'" height="16" fill="'+V.w+'"/>'+(o?'<path d="M11 18C9 12 14 9 18 5C22 9 27 12 25 18Z" fill="'+V.d+'"/><circle cx="14" cy="16" r="2.4" fill="'+V.d+'"/><circle cx="23" cy="16" r="2.4" fill="'+V.d+'"/>':'<path d="M'+(x0+4)+' 18Q'+(x0+4)+' 8 '+((x0+x1)/2)+' 7Q'+(x1-4)+' 8 '+(x1-4)+' 18Z" fill="'+V.d+'"/>')+
+  '<rect x="'+(x1+1)+'" y="10" width="5" height="24" fill="'+V.w+'"/><path d="M'+(x1+1)+' 10l2.5-6 2.5 6Z" fill="'+V.cap+'"/>'+(two?'<rect x="3" y="10" width="5" height="24" fill="'+V.w+'"/><path d="M3 10l2.5-6 2.5 6Z" fill="'+V.cap+'"/>':'')+
+  '<path d="M15 34v-7q3-4 6 0v7Z" fill="'+V.c+'"/><rect x="2" y="33" width="36" height="3" fill="#A8A29E"/></svg>'}
 function chestSvg(){return '<svg viewBox="0 0 100 80" width="86" height="70"><rect x="10" y="34" width="80" height="40" rx="6" fill="#B45309"/><path d="M10 38Q10 12 50 12Q90 12 90 38Z" fill="#D97706"/><rect x="10" y="34" width="80" height="7" fill="#92400E"/><g fill="#FBBF24"><rect x="44" y="30" width="12" height="16" rx="2"/><rect x="18" y="14" width="6" height="58" rx="2" opacity=".85"/><rect x="76" y="14" width="6" height="58" rx="2" opacity=".85"/></g><circle cx="50" cy="40" r="2.4" fill="#92400E"/></svg>'}
 function offerCard(o,i){var ic,t;if(o.k==="d"){ic="<i class=dti></i>";t=o.n+" фиников"}else if(o.k==="p"){ic="💎";t=o.n+" жемчужина"}else{var it=shopItem(o.id);ic=it&&it.slot!=="tent"?'<span class="ofsab">'+sabInline((function(){var e={};e[it.slot]=it.id;return e})(),70)+'</span>':(TENTIC[o.id]||"⛺");t=it?it.n:o.id}
   return i<0?'<div class="offer on"><span class="ofic">'+ic+'</span><b>'+t+'</b></div>':'<button class="offer" data-a="wpick" data-v="'+i+'"'+(UI.wbusy?" disabled":"")+'><span class="ofic">'+ic+'</span><b>'+t+'</b><small>Выбрать</small></button>'}
@@ -7620,7 +7637,7 @@ document.addEventListener("input",function(e){
   if(t.id==="amt")UI.amt=t.value;
   if(t.id==="g_sid")UI.gSid=t.value;
   if(t.id==="pday"){var pv=t.value;UI.pday=/^\d{4}-\d{2}-\d{2}$/.test(pv)&&pv<=ymd(new Date())?pv:"";render()}
-  if(/^rew_(ls|lr|lc)$/.test(t.id)&&canEdit()){var rk=t.id.slice(4),rv=parseFloat(t.value);if(isFinite(rv)&&rv>=0){mut(function(){S.rew=S.rew||{ls:.5,lr:1,lc:50};S.rew[rk]=rv});flash("Начисление сохранено");render()}}
+  if(/^rew_(ls|lr|lc|cd|cm)$/.test(t.id)&&canEdit()){var rk=t.id.slice(4),rv=parseFloat(t.value);if(isFinite(rv)&&rv>=0){mut(function(){S.rew=S.rew||{ls:.5,lr:1,lc:50};S.rew[rk]=rv});flash("Начисление сохранено");render()}}
   if(t.id==="surpts"&&canEdit()){var spv=parseInt(t.value,10)||0;mut(function(){S.surPts=spv});flash(spv?"За новую суру: +"+pn(spv,"балл","балла","баллов"):"За суры баллы в рейтинг не начисляются");render()}
   else if(t.id==="note")UI.note=t.value;
   else if(t.id==="ch_text"){UI.chDraft=t.value}
