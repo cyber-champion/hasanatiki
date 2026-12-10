@@ -876,7 +876,7 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .wr-b:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
 .wr-b svg{width:40px;height:40px;flex:0 0 auto}
 .wr-b.main{flex:1.35 1 0;background:#e8f9ee;border-color:#22c55e}.wr-b.main svg{width:46px;height:46px}
-.wr-key{margin:-2px 0 6px;text-align:center;font-size:13px;font-weight:700;color:#cbd5f5}.wr-key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.wr-key i.g{background:#16a34a;box-shadow:0 0 0 2px #fff}.wr-key i.o{border:2px dashed #ea580c}.wr-key .gr{color:#22c55e}
+.wr-key{margin:-2px 0 6px;text-align:center;font-size:13px;font-weight:700;color:#cbd5f5}.wr-key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.wr-key i.g{background:#16a34a;box-shadow:0 0 0 2px #fff}.wr-key i.o{border:2px dashed #ea580c}.wr-key .gr{color:#cbd5e1}
 .wr-b.main2{background:#fff4d9;border-color:#f59e0b}.wr-b.big{flex:1 1 100%}
 .wr-test{width:100%;margin:6px 0 4px;font-size:16px}
 .wr-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -5830,7 +5830,7 @@ function writingView(){
   if(tip)h+=wrBubble("asl",esc(tip),false);
   h+='<div class="writing-pad" data-keep="write-pad-'+w.serial+'"><canvas id="write-model" width="360" height="168" aria-hidden="true"></canvas><canvas id="write-arrows" width="360" height="168" aria-hidden="true" style="pointer-events:none"></canvas><canvas id="write-ink" width="360" height="168" aria-label="Поле для письма от руки"></canvas></div>';
   h+='<div class="wr-bs">'+wrBtn("write-clear","erase","Стереть")+wrBtn("write-check","check","Проверить","main")+(!w.test?wrBtn("write-guide",w.guide?"eyeoff":"eye",w.guide?"Скрыть контур":"Показать контур"):"")+'</div>';
-  if(w.guide&&!w.test&&!item.dictation)h+='<p class="wr-key" aria-hidden="true"><i class="g"></i> начни здесь · <b class="gr">➜</b> веди так · <i class="o"></i> точки — в конце</p>';
+  if(w.guide&&!w.test&&!item.dictation)h+='<p class="wr-key" aria-hidden="true"><i class="g"></i> начни здесь · <b class="gr">➜➜</b> веди так · <i class="o"></i> точки — в конце</p>';
   if(w.feedback){
     h+=wrBubble(w.fbActor||"sab",'<span class="writing-feedback" role="status">'+esc(w.feedback)+'</span>'+(w.award?'<br><b>⭐ '+esc(WR_STARS[w.award.stars])+'</b><br><span class="sm">'+(w.award.res.practice?'Новая звезда сохранена на этом устройстве.':'Новая звезда уровня — это +1 балл в рейтинг.')+'</span>':""),true);
     if(w.tip)h+=wrBubble("asl",esc(w.tip),false);
@@ -5875,13 +5875,91 @@ function wrComps(img,W,H){
   }
   return comps;
 }
-function wrArrow(g,x,y,dx,dy,len,col){
-  var l=Math.sqrt(dx*dx+dy*dy);dx/=l;dy/=l;
-  var ex=x+dx*len,ey=y+dy*len,nx=-dy,ny=dx;
-  [["#fff",9],[col,5]].forEach(function(k){
-    g.strokeStyle=k[0];g.lineWidth=k[1];g.lineCap="round";g.lineJoin="round";
-    g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.moveTo(ex-dx*13+nx*9,ey-dy*13+ny*9);g.lineTo(ex,ey);g.lineTo(ex-dx*13-nx*9,ey-dy*13-ny*9);g.stroke();
-  });
+/* Цепочка серых стрелок вдоль линии буквы. Путь берём по скелету контура (утоньшение Zhang–Suen):
+   от точки старта до дальнего конца штриха, поэтому стрелки идут ровно по контуру и изгибаются вместе с ним. */
+function wrThin(m,W,H){
+  var list=[],ch=true,it=0,x,y,i,k,step;
+  for(x=0;x<W;x++){m[x]=0;m[(H-1)*W+x]=0}for(y=0;y<H;y++){m[y*W]=0;m[y*W+W-1]=0}
+  while(ch&&it<80){
+    ch=false;it++;
+    for(step=0;step<2;step++){
+      list.length=0;
+      for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){
+        i=y*W+x;if(!m[i])continue;
+        var p2=m[i-W],p3=m[i-W+1],p4=m[i+1],p5=m[i+W+1],p6=m[i+W],p7=m[i+W-1],p8=m[i-1],p9=m[i-W-1];
+        var B=p2+p3+p4+p5+p6+p7+p8+p9;if(B<2||B>6)continue;
+        var A=(!p2&&p3?1:0)+(!p3&&p4?1:0)+(!p4&&p5?1:0)+(!p5&&p6?1:0)+(!p6&&p7?1:0)+(!p7&&p8?1:0)+(!p8&&p9?1:0)+(!p9&&p2?1:0);
+        if(A!==1)continue;
+        if(step===0){if(p2*p4*p6!==0||p4*p6*p8!==0)continue}else{if(p2*p4*p8!==0||p2*p6*p8!==0)continue}
+        list.push(i);
+      }
+      for(k=0;k<list.length;k++)m[list[k]]=0;
+      if(list.length)ch=true;
+    }
+  }
+}
+function wrSkelPath(m,W,H,ax,ay){
+  var N=W*H,offs=[-W-1,-W,-W+1,-1,1,W-1,W,W+1],i,x,y,k,best=-1,bd=1e9,bend=-1,bed=1e9,cnt=0;
+  for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){
+    i=y*W+x;if(!m[i])continue;cnt++;
+    var d=(x-ax)*(x-ax)+(y-ay)*(y-ay);
+    if(d<bd){bd=d;best=i}
+    var deg=0;for(k=0;k<8;k++)if(m[i+offs[k]])deg++;
+    if(deg===1&&d<bed){bed=d;bend=i}
+  }
+  if(best<0||cnt<3)return null;
+  var s=(bend>=0&&bed<=22*22)?bend:best,dist=new Int32Array(N),par=new Int32Array(N),q=[s],h=0,last=s;
+  for(i=0;i<N;i++){dist[i]=-1;par[i]=-1}
+  dist[s]=0;
+  while(h<q.length){var c=q[h++];last=c;for(k=0;k<8;k++){var nn=c+offs[k];if(m[nn]&&dist[nn]<0){dist[nn]=dist[c]+1;par[nn]=c;q.push(nn)}}}
+  var path=[];for(var c2=last;c2>=0;c2=par[c2])path.push([c2%W,Math.floor(c2/W)]);
+  path.reverse();return path;
+}
+function wrSmooth(pts,r){
+  var out=[],n=pts.length,i,k;
+  for(i=0;i<n;i++){var sx=0,sy=0,c=0;for(k=-r;k<=r;k++){var j=i+k;if(j<0||j>=n)continue;sx+=pts[j][0];sy+=pts[j][1];c++}out.push([sx/c,sy/c])}
+  out[0]=pts[0];out[n-1]=pts[n-1];return out;
+}
+function wrHead(g,ex,ey,ang,size){
+  g.moveTo(ex-Math.cos(ang-.5)*size,ey-Math.sin(ang-.5)*size);g.lineTo(ex,ey);g.lineTo(ex-Math.cos(ang+.5)*size,ey-Math.sin(ang+.5)*size);
+}
+function wrChain(g,path,a,rule,maxLen){
+  var COL="#4b5563",pts=null,i;
+  if(path&&path.length>=3){
+    pts=path.slice();
+    var f=pts[0];if(Math.sqrt((f[0]-a.x)*(f[0]-a.x)+(f[1]-a.y)*(f[1]-a.y))>1.5)pts.unshift([a.x,a.y]);
+    pts=wrSmooth(pts,3);
+  }
+  var cum=[0],L=0;
+  if(pts){
+    for(i=1;i<pts.length;i++){L+=Math.sqrt(Math.pow(pts[i][0]-pts[i-1][0],2)+Math.pow(pts[i][1]-pts[i-1][1],2));cum.push(L)}
+    if(L>maxLen){var cut=pts.length;for(i=1;i<pts.length;i++)if(cum[i]>maxLen){cut=i;break}pts=pts.slice(0,cut);cum=cum.slice(0,cut);L=cum[cut-1]}
+  }
+  g.lineCap="round";g.lineJoin="round";g.strokeStyle=COL;g.lineWidth=3.2;
+  var n=0;
+  if(!pts||L<10){
+    // запасной вариант: одна прямая серая стрелка
+    var dx=rule[1],dy=rule[2],l=Math.sqrt(dx*dx+dy*dy),ex=a.x+dx/l*26,ey=a.y+dy/l*26;
+    g.beginPath();g.moveTo(a.x+dx/l*8,a.y+dy/l*8);g.lineTo(ex,ey);wrHead(g,ex,ey,Math.atan2(dy,dx),9);g.stroke();n=1;
+  }else{
+    var at=function(s){
+      if(s<=0)return pts[0];if(s>=L)return pts[pts.length-1];
+      var lo=0,hi=pts.length-1;while(hi-lo>1){var mid=(lo+hi)>>1;if(cum[mid]<=s)lo=mid;else hi=mid}
+      var t=(s-cum[lo])/Math.max(1e-6,cum[hi]-cum[lo]);return [pts[lo][0]+(pts[hi][0]-pts[lo][0])*t,pts[lo][1]+(pts[hi][1]-pts[lo][1])*t];
+    };
+    n=Math.min(10,Math.max(1,Math.round(L/24)));
+    for(var k=0;k<n;k++){
+      var s0=k*L/n+(k===0?Math.min(8,L*.25):3),s1=(k+1)*L/n-(k===n-1?1:3);
+      if(s1-s0<9)s1=Math.min(L,s0+9);if(s1-s0<6)continue;
+      var p0=at(s0),pe=at(s1),pb=at(Math.max(s0,s1-6));
+      g.beginPath();g.moveTo(p0[0],p0[1]);
+      for(var s=s0+2;s<s1;s+=2){var pp=at(s);g.lineTo(pp[0],pp[1])}
+      g.lineTo(pe[0],pe[1]);wrHead(g,pe[0],pe[1],Math.atan2(pe[1]-pb[1],pe[0]-pb[0]),9);g.stroke();
+    }
+  }
+  // точка старта
+  g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();g.arc(a.x,a.y,5.5,0,6.2832);g.stroke();g.fill();
+  return {n:n,len:Math.round(L)};
 }
 function wrArrows(model,item){
   var out=document.getElementById("write-arrows");if(!out||!model)return;
@@ -5902,8 +5980,8 @@ function wrArrows(model,item){
   var word=item.position==null,first=word?item.text.charAt(0):item.text,pos=word?1:item.position;
   var rule=WR_ARW_RULES[first]&&WR_ARW_RULES[first][pos];
   if(!rule||(word&&(first==="ج"||first==="ح"||first==="خ")))return {start:false,dots:dots.length};
-  var px=[],minX=W,maxX=0,minY=H,maxY=0;
-  main.forEach(function(c){c.px.forEach(function(p){var x=p%W,y=(p-x)/W;px.push([x,y]);if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y})});
+  var px=[],minX=W,maxX=0,minY=H,maxY=0,mk=new Uint8Array(W*H);
+  main.forEach(function(c){c.px.forEach(function(p){mk[p]=1;var x=p%W,y=(p-x)/W;px.push([x,y]);if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y})});
   var bw=maxX-minX,bh=maxY-minY;
   if(word){px=px.filter(function(q){return q[0]>=maxX-bw*.28})}
   var best=null,kind=rule[0];
@@ -5914,11 +5992,10 @@ function wrArrows(model,item){
   else if(kind==="ltop"){var g3=px.filter(function(q){return q[1]<=minY+Math.max(6,bh*.16)}),q3=pick(g3,function(a,b){return a[0]<b[0]});best={x:q3[0],y:q3[1]}}
   else if(kind==="rbot"){var g4=px.filter(function(q){return q[1]>=maxY-6}),q4=pick(g4,function(a,b){return a[0]>b[0]});best={x:q4[0],y:q4[1]}}
   if(!best)return {start:false,dots:dots.length};
-  var dxv=rule[1],dyv=rule[2];
-  wrArrow(g,best.x,best.y,dxv,dyv,46,"#16a34a");
-  g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.arc(best.x,best.y,9,0,6.2832);g.stroke();g.fill();
-  g.fillStyle="#fff";g.beginPath();g.arc(best.x,best.y,3.2,0,6.2832);g.fill();
-  return {start:true,dots:dots.length,x:best.x,y:best.y};
+  var path=null;
+  try{wrThin(mk,W,H);path=wrSkelPath(mk,W,H,best.x,best.y)}catch(e){path=null}
+  var ch=wrChain(g,path,best,rule,word?92:9999);
+  return {start:true,dots:dots.length,x:best.x,y:best.y,n:ch.n,len:ch.len};
 }
 function writingPaint(){
   var w=writingGet(),canvas=document.getElementById("write-model");if(!w||!canvas)return;
