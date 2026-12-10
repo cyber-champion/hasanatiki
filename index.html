@@ -5924,12 +5924,38 @@ function wrSmooth(pts,r){
 function wrHead(g,ex,ey,ang,size){
   g.moveTo(ex-Math.cos(ang-.5)*size,ey-Math.sin(ang-.5)*size);g.lineTo(ex,ey);g.lineTo(ex-Math.cos(ang+.5)*size,ey-Math.sin(ang+.5)*size);
 }
-function wrChain(g,path,a,rule,maxLen,nodot){
+/* Сдвиг цепочки стрелок с осевой линии на свободную сторону (как в прописях: стрелка рядом со штрихом, а не поверх него). */
+function wrOffset(pts,obs){
+  var n=pts.length,W=obs.W,H=obs.H,m=obs.m,T=[],i,k;
+  if(n<4)return null;
+  for(i=0;i<n;i++){var a=pts[Math.max(0,i-5)],b=pts[Math.min(n-1,i+5)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy)||1;T.push([-dy/l,dx/l])}
+  if(obs.cx==null){var sx=0,sy=0,c=0;for(i=0;i<W*H;i++)if(m[i]){sx+=i%W;sy+=Math.floor(i/W);c++}obs.cx=c?sx/c:W/2;obs.cy=c?sy/c:H/2}
+  function ink(x,y){x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=W||y>=H?0:m[y*W+x]}
+  function off(i,sg){var p=pts[i],nx=T[i][0]*sg,ny=T[i][1]*sg,t=0;while(t<28&&ink(p[0]+nx*t,p[1]+ny*t))t++;var D=t+7.5;return [p[0]+nx*D,p[1]+ny*D]}
+  function bad(q,nx,ny){
+    if(q[0]<6||q[1]<6||q[0]>W-6||q[1]>H-6)return 1;
+    if(ink(q[0],q[1]))return 1;
+    if(ink(q[0]+nx*10,q[1]+ny*10)||ink(q[0]+nx*19,q[1]+ny*19))return 1;
+    if(q[1]<22&&q[0]>W-132)return 1;
+    for(var d=0;d<obs.dots.length;d++){var o=obs.dots[d];if(Math.pow(q[0]-o.x,2)+Math.pow(q[1]-o.y,2)<Math.pow(o.r+5,2))return 1}
+    return 0;
+  }
+  var best=null;
+  [1,-1].forEach(function(sg){
+    var bd=0,away=0;
+    for(i=0;i<n;i+=3){var q=off(i,sg);bd+=bad(q,T[i][0]*sg,T[i][1]*sg);away+=Math.sqrt(Math.pow(q[0]-obs.cx,2)+Math.pow(q[1]-obs.cy,2))+q[0]*.001}
+    if(!best||bd<best.bd||(bd===best.bd&&away>best.away))best={sg:sg,bd:bd,away:away};
+  });
+  var out=[];for(i=0;i<n;i++)out.push(off(i,best.sg));
+  return out;
+}
+function wrChain(g,path,a,rule,maxLen,nodot,obs){
   var COL="#5b6472",pts=null,i;
   if(path&&path.length>=3){
     pts=path.slice();
     var f=pts[0];if(a&&Math.sqrt((f[0]-a.x)*(f[0]-a.x)+(f[1]-a.y)*(f[1]-a.y))>1.5)pts.unshift([a.x,a.y]);
     pts=wrSmooth(pts,2);
+    if(obs){var po=wrOffset(pts,obs);if(po){pts=wrSmooth(po,4);a=null}}
   }
   var cum=[0],L=0;
   if(pts){
@@ -5948,9 +5974,9 @@ function wrChain(g,path,a,rule,maxLen,nodot){
       var lo=0,hi=pts.length-1;while(hi-lo>1){var mid=(lo+hi)>>1;if(cum[mid]<=s)lo=mid;else hi=mid}
       var t=(s-cum[lo])/Math.max(1e-6,cum[hi]-cum[lo]);return [pts[lo][0]+(pts[hi][0]-pts[lo][0])*t,pts[lo][1]+(pts[hi][1]-pts[lo][1])*t];
     };
-    n=Math.min(10,Math.max(1,Math.round(L/32)));
+    n=(obs&&obs.one)?1:(L<=110?1:(L<=260?2:3));
     for(var k=0;k<n;k++){
-      var s0=k*L/n+(k===0?(nodot?2:Math.min(8,L*.25)):3),s1=(k+1)*L/n-(k===n-1?1:3);
+      var s0=k*L/n+(k===0?(nodot?2:Math.min(6,L*.1)):4),s1=(k+1)*L/n-(k===n-1?1:4);
       if(s1-s0<9)s1=Math.min(L,s0+9);if(s1-s0<6)continue;
       var p0=at(s0),pe=at(s1),pb=at(Math.max(s0,s1-6));
       g.beginPath();g.moveTo(p0[0],p0[1]);
@@ -5972,9 +5998,9 @@ var WR_ST={};
   all("ج ح خ","ltop>far");
   all("د ذ ر ز ل ك","top>far");
   all("س ش","rtop>far","rtop>far",null,null);
-  all("ط ظ","top>junc|junc>hN>hE>hS>left");
-  all("ص ض","hW>hN>hE>hS>left");
-  all("ف ق","hW>hN>hE>hS>left");
+  all("ط ظ","top>junc|hW>hN>hE|hE>hS>left");
+  all("ص ض","hW>hN>hE>hS|hS>left");
+  all("ف ق","hW>hN>hE>hS|hS>left");
   all("و","top>far");
   WR_ST["م"]=["top>far","top>left",null,"top>far"];
 })();
@@ -6009,7 +6035,8 @@ function wrBfs(m,W,H,s,t,blk){
   var path=[];for(var c2=last;c2>=0;c2=par[c2])path.push(c2);
   path.reverse();return path;
 }
-function wrStrokes(g,mk0,W,H,spec){
+function wrStrokes(g,mk0,W,H,spec,dots){
+  var obs={m:mk0,W:W,H:H,dots:dots||[],cx:null,cy:null};
   var N=W*H,sk=new Uint8Array(mk0),offs=[-W-1,-W,-W+1,-1,1,W-1,W,W+1],i,x,y,k;
   wrThin(sk,W,H);
   var px=[],minX=W,maxX=0,minY=H,maxY=0;
@@ -6045,7 +6072,8 @@ function wrStrokes(g,mk0,W,H,spec){
     return {leg:leg.slice(0,cut+1),pt:[leg[cut]%W,Math.floor(leg[cut]/W)]};
   }
   var strokes=spec.split("|"),res={n:0,len:0},prevEnd=null;
-  strokes.forEach(function(sp){
+  obs.one=strokes.length>1;
+  strokes.forEach(function(sp,si){
     var nm=sp.split(">"),a=anchor(nm[0]);if(!a)return;
     var cur=snap(a[0],a[1]),path=[cur],blk=new Uint8Array(N),ok=true,start=cur;
     function block(leg){
@@ -6069,7 +6097,7 @@ function wrStrokes(g,mk0,W,H,spec){
     if(!ok||path.length<6)return;
     var pts=path.map(function(p){return [p%W,Math.floor(p/W)]});
     var cont=prevEnd&&Math.abs(pts[0][0]-prevEnd[0])+Math.abs(pts[0][1]-prevEnd[1])<=8;
-    var c=wrChain(g,pts,null,null,9999,cont);
+    var c=wrChain(g,pts,null,null,9999,cont||si>0,obs);
     res.n+=c.n;res.len+=c.len;prevEnd=pts[pts.length-1];
   });
   return res;
@@ -6095,7 +6123,8 @@ function wrArrows(model,item){
     var sp=WR_ST[first]&&WR_ST[first][pos];
     if(!sp)return {start:false,dots:dots.length};
     var mk0=new Uint8Array(W*H);main.forEach(function(c){c.px.forEach(function(p){mk0[p]=1})});
-    var rs=wrStrokes(g,mk0,W,H,sp);
+    var dl=dots.map(function(c){return {x:(c.minX+c.maxX)/2,y:(c.minY+c.maxY)/2,r:Math.max(c.maxX-c.minX,c.maxY-c.minY)/2+6}});
+    var rs=wrStrokes(g,mk0,W,H,sp,dl);
     return {start:rs.n>0,dots:dots.length,n:rs.n,len:rs.len};
   }
   var rule=WR_ARW_RULES[first]&&WR_ARW_RULES[first][pos];
@@ -6113,8 +6142,9 @@ function wrArrows(model,item){
   else if(kind==="rbot"){var g4=px.filter(function(q){return q[1]>=maxY-6}),q4=pick(g4,function(a,b){return a[0]>b[0]});best={x:q4[0],y:q4[1]}}
   if(!best)return {start:false,dots:dots.length};
   var path=null;
+  var mkw=new Uint8Array(mk),dlw=dots.map(function(c){return {x:(c.minX+c.maxX)/2,y:(c.minY+c.maxY)/2,r:Math.max(c.maxX-c.minX,c.maxY-c.minY)/2+6}});
   try{wrThin(mk,W,H);path=wrSkelPath(mk,W,H,best.x,best.y)}catch(e){path=null}
-  var ch=wrChain(g,path,best,rule,word?92:9999);
+  var ch=wrChain(g,path,best,rule,word?92:9999,false,{m:mkw,W:W,H:H,dots:dlw,cx:null,cy:null});
   return {start:true,dots:dots.length,x:best.x,y:best.y,n:ch.n,len:ch.len};
 }
 function writingPaint(){
