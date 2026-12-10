@@ -6673,8 +6673,9 @@ function tjGen(rules,cnt){var out=[],seen={},tries=0;if(!QD)return out;var ks=Ob
 /* ================= Тренажёр «Наизусть» (по образцу скрытых аятов в Tarteel) =================
    Аят прячется, ученик вспоминает, открывает и сам оценивает себя; повторения назначаются по SM-2.
    Голосовая проверка (Web Speech API) сверяет слова с аятом. Данные — только на этом устройстве. */
+var HZ_ON=false;   // тренажёр «Наизусть» пока спрятан: true — снова показать карточку в картах сур
 var HZ=null,HZA=null;
-function hzGet(){if(HZ&&HZ.scope!==lpScope())HZ=null;return HZ}
+function hzGet(){if(HZ&&(!HZ_ON||HZ.scope!==lpScope()))HZ=null;return HZ}
 function hzLoad(){
   var d=store.get(lpKey("hifz"),null);if(!d||typeof d!=="object")d={};
   d.sel=Array.isArray(d.sel)?d.sel:[];d.a=d.a&&typeof d.a==="object"?d.a:{};d.day=d.day&&typeof d.day==="object"?d.day:{};
@@ -6736,7 +6737,7 @@ function hzSuraStat(d,n){
   var t=QD[n].ar.length,s=[0,0,0,0];QD[n].ar.forEach(function(_,i){s[hzLevel(d.a[n+":"+(i+1)])]++});
   return {t:t,seen:t-s[0],good:s[2]+s[3],top:s[3]}}
 function hzEntry(){
-  if(!QD)return "";
+  if(!HZ_ON||!QD)return "";
   var d=hzLoad(),due=hzDueList(d,Date.now()).length,nw=d.sel.length?hzNewList(d,hzNewLeft(d,due)).length:0,st=hzStreak(d);
   var sub=!d.sel.length?"Прячем аят — ты вспоминаешь. Начни с короткой суры.":due+nw?("К повторению: <b>"+due+"</b> · новых: <b>"+nw+"</b>"):"На сегодня всё повторено — ма ша Аллах!";
   return '<button class="hz-entry" data-a="hz-open"><span class="hz-ei">🧠</span><span class="hz-et"><b>Учу наизусть</b><small>'+sub+'</small></span>'+(st?'<span class="hz-es">🔥 '+st+'</span>':'')+(due?'<span class="hz-eb">'+due+'</span>':'')+'<span class="hz-eg">›</span></button>'}
@@ -6856,6 +6857,7 @@ function hzMicStart(){
   return true}
 function hzAct(a,v){
   if(a==="hz-open"){
+    if(!HZ_ON)return false;
     qdLoad();HZ={scope:lpScope(),d:hzLoad(),mode:"home",q:[],i:0,words:[],open:{},res:{g:0,h:0,f:0},step:"think",mic:null};window.scrollTo(0,0);return true}
   var H=hzGet();if(!H)return false;
   if(a==="hz-close"){hzStop();HZ=null;return true}
