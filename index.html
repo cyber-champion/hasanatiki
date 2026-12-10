@@ -594,6 +594,36 @@ html[data-theme=dark] .ab-stage .box{background:rgba(20,26,60,.82)}
 .ab-stage .lesson-start{padding:8px;margin:8px 0}.ab-stage .lesson-start .btn{width:100%}
 .ab-stage .wr-hero{margin-top:2px}
 .ab-stage .box.writing{background:transparent;box-shadow:none;border:0;padding:0;backdrop-filter:none}.ab-stage .writing>.lnk,.ab-stage .writing>h2{display:none}
+/* тренажёр «Наизусть» */
+.ab-stage.hz{background:linear-gradient(180deg,#E3F6EC,#F0FBF5 45%,#D9EEDB)}
+html[data-theme=dark] .ab-stage.hz{background:linear-gradient(180deg,#10302A,#0E2420 55%,#1C3A2C)}
+.hz-entry{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:18px;padding:12px 14px;margin:0 0 12px;background:linear-gradient(135deg,#10B981,#0EA5E9);color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(14,165,233,.28);font:inherit}
+.hz-ei{font-size:30px;line-height:1}.hz-et{flex:1;min-width:0;display:flex;flex-direction:column}.hz-et b{font-size:17px}.hz-et small{opacity:.95;font-size:13px;line-height:1.3}
+.hz-es{background:rgba(255,255,255,.22);border-radius:12px;padding:4px 8px;font-weight:800;font-size:13px}.hz-eb{background:#fff;color:#0f766e;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:900;font-size:13px;padding:0 6px}.hz-eg{font-size:24px;opacity:.8}
+html.teen .hz-entry{background:linear-gradient(135deg,#6D28D9,#4F46E5);box-shadow:0 6px 16px rgba(79,70,229,.28)}
+.hz-intro{display:flex;gap:10px;align-items:center}.hz-intro h2{margin:0 0 4px}.hz-mas{flex:none}
+.hz-nums{display:flex;gap:8px;margin:2px 0 10px}.hz-nums>div{flex:1;text-align:center;background:var(--card2);border-radius:14px;padding:8px 4px}.hz-nums b{display:block;font-size:22px}.hz-nums small{color:var(--mut);font-size:12px}
+.hz-go{width:100%;font-size:17px;padding:14px}
+.hz-sura{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:8px 0}.hz-sn{display:flex;flex-direction:column}.hz-sn small{color:var(--mut);font-size:12px}
+.hz-prog{grid-column:1;height:8px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;display:flex}.hz-prog i{display:block;height:100%}.hz-prog .a{background:#16A34A}.hz-prog .b{background:#86EFAC}.hz-prog .c{background:#FDE68A}
+.hz-x{grid-row:1/3;grid-column:2;border:0;background:transparent;font-size:16px;color:var(--mut);cursor:pointer;padding:6px}
+.hz-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}.hz-row input{width:22px;height:22px}.hz-seg{display:inline-flex}.hz-seg button{min-width:38px}
+.hz-list{display:grid;gap:8px}.hz-pk{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;text-align:left;border:2px solid transparent;border-radius:14px;background:var(--card2);padding:10px 12px;color:var(--tx);font:inherit;cursor:pointer}.hz-pk small{grid-column:1;color:var(--mut);font-size:12px}.hz-pk span{grid-row:1/3;grid-column:2;font-size:20px;font-weight:900}.hz-pk.on{border-color:#16A34A}
+.hz-bar{height:6px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden;margin-bottom:10px}.hz-bar i{display:block;height:100%;background:linear-gradient(90deg,#22C55E,#16A34A);border-radius:99px;transition:width .3s}
+.hz-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}.hz-top b{flex:1;min-width:0}.hz-tag{background:var(--card2);border-radius:10px;padding:3px 8px;font-size:12px;font-weight:800}
+.hz-prev{display:flex;gap:8px;align-items:flex-start;opacity:.75;margin-bottom:6px}.hz-prev small{color:var(--mut);font-size:11px}.hz-prev .ar{font-size:20px;line-height:1.7}.hz-pl{flex:none;border:0;background:var(--card2);border-radius:10px;padding:6px 8px;cursor:pointer}
+.hz-cue{background:var(--card2);border-radius:12px;padding:8px 10px;font-size:14px;margin:6px 0}
+.hz-ay{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;margin:12px 0 6px;font-size:clamp(26px,7.6vw,34px);line-height:1.9;text-align:center}
+.hz-w{padding:0 8px;border-radius:12px;transition:background .2s}
+.hz-w.h{color:transparent;text-shadow:none;background:rgba(16,185,129,.14);border-bottom:3px dotted #10B981;cursor:pointer;user-select:none;-webkit-user-select:none}
+.hz-w.ok{background:rgba(34,197,94,.22)}
+html.teen .hz-w.h{background:rgba(124,58,237,.12);border-bottom-color:#7C3AED}
+.hz-trn{margin-top:4px;text-align:center}.hz-msg{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:var(--xbg,#FEF3C7);font-size:14px}
+.hz-ask{margin-top:10px;padding:10px;border-radius:12px;background:var(--card2)}.hz-ask p{margin:0 0 8px;font-size:14px}
+.ab-stage.hz .box.btns .btn.rec{background:#DC2626;color:#fff}
+.hz-gb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hz-g{border:2px solid transparent;border-radius:16px;padding:10px 4px;font:800 14px/1.2 var(--font);color:var(--tx);background:var(--card2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.hz-g span{font-size:28px}
+.hz-g.g{background:#DCFCE7;color:#14532D}.hz-g.h{background:#FEF3C7;color:#78350F}.hz-g.f{background:#FEE2E2;color:#7F1D1D}.hz-g.sug{border-color:currentColor;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.hz-sum .hz-nums{margin:12px 0}
 .city-ask{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(5,10,30,.55)}.city-ask>div{background:var(--card);color:var(--ink,inherit);border-radius:20px;padding:20px 18px;width:min(86%,330px);text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5)}.city-ask .btns{justify-content:center;margin-top:14px;gap:10px}
 .city-stage{position:fixed;left:0;right:0;top:0;bottom:var(--navh,60px);z-index:15;background:#0b1530;overflow:hidden}
 .city-stage div.city-map{position:absolute;inset:0;margin:0;border-radius:0;box-shadow:none;touch-action:none}
@@ -4773,6 +4803,7 @@ function lsNext(){
 function vLessons(){
   qdLoad();if(!LP)lpLoad();
   if(LS)return vLesson();
+  if(hzGet())return hzView();
   var teacher=teacherContext(),kid=isKid(),subjects=orderedSubjects();
   var en=subjects.filter(function(x){return R.local||teacher||subjOn(x[0])}).map(function(x){return x[0]});
   var cs=en.indexOf(UI.course)>-1?UI.course:en[0]||"q";
@@ -4798,6 +4829,7 @@ function vLessons(){
     return abFs(h+'<div class="box"><h2>'+abIco(34)+' Алифба — буквы и чтение</h2><p class="mut sm" style="margin:-6px 0 8px">Узнаём все 28 букв, их формы в начале, середине и конце слова, огласовки и собираем слова из Корана. '+(R.local?'Звёзды практики сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="sm" style="margin-bottom:10px">⭐ '+at+' из '+ABLES.length*3+'</div>'+'<div class="lmapbg">'+'<div class="hive" aria-hidden="true"><svg viewBox="0 0 100 100" width="84" height="84"><path d="M50 4v10" stroke="#8B5A2B" stroke-width="3"/><path d="M20 18Q50 8 80 18" stroke="#6B8E23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 14C30 14 22 28 22 34C14 38 12 50 16 56C10 62 12 74 20 80L80 80C88 74 90 62 84 56C88 50 86 38 78 34C78 28 70 14 50 14Z" fill="#F7B733"/><g stroke="#D98E04" stroke-width="3" fill="none" stroke-linecap="round"><path d="M28 34Q50 28 72 34"/><path d="M19 47Q50 40 81 47"/><path d="M17 60Q50 53 83 60"/><path d="M20 72Q50 66 80 72"/></g><path d="M38 80Q38 64 50 64Q62 64 62 80Z" fill="#5B3410"/><rect x="12" y="78" width="76" height="8" rx="4" fill="#A0522D"/><circle cx="84" cy="88" r="4" fill="#F472B6"/><circle cx="84" cy="88" r="1.6" fill="#FDE68A"/><circle cx="14" cy="90" r="3.4" fill="#FB923C"/><circle cx="14" cy="90" r="1.3" fill="#FDE68A"/></svg><b class="zz">Z z z</b></div><div class="fbee" data-keep="bee" aria-hidden="true"><i>'+mas("asl",44)+'<svg class="lids" viewBox="0 0 200 200"><circle cx="85" cy="78" r="11" fill="#fcd34d"/><circle cx="115" cy="78" r="11" fill="#fcd34d"/><path d="M76 78q9 8 18 0M106 78q9 8 18 0" stroke="#5b3a1a" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg></i><b>Ж-ж-ж!</b></div>'+vAbMap()+'</div>'+'<p class="mut sm" style="margin-top:10px;font-size:12px">Буквы показаны шрифтом мединского мусхафа — такими же их увидишь в Коране.</p></div>',"map",en,teacher)}
   LMOD=cs==="q29"?LM29:LM30;
   var tot=0;LMOD.list.forEach(function(n){tot+=LP&&LP["s"+n]||0});
+  h+=hzEntry();
   h+='<div class="box"><h2>📖 '+esc(LMOD.name)+'</h2><p class="mut sm" style="margin:-6px 0 8px">Слушай, читай и пойми смысл каждой суры. Игры: порядок аятов, угадай аят на слух, смысл аята, пропущенное слово, найди пару. '+(R.local?'Звёзды практики сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p>';
   h+='<div class="sm" style="margin-bottom:10px">⭐ '+tot+' из '+LMOD.list.length*3+'</div>';
   if(!STOK&&!canEdit()&&!R.practice)h+='<p class="sm" style="background:var(--xbg);padding:8px 12px;border-radius:12px;margin-bottom:10px">Играть можно и так, но баллы получают только те, кто вошёл в свой кабинет по PIN-коду (вкладка «Задания»).</p>';
@@ -6638,6 +6670,217 @@ function tjGen(rules,cnt){var out=[],seen={},tries=0;if(!QD)return out;var ks=Ob
     out.push({t:"gq",q:"Какое правило у выделенной буквы?",arh:esc(a.slice(0,x[0]))+'<mark class="tjq">'+esc(a.slice(x[0],x[1]))+'</mark>'+esc(a.slice(x[1]))+verseEnd(i+1),src:"Сура «"+NAMES[n]+"», аят "+(i+1),opts:opts,good:opts.indexOf(good),hint:TJN[x[2]]})}
   return out}
 
+/* ================= Тренажёр «Наизусть» (по образцу скрытых аятов в Tarteel) =================
+   Аят прячется, ученик вспоминает, открывает и сам оценивает себя; повторения назначаются по SM-2.
+   Голосовая проверка (Web Speech API) сверяет слова с аятом. Данные — только на этом устройстве. */
+var HZ=null,HZA=null;
+function hzGet(){if(HZ&&HZ.scope!==lpScope())HZ=null;return HZ}
+function hzLoad(){
+  var d=store.get(lpKey("hifz"),null);if(!d||typeof d!=="object")d={};
+  d.sel=Array.isArray(d.sel)?d.sel:[];d.a=d.a&&typeof d.a==="object"?d.a:{};d.day=d.day&&typeof d.day==="object"?d.day:{};
+  if([1,3,5].indexOf(d.per)<0)d.per=3;if(d.tr==null)d.tr=true;if(d.snd==null)d.snd=true;
+  return d}
+function hzSave(){if(HZ)store.set(lpKey("hifz"),HZ.d)}
+/* --- нормализация арабского: без огласовок, знаков чтения и вариантов букв --- */
+function hzNorm(s){
+  return String(s||"").replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ‌-‏࣓-ࣿ]/g,"")
+    .replace(/[ٱأإآ]/g,"ا").replace(/[ىیئ]/g,"ي").replace(/[ةہ]/g,"ه").replace(/ؤ/g,"و").replace(/ک/g,"ك").replace(/[^ء-ي ]/g,"").replace(/\s+/g," ").trim()}
+function hzLev(a,b){
+  var m=a.length,n=b.length,p=[],i,j;if(!m)return n;if(!n)return m;
+  for(j=0;j<=n;j++)p[j]=j;
+  for(i=1;i<=m;i++){var prev=p[0],cur;p[0]=i;for(j=1;j<=n;j++){cur=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a.charAt(i-1)===b.charAt(j-1)?0:1));prev=cur}}
+  return p[n]}
+function hzSame(a,b){if(a===b)return true;var L=Math.max(a.length,b.length);if(L<4)return false;return hzLev(a,b)<=Math.floor(L/4)}
+/* слова аята: знаки остановки без букв приклеиваются к предыдущему слову */
+function hzWords(text){
+  var out=[];String(text||"").split(/\s+/).forEach(function(t){if(!t)return;
+    if(!hzNorm(t)&&out.length)out[out.length-1].t+=" "+t;else out.push({t:t,k:hzNorm(t)})});
+  return out}
+/* сравнение: какие слова аята прозвучали (по порядку, с допуском на разночтения распознавания) */
+function hzMatch(words,heard){
+  var A=words.map(function(w){return w.k}),H=hzNorm(heard).split(" ").filter(Boolean),ok=A.map(function(){return false});
+  if(!H.length)return {ok:ok,n:0};
+  var joinA=A.join(""),joinH=H.join("");
+  if(joinH.length>=3&&hzLev(joinA,joinH)<=Math.floor(Math.max(joinA.length,joinH.length)/10)){return {ok:A.map(function(){return true}),n:A.length}}
+  var m=A.length,n=H.length,T=[],i,j;for(i=0;i<=m+1;i++){T[i]=[];for(j=0;j<=n+1;j++)T[i][j]=0}
+  for(i=m-1;i>=0;i--)for(j=n-1;j>=0;j--)T[i][j]=hzSame(A[i],H[j])?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  i=0;j=0;var c=0;
+  while(i<m&&j<n){if(hzSame(A[i],H[j])&&T[i][j]===T[i+1][j+1]+1){ok[i]=true;c++;i++;j++}else if(T[i+1][j]>=T[i][j+1])i++;else j++}
+  return {ok:ok,n:c}}
+/* --- расписание повторений (SM-2, упрощённо): g — помню, h — с подсказкой, f — забыл --- */
+function hzSched(rec,g,now){
+  var r=rec||{r:0,e:2.5,i:0,x:0};r={r:r.r||0,e:r.e||2.5,i:r.i||0,x:r.x||0,d:0,l:now};
+  if(g==="f"){r.r=0;r.i=0;r.x++;r.e=Math.max(1.3,r.e-.2);r.d=now+10*60000}
+  else if(g==="h"){r.r=Math.max(1,r.r);r.i=r.i<1?1:Math.max(1,Math.round(r.i*1.2));r.e=Math.max(1.3,r.e-.15);r.d=now+r.i*86400000}
+  else{r.r++;r.i=r.r===1?1:r.r===2?3:Math.max(r.i+1,Math.round(r.i*r.e));r.e=Math.min(3,r.e+.1);r.d=now+r.i*86400000}
+  return r}
+function hzLevel(rec){return !rec?0:rec.r>=4&&rec.i>=6?3:rec.r>=2?2:1}
+
+/* --- экраны и действия --- */
+function hzSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
+function hzDay(d,k){k=k||ymd(new Date());return d.day[k]||(d.day[k]={n:0,nw:0})}
+function hzStreak(d){var n=0,t=new Date();if(!(d.day[ymd(t)]&&d.day[ymd(t)].n))t.setDate(t.getDate()-1);
+  while(d.day[ymd(t)]&&d.day[ymd(t)].n){n++;t.setDate(t.getDate()-1)}return n}
+function hzSuras(){
+  var out=[];if(!QD)return out;
+  LM30.list.concat(LM29.list).forEach(function(n){if(QD[n]&&(R.practice||teacherContext()||lsOk(n>=67&&n<=77?"q29":"q",n)))out.push(n)});
+  return out}
+function hzDueList(d,now){
+  var out=[];d.sel.forEach(function(n){if(!QD||!QD[n])return;QD[n].ar.forEach(function(_,i){var r=d.a[n+":"+(i+1)];if(r&&r.d<=now)out.push({n:n,a:i+1,d:r.d})})});
+  out.sort(function(x,y){return x.d-y.d});return out}
+function hzNewLeft(d,dueN){return dueN>15?0:Math.max(0,d.per-hzDay(d).nw)}
+function hzNewList(d,k){
+  var out=[];d.sel.forEach(function(n){if(!QD||!QD[n])return;QD[n].ar.forEach(function(_,i){if(out.length<k&&!d.a[n+":"+(i+1)])out.push({n:n,a:i+1,nw:1})})});
+  return out}
+function hzSuraStat(d,n){
+  var t=QD[n].ar.length,s=[0,0,0,0];QD[n].ar.forEach(function(_,i){s[hzLevel(d.a[n+":"+(i+1)])]++});
+  return {t:t,seen:t-s[0],good:s[2]+s[3],top:s[3]}}
+function hzEntry(){
+  if(!QD)return "";
+  var d=hzLoad(),due=hzDueList(d,Date.now()).length,nw=d.sel.length?hzNewList(d,hzNewLeft(d,due)).length:0,st=hzStreak(d);
+  var sub=!d.sel.length?"Прячем аят — ты вспоминаешь. Начни с короткой суры.":due+nw?("К повторению: <b>"+due+"</b> · новых: <b>"+nw+"</b>"):"На сегодня всё повторено — ма ша Аллах!";
+  return '<button class="hz-entry" data-a="hz-open"><span class="hz-ei">🧠</span><span class="hz-et"><b>Учу наизусть</b><small>'+sub+'</small></span>'+(st?'<span class="hz-es">🔥 '+st+'</span>':'')+(due?'<span class="hz-eb">'+due+'</span>':'')+'<span class="hz-eg">›</span></button>'}
+function hzFs(inner,kind,back,chips){
+  return '<div class="ab-stage hz"><div class="ab-chips">'+back+chips+'</div><div class="ab-scroll" data-k="'+kind+'">'+inner+'</div></div>'}
+function hzBack(a,label){return '<button class="ab-back" data-a="'+a+'" aria-label="'+label+'">←</button>'}
+function hzView(){
+  var H=hzGet();if(!H)return "";
+  if(!QD)return hzFs(qdWait(),"hz-wait",hzBack("hz-close","К сурам"),'<span>🧠 Наизусть</span>');
+  var d=H.d,st=hzStreak(d),chips='<span>🧠 Наизусть</span>'+(st?'<span>🔥 '+st+'</span>':'');
+  if(H.mode==="pick")return hzFs(hzPick(d),"hz-pick",hzBack("hz-home","Назад"),chips);
+  if(H.mode==="run")return hzFs(hzRun(d),"hz-run-"+H.i+(H.step==="learn"?"l":""),hzBack("hz-home","Выйти из занятия"),'<span>🧠 Наизусть</span><span>'+(H.i+1)+' из '+H.q.length+'</span>');
+  if(H.mode==="sum")return hzFs(hzSum(d),"hz-sum",hzBack("hz-home","Готово"),chips);
+  return hzFs(hzHome(d),"hz-home",hzBack("hz-close","К сурам"),chips)}
+function hzHome(d){
+  var due=hzDueList(d,Date.now()).length,nl=d.sel.length?hzNewList(d,hzNewLeft(d,due)).length:0,h="";
+  h+='<div class="box hz-intro">'+(isTeen()?'':'<div class="hz-mas">'+mas("sab",64)+'</div>')+'<div><h2>🧠 Учу наизусть</h2><p class="mut sm">Аят прячется — ты вспоминаешь его, потом проверяешь себя. Что забыл, вернётся скоро; что помнишь — позже. Так выучивается надолго.</p></div></div>';
+  if(!d.sel.length){
+    h+='<div class="box cen"><p>Выбери суру, с которой начнём. Лучше начинать с коротких.</p><button class="btn pri" data-a="hz-pick">Выбрать суру</button></div>'}
+  else{
+    h+='<div class="box hz-today"><div class="hz-nums"><div><b>'+due+'</b><small>повторить</small></div><div><b>'+nl+'</b><small>новых</small></div><div><b>'+hzStreak(d)+'</b><small>дней подряд</small></div></div>';
+    h+=(due+nl)?'<button class="btn pri hz-go" data-a="hz-start">Начать занятие</button>':'<p class="cen mut sm" style="margin:10px 0 0">На сегодня всё. Загляни завтра — тренажёр сам подберёт, что повторять.</p>';
+    h+='</div><div class="box"><h3>Мои суры</h3>';
+    d.sel.forEach(function(n){if(!QD[n])return;var s=hzSuraStat(d,n),w1=Math.round(s.top/s.t*100),w2=Math.round((s.good-s.top)/s.t*100),w3=Math.round((s.seen-s.good)/s.t*100);
+      h+='<div class="hz-sura"><div class="hz-sn"><b>'+n+'. '+esc(NAMES[n])+'</b><small>'+s.top+' из '+s.t+' выучено</small></div><div class="hz-prog" title="выучено / хорошо / видел"><i class="a" style="width:'+w1+'%"></i><i class="b" style="width:'+w2+'%"></i><i class="c" style="width:'+w3+'%"></i></div><button class="hz-x" data-a="hz-del" data-v="'+n+'" aria-label="Убрать суру '+esc(NAMES[n])+'">✕</button></div>'});
+    h+='<button class="btn sm" data-a="hz-pick" style="margin-top:8px">➕ Добавить суру</button></div>'}
+  h+='<div class="box hz-set"><h3>Настройки</h3><div class="hz-row"><span>Новых аятов в день</span><span class="seg hz-seg">'+[1,3,5].map(function(k){return '<button class="'+(d.per===k?"on":"")+'" data-a="hz-per" data-v="'+k+'">'+k+'</button>'}).join("")+'</span></div>';
+  h+='<label class="hz-row"><span>Показывать смысл аята как подсказку</span><input type="checkbox" data-a="hz-opt" data-v="tr"'+(d.tr?" checked":"")+'></label>';
+  h+='<label class="hz-row"><span>Читать аят после ответа</span><input type="checkbox" data-a="hz-opt" data-v="snd"'+(d.snd?" checked":"")+'></label>';
+  h+='<p class="mut sm" style="margin:8px 0 0">Прогресс хранится на этом устройстве. '+(hzSR()?'Проверка голосом сверяет слова с аятом; таджвид и махрадж она не оценивает — это делает учитель.':'На этом устройстве проверка голосом недоступна — оценивай себя сам.')+'</p></div>';
+  return h}
+function hzPick(d){
+  var list=hzSuras(),h='<div class="box"><h2>Выбери суру</h2><p class="mut sm" style="margin:-6px 0 8px">Добавленные суры попадут в занятия: сначала новые аяты по порядку, потом повторения.</p>';
+  if(!list.length)return h+'<p class="mut">Учитель пока не открыл суры.</p></div>';
+  h+='<div class="hz-list">';
+  list.forEach(function(n){var on=d.sel.indexOf(n)>-1;h+='<button class="hz-pk'+(on?" on":"")+'" data-a="'+(on?"hz-home":"hz-add")+'" data-v="'+n+'"><b>'+n+'. '+esc(NAMES[n])+'</b><small>'+QD[n].ar.length+' '+pl(QD[n].ar.length,"аят","аята","аятов")+'</small><span>'+(on?"✓":"＋")+'</span></button>'});
+  return h+'</div></div>'}
+function hzRun(d){
+  var it=HZ.q[HZ.i],words=HZ.words,h="";
+  h+='<div class="box hz-card"><div class="hz-bar"><i style="width:'+Math.round(HZ.i/HZ.q.length*100)+'%"></i></div>';
+  h+='<div class="hz-top"><b>Сура «'+esc(NAMES[it.n])+'», аят '+it.a+'</b><span class="hz-tag">'+(it.nw?"новый":it.again?"ещё раз":"повтор")+'</span></div>';
+  if(it.a>1){var pv=QD[it.n].ar[it.a-2];h+='<div class="hz-prev"><button class="hz-pl" data-a="hz-say" data-v="prev" aria-label="Послушать предыдущий аят">🔈</button><div><small>Предыдущий аят</small><div class="ar">'+esc(pv)+'</div></div></div>'}
+  else h+='<p class="hz-prev0 sm mut">Это начало суры.</p>';
+  if(d.tr&&QD[it.n].ru&&QD[it.n].ru[it.a-1]&&HZ.step!=="shown")h+='<div class="hz-cue"><small>Смысл:</small> '+esc(QD[it.n].ru[it.a-1])+'</div>';
+  h+='<div class="hz-ay ar" dir="rtl">'+words.map(function(w,i){var show=HZ.step==="learn"||HZ.step==="shown"||HZ.open[i]||(HZ.ok&&HZ.ok[i]);
+    return '<span class="hz-w '+(show?(HZ.ok&&HZ.ok[i]?"ok":"s"):"h")+'" data-i="'+i+'"'+(show?'':' data-a="hz-reveal" data-v="'+i+'" role="button" aria-label="Открыть слово"')+'>'+esc(w.t)+'</span>'}).join(" ")+(HZ.step==="shown"||HZ.step==="learn"?verseEnd(it.a):"")+'</div>';
+  if(HZ.step==="shown"||HZ.step==="learn"){h+='<div class="hz-trn mut sm">'+esc(QD[it.n].ru&&QD[it.n].ru[it.a-1]||"")+'</div>'}
+  if(HZ.msg)h+='<p class="hz-msg" role="status">'+esc(HZ.msg)+'</p>';
+  if(HZ.micAsk)h+='<div class="hz-ask"><p><b>Проверка голосом.</b> Запись твоего голоса обрабатывает служба распознавания речи браузера (на Android — Google), приложение её не сохраняет. Включить?</p><div class="btns"><button class="btn pri" data-a="hz-micok">Включить</button><button class="btn" data-a="hz-micno">Не сейчас</button></div></div>';
+  h+='</div>';
+  if(HZ.step==="learn"){
+    h+='<div class="box btns"><button class="btn" data-a="hz-say" data-v="cur">🔈 Послушать</button><button class="btn pri" data-a="hz-hide">Спрячь — проверю себя</button></div>'}
+  else if(HZ.step==="think"){
+    var mic=hzSR()?'<button class="btn'+(HZ.mic?" rec":"")+'" data-a="hz-mic">'+(HZ.mic?"⏹ Хватит":"🎙 Читаю вслух")+'</button>':"";
+    h+='<div class="box btns">'+mic+'<button class="btn" data-a="hz-hint">💡 Подсказка</button><button class="btn pri" data-a="hz-show">👁 Показать аят</button></div>'}
+  else{
+    var sg=HZ.sug||"";
+    h+='<div class="box hz-grade"><p class="sm cen" style="margin:0 0 8px">Как получилось?</p><div class="hz-gb">'+
+      [["g","😃","Помню"],["h","🤔","С подсказкой"],["f","😕","Забыл"]].map(function(x){return '<button class="hz-g '+x[0]+(sg===x[0]?" sug":"")+'" data-a="hz-g" data-v="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("")+'</div><button class="btn sm" data-a="hz-say" data-v="cur" style="margin-top:8px">🔈 Послушать ещё раз</button></div>'}
+  return h}
+function hzSum(d){
+  var r=HZ.res,tot=r.g+r.h+r.f,st=hzStreak(d),due=hzDueList(d,Date.now()).length;
+  var h='<div class="box cen hz-sum"><div class="big">'+(r.f===0?"🌟":r.g>=r.f?"👍":"💪")+'</div><h2>'+(r.f===0?"Ма ша Аллах!":"Занятие окончено")+'</h2><p class="mut">Ответов в занятии: '+tot+'</p>';
+  h+='<div class="hz-nums"><div><b>'+r.g+'</b><small>помню</small></div><div><b>'+r.h+'</b><small>с подсказкой</small></div><div><b>'+r.f+'</b><small>забыл</small></div></div>';
+  h+='<p class="sm">🔥 '+st+' '+pl(st,"день","дня","дней")+' подряд</p>';
+  if(r.f)h+='<p class="sm mut">То, что забыл, вернётся совсем скоро — так и должно быть.</p>';
+  h+='<div class="btns">'+(due||hzNewList(d,hzNewLeft(d,due)).length?'<button class="btn pri" data-a="hz-start">Ещё занятие</button>':'')+'<button class="btn" data-a="hz-home">Готово</button></div></div>';
+  return h}
+function hzPlay(n,a){
+  try{kulievStop();ttsCancel();laStop();if(plA)plA.pause()}catch(e){}
+  if(!HZA)HZA=new Audio();
+  HZA.onerror=function(){flash(navigator.onLine===false?"Этот аят не скачан. Загрузите записи в разделе «Без интернета».":"Не удалось загрузить запись аята.")};
+  HZA.src=plFile(String(n),a);var p=HZA.play();if(p&&p.catch)p.catch(function(){})}
+function hzStop(){if(HZA)try{HZA.pause()}catch(e){}hzMicStop(true)}
+function hzCardInit(){
+  var it=HZ.q[HZ.i];HZ.words=hzWords(QD[it.n].ar[it.a-1]);HZ.step=it.nw?"learn":"think";HZ.open={};HZ.peeked=0;HZ.ok=null;HZ.sug="";HZ.msg="";HZ.micAsk=false;
+  if(HZ.step==="learn"&&HZ.d.snd)hzPlay(it.n,it.a)}
+function hzBegin(){
+  var d=HZ.d,due=hzDueList(d,Date.now()),nw=hzNewList(d,hzNewLeft(d,due.length>12?99:due.length));
+  var q=due.slice(0,12).map(function(x){return {n:x.n,a:x.a}}).concat(nw);
+  HZ.res={g:0,h:0,f:0};if(!q.length){HZ.mode="home";return}
+  HZ.q=q;HZ.i=0;HZ.mode="run";hzCardInit()}
+function hzGrade(g){
+  var it=HZ.q[HZ.i],d=HZ.d,k=it.n+":"+it.a,now=Date.now(),day=hzDay(d);
+  d.a[k]=hzSched(d.a[k],g,now);day.n++;if(it.nw)day.nw++;
+  HZ.res[g]++;
+  if(g==="f"&&!it.again)HZ.q.push({n:it.n,a:it.a,again:1});
+  hzSave();hzStop();HZ.i++;
+  if(HZ.i>=HZ.q.length){HZ.mode="sum";return}
+  hzCardInit()}
+function hzMicStop(quiet){
+  var m=HZ&&HZ.mic;if(!m)return;HZ.mic=null;try{m.quiet=!!quiet;m.rec.onresult=null;m.rec.onend=null;m.rec.onerror=null;m.rec.abort()}catch(e){}}
+function hzMicApply(final){
+  var m=HZ.mic,txt=m?m.txt:HZ.heard||"";if(!txt)return 0;
+  var res=hzMatch(HZ.words,txt);HZ.ok=res.ok;HZ.ratio=res.n/HZ.words.length;
+  document.querySelectorAll(".hz-w").forEach(function(el){var i=+el.dataset.i;if(res.ok[i]){el.classList.remove("h");el.classList.add("ok");el.removeAttribute("data-a")}});
+  return res.n}
+function hzMicStart(){
+  var SR=hzSR();if(!SR){flash("На этом устройстве проверка голосом недоступна");return false}
+  if(!HZ.d.micOk){HZ.micAsk=true;return true}
+  var rec;try{rec=new SR()}catch(e){flash("Не удалось включить микрофон");return false}
+  rec.lang="ar-SA";rec.interimResults=true;rec.continuous=false;try{rec.maxAlternatives=1}catch(e){}
+  var m={rec:rec,txt:"",err:""};HZ.mic=m;HZ.msg="Слушаю… читай аят по памяти";HZ.ok=null;
+  rec.onresult=function(e){var t="";for(var i=0;i<e.results.length;i++)t+=" "+e.results[i][0].transcript;m.txt=t.trim();if(HZ&&HZ.mic===m)hzMicApply(false)};
+  rec.onerror=function(e){m.err=e&&e.error||"error"};
+  rec.onend=function(){
+    if(!HZ||HZ.mic!==m)return;HZ.heard=m.txt;HZ.mic=null;var got=m.txt?hzMicApply(true):0;
+    if(m.err==="not-allowed"||m.err==="service-not-allowed")HZ.msg="Нет доступа к микрофону. Разреши его в настройках браузера.";
+    else if(m.err==="network")HZ.msg="Для проверки голосом нужен интернет.";
+    else if(m.err==="language-not-supported")HZ.msg="Этот браузер не распознаёт арабскую речь. Оцени себя сам.";
+    else if(!m.txt)HZ.msg="Ничего не услышал. Попробуй ещё раз, ближе к микрофону.";
+    else{var n=HZ.words.length,rt=got/n;
+      if(rt>=.9){HZ.step="shown";HZ.sug="g";HZ.msg="Слова совпали ("+got+" из "+n+"). Проверь по тексту и оцени себя."}
+      else HZ.msg="Совпало слов: "+got+" из "+n+". Остальные — не прозвучали или звучали иначе."}
+    render()};
+  try{rec.start()}catch(e){HZ.mic=null;HZ.msg="Не удалось включить микрофон.";return true}
+  return true}
+function hzAct(a,v){
+  if(a==="hz-open"){
+    qdLoad();HZ={scope:lpScope(),d:hzLoad(),mode:"home",q:[],i:0,words:[],open:{},res:{g:0,h:0,f:0},step:"think",mic:null};window.scrollTo(0,0);return true}
+  var H=hzGet();if(!H)return false;
+  if(a==="hz-close"){hzStop();HZ=null;return true}
+  if(a==="hz-home"){hzStop();H.mode="home";H.msg="";H.micAsk=false;return true}
+  if(a==="hz-pick"){H.mode="pick";return true}
+  if(a==="hz-add"){var n=+v;if(QD&&QD[n]&&H.d.sel.indexOf(n)<0){H.d.sel.push(n);hzSave()}H.mode="home";return true}
+  if(a==="hz-del"){var k=H.d.sel.indexOf(+v);if(k>-1){H.d.sel.splice(k,1);hzSave()}return true}
+  if(a==="hz-per"){H.d.per=+v;hzSave();return true}
+  if(a==="hz-opt"){if(v==="tr"||v==="snd"){H.d[v]=!H.d[v];hzSave()}return true}
+  if(a==="hz-start"){if(limBlock()){flash("На сегодня время занятий закончилось.");return true}hzBegin();return true}
+  if(H.mode!=="run")return false;
+  var it=H.q[H.i];
+  if(a==="hz-say"){var pv=v==="prev"&&it.a>1?it.a-1:it.a;hzPlay(it.n,pv);return false}
+  if(a==="hz-hide"){hzStop();H.step="think";H.msg="";return true}
+  if(a==="hz-reveal"){var i=+v;if(!H.open[i]){H.open[i]=1;H.peeked++}H.msg="";return true}
+  if(a==="hz-hint"){for(var j=0;j<H.words.length;j++)if(!H.open[j]&&!(H.ok&&H.ok[j])){H.open[j]=1;H.peeked++;break}return true}
+  if(a==="hz-show"){hzMicStop(true);H.step="shown";H.msg="";
+    if(!H.sug){var rt=H.ok?H.ok.filter(Boolean).length/H.words.length:0;H.sug=H.peeked>=Math.max(3,Math.ceil(H.words.length*.7))||(H.ok&&rt<.5)?"f":H.peeked||(H.ok&&rt<.9)?"h":"g"}
+    if(H.d.snd)hzPlay(it.n,it.a);return true}
+  if(a==="hz-g"&&/^[ghf]$/.test(v)){hzGrade(v);return true}
+  if(a==="hz-mic"){if(H.mic){try{H.mic.rec.stop()}catch(e){H.mic=null;return true}return false}return hzMicStart()}
+  if(a==="hz-micok"){H.d.micOk=1;hzSave();H.micAsk=false;return hzMicStart()}
+  if(a==="hz-micno"){H.micAsk=false;return true}
+  return false}
+
 /* ================= Подростковый режим ================= */
 function isTeen(){return !!(S&&S.teen===true)}
 var LEAGUES=[[0,"Бронзовая","🥉","#B45309"],[20,"Серебряная","🥈","#64748B"],[50,"Золотая","🥇","#CA8A04"],[100,"Алмазная","💎","#0EA5E9"],[180,"Лига хафизов","👑","#7C3AED"]];
@@ -7620,6 +7863,7 @@ function act(a,b,e){
   if(a==="read-hello"){ttsRead(HELLO_PARTS.map(function(p){return NOROBOT?Object.assign({},p,{recorded:true}):p}));return}
   if(a==="read-home"){ttsRead(homeVoiceParts(b.closest(".kid-home")).map(function(p){return NOROBOT?Object.assign({},p,{recorded:true}):p}));return}
   if(/^asma-/.test(a)){if(asmaTreeAct(a,v))render();return}
+  if(/^hz-/.test(a)){if(a==="hz-open"&&limBlock()){flash("На сегодня время занятий закончилось.");render();return}if(hzAct(a,v))render();return}
   if(/^write-/.test(a)){
     if(a==="write-open"&&limBlock()){flash("На сегодня время занятий закончилось.");render();return}
     if(writingAct(a,v))render();
