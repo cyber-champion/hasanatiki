@@ -5838,11 +5838,26 @@ function writingView(){
   h+='<div class="wr-bs">'+(w.index>0?wrBtn("write-prev","back","Назад"):"")+wrBtn("write-menu","map","Карта уровней")+wrBtn("write-next",w.checked?"next":"skip",w.checked?"Дальше":"Пропустить",w.checked?"main2":"")+'</div>';
   return h+'</section>';
 }
-/* Стрелки в прописях. Начало и направление рисуем только для букв, где они известны точно:
-   ا — сверху вниз; ب ت ث ن ي ج ح خ س ش — от правого верхнего края влево.
-   Для остальных букв стрелку не рисуем, чтобы не научить неверно (дописать после сверки с учителем).
-   Точки пишутся после основной части — их обводим оранжевым. */
-var WR_ARW_LAST=null;var WR_ARW_DOWN="ا",WR_ARW_LEFT="بتثنيسش";
+/* Стрелки в прописях. Порядок штрихов сверен с таблицей Dr. Mamoun Sakkal «Arabic Alphabet Chart (Naskh)» (sakkal.com).
+   Правила (форма: 0 отдельно, 1 в начале, 2 в середине, 3 в конце):
+   ا: 0,1 — сверху вниз; 2,3 (соединяется) — снизу вверх.
+   ب ت ث ن: 0 — от кончика справа вниз и влево; 1 — сверху зубчика вниз; 2,3 — от входящей линии справа влево.
+   ج ح خ: с левого края «головки» вправо, потом вниз и влево (все формы).
+   د ذ ر ز (0,1): с верхнего конца вниз. ل (0,1): с верха палочки вниз. س ش (0,1): с верха правого зубчика вниз.
+   Остальные буквы (петли и др.) пока без стрелок — не сверены. Точки пишутся в конце — их обводим оранжевым. */
+var WR_ARW_RULES={
+  "ا":[["top",0,1],["top",0,1],["rbot",-.15,-1],["rbot",-.15,-1]],
+  "ب":[["rtop",-.2,1],["rtop",0,1],["entry",-1,0],["entry",-1,0]],
+  "ج":[["ltop",1,.2],["ltop",1,.2],["ltop",1,.2],["ltop",1,.2]],
+  "د":[["top",.15,1],["top",.15,1],null,null],
+  "ر":[["top",.25,1],["top",.25,1],null,null],
+  "ل":[["top",0,1],["top",0,1],null,null],
+  "س":[["rtop",0,1],["rtop",0,1],null,null]
+};
+"ت ث ن".split(" ").forEach(function(c){WR_ARW_RULES[c]=WR_ARW_RULES["ب"]});
+"ح خ".split(" ").forEach(function(c){WR_ARW_RULES[c]=WR_ARW_RULES["ج"]});
+WR_ARW_RULES["ذ"]=WR_ARW_RULES["د"];WR_ARW_RULES["ز"]=WR_ARW_RULES["ر"];WR_ARW_RULES["ش"]=WR_ARW_RULES["س"];
+var WR_ARW_LAST=null;
 function wrComps(img,W,H){
   var lab=new Int32Array(W*H),comps=[],st=[],id=0,x,y;
   for(y=0;y<H;y++)for(x=0;x<W;x++){
@@ -5883,25 +5898,24 @@ function wrArrows(model,item){
   g.lineWidth=3;g.strokeStyle="#ea580c";g.setLineDash([5,4]);
   dots.forEach(function(c){var r=Math.max(c.maxX-c.minX,c.maxY-c.minY)/2+6;g.beginPath();g.arc((c.minX+c.maxX)/2,(c.minY+c.maxY)/2,r,0,6.2832);g.stroke()});
   g.setLineDash([]);
-  // откуда начать (для слова — первая буква справа)
-  var first=item.position==null?item.text.charAt(0):item.text,pos=item.position==null?1:item.position;
-  var kind=first===WR_ARW_DOWN?"down":"جحخ".indexOf(first)>=0?"top":WR_ARW_LEFT.indexOf(first)>=0?"right":"";
-  if(!kind)return {start:false,dots:dots.length};
-  var c=main.reduce(function(a,b){return b.maxX>a.maxX?b:a});
-  var best=null,w=c.maxX-c.minX,h=c.maxY-c.minY;
-  if(kind==="down"){best={x:(c.minX+c.maxX)/2,y:c.minY}}
-  else if(kind==="top"&&item.position!=null){
-    // верхняя полоса буквы, её самый правый край
-    c.px.forEach(function(p){var x=p%W,y=(p-x)/W;if(y<=c.minY+Math.max(6,h*.14)&&(!best||x>best.x))best={x:x,y:y}});
-  }else{
-    var span=Math.max(5,w*.05);
-    c.px.forEach(function(p){var x=p%W,y=(p-x)/W;if(x>=c.maxX-span&&(!best||y<best.y))best={x:x,y:y}});
-  }
+  // откуда начать: для слова — первая буква справа (в начальной форме)
+  var word=item.position==null,first=word?item.text.charAt(0):item.text,pos=word?1:item.position;
+  var rule=WR_ARW_RULES[first]&&WR_ARW_RULES[first][pos];
+  if(!rule||(word&&(first==="ج"||first==="ح"||first==="خ")))return {start:false,dots:dots.length};
+  var px=[],minX=W,maxX=0,minY=H,maxY=0;
+  main.forEach(function(c){c.px.forEach(function(p){var x=p%W,y=(p-x)/W;px.push([x,y]);if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y})});
+  var bw=maxX-minX,bh=maxY-minY;
+  if(word){px=px.filter(function(q){return q[0]>=maxX-bw*.28})}
+  var best=null,kind=rule[0];
+  function pick(list,better){var r=null;list.forEach(function(q){if(!r||better(q,r))r=q});return r}
+  if(kind==="top"){var t=pick(px,function(a,b){return a[1]<b[1]});var row=px.filter(function(q){return q[1]<=t[1]+2});best={x:row.reduce(function(s,q){return s+q[0]},0)/row.length,y:t[1]}}
+  else if(kind==="rtop"){var rx=pick(px,function(a,b){return a[0]>b[0]})[0],gr=px.filter(function(q){return q[0]>=rx-Math.max(5,bw*.05)}),q1=pick(gr,function(a,b){return a[1]<b[1]});best={x:q1[0],y:q1[1]}}
+  else if(kind==="entry"){var rx2=pick(px,function(a,b){return a[0]>b[0]})[0],g2=px.filter(function(q){return q[0]>=rx2-3});g2.sort(function(a,b){return a[1]-b[1]});var m=g2[Math.floor(g2.length/2)];best={x:m[0],y:m[1]}}
+  else if(kind==="ltop"){var g3=px.filter(function(q){return q[1]<=minY+Math.max(6,bh*.16)}),q3=pick(g3,function(a,b){return a[0]<b[0]});best={x:q3[0],y:q3[1]}}
+  else if(kind==="rbot"){var g4=px.filter(function(q){return q[1]>=maxY-6}),q4=pick(g4,function(a,b){return a[0]>b[0]});best={x:q4[0],y:q4[1]}}
   if(!best)return {start:false,dots:dots.length};
-  // направление известно не везде: у начальной ب ت ث ن ي س ش первый штрих идёт вниз и влево — рисуем только точку старта
-  var arrow=kind==="down"||kind==="top"||pos!==1;
-  if(item.position==null&&kind!=="down")arrow=kind==="top";
-  if(arrow)wrArrow(g,best.x,best.y+(kind==="down"?6:0),kind==="down"?0:-1,kind==="down"?1:kind==="top"?.35:.2,kind==="down"?44:46,"#16a34a");
+  var dxv=rule[1],dyv=rule[2];
+  wrArrow(g,best.x,best.y,dxv,dyv,46,"#16a34a");
   g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.arc(best.x,best.y,9,0,6.2832);g.stroke();g.fill();
   g.fillStyle="#fff";g.beginPath();g.arc(best.x,best.y,3.2,0,6.2832);g.fill();
   return {start:true,dots:dots.length,x:best.x,y:best.y};
