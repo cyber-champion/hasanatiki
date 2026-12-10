@@ -5647,15 +5647,14 @@ function wrCard(){
 }
 var WR=null,WR_SERIAL=0,WR_POINTER=null;
 function abFs(inner,kind,en,teacher){
-  if(teacher||canEdit())return inner;
-  var at=0;ABLES.forEach(function(x,i){at+=LP&&LP["a"+(i+1)]||0});
+  var staff=teacher||canEdit(),at=0;ABLES.forEach(function(x,i){at+=LP&&LP["a"+(i+1)]||0});
   var wp=store.get(lpKey("writing"),{})||{},ws=0;for(var i=0;i<10;i++)ws+=wrLevelStars(wp,i);
   var other=en.filter(function(c){return c!=="ab"})[0],back="";
   if(kind.indexOf("wr")===0)back='<button class="ab-back" data-a="write-close" aria-label="Назад к Алифбе">←</button>';
   else if(other)back='<button class="ab-back" data-a="course" data-v="'+other+'" aria-label="Назад к урокам">←</button>';
   else if(R.practice)back='<a class="ab-back" href="'+(R.local?"#/offline":"#/parent")+'" aria-label="Назад">←</a>';
   var chips=kind.indexOf("wr")===0?'<span>✍️ Прописи</span><span>⭐ '+ws+' из 30</span>':'<span>'+abIco(20)+' Алифба</span><span>⭐ '+at+' из '+ABLES.length*3+'</span>';
-  inner=inner.replace(/^<details class="course-picker"[\s\S]*?<\/details>/,"");
+  if(!staff)inner=inner.replace(/^<details class="course-picker"[\s\S]*?<\/details>/,"");
   return '<div class="ab-stage '+(kind.indexOf("wr")===0?"wr":"map")+'"><div class="ab-chips">'+back+chips+'</div><div class="ab-scroll" data-k="'+kind+'">'+inner+'</div></div>';
 }
 function writingExercise(level,index,text,label,position,dictation,voc){
