@@ -580,6 +580,20 @@ html[data-theme=dark] .lsfs{--sc1:#1B2350;--sc1b:#151C40;--sc2:#2A2F5E;--sc3:rgb
 div.city-map{display:block;position:relative;padding:0;background:none;border-radius:20px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:10px 0;box-shadow:0 4px 0 rgba(0,0,0,.12),0 0 0 3px var(--card)}.citysvg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}.city-cam{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.city-hint{margin:2px 0 8px}
 .citysvg [data-a]:focus-visible{outline:none}.citysvg [data-a]:hover .ct{filter:brightness(1.08)}
 body.cityon{overflow:hidden;padding-left:0;padding-right:0}
+.ab-stage{position:fixed;left:0;right:0;top:0;bottom:var(--navh,0px);z-index:15;display:flex;flex-direction:column;background:linear-gradient(180deg,#CFEAFF,#EAF6FF 38%,#F4DCA0)}
+.ab-stage.wr{background:linear-gradient(180deg,#FFFBF0,#FFF3D6 60%,#F4DCA0)}
+html[data-theme=dark] .ab-stage,html[data-theme=dark] .ab-stage.wr{background:linear-gradient(180deg,#1B2350,#151C40 55%,#2A2F5E)}
+.ab-chips{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));position:relative;z-index:2}
+.ab-chips span,.ab-chips .ab-back,.ab-chips .ab-go{background:rgba(10,20,50,.66);color:#fff;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:800;backdrop-filter:blur(4px);border:0;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.ab-chips .ab-back{font-size:20px;line-height:1;padding:4px 12px 6px}.ab-chips .ab-go{background:var(--brand,#3B6BF5);margin-left:auto}
+.ab-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(12px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+@media(min-width:900px){.ab-scroll>*{max-width:760px;margin-left:auto;margin-right:auto}}
+.ab-stage .box{background:rgba(255,255,255,.88);backdrop-filter:blur(6px)}
+html[data-theme=dark] .ab-stage .box{background:rgba(20,26,60,.82)}
+.ab-stage .box.btns{display:flex;gap:8px;flex-wrap:wrap;padding:8px;margin:8px 0}.ab-stage .box.btns .btn{flex:1 1 140px;text-align:center}
+.ab-stage .lesson-start{padding:8px;margin:8px 0}.ab-stage .lesson-start .btn{width:100%}
+.ab-stage .wr-hero{margin-top:2px}
+.ab-stage .box.writing{background:transparent;box-shadow:none;border:0;padding:0;backdrop-filter:none}.ab-stage .writing>.lnk,.ab-stage .writing>h2{display:none}
 .city-ask{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(5,10,30,.55)}.city-ask>div{background:var(--card);color:var(--ink,inherit);border-radius:20px;padding:20px 18px;width:min(86%,330px);text-align:center;box-shadow:0 14px 44px rgba(0,0,0,.5)}.city-ask .btns{justify-content:center;margin-top:14px;gap:10px}
 .city-stage{position:fixed;left:0;right:0;top:0;bottom:var(--navh,60px);z-index:15;background:#0b1530;overflow:hidden}
 .city-stage div.city-map{position:absolute;inset:0;margin:0;border-radius:0;box-shadow:none;touch-action:none}
@@ -3530,6 +3544,7 @@ function render(){
   if(!UI.dropKeep)app.querySelectorAll("input[id],select[id],textarea[id]").forEach(function(el){if(el.type==="file"||el.readOnly)return;keep[el.id]=el.type==="checkbox"?el.checked:el.value});
   UI.dropKeep=false;
   var osh=app.querySelector(".sheet"),sy=osh?osh.scrollTop:0,same=shownSheet===UI.sheet;
+  var asc=app.querySelector(".ab-scroll"),asy=asc?asc.scrollTop:0,ask=asc?asc.dataset.k:"";
   var opened=new Set(Array.from(app.querySelectorAll("[data-open-key][open]"),function(e){return e.dataset.openKey}));
   var kept={};app.querySelectorAll("[data-keep]").forEach(function(el){kept[el.dataset.keep]=el});
   if(!duAllowed()){UI.dupick=null;if(LS&&LS.du)LS=null}
@@ -3543,12 +3558,13 @@ function render(){
   app.querySelectorAll("[data-keep]").forEach(function(el){var o=kept[el.dataset.keep];if(o&&o!==el)el.replaceWith(o)});
   app.querySelectorAll("[data-open-key]").forEach(function(e){if(opened.has(e.dataset.openKey))e.open=true});
   var nsh=app.querySelector(".sheet");if(nsh&&same&&UI.sheet)nsh.scrollTop=sy;
+  var nas=app.querySelector(".ab-scroll");if(nas&&nas.dataset.k===ask)nas.scrollTop=asy;
   emify(app);
   if(document.getElementById("write-model"))writingPaint();
   if(WR&&WR.pending){var wp=WR.pending;WR.pending=null;setTimeout(function(){if(WR)ttsRead(wp)},60)}
   document.body.classList.toggle('mshon',!!app.querySelector('.mshv'));
-  document.body.classList.toggle('cityon',!!app.querySelector('.city-stage'));
-  if(document.body.classList.contains('cityon')){var nv=document.querySelector('.nav');document.documentElement.style.setProperty('--navh',(nv?nv.offsetHeight:0)+'px');cityMeasure();cityWalkEnsure()}
+  document.body.classList.toggle('cityon',!!app.querySelector('.city-stage,.ab-stage'));
+  if(document.body.classList.contains('cityon')){var nv=document.querySelector('.nav');document.documentElement.style.setProperty('--navh',(nv?nv.offsetHeight:0)+'px');if(app.querySelector('.city-stage')){cityMeasure();cityWalkEnsure()}}
   if(app.querySelector('.mshv'))mshFit();
   tjPaint();
   if(app.querySelector('.lsab'))sabPlace();
@@ -4750,7 +4766,7 @@ function vLessons(){
   var cs=en.indexOf(UI.course)>-1?UI.course:en[0]||"q";
   var h=kid?"":'<details class="course-picker"'+(UI.coursePickerOpen?" open":"")+'><summary>Выбрать предмет · '+esc(cs==="q"?"Джуз 30":cs==="q29"?"Джуз 29":cs==="ab"?"Алифба":GC[cs].n)+'</summary><div class="tgrid">' +subjectTiles(subjects).map(function(t){var on=cs===TCM[t[0]];if(!en.includes(TCM[t[0]]))return "";return '<button class="tile'+(t[5]?"":" soon")+'" style="--tc:'+t[3]+(t[5]&&!on?";opacity:.8":"")+(t[5]&&on?";outline:4px solid var(--brand);outline-offset:2px":"")+'"'+(t[5]?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"')+'><b>'+t[1]+'</b><small>'+(t[5]?t[2]:"скоро")+'</small><i>'+t[4]+'</i></button>'}).join("")+'</div></details>';
   if(teacher&&!canEdit())h+='<div class="note sm">Предпросмотр уроков. Для изменения настроек группы нужна связь с сервером.</div>';
-  if(cs==="ab"&&writingGet())return h+writingView();
+  if(cs==="ab"&&writingGet()){var wg=writingGet();return abFs(h+writingView(),"wr"+(wg.run?(wg.intro?"i":wg.done?"d":wg.index):"m"),en,teacher)}
   if(cs==="ab"){h+=wrCard();if(familyEnabled("arabic")||familyEnabled("print"))h+='<div class="box btns">'+(familyEnabled("arabic")?'<a class="btn" href="'+familyPath()+'/arabic">Арабский по ступеням</a>':'')+(familyEnabled("print")?'<a class="btn" href="'+familyPath()+'/print">Листы для печати</a>':'')+'</div>'}
   if(!QD)return h+qdWait();
   if(canEdit())h+=vSubjCfg(subjects);
@@ -4767,7 +4783,7 @@ function vLessons(){
   var lbk=limBlock();if(lbk)h+=vLimit(lbk);else if(isKid()){var lc0=limCfg(),lo=limGet();if(lc0.les||lc0.min)h+='<div class="limbar">⏱ Сегодня: '+(lc0.les?"уроков "+lo.l+" из "+lc0.les:"")+(lc0.les&&lc0.min?" · ":"")+(lc0.min?"минут "+Math.floor(lo.s/60)+" из "+lc0.min:"")+'</div>'}
   if(GC[cs])return h+gcMap(cs);
   if(cs==="ab"){var at=0;ABLES.forEach(function(x,i){at+=LP&&LP["a"+(i+1)]||0});h+=abLink();
-    return h+'<div class="box"><h2>'+abIco(34)+' Алифба — буквы и чтение</h2><p class="mut sm" style="margin:-6px 0 8px">Узнаём все 28 букв, их формы в начале, середине и конце слова, огласовки и собираем слова из Корана. '+(R.local?'Звёзды практики сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="sm" style="margin-bottom:10px">⭐ '+at+' из '+ABLES.length*3+'</div>'+'<div class="lmapbg">'+'<div class="hive" aria-hidden="true"><svg viewBox="0 0 100 100" width="84" height="84"><path d="M50 4v10" stroke="#8B5A2B" stroke-width="3"/><path d="M20 18Q50 8 80 18" stroke="#6B8E23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 14C30 14 22 28 22 34C14 38 12 50 16 56C10 62 12 74 20 80L80 80C88 74 90 62 84 56C88 50 86 38 78 34C78 28 70 14 50 14Z" fill="#F7B733"/><g stroke="#D98E04" stroke-width="3" fill="none" stroke-linecap="round"><path d="M28 34Q50 28 72 34"/><path d="M19 47Q50 40 81 47"/><path d="M17 60Q50 53 83 60"/><path d="M20 72Q50 66 80 72"/></g><path d="M38 80Q38 64 50 64Q62 64 62 80Z" fill="#5B3410"/><rect x="12" y="78" width="76" height="8" rx="4" fill="#A0522D"/><circle cx="84" cy="88" r="4" fill="#F472B6"/><circle cx="84" cy="88" r="1.6" fill="#FDE68A"/><circle cx="14" cy="90" r="3.4" fill="#FB923C"/><circle cx="14" cy="90" r="1.3" fill="#FDE68A"/></svg><b class="zz">Z z z</b></div><div class="fbee" data-keep="bee" aria-hidden="true"><i>'+mas("asl",44)+'<svg class="lids" viewBox="0 0 200 200"><circle cx="85" cy="78" r="11" fill="#fcd34d"/><circle cx="115" cy="78" r="11" fill="#fcd34d"/><path d="M76 78q9 8 18 0M106 78q9 8 18 0" stroke="#5b3a1a" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg></i><b>Ж-ж-ж!</b></div>'+vAbMap()+'</div>'+'<p class="mut sm" style="margin-top:10px;font-size:12px">Буквы показаны шрифтом мединского мусхафа — такими же их увидишь в Коране.</p></div>'}
+    return abFs(h+'<div class="box"><h2>'+abIco(34)+' Алифба — буквы и чтение</h2><p class="mut sm" style="margin:-6px 0 8px">Узнаём все 28 букв, их формы в начале, середине и конце слова, огласовки и собираем слова из Корана. '+(R.local?'Звёзды практики сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="sm" style="margin-bottom:10px">⭐ '+at+' из '+ABLES.length*3+'</div>'+'<div class="lmapbg">'+'<div class="hive" aria-hidden="true"><svg viewBox="0 0 100 100" width="84" height="84"><path d="M50 4v10" stroke="#8B5A2B" stroke-width="3"/><path d="M20 18Q50 8 80 18" stroke="#6B8E23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 14C30 14 22 28 22 34C14 38 12 50 16 56C10 62 12 74 20 80L80 80C88 74 90 62 84 56C88 50 86 38 78 34C78 28 70 14 50 14Z" fill="#F7B733"/><g stroke="#D98E04" stroke-width="3" fill="none" stroke-linecap="round"><path d="M28 34Q50 28 72 34"/><path d="M19 47Q50 40 81 47"/><path d="M17 60Q50 53 83 60"/><path d="M20 72Q50 66 80 72"/></g><path d="M38 80Q38 64 50 64Q62 64 62 80Z" fill="#5B3410"/><rect x="12" y="78" width="76" height="8" rx="4" fill="#A0522D"/><circle cx="84" cy="88" r="4" fill="#F472B6"/><circle cx="84" cy="88" r="1.6" fill="#FDE68A"/><circle cx="14" cy="90" r="3.4" fill="#FB923C"/><circle cx="14" cy="90" r="1.3" fill="#FDE68A"/></svg><b class="zz">Z z z</b></div><div class="fbee" data-keep="bee" aria-hidden="true"><i>'+mas("asl",44)+'<svg class="lids" viewBox="0 0 200 200"><circle cx="85" cy="78" r="11" fill="#fcd34d"/><circle cx="115" cy="78" r="11" fill="#fcd34d"/><path d="M76 78q9 8 18 0M106 78q9 8 18 0" stroke="#5b3a1a" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg></i><b>Ж-ж-ж!</b></div>'+vAbMap()+'</div>'+'<p class="mut sm" style="margin-top:10px;font-size:12px">Буквы показаны шрифтом мединского мусхафа — такими же их увидишь в Коране.</p></div>',"map",en,teacher)}
   LMOD=cs==="q29"?LM29:LM30;
   var tot=0;LMOD.list.forEach(function(n){tot+=LP&&LP["s"+n]||0});
   h+='<div class="box"><h2>📖 '+esc(LMOD.name)+'</h2><p class="mut sm" style="margin:-6px 0 8px">Слушай, читай и пойми смысл каждой суры. Игры: порядок аятов, угадай аят на слух, смысл аята, пропущенное слово, найди пару. '+(R.local?'Звёзды практики сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p>';
@@ -5610,6 +5626,18 @@ function wrCard(){
   return '<div class="wr-hero"><div class="wr-who">'+mas("sab",96)+mas("asl",48,"bee")+'</div><div class="wr-hd"><h2>✍️ Учусь писать</h2><p>Сабур и Асаль учат писать арабские буквы и слова пальцем. 10 уровней, у каждого до трёх звёзд. '+(R.local?'Звёзды сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="wr-pills"><span>⭐ '+st+' из 30</span><span>✏️ заданий: '+done+'</span></div></div><button class="btn pri wr-go" data-a="write-open">'+(done?"Продолжить":"Начать")+' ›</button></div>';
 }
 var WR=null,WR_SERIAL=0,WR_POINTER=null;
+function abFs(inner,kind,en,teacher){
+  if(teacher||canEdit())return inner;
+  var at=0;ABLES.forEach(function(x,i){at+=LP&&LP["a"+(i+1)]||0});
+  var wp=store.get(lpKey("writing"),{})||{},ws=0;for(var i=0;i<10;i++)ws+=wrLevelStars(wp,i);
+  var other=en.filter(function(c){return c!=="ab"})[0],back="";
+  if(kind.indexOf("wr")===0)back='<button class="ab-back" data-a="write-close" aria-label="Назад к Алифбе">←</button>';
+  else if(other)back='<button class="ab-back" data-a="course" data-v="'+other+'" aria-label="Назад к урокам">←</button>';
+  else if(R.practice)back='<a class="ab-back" href="'+(R.local?"#/offline":"#/parent")+'" aria-label="Назад">←</a>';
+  var chips=kind.indexOf("wr")===0?'<span>✍️ Прописи</span><span>⭐ '+ws+' из 30</span>':'<span>'+abIco(20)+' Алифба</span><span>⭐ '+at+' из '+ABLES.length*3+'</span>';
+  inner=inner.replace(/^<details class="course-picker"[\s\S]*?<\/details>/,"");
+  return '<div class="ab-stage '+(kind.indexOf("wr")===0?"wr":"map")+'"><div class="ab-chips">'+back+chips+'</div><div class="ab-scroll" data-k="'+kind+'">'+inner+'</div></div>';
+}
 function writingExercise(level,index,text,label,position,dictation,voc){
   var c=Array.from(text)[0],after=position===1||position===2,before=position===2||position===3;
   var glyph=position==null?text:(before?"‍":"")+c+(after&&ABL[c][2]?"‍":"");
