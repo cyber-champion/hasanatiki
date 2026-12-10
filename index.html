@@ -871,6 +871,12 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .wr-say p:before{content:"";position:absolute;left:-8px;top:50%;width:12px;height:12px;margin-top:-6px;background:#fff7e0;border-left:2px solid #f3cf7a;border-bottom:2px solid #f3cf7a;transform:rotate(45deg)}
 .wr-say.asl p{background:#e9f7ee;border-color:#9fd8b2;font-weight:600;font-size:14px;padding-right:14px}.wr-say.asl p:before{background:#e9f7ee;border-color:#9fd8b2}
 .wr-target{font-size:20px;color:#b45309}
+.wr-bs{display:flex;gap:8px;margin:10px 0;align-items:stretch}
+.wr-b{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 7px;border-radius:18px;background:#fff;color:#2b2b3a;border:2px solid #dfe3ee;font:inherit;font-weight:800;font-size:13px;line-height:1.15;text-align:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.14);touch-action:manipulation}
+.wr-b:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.wr-b svg{width:40px;height:40px;flex:0 0 auto}
+.wr-b.main{flex:1.35 1 0;background:#e8f9ee;border-color:#22c55e}.wr-b.main svg{width:46px;height:46px}
+.wr-b.main2{background:#fff4d9;border-color:#f59e0b}.wr-b.big{flex:1 1 100%}
 .wr-test{width:100%;margin:6px 0 4px;font-size:16px}
 .wr-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .wr-lv{min-width:0;text-align:left;display:grid;gap:5px;align-content:start;padding:12px;border:0;border-radius:18px;background:color-mix(in srgb,var(--lc) 16%,#fff);color:#2b2b3a;cursor:pointer;border-bottom:4px solid var(--lc);font:inherit;box-shadow:0 3px 10px rgba(0,0,0,.08)}
@@ -5749,6 +5755,40 @@ function wrLevelTile(w,i){
   var q=wrStats(w.progress,i),stars=wrLevelStars(w.progress,i),pct=Math.round(q.done/q.total*100);
   return '<button class="wr-lv" style="--lc:'+WR_COL[i]+'" data-a="write-level" data-v="'+i+'"><span class="wr-n" aria-hidden="true">'+WR_ICO[i]+'</span><b>'+(i+1)+'. '+esc(WRITE_LEVELS[i])+'</b>'+wrStarRow(stars)+'<span class="wr-bar"><i style="width:'+pct+'%"></i></span><small>'+q.done+' из '+q.total+'</small></button>';
 }
+/* Кнопки прописей: большие рисунки, чтобы было понятно без чтения */
+function wrIc(n){
+  var p={
+    check:'<circle cx="20" cy="20" r="18" fill="#22c55e"/><path d="M11 21l6 6 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+    erase:'<g transform="rotate(-35 20 20)"><rect x="6" y="11" width="28" height="16" rx="4" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/><rect x="6" y="11" width="11" height="16" rx="4" fill="#ec4899" stroke="#be185d" stroke-width="2"/></g><path d="M8 35h24" stroke="#be185d" stroke-width="3" stroke-linecap="round"/>',
+    eye:'<path d="M3 20c5-9 12-13 17-13s12 4 17 13c-5 9-12 13-17 13S8 29 3 20z" fill="#fff" stroke="#2563eb" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#2563eb"/>',
+    eyeoff:'<path d="M3 20c5-9 12-13 17-13s12 4 17 13c-5 9-12 13-17 13S8 29 3 20z" fill="#fff" stroke="#2563eb" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#2563eb"/><path d="M7 35L33 5" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>',
+    next:'<circle cx="20" cy="20" r="18" fill="#f59e0b"/><path d="M11 20h16M20 11l9 9-9 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+    skip:'<circle cx="20" cy="20" r="18" fill="#94a3b8"/><path d="M11 12l8 8-8 8M21 12l8 8-8 8" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    map:'<rect x="4" y="4" width="14" height="14" rx="4" fill="#60a5fa"/><rect x="22" y="4" width="14" height="14" rx="4" fill="#f472b6"/><rect x="4" y="22" width="14" height="14" rx="4" fill="#34d399"/><rect x="22" y="22" width="14" height="14" rx="4" fill="#fbbf24"/>',
+    sound:'<path d="M5 16h7l9-8v24l-9-8H5z" fill="#7c3aed"/><path d="M26 14c3 3 3 9 0 12M30 10c6 6 6 14 0 20" stroke="#7c3aed" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    go:'<circle cx="20" cy="20" r="18" fill="#22c55e"/><path d="M15 11l15 9-15 9z" fill="#fff"/>'
+  }[n]||"";
+  return '<svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">'+p+'</svg>';
+}
+function wrBtn(a,ico,label,cls,v){return '<button class="wr-b'+(cls?" "+cls:"")+'" data-a="'+a+'"'+(v!=null?' data-v="'+v+'"':"")+' aria-label="'+esc(label)+'">'+wrIc(ico)+'<span>'+esc(label)+'</span></button>'}
+/* Реплики после проверки: разные, чтобы не надоедало. Записанные Крюковым чередуются с голосом телефона */
+var WR_OK=[["Молодец!",1],["Получилось! Ма ша Аллах!"],["Красиво написал!"],["Отлично! Рука уже запомнила эту букву."],["Вот это да! Так держать!"],["Здорово получилось!"],["Верно! Ма ша Аллах!"],["Ответ принят. Идём дальше.",1],["Хорошо! Ещё одна буква есть."],["Похоже! Ма ша Аллах! Проверь точки и соединения.",1]];
+var WR_RETRY=[["Почти. Попробуй ещё раз, сравни с образцом.",1],["Ещё чуть-чуть! Попробуй снова."],["Не страшно, давай ещё разок."],["Посмотри на образец и попробуй снова."],["Почти получилось! Сотри и напиши заново."],["Ты справишься! Попробуй ещё раз."],["Если ошибся, попробуй ещё раз.",1]];
+var WR_SAVED=[["Ответ принят. Идём дальше.",1],["Принято! Идём дальше."],["Записал. Двигаемся дальше!"],["Хорошо! Дальше."]];
+function wrPick(w,pool,kind){
+  var last=w.fbLast&&w.fbLast[kind],i,n=0;
+  do{i=Math.floor(Math.random()*pool.length);n++}while(i===last&&pool.length>1&&n<20);
+  if(!w.fbLast)w.fbLast={};w.fbLast[kind]=i;return pool[i];
+}
+function wrSabAny(p){return p[1]?wrSab(p[0]):{text:p[0],actor:"sab"}}
+/* Подсказка про точки и соединения — не каждый раз и без озвучки */
+function wrHint(w,item){
+  w.hintN=(w.hintN||0)+1;if(w.hintN%3!==1)return "";
+  if(item.position!=null&&ABDOT[item.text])return "У буквы "+abName(item.text)+": "+ABDOT[item.text]+". Точки на месте?";
+  if(item.position!=null&&item.position>0)return "Посмотри, как буква тянется к соседней.";
+  if(item.text&&item.text.length>1)return "Проверь, все ли точки на месте и не склеились ли буквы.";
+  return "";
+}
 function writingView(){
   var w=writingGet(),h='<section class="box writing"><button class="lnk" data-a="write-close">← К Алифба</button><h2>✍️ Учусь писать</h2>';
   if(!w.run){
@@ -5757,7 +5797,7 @@ function writingView(){
   }
   if(w.intro){
     var lv=w.intro-1;
-    return h+'<div class="wr-intro" style="--lc:'+WR_COL[lv]+'"><div class="wr-big" aria-hidden="true">'+WR_ICO[lv]+'</div><h3>Уровень '+w.intro+'. '+esc(WRITE_LEVELS[lv])+'</h3>'+wrStarRow(wrLevelStars(w.progress,lv),true)+'</div>'+wrBubble("sab",esc(WR_INTRO[lv]),true)+wrBubble("asl",esc(WR_TIP[lv]),false)+'<div class="btns"><button class="btn pri" data-a="write-go">Поехали! ›</button><button class="btn sm" data-a="write-menu">К карте уровней</button></div></section>';
+    return h+'<div class="wr-intro" style="--lc:'+WR_COL[lv]+'"><div class="wr-big" aria-hidden="true">'+WR_ICO[lv]+'</div><h3>Уровень '+w.intro+'. '+esc(WRITE_LEVELS[lv])+'</h3>'+wrStarRow(wrLevelStars(w.progress,lv),true)+'</div>'+wrBubble("sab",esc(WR_INTRO[lv]),true)+wrBubble("asl",esc(WR_TIP[lv]),false)+'<div class="wr-bs">'+wrBtn("write-go","go","Поехали!","main")+wrBtn("write-menu","map","Карта уровней")+'</div></section>';
   }
   if(w.done){
     var passed=w.results.filter(Boolean).length,miss=w.results.indexOf(false);
@@ -5766,7 +5806,7 @@ function writingView(){
     var head=w.test?"Вот твой стартовый уровень.":"Урок пройден!";
     h+=wrBubble("sab",esc(head)+(!w.test&&stars?'<br>'+esc(WR_STARS[stars]):""),true);
     if(!w.test)h+='<div class="wr-final">'+wrStarRow(stars,true)+'</div>';
-    h+='<p class="sm mut">Удалось выполнить '+passed+' из '+w.run.length+' заданий.</p><p><b>'+(recommended+1)+'. '+esc(WRITE_LEVELS[recommended])+'</b></p><div class="btns"><button class="btn pri" data-a="write-level" data-v="'+recommended+'">Открыть уровень</button><button class="btn" data-a="write-menu">Карта уровней</button></div>';
+    h+='<p class="sm mut">Удалось выполнить '+passed+' из '+w.run.length+' заданий.</p><p><b>'+(recommended+1)+'. '+esc(WRITE_LEVELS[recommended])+'</b></p><div class="wr-bs">'+wrBtn("write-level","go","Открыть уровень","main",recommended)+wrBtn("write-menu","map","Карта уровней")+'</div>';
     return h+'</section>';
   }
   var item=w.run[w.index],pct=Math.round(w.index/w.run.length*100);
@@ -5778,7 +5818,7 @@ function writingView(){
   if(wrNoJoin(item))say+='<br><span class="sm">Эта буква не соединяется с буквой слева. После неё оставь разрыв.</span>';
   h+=wrBubble("sab",say,true);
   if(ref)h+='<p class="writing-reference" dir="rtl" lang="ar">'+esc(item.voc||item.glyph)+'</p>';
-  if(item.dictation)h+='<button class="btn sm" data-a="write-listen">🔊 '+(item.text.length>1?"Послушать слово":"Послушать букву")+'</button>';
+  if(item.dictation)h+='<div class="wr-bs">'+wrBtn("write-listen","sound",item.text.length>1?"Послушать слово":"Послушать букву","big")+'</div>';
   var tip="";
   if(!item.dictation&&!w.test){
     if(item.voc)tip="Над последней буквой стоит танвин, он читается «-ун». Его мы не пишем: огласовки пока не нужны, пиши только буквы справа налево.";
@@ -5787,12 +5827,12 @@ function writingView(){
   }
   if(tip)h+=wrBubble("asl",esc(tip),false);
   h+='<div class="writing-pad" data-keep="write-pad-'+w.serial+'"><canvas id="write-model" width="360" height="168" aria-hidden="true"></canvas><canvas id="write-ink" width="360" height="168" aria-label="Поле для письма от руки"></canvas></div>';
-  h+='<div class="btns"><button class="btn pri" data-a="write-check">Проверить</button><button class="btn sm" data-a="write-clear">Стереть</button>'+(!w.test?'<button class="btn sm" data-a="write-guide">'+(w.guide?"Скрыть контур":"Показать контур")+'</button>':"")+'</div>';
+  h+='<div class="wr-bs">'+wrBtn("write-clear","erase","Стереть")+wrBtn("write-check","check","Проверить","main")+(!w.test?wrBtn("write-guide",w.guide?"eyeoff":"eye",w.guide?"Скрыть контур":"Показать контур"):"")+'</div>';
   if(w.feedback){
     h+=wrBubble("sab",'<span class="writing-feedback" role="status">'+esc(w.feedback)+'</span>'+(w.award?'<br><b>⭐ '+esc(WR_STARS[w.award.stars])+'</b><br><span class="sm">'+(w.award.res.practice?'Новая звезда сохранена на этом устройстве.':'Новая звезда уровня — это +1 балл в рейтинг.')+'</span>':""),true);
     if(w.tip)h+=wrBubble("asl",esc(w.tip),false);
   }
-  h+='<div class="btns"><button class="btn sm" data-a="write-menu">К карте уровней</button><button class="btn sm" data-a="write-next">'+(w.checked?"Дальше ›":"Пропустить ›")+'</button></div>';
+  h+='<div class="wr-bs">'+wrBtn("write-menu","map","Карта уровней")+wrBtn("write-next",w.checked?"next":"skip",w.checked?"Дальше":"Пропустить",w.checked?"main2":"")+'</div>';
   return h+'</section>';
 }
 function writingPaint(){
@@ -5864,17 +5904,17 @@ function writingCheck(w){
   if(actual.count<65){w.feedback="Напиши что-нибудь на листе.";wrSayNow(w,[wrSab(w.feedback)]);return}
   if(w.test&&w.checked)return;
   w.checked=true;w.passed=writingCompare(read(model),actual);
-  if(w.test){w.feedback="Ответ принят. Идём дальше.";wrSayNow(w,[wrSab(w.feedback)]);return}
+  if(w.test){var sv=wrPick(w,WR_SAVED,"s");w.feedback=sv[0];wrSayNow(w,[wrSabAny(sv)]);return}
   var item=w.run[w.index],parts;
   if(w.passed){
     if(!item.dictation||!w.guide){w.progress[item.key]=true;store.set(lpKey("writing"),w.progress);wrAward(w,item.level)}
-    w.feedback="Похоже! Ма ша Аллах! Проверь точки и соединения.";
-    parts=[wrSab(w.feedback)];
+    var okp=wrPick(w,WR_OK,"ok");w.feedback=okp[0];w.tip=wrHint(w,item);
+    parts=[wrSabAny(okp)];
     if(w.award)parts.push(wrSab(WR_STARS[w.award.stars]));
   }else{
-    w.feedback="Почти. Попробуй ещё раз, сравни с образцом.";
+    var rp=wrPick(w,WR_RETRY,"r");w.feedback=rp[0];
     w.tip=item.position!=null&&ABDOT[item.text]?"У буквы "+abName(item.text)+": "+ABDOT[item.text]+". Сравни с образцом.":"Сравни изгиб и соединения с образцом.";
-    parts=[wrSab(w.feedback)];
+    parts=[wrSabAny(rp)];
   }
   wrSayNow(w,parts);
 }
