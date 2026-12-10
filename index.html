@@ -5852,7 +5852,8 @@ var WR_ARW_RULES={
   "د":[["top",.15,1],["top",.15,1],null,null],
   "ر":[["top",.25,1],["top",.25,1],null,null],
   "ل":[["top",0,1],["top",0,1],null,null],
-  "س":[["rtop",0,1],["rtop",0,1],null,null]
+  "س":[["rtop",0,1],["rtop",0,1],null,null],
+  "ك":[["top",0,1],["top",0,1],["top",0,1],["top",0,1]]
 };
 "ت ث ن".split(" ").forEach(function(c){WR_ARW_RULES[c]=WR_ARW_RULES["ب"]});
 "ح خ".split(" ").forEach(function(c){WR_ARW_RULES[c]=WR_ARW_RULES["ج"]});
@@ -5923,43 +5924,155 @@ function wrSmooth(pts,r){
 function wrHead(g,ex,ey,ang,size){
   g.moveTo(ex-Math.cos(ang-.5)*size,ey-Math.sin(ang-.5)*size);g.lineTo(ex,ey);g.lineTo(ex-Math.cos(ang+.5)*size,ey-Math.sin(ang+.5)*size);
 }
-function wrChain(g,path,a,rule,maxLen){
-  var COL="#4b5563",pts=null,i;
+function wrChain(g,path,a,rule,maxLen,nodot){
+  var COL="#5b6472",pts=null,i;
   if(path&&path.length>=3){
     pts=path.slice();
-    var f=pts[0];if(Math.sqrt((f[0]-a.x)*(f[0]-a.x)+(f[1]-a.y)*(f[1]-a.y))>1.5)pts.unshift([a.x,a.y]);
-    pts=wrSmooth(pts,3);
+    var f=pts[0];if(a&&Math.sqrt((f[0]-a.x)*(f[0]-a.x)+(f[1]-a.y)*(f[1]-a.y))>1.5)pts.unshift([a.x,a.y]);
+    pts=wrSmooth(pts,2);
   }
   var cum=[0],L=0;
   if(pts){
     for(i=1;i<pts.length;i++){L+=Math.sqrt(Math.pow(pts[i][0]-pts[i-1][0],2)+Math.pow(pts[i][1]-pts[i-1][1],2));cum.push(L)}
     if(L>maxLen){var cut=pts.length;for(i=1;i<pts.length;i++)if(cum[i]>maxLen){cut=i;break}pts=pts.slice(0,cut);cum=cum.slice(0,cut);L=cum[cut-1]}
   }
-  g.lineCap="round";g.lineJoin="round";g.strokeStyle=COL;g.lineWidth=3.2;
-  var n=0;
+  g.lineCap="round";g.lineJoin="round";g.strokeStyle=COL;g.lineWidth=2.8;
+  var n=0,sx=a?a.x:(pts?pts[0][0]:0),sy=a?a.y:(pts?pts[0][1]:0);
   if(!pts||L<10){
-    // запасной вариант: одна прямая серая стрелка
-    var dx=rule[1],dy=rule[2],l=Math.sqrt(dx*dx+dy*dy),ex=a.x+dx/l*26,ey=a.y+dy/l*26;
-    g.beginPath();g.moveTo(a.x+dx/l*8,a.y+dy/l*8);g.lineTo(ex,ey);wrHead(g,ex,ey,Math.atan2(dy,dx),9);g.stroke();n=1;
+    if(!rule)return {n:0,len:0};
+    var dx=rule[1],dy=rule[2],l=Math.sqrt(dx*dx+dy*dy),ex=sx+dx/l*26,ey=sy+dy/l*26;
+    g.beginPath();g.moveTo(sx+dx/l*8,sy+dy/l*8);g.lineTo(ex,ey);wrHead(g,ex,ey,Math.atan2(dy,dx),8);g.stroke();n=1;
   }else{
     var at=function(s){
       if(s<=0)return pts[0];if(s>=L)return pts[pts.length-1];
       var lo=0,hi=pts.length-1;while(hi-lo>1){var mid=(lo+hi)>>1;if(cum[mid]<=s)lo=mid;else hi=mid}
       var t=(s-cum[lo])/Math.max(1e-6,cum[hi]-cum[lo]);return [pts[lo][0]+(pts[hi][0]-pts[lo][0])*t,pts[lo][1]+(pts[hi][1]-pts[lo][1])*t];
     };
-    n=Math.min(10,Math.max(1,Math.round(L/24)));
+    n=Math.min(10,Math.max(1,Math.round(L/32)));
     for(var k=0;k<n;k++){
-      var s0=k*L/n+(k===0?Math.min(8,L*.25):3),s1=(k+1)*L/n-(k===n-1?1:3);
+      var s0=k*L/n+(k===0?(nodot?2:Math.min(8,L*.25)):3),s1=(k+1)*L/n-(k===n-1?1:3);
       if(s1-s0<9)s1=Math.min(L,s0+9);if(s1-s0<6)continue;
       var p0=at(s0),pe=at(s1),pb=at(Math.max(s0,s1-6));
       g.beginPath();g.moveTo(p0[0],p0[1]);
       for(var s=s0+2;s<s1;s+=2){var pp=at(s);g.lineTo(pp[0],pp[1])}
-      g.lineTo(pe[0],pe[1]);wrHead(g,pe[0],pe[1],Math.atan2(pe[1]-pb[1],pe[0]-pb[0]),9);g.stroke();
+      g.lineTo(pe[0],pe[1]);wrHead(g,pe[0],pe[1],Math.atan2(pe[1]-pb[1],pe[0]-pb[0]),8);g.stroke();
     }
   }
-  // точка старта
-  g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();g.arc(a.x,a.y,5.5,0,6.2832);g.stroke();g.fill();
+  if(!nodot){g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();g.arc(sx,sy,5.5,0,6.2832);g.stroke();g.fill()}
   return {n:n,len:Math.round(L)};
+}
+/* Штрихи букв. Запись: "штрих|штрих", штрих = "откуда>через>…>докуда". Якоря: top, rtop, ltop, rbot, entry — по краям контура;
+   hW hN hE hS — запад/север/восток/юг у петли (замкнутой дырки в букве), junc — низ палочки, left — левый конец, far — дальний конец.
+   Петли пишем по часовой стрелке от левой стороны (hW→hN→hE→hS), палочки ا ل ط ظ ك — сверху вниз (таблица Саккаля и ваши прописи). */
+var WR_ST={};
+(function(){
+  function all(c,a,b,d,e){var f=arguments.length<3?[a,a,a,a]:[a,b,d,e];c.split(" ").forEach(function(ch){WR_ST[ch]=f.slice()})}
+  WR_ST["ا"]=["top>far","top>far","rbot>far","rbot>far"];
+  all("ب ت ث ن ي","rtop>far","rtop>far","entry>far","entry>far");
+  all("ج ح خ","ltop>far");
+  all("د ذ ر ز ل ك","top>far");
+  all("س ش","rtop>far","rtop>far",null,null);
+  all("ط ظ","top>junc|junc>hN>hE>hS>left");
+  all("ص ض","hW>hN>hE>hS>left");
+  all("ف ق","hW>hN>hE>hS>left");
+  all("و","top>far");
+  WR_ST["م"]=["top>far","top>left",null,"top>far"];
+})();
+function wrHoleOf(m,W,H){
+  var seen=new Uint8Array(W*H),st=[],i,x,y;
+  function push(p){if(!seen[p]&&!m[p]){seen[p]=1;st.push(p)}}
+  for(x=0;x<W;x++){push(x);push((H-1)*W+x)}for(y=0;y<H;y++){push(y*W);push(y*W+W-1)}
+  while(st.length){var p=st.pop(),qx=p%W,qy=(p-qx)/W;if(qx>0)push(p-1);if(qx<W-1)push(p+1);if(qy>0)push(p-W);if(qy<H-1)push(p+W)}
+  var best=null,lab=new Uint8Array(W*H);
+  for(i=0;i<W*H;i++){
+    if(m[i]||seen[i]||lab[i])continue;
+    var q=[i],a=0,x0=W,x1=0,y0=H,y1=0;lab[i]=1;
+    while(q.length){
+      var p2=q.pop(),px2=p2%W,py2=(p2-px2)/W;a++;
+      if(px2<x0)x0=px2;if(px2>x1)x1=px2;if(py2<y0)y0=py2;if(py2>y1)y1=py2;
+      var nb=[p2-1,p2+1,p2-W,p2+W];
+      for(var k=0;k<4;k++){var n=nb[k];if(n>=0&&n<W*H&&!m[n]&&!seen[n]&&!lab[n]){lab[n]=1;q.push(n)}}
+    }
+    if(a>=12&&(!best||a>best.a))best={a:a,x0:x0,x1:x1,y0:y0,y1:y1,cx:(x0+x1)/2,cy:(y0+y1)/2};
+  }
+  return best;
+}
+function wrBfs(m,W,H,s,t,blk){
+  var N=W*H,offs=[-W-1,-W,-W+1,-1,1,W-1,W,W+1],dist=new Int32Array(N),par=new Int32Array(N),i,k,q=[s],h=0,last=s;
+  for(i=0;i<N;i++){dist[i]=-1;par[i]=-1}
+  dist[s]=0;
+  while(h<q.length){
+    var c=q[h++];last=c;if(c===t)break;
+    for(k=0;k<8;k++){var n=c+offs[k];if(m[n]&&dist[n]<0&&!(blk&&blk[n])){dist[n]=dist[c]+1;par[n]=c;q.push(n)}}
+  }
+  if(t>=0&&last!==t)return null;
+  var path=[];for(var c2=last;c2>=0;c2=par[c2])path.push(c2);
+  path.reverse();return path;
+}
+function wrStrokes(g,mk0,W,H,spec){
+  var N=W*H,sk=new Uint8Array(mk0),offs=[-W-1,-W,-W+1,-1,1,W-1,W,W+1],i,x,y,k;
+  wrThin(sk,W,H);
+  var px=[],minX=W,maxX=0,minY=H,maxY=0;
+  for(i=0;i<N;i++)if(mk0[i]){x=i%W;y=(i-x)/W;px.push([x,y]);if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+  var bw=maxX-minX,bh=maxY-minY,hole=wrHoleOf(mk0,W,H),ends=[];
+  for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){i=y*W+x;if(!sk[i])continue;var d=0;for(k=0;k<8;k++)if(sk[i+offs[k]])d++;if(d===1)ends.push([x,y])}
+  function pick(list,better){var r=null;list.forEach(function(q){if(!r||better(q,r))r=q});return r}
+  function snap(qx,qy){
+    var b=-1,bd=1e9;
+    for(var yy=1;yy<H-1;yy++)for(var xx=1;xx<W-1;xx++){var j=yy*W+xx;if(!sk[j])continue;var dd=(xx-qx)*(xx-qx)+(yy-qy)*(yy-qy);if(dd<bd){bd=dd;b=j}}
+    return b;
+  }
+  var juncPt=null;
+  function anchor(n){
+    var r;
+    if(n==="top"){var t=pick(px,function(a,b){return a[1]<b[1]}),row=px.filter(function(q){return q[1]<=t[1]+2});return [row.reduce(function(s,q){return s+q[0]},0)/row.length,t[1]]}
+    if(n==="rtop"){var rx=pick(px,function(a,b){return a[0]>b[0]})[0],gr=px.filter(function(q){return q[0]>=rx-Math.max(5,bw*.05)});r=pick(gr,function(a,b){return a[1]<b[1]});return [r[0],r[1]]}
+    if(n==="entry"){var rx2=pick(px,function(a,b){return a[0]>b[0]})[0],g2=px.filter(function(q){return q[0]>=rx2-3});g2.sort(function(a,b){return a[1]-b[1]});var m=g2[Math.floor(g2.length/2)];return [m[0],m[1]]}
+    if(n==="ltop"){var g3=px.filter(function(q){return q[1]<=minY+Math.max(6,bh*.16)});r=pick(g3,function(a,b){return a[0]<b[0]});return [r[0],r[1]]}
+    if(n==="rbot"){var g4=px.filter(function(q){return q[1]>=maxY-6});r=pick(g4,function(a,b){return a[0]>b[0]});return [r[0],r[1]]}
+    if(n==="left"){var e=ends.length?ends:px;r=pick(e,function(a,b){return a[0]<b[0]});return [r[0],r[1]]}
+    if(n==="junc")return juncPt;
+    if(!hole)return null;
+    if(n==="hN")return [hole.cx,hole.y0-5];
+    if(n==="hS")return [hole.cx,hole.y1+5];
+    if(n==="hW")return [hole.x0-5,hole.cy];
+    if(n==="hE")return [hole.x1+5,hole.cy];
+    return null;
+  }
+  function juncOf(from){
+    var leg=wrBfs(sk,W,H,from,-1,null),cut=leg.length-1;
+    for(var u=25;u<leg.length;u++){var d2=0;for(var kk=0;kk<8;kk++)if(sk[leg[u]+offs[kk]])d2++;if(d2>=3){cut=u;break}}
+    return {leg:leg.slice(0,cut+1),pt:[leg[cut]%W,Math.floor(leg[cut]/W)]};
+  }
+  var strokes=spec.split("|"),res={n:0,len:0},prevEnd=null;
+  strokes.forEach(function(sp){
+    var nm=sp.split(">"),a=anchor(nm[0]);if(!a)return;
+    var cur=snap(a[0],a[1]),path=[cur],blk=new Uint8Array(N),ok=true,start=cur;
+    function block(leg){
+      for(var u=0;u<leg.length;u++){
+        var lx=leg[u]%W,ly=(leg[u]-lx)/W;if(Math.abs(lx-start%W)+Math.abs(ly-Math.floor(start/W))<=6)continue;
+        blk[leg[u]]=1;for(var kk=0;kk<8;kk++)blk[leg[u]+offs[kk]]=1;
+      }
+    }
+    for(var j=1;j<nm.length&&ok;j++){
+      var nme=nm[j],leg=null;
+      if(nme==="junc"){var jj=juncOf(cur);leg=jj.leg;juncPt=jj.pt}
+      else if(nme==="far"){leg=wrBfs(sk,W,H,cur,-1,blk)}
+      else{
+        var t=anchor(nme);if(!t){ok=false;break}
+        var ti=snap(t[0],t[1]);leg=wrBfs(sk,W,H,cur,ti,blk)||wrBfs(sk,W,H,cur,ti,null);
+      }
+      if(!leg||leg.length<2){ok=false;break}
+      for(var u2=1;u2<leg.length;u2++)path.push(leg[u2]);
+      block(leg);cur=leg[leg.length-1];
+    }
+    if(!ok||path.length<6)return;
+    var pts=path.map(function(p){return [p%W,Math.floor(p/W)]});
+    var cont=prevEnd&&Math.abs(pts[0][0]-prevEnd[0])+Math.abs(pts[0][1]-prevEnd[1])<=8;
+    var c=wrChain(g,pts,null,null,9999,cont);
+    res.n+=c.n;res.len+=c.len;prevEnd=pts[pts.length-1];
+  });
+  return res;
 }
 function wrArrows(model,item){
   var out=document.getElementById("write-arrows");if(!out||!model)return;
@@ -5978,6 +6091,13 @@ function wrArrows(model,item){
   g.setLineDash([]);
   // откуда начать: для слова — первая буква справа (в начальной форме)
   var word=item.position==null,first=word?item.text.charAt(0):item.text,pos=word?1:item.position;
+  if(!word){
+    var sp=WR_ST[first]&&WR_ST[first][pos];
+    if(!sp)return {start:false,dots:dots.length};
+    var mk0=new Uint8Array(W*H);main.forEach(function(c){c.px.forEach(function(p){mk0[p]=1})});
+    var rs=wrStrokes(g,mk0,W,H,sp);
+    return {start:rs.n>0,dots:dots.length,n:rs.n,len:rs.len};
+  }
   var rule=WR_ARW_RULES[first]&&WR_ARW_RULES[first][pos];
   if(!rule||(word&&(first==="ج"||first==="ح"||first==="خ")))return {start:false,dots:dots.length};
   var px=[],minX=W,maxX=0,minY=H,maxY=0,mk=new Uint8Array(W*H);
