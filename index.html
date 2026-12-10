@@ -876,6 +876,7 @@ html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark
 .wr-b:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
 .wr-b svg{width:40px;height:40px;flex:0 0 auto}
 .wr-b.main{flex:1.35 1 0;background:#e8f9ee;border-color:#22c55e}.wr-b.main svg{width:46px;height:46px}
+.wr-key{margin:-2px 0 6px;text-align:center;font-size:13px;font-weight:700;color:#cbd5f5}.wr-key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.wr-key i.g{background:#16a34a;box-shadow:0 0 0 2px #fff}.wr-key i.o{border:2px dashed #ea580c}.wr-key .gr{color:#22c55e}
 .wr-b.main2{background:#fff4d9;border-color:#f59e0b}.wr-b.big{flex:1 1 100%}
 .wr-test{width:100%;margin:6px 0 4px;font-size:16px}
 .wr-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -5826,8 +5827,9 @@ function writingView(){
     else if(item.position!=null)tip="У этой буквы нет точек. Следи за изгибом.";
   }
   if(tip)h+=wrBubble("asl",esc(tip),false);
-  h+='<div class="writing-pad" data-keep="write-pad-'+w.serial+'"><canvas id="write-model" width="360" height="168" aria-hidden="true"></canvas><canvas id="write-ink" width="360" height="168" aria-label="Поле для письма от руки"></canvas></div>';
+  h+='<div class="writing-pad" data-keep="write-pad-'+w.serial+'"><canvas id="write-model" width="360" height="168" aria-hidden="true"></canvas><canvas id="write-arrows" width="360" height="168" aria-hidden="true" style="pointer-events:none"></canvas><canvas id="write-ink" width="360" height="168" aria-label="Поле для письма от руки"></canvas></div>';
   h+='<div class="wr-bs">'+wrBtn("write-clear","erase","Стереть")+wrBtn("write-check","check","Проверить","main")+(!w.test?wrBtn("write-guide",w.guide?"eyeoff":"eye",w.guide?"Скрыть контур":"Показать контур"):"")+'</div>';
+  if(w.guide&&!w.test&&!item.dictation)h+='<p class="wr-key" aria-hidden="true"><i class="g"></i> начни здесь · <b class="gr">➜</b> веди так · <i class="o"></i> точки — в конце</p>';
   if(w.feedback){
     h+=wrBubble("sab",'<span class="writing-feedback" role="status">'+esc(w.feedback)+'</span>'+(w.award?'<br><b>⭐ '+esc(WR_STARS[w.award.stars])+'</b><br><span class="sm">'+(w.award.res.practice?'Новая звезда сохранена на этом устройстве.':'Новая звезда уровня — это +1 балл в рейтинг.')+'</span>':""),true);
     if(w.tip)h+=wrBubble("asl",esc(w.tip),false);
@@ -5835,9 +5837,78 @@ function writingView(){
   h+='<div class="wr-bs">'+wrBtn("write-menu","map","Карта уровней")+wrBtn("write-next",w.checked?"next":"skip",w.checked?"Дальше":"Пропустить",w.checked?"main2":"")+'</div>';
   return h+'</section>';
 }
+/* Стрелки в прописях. Начало и направление рисуем только для букв, где они известны точно:
+   ا — сверху вниз; ب ت ث ن ي ج ح خ س ش — от правого верхнего края влево.
+   Для остальных букв стрелку не рисуем, чтобы не научить неверно (дописать после сверки с учителем).
+   Точки пишутся после основной части — их обводим оранжевым. */
+var WR_ARW_LAST=null;var WR_ARW_DOWN="ا",WR_ARW_LEFT="بتثنيسش";
+function wrComps(img,W,H){
+  var lab=new Int32Array(W*H),comps=[],st=[],id=0,x,y;
+  for(y=0;y<H;y++)for(x=0;x<W;x++){
+    var p=y*W+x;if(lab[p]||img[p*4+3]<=42)continue;
+    id++;var c={id:id,minX:x,maxX:x,minY:y,maxY:y,area:0,px:[]};lab[p]=id;st.push(p);
+    while(st.length){
+      var q=st.pop(),qx=q%W,qy=(q-qx)/W;c.area++;c.px.push(q);
+      if(qx<c.minX)c.minX=qx;if(qx>c.maxX)c.maxX=qx;if(qy<c.minY)c.minY=qy;if(qy>c.maxY)c.maxY=qy;
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+        var nx=qx+dx,ny=qy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+        var np=ny*W+nx;if(!lab[np]&&img[np*4+3]>42){lab[np]=id;st.push(np)}
+      }
+    }
+    comps.push(c);
+  }
+  return comps;
+}
+function wrArrow(g,x,y,dx,dy,len,col){
+  var l=Math.sqrt(dx*dx+dy*dy);dx/=l;dy/=l;
+  var ex=x+dx*len,ey=y+dy*len,nx=-dy,ny=dx;
+  [["#fff",9],[col,5]].forEach(function(k){
+    g.strokeStyle=k[0];g.lineWidth=k[1];g.lineCap="round";g.lineJoin="round";
+    g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);g.moveTo(ex-dx*13+nx*9,ey-dy*13+ny*9);g.lineTo(ex,ey);g.lineTo(ex-dx*13-nx*9,ey-dy*13-ny*9);g.stroke();
+  });
+}
+function wrArrows(model,item){
+  var out=document.getElementById("write-arrows");if(!out||!model)return;
+  var W=model.width,H=model.height,g=out.getContext("2d");g.clearRect(0,0,W,H);
+  var comps=wrComps(model.getContext("2d").getImageData(0,0,W,H).data,W,H);if(!comps.length)return;
+  var dots=[],main=[];
+  comps.forEach(function(c){(c.maxX-c.minX<=28&&c.maxY-c.minY<=28&&c.area<=420&&comps.length>1?dots:main).push(c)});
+  if(!main.length){main=dots;dots=[]}
+  // общая стрелка направления письма
+  g.font="700 11px sans-serif";g.textAlign="right";g.textBaseline="middle";
+  g.fillStyle="rgba(255,255,255,.8)";g.fillRect(W-128,2,124,16);g.fillStyle="#2563eb";g.fillText("справа налево",W-36,10);
+  g.strokeStyle="#2563eb";g.lineWidth=2.5;g.lineCap="round";g.lineJoin="round";g.beginPath();g.moveTo(W-30,10);g.lineTo(W-9,10);g.moveTo(W-24,5);g.lineTo(W-30,10);g.lineTo(W-24,15);g.stroke();
+  // точки — потом
+  g.lineWidth=3;g.strokeStyle="#ea580c";g.setLineDash([5,4]);
+  dots.forEach(function(c){var r=Math.max(c.maxX-c.minX,c.maxY-c.minY)/2+6;g.beginPath();g.arc((c.minX+c.maxX)/2,(c.minY+c.maxY)/2,r,0,6.2832);g.stroke()});
+  g.setLineDash([]);
+  // откуда начать (для слова — первая буква справа)
+  var first=item.position==null?item.text.charAt(0):item.text,pos=item.position==null?1:item.position;
+  var kind=first===WR_ARW_DOWN?"down":"جحخ".indexOf(first)>=0?"top":WR_ARW_LEFT.indexOf(first)>=0?"right":"";
+  if(!kind)return {start:false,dots:dots.length};
+  var c=main.reduce(function(a,b){return b.maxX>a.maxX?b:a});
+  var best=null,w=c.maxX-c.minX,h=c.maxY-c.minY;
+  if(kind==="down"){best={x:(c.minX+c.maxX)/2,y:c.minY}}
+  else if(kind==="top"&&item.position!=null){
+    // верхняя полоса буквы, её самый правый край
+    c.px.forEach(function(p){var x=p%W,y=(p-x)/W;if(y<=c.minY+Math.max(6,h*.14)&&(!best||x>best.x))best={x:x,y:y}});
+  }else{
+    var span=Math.max(5,w*.05);
+    c.px.forEach(function(p){var x=p%W,y=(p-x)/W;if(x>=c.maxX-span&&(!best||y<best.y))best={x:x,y:y}});
+  }
+  if(!best)return {start:false,dots:dots.length};
+  // направление известно не везде: у начальной ب ت ث ن ي س ش первый штрих идёт вниз и влево — рисуем только точку старта
+  var arrow=kind==="down"||kind==="top"||pos!==1;
+  if(item.position==null&&kind!=="down")arrow=kind==="top";
+  if(arrow)wrArrow(g,best.x,best.y+(kind==="down"?6:0),kind==="down"?0:-1,kind==="down"?1:kind==="top"?.35:.2,kind==="down"?44:46,"#16a34a");
+  g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.arc(best.x,best.y,9,0,6.2832);g.stroke();g.fill();
+  g.fillStyle="#fff";g.beginPath();g.arc(best.x,best.y,3.2,0,6.2832);g.fill();
+  return {start:true,dots:dots.length,x:best.x,y:best.y};
+}
 function writingPaint(){
   var w=writingGet(),canvas=document.getElementById("write-model");if(!w||!canvas)return;
   canvas.style.opacity=w.guide?".25":"0";
+  var arw=document.getElementById("write-arrows");if(arw)arw.style.opacity=w.guide?"1":"0";
   if(canvas.dataset.paint)return;
   var item=w.run[w.index];canvas.dataset.paint="loading";
   function paint(){
@@ -5852,6 +5923,7 @@ function writingPaint(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.fillText(item.glyph,(canvas.width+(m.actualBoundingBoxLeft||0)-(m.actualBoundingBoxRight||0))/2,(canvas.height+(m.actualBoundingBoxAscent||95)-(m.actualBoundingBoxDescent||0))/2);
     canvas.dataset.paint="ready";
+    try{WR_ARW_LAST=wrArrows(canvas,item)}catch(e){WR_ARW_LAST=null}
   }
   if(document.fonts)document.fonts.load("125px Sch",item.glyph).then(paint,paint);else paint();
 }
