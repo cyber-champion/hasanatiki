@@ -5973,7 +5973,7 @@ function wrChain(g,path,a,rule,maxLen,nodot,obs){
       var lo=0,hi=pts.length-1;while(hi-lo>1){var mid=(lo+hi)>>1;if(cum[mid]<=s)lo=mid;else hi=mid}
       var t=(s-cum[lo])/Math.max(1e-6,cum[hi]-cum[lo]);return [pts[lo][0]+(pts[hi][0]-pts[lo][0])*t,pts[lo][1]+(pts[hi][1]-pts[lo][1])*t];
     };
-    n=(obs&&obs.one)?1:(L<=110?1:(L<=260?2:3));
+    n=(obs&&obs.fn)?obs.fn:(L<=110?1:(L<=260?2:3));
     var alen=Math.max(16,Math.min(27,L*.6)),cs=[],dts=(obs&&obs.dots)||[];
     function hitDot(c){
       for(var t=c-alen/2;t<=c+alen/2;t+=4){var q=at(Math.max(0,Math.min(L,t)));for(var d=0;d<dts.length;d++)if(Math.pow(q[0]-dts[d].x,2)+Math.pow(q[1]-dts[d].y,2)<Math.pow(dts[d].r+4,2))return true}
@@ -5987,7 +5987,8 @@ function wrChain(g,path,a,rule,maxLen,nodot,obs){
         if(an>bang){bang=an;bs=s2}
       }
       cs=[bang<.45?L*.5:bs];
-    }else cs=n===2?[L*.22,L*.78]:[L*.15,L*.5,L*.85];
+    }else cs=n===2?[L*.22,L*.78]:[L*.12,L*.46,L*.88];
+    if(obs&&obs.fs)cs[0]=alen/2;
     cs=cs.map(function(c){
       if(!hitDot(c))return c;
       for(var dl=6;dl<=60;dl+=6)for(var sg2=-1;sg2<=1;sg2+=2){var c2=c+sg2*dl;if(c2>alen/2&&c2<L-alen/2&&!hitDot(c2))return c2}
@@ -6001,7 +6002,6 @@ function wrChain(g,path,a,rule,maxLen,nodot,obs){
       g.lineTo(pe[0],pe[1]);wrHead(g,pe[0],pe[1],Math.atan2(pe[1]-pb[1],pe[0]-pb[0]),7);g.stroke();
     });
   }
-  if(!nodot){g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();g.arc(sx,sy,5.5,0,6.2832);g.stroke();g.fill()}
   return {n:n,len:Math.round(L)};
 }
 /* Штрихи букв. Запись: "штрих|штрих", штрих = "откуда>через>…>докуда". Якоря: top, rtop, ltop, rbot, entry — по краям контура;
@@ -6011,13 +6011,16 @@ var WR_ST={};
 (function(){
   function all(c,a,b,d,e){var f=arguments.length<3?[a,a,a,a]:[a,b,d,e];c.split(" ").forEach(function(ch){WR_ST[ch]=f.slice()})}
   WR_ST["ا"]=["top>far","top>far","rbot>far","rbot>far"];
-  all("ب ت ث ن ي","rtop>far","rtop>far","entry>far","entry>far");
-  all("ج ح خ","trtop>far");
+  all("ب ت ث ن","rtop>far","rtop>far","entry>far","entry>far");
+  WR_ST["ي"]=["rtop>far#3","rtop>far","entry>far","entry>far#3"];
+  var jh=["ltop>trtop#1|trtop>far#2","ltop>trtop#1|trtop>far#1","ltop>trtop#1|trtop>far#1","ltop>trtop#1|trtop>far#1"];
+  "ج ح خ".split(" ").forEach(function(ch){WR_ST[ch]=jh.slice()});
   all("د ذ ر ز ل ك","top>far");
-  all("س ش","rtop>far","rtop>far",null,null);
-  all("ط ظ","top>junc|hW>hN>hE|hE>hS>left");
-  all("ص ض","hW>hN>hE>hS|hS>left");
-  all("ف ق","hW>hN>hE>hS|hS>left");
+  all("س ش","rtop>far#3","rtop>far#3",null,null);
+  all("ط ظ","top>junc#1|hW>hN>hE#1|hE>hS>left#1");
+  all("ص ض","hW>hN#1s|hN>hE>hS#1|hS>left#1");
+  all("ف ق","hW>hN>hE>hS#1|hS>left#1");
+  all("ع غ","top>far#3");
   all("و","top>far");
   WR_ST["م"]=["top>far","top>left",null,"top>far"];
 })();
@@ -6090,8 +6093,8 @@ function wrStrokes(g,mk0,W,H,spec,dots){
     return {leg:leg.slice(0,cut+1),pt:[leg[cut]%W,Math.floor(leg[cut]/W)]};
   }
   var strokes=spec.split("|"),res={n:0,len:0},prevEnd=null;
-  obs.one=strokes.length>1;
   strokes.forEach(function(sp,si){
+    var pr=sp.split("#");sp=pr[0];obs.fn=pr[1]?parseInt(pr[1],10)||0:0;obs.fs=!!(pr[1]&&pr[1].indexOf("s")>=0);
     var nm=sp.split(">"),a=anchor(nm[0]);if(!a)return;
     var cur=snap(a[0],a[1]),path=[cur],blk=new Uint8Array(N),ok=true,start=cur;
     function block(leg){
@@ -6120,6 +6123,13 @@ function wrStrokes(g,mk0,W,H,spec,dots){
   });
   return res;
 }
+function wrArc(g,ho,r,a0,a1,rx,ry){
+  var k,pp=[];a0=a0*Math.PI/180;a1=a1*Math.PI/180;
+  for(k=0;k<=12;k++){var t=a0+(a1-a0)*k/12;pp.push([ho.cx+Math.cos(t)*rx,ho.cy+Math.sin(t)*ry])}
+  g.strokeStyle="#5b6472";g.lineWidth=2.8;g.lineCap="round";g.lineJoin="round";
+  g.beginPath();g.moveTo(pp[0][0],pp[0][1]);for(k=1;k<pp.length;k++)g.lineTo(pp[k][0],pp[k][1]);g.stroke();
+  var e=pp[pp.length-1],b=pp[pp.length-3];g.beginPath();wrHead(g,e[0],e[1],Math.atan2(e[1]-b[1],e[0]-b[0]),7);g.stroke();
+}
 function wrArrows(model,item){
   var out=document.getElementById("write-arrows");if(!out||!model)return;
   var W=model.width,H=model.height,g=out.getContext("2d");g.clearRect(0,0,W,H);
@@ -6132,23 +6142,13 @@ function wrArrows(model,item){
   g.fillStyle="rgba(255,255,255,.8)";g.fillRect(W-128,2,124,16);g.fillStyle="#2563eb";g.fillText("справа налево",W-36,10);
   g.strokeStyle="#2563eb";g.lineWidth=2.5;g.lineCap="round";g.lineJoin="round";g.beginPath();g.moveTo(W-30,10);g.lineTo(W-9,10);g.moveTo(W-24,5);g.lineTo(W-30,10);g.lineTo(W-24,15);g.stroke();
   // точки — потом
-  g.lineWidth=3;g.strokeStyle="#ea580c";g.setLineDash([5,4]);
-  dots.forEach(function(c){var r=Math.max(c.maxX-c.minX,c.maxY-c.minY)/2+6;g.beginPath();g.arc((c.minX+c.maxX)/2,(c.minY+c.maxY)/2,r,0,6.2832);g.stroke()});
-  g.setLineDash([]);
   // откуда начать: для слова — первая буква справа (в начальной форме)
   var word=item.position==null,first=word?item.text.charAt(0):item.text,pos=word?1:item.position;
   if(!word&&first==="ه"){
     var mkh=new Uint8Array(W*H);main.forEach(function(c){c.px.forEach(function(p){mkh[p]=1})});
     var ho=wrHoleOf(mkh,W,H,3);if(!ho)return {start:false,dots:0};
     var rx=(ho.x1-ho.x0)/2+19,ry=(ho.y1-ho.y0)/2+19;
-    g.strokeStyle="#5b6472";g.lineWidth=2.8;g.lineCap="round";g.lineJoin="round";
-    [[-45,25],[150,225]].forEach(function(ag,ai){
-      var a0=ag[0]*Math.PI/180,a1=ag[1]*Math.PI/180,k2,pp=[];
-      for(k2=0;k2<=12;k2++){var t2=a0+(a1-a0)*k2/12;pp.push([ho.cx+Math.cos(t2)*rx,ho.cy+Math.sin(t2)*ry])}
-      g.beginPath();g.moveTo(pp[0][0],pp[0][1]);for(k2=1;k2<pp.length;k2++)g.lineTo(pp[k2][0],pp[k2][1]);
-      var e=pp[pp.length-1],b=pp[pp.length-3];g.stroke();g.beginPath();wrHead(g,e[0],e[1],Math.atan2(e[1]-b[1],e[0]-b[0]),7);g.stroke();
-      if(ai===0){g.fillStyle="#16a34a";g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();g.arc(pp[0][0],pp[0][1],5.5,0,6.2832);g.stroke();g.fill();g.strokeStyle="#5b6472";g.lineWidth=2.8}
-    });
+    [[-45,25],[150,225]].forEach(function(ag){wrArc(g,ho,0,ag[0],ag[1],rx,ry)});
     return {start:true,dots:0,n:2,len:60};
   }
   if(!word){
@@ -6157,6 +6157,7 @@ function wrArrows(model,item){
     var mk0=new Uint8Array(W*H);main.forEach(function(c){c.px.forEach(function(p){mk0[p]=1})});
     var dl=dots.map(function(c){return {x:(c.minX+c.maxX)/2,y:(c.minY+c.maxY)/2,r:Math.max(c.maxX-c.minX,c.maxY-c.minY)/2+6}});
     var rs=wrStrokes(g,mk0,W,H,sp,dl);
+    if(first==="و"){var hv=wrHoleOf(mk0,W,H,3);if(hv){wrArc(g,hv,0,145,225,(hv.x1-hv.x0)/2+15,(hv.y1-hv.y0)/2+15);rs.n++}}
     return {start:rs.n>0,dots:dots.length,n:rs.n,len:rs.len};
   }
   var rule=WR_ARW_RULES[first]&&WR_ARW_RULES[first][pos];
