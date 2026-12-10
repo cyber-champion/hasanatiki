@@ -5773,15 +5773,15 @@ function wrIc(n){
 }
 function wrBtn(a,ico,label,cls,v){return '<button class="wr-b'+(cls?" "+cls:"")+'" data-a="'+a+'"'+(v!=null?' data-v="'+v+'"':"")+' aria-label="'+esc(label)+'">'+wrIc(ico)+'<span>'+esc(label)+'</span></button>'}
 /* Реплики после проверки: разные, чтобы не надоедало. Записанные Крюковым чередуются с голосом телефона */
-var WR_OK=[["Молодец!",1],["Получилось! Ма ша Аллах!"],["Красиво написал!"],["Отлично! Рука уже запомнила эту букву."],["Вот это да! Так держать!"],["Здорово получилось!"],["Верно! Ма ша Аллах!"],["Ответ принят. Идём дальше.",1],["Хорошо! Ещё одна буква есть."],["Похоже! Ма ша Аллах! Проверь точки и соединения.",1]];
-var WR_RETRY=[["Почти. Попробуй ещё раз, сравни с образцом.",1],["Ещё чуть-чуть! Попробуй снова."],["Не страшно, давай ещё разок."],["Посмотри на образец и попробуй снова."],["Почти получилось! Сотри и напиши заново."],["Ты справишься! Попробуй ещё раз."],["Если ошибся, попробуй ещё раз.",1]];
-var WR_SAVED=[["Ответ принят. Идём дальше.",1],["Принято! Идём дальше."],["Записал. Двигаемся дальше!"],["Хорошо! Дальше."]];
+var WR_OK=[["Молодец!","sab"],["Верно!","asl"],["Очень хорошо.","asl"],["Ма ша Аллах! Так держать — я горжусь тобой!","sab"],["Очень хорошо.","sab"],["Ответ принят. Идём дальше.","sab"],["Верно!","sab"],["Похоже! Ма ша Аллах! Проверь точки и соединения.","sab"]];
+var WR_RETRY=[["Почти. Попробуй ещё раз, сравни с образцом.","sab"],["Если ошибся, попробуй ещё раз","sab"],["Попробуй ещё раз!","sab"]];
+var WR_SAVED=[["Ответ принят. Идём дальше.","sab"],["Вперёд!","sab"],["Переходим к следующему заданию","sab"]];
 function wrPick(w,pool,kind){
   var last=w.fbLast&&w.fbLast[kind],i,n=0;
   do{i=Math.floor(Math.random()*pool.length);n++}while(i===last&&pool.length>1&&n<20);
   if(!w.fbLast)w.fbLast={};w.fbLast[kind]=i;return pool[i];
 }
-function wrSabAny(p){return p[1]?wrSab(p[0]):{text:p[0],actor:"sab"}}
+function wrSabAny(p){return p[1]==="asl"?{text:p[0],actor:"asl",recorded:true}:wrSab(p[0])}
 /* Подсказка про точки и соединения — не каждый раз и без озвучки */
 function wrHint(w,item){
   w.hintN=(w.hintN||0)+1;if(w.hintN%3!==1)return "";
@@ -5831,7 +5831,7 @@ function writingView(){
   h+='<div class="wr-bs">'+wrBtn("write-clear","erase","Стереть")+wrBtn("write-check","check","Проверить","main")+(!w.test?wrBtn("write-guide",w.guide?"eyeoff":"eye",w.guide?"Скрыть контур":"Показать контур"):"")+'</div>';
   if(w.guide&&!w.test&&!item.dictation)h+='<p class="wr-key" aria-hidden="true"><i class="g"></i> начни здесь · <b class="gr">➜</b> веди так · <i class="o"></i> точки — в конце</p>';
   if(w.feedback){
-    h+=wrBubble("sab",'<span class="writing-feedback" role="status">'+esc(w.feedback)+'</span>'+(w.award?'<br><b>⭐ '+esc(WR_STARS[w.award.stars])+'</b><br><span class="sm">'+(w.award.res.practice?'Новая звезда сохранена на этом устройстве.':'Новая звезда уровня — это +1 балл в рейтинг.')+'</span>':""),true);
+    h+=wrBubble(w.fbActor||"sab",'<span class="writing-feedback" role="status">'+esc(w.feedback)+'</span>'+(w.award?'<br><b>⭐ '+esc(WR_STARS[w.award.stars])+'</b><br><span class="sm">'+(w.award.res.practice?'Новая звезда сохранена на этом устройстве.':'Новая звезда уровня — это +1 балл в рейтинг.')+'</span>':""),true);
     if(w.tip)h+=wrBubble("asl",esc(w.tip),false);
   }
   h+='<div class="wr-bs">'+wrBtn("write-menu","map","Карта уровней")+wrBtn("write-next",w.checked?"next":"skip",w.checked?"Дальше":"Пропустить",w.checked?"main2":"")+'</div>';
@@ -5976,15 +5976,15 @@ function writingCheck(w){
   if(actual.count<65){w.feedback="Напиши что-нибудь на листе.";wrSayNow(w,[wrSab(w.feedback)]);return}
   if(w.test&&w.checked)return;
   w.checked=true;w.passed=writingCompare(read(model),actual);
-  if(w.test){var sv=wrPick(w,WR_SAVED,"s");w.feedback=sv[0];wrSayNow(w,[wrSabAny(sv)]);return}
+  if(w.test){var sv=wrPick(w,WR_SAVED,"s");w.feedback=sv[0];w.fbActor=sv[1];wrSayNow(w,[wrSabAny(sv)]);return}
   var item=w.run[w.index],parts;
   if(w.passed){
     if(!item.dictation||!w.guide){w.progress[item.key]=true;store.set(lpKey("writing"),w.progress);wrAward(w,item.level)}
-    var okp=wrPick(w,WR_OK,"ok");w.feedback=okp[0];w.tip=wrHint(w,item);
+    var okp=wrPick(w,WR_OK,"ok");w.feedback=okp[0];w.fbActor=okp[1];w.tip=wrHint(w,item);
     parts=[wrSabAny(okp)];
     if(w.award)parts.push(wrSab(WR_STARS[w.award.stars]));
   }else{
-    var rp=wrPick(w,WR_RETRY,"r");w.feedback=rp[0];
+    var rp=wrPick(w,WR_RETRY,"r");w.feedback=rp[0];w.fbActor=rp[1];
     w.tip=item.position!=null&&ABDOT[item.text]?"У буквы "+abName(item.text)+": "+ABDOT[item.text]+". Сравни с образцом.":"Сравни изгиб и соединения с образцом.";
     parts=[wrSabAny(rp)];
   }
