@@ -4,7 +4,7 @@
 -- Безопасно запускать повторно.
 create or replace function chest_open(p_slug text, p_stoken text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare s student_sessions; w wallets; o jsonb; it text; pr int := 0; dn int; ids text[]; ord jsonb := '[]'; i int; a jsonb[];
+declare s student_sessions; w wallets; o jsonb; it text; pr int := 0; dn int; ids text[]; i int; a jsonb[];
 begin
   s := _wauth(p_slug, p_stoken); w := _wallet(s.group_id, s.student_id);
   if w.offer is not null then return _wjson(w); end if;
