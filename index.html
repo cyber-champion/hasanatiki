@@ -809,6 +809,7 @@ html[data-theme=dark] .c0{--abc:#12364A;--abt:#9AD8FF}html[data-theme=dark] .c1{
 html[data-theme=dark] .rwd{background:#4A3A18;color:#FFD27A}html[data-theme=dark] .rwd.p{background:#123F4A;color:#67E8F9}html[data-theme=dark] .rwd.c{background:#5a4718;color:#FDE68A}
 .oas{--tsk1:#BFE6FF;--tsk2:#FFF4DA}html[data-theme=dark] .oas{--tsk1:#1B2150;--tsk2:#3B3270}
 .oashead{display:flex;gap:8px;align-items:center}.oashead>div:last-child{flex:1;min-width:0}.oassab{width:110px;height:110px;flex-shrink:0;background:radial-gradient(circle,#FFF7E0,transparent 70%);border-radius:50%;animation:sabbreath 3.2s ease-in-out infinite;transform-origin:50% 90%}html[data-theme=dark] .oassab{background:radial-gradient(circle,#3B3270,transparent 70%)}
+.histbtn{margin:8px 0 0}.box.hist{margin:10px 0 0;padding:12px;box-shadow:none;border:1px solid var(--line,#e7e1d3)}.histtot{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:14px}.histlist{max-height:340px;overflow:auto}.histrow{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line,#eee);font-size:14px}.histrow small{color:var(--mut,#8a8473)}.hp{color:#15803d}.hm{color:#b91c1c}
 .oasbal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.oasbal span{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:14px;padding:4px 2px;font-size:16px}.oasbal b{font-size:19px}.oasbal small{font-size:10px;color:var(--mut);font-weight:800}
 .asma-branch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}.asma-crown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;background:radial-gradient(ellipse at center,#d9edd2,#a8cfaf);padding:14px 10px;border-radius:48px 48px 31px 31px}.asma-leaf{position:relative;border:1px solid #73a48b;border-radius:30px 6px 30px 6px;background:#f3f9e7;color:#214e36;padding:7px 5px;min-width:0;min-height:61px;cursor:pointer;font:inherit;display:grid;align-content:center;gap:2px;text-align:center}.asma-leaf strong{font:clamp(22px,5.8vw,30px)/1.2 Sch,serif;overflow-wrap:anywhere}.asma-leaf span{font-size:12px;font-weight:800}.asma-leaf small{position:absolute;right:6px;top:4px;font-size:10px}.asma-leaf.learned{background:#c8ebcb}.asma-leaf[aria-pressed=true]{outline:3px solid #267851}.asma-trunk{width:24px;height:22px;margin:0 auto 9px;border-radius:0 0 8px 8px;background:#946947}.asma-card{padding:12px 14px;border:1px solid var(--line);border-radius:18px;margin-bottom:8px}.asma-card .ar{text-align:right;margin:2px 0}.asma-card .btns{margin-top:10px}html[data-theme=dark] .asma-crown{background:radial-gradient(ellipse at center,#325e45,#274632)}html[data-theme=dark] .asma-leaf{color:#ecf8ef;background:#264e3a}html[data-theme=dark] .asma-leaf.learned{background:#316148}html[data-theme=dark] .asma-leaf[aria-pressed=true]{outline-color:#93e5b5}@media(min-width:520px){.asma-crown{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .writing{margin-top:10px}.writing h3{margin:6px 0}.writing-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.writing-level{min-width:0;min-height:56px;text-align:left;display:grid;align-content:center;gap:2px}.writing-level small{color:var(--mut);font-size:12px}.writing-reference{font:52px/1.25 Sch,serif;text-align:center;margin:2px 0 6px}.writing-pad{position:relative;width:100%;max-width:620px;aspect-ratio:15/7;margin:10px auto;border:2px solid #a9b7ce;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(#f7faff 0 38px,#c7d4ed 39px 40px)}.writing-pad canvas{position:absolute;inset:0;width:100%;height:100%}#write-model{pointer-events:none}#write-ink{touch-action:none;cursor:crosshair}.writing-feedback{font-weight:800;margin:10px 0;color:var(--tx)}@media(max-width:340px){.writing-levels{grid-template-columns:1fr}}
@@ -1364,9 +1365,9 @@ var ADMIN_STATUS="";
 function rpc(fn,args){
   if(!CLOUD)return DEMO.call(fn,args||{});
   if(navigator.onLine===false)return Promise.reject(err("network"));
-  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|oasis_city_peek|listens_stats|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
+  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|wallet_history|oasis_city_peek|listens_stats|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
   var ctrl=reads.test(fn)||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ctrl.abort()},/^(?:wallet_peek|oasis_city_peek|wallet_get)$/.test(fn)?15000:4200):null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},/^(?:wallet_peek|oasis_city_peek|wallet_get|wallet_history)$/.test(fn)?15000:4200):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
   if(/^eyJ/.test(CFG.supabaseKey))h.Authorization="Bearer "+CFG.supabaseKey;
   return fetch(String(CFG.supabaseUrl).replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,
@@ -2442,7 +2443,7 @@ function vSheet(){
   h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+fp(s.xp)+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+fp(tot(s))+'</b><span>Всего'+(s.f?" (−"+fp(s.f)+")":"")+'</span></div></div>';
   if(canEdit()&&!s.hid)h+=cityStudentSetting(s);
-  if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow===undefined&&PEEK&&PEEK.d)ow={};if(ow)h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(eqLv(ow.equip,lvOfSid(s.id)),64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(itemsLv(ow.items,lvOfSid(s.id)),eqLv(ow.equip,lvOfSid(s.id)),"В гостях у "+s.name,false):"")+oasisExtra(ow,cityPeekGet(s.id));else if(PEEK&&PEEK.err)h+='<button class="shoas" data-a="peekretry"><div><b>Оазис '+esc(s.name)+'</b><small>Не загрузился — 👆 нажми, чтобы повторить</small></div></button>';else h+='<p class="sm mut" style="margin:0 0 10px">🏕 Загружаем оазис…</p>'}
+  if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow===undefined&&PEEK&&PEEK.d)ow={};if(ow)h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(eqLv(ow.equip,lvOfSid(s.id)),64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(itemsLv(ow.items,lvOfSid(s.id)),eqLv(ow.equip,lvOfSid(s.id)),"В гостях у "+s.name,false):"")+oasisExtra(ow,cityPeekGet(s.id))+'<button class="btn sm histbtn" data-a="whist" data-v="'+s.id+'">'+(HIST.open===s.id?"Скрыть историю":"📒 История фиников и жемчужин")+'</button>'+histHtml(s.id);else if(PEEK&&PEEK.err)h+='<button class="shoas" data-a="peekretry"><div><b>Оазис '+esc(s.name)+'</b><small>Не загрузился — 👆 нажми, чтобы повторить</small></div></button>';else h+='<p class="sm mut" style="margin:0 0 10px">🏕 Загружаем оазис…</p>'}
   if(duAllowed()&&s.id!==STOK.sid&&!s.hid)h+='<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="duel" data-v="'+s.id+'">⚔️ Вызвать на дуэль</button></div>';
   var aS=attOf(s);if(aS.n)h+='<p class="sm mut" style="margin:-4px 0 10px">📅 На уроках: <b style="color:var(--tx)">'+aS.p+' из '+aS.n+'</b> ('+Math.round(aS.p/aS.n*100)+'%)</p>';
 
@@ -6768,6 +6769,33 @@ function sabSync(){var el=document.getElementById("ms-sabme");if(!sabMe()){retur
 function sabInline(eq,w){return '<svg viewBox="0 0 200 200" width="'+w+'" height="'+w+'" aria-hidden="true">'+sabSvg(eq)+'</svg>'}
 
 /* --- загрузка и действия --- */
+var HIST={open:"",rows:null,tot:null,busy:false,err:"",key:""};
+var HIST_KIND={chest:"🎁 Сундук",lesson:"📚 Уроки",lesson_bonus:"⏱ Бонус за время в уроках",streak:"🔥 Дни подряд",pray:"🕌 Намаз",mosque_pts:"🕌 Баллы мечети",mosque:"🕌 Мечеть построена",duel:"⚔️ Дуэль",level:"⭐ Новый уровень",surah:"📖 Выученная сура",pray30:"🕌 30 подтверждённых намазов",city_goal:"🏆 Награда за цель города",city_income:"💰 Доход города"};
+function histLabel(r){
+  var n=String(r.note||""),k=r.kind;
+  if(k==="buy"){var it=typeof shopItem==="function"?shopItem(n):null;return "🛍 Покупка: "+(it&&it.n?it.n:n||"вещь")}
+  if(k==="city_build"){
+    if(n==="asphalt")return "🛣️ Город: асфальт";
+    var u=n.match(/^upgrade:([a-z]+):(\d)$/);if(u)return "⭐ Город: «"+((CITY_BUILDINGS[u[1]]||[])[1]||u[1])+"» до уровня "+u[2];
+    return "🔨 Город: построено «"+((CITY_BUILDINGS[n]||[])[1]||n)+"»"}
+  return (HIST_KIND[k]||k)+(n&&k!=="lesson"&&k!=="chest"&&k!=="level"?" · "+n:"")}
+function histWhen(at){var d=new Date(at);if(isNaN(d))return "";var z=function(x){return (x<10?"0":"")+x};return z(d.getDate())+"."+z(d.getMonth()+1)+" "+z(d.getHours())+":"+z(d.getMinutes())}
+function histAmt(r){var o=[];if(r.dates)o.push('<b class="'+(r.dates>0?"hp":"hm")+'">'+(r.dates>0?"+":"−")+Math.abs(r.dates)+' <i class=dti></i></b>');if(r.pearls)o.push('<b class="'+(r.pearls>0?"hp":"hm")+'">'+(r.pearls>0?"+":"−")+Math.abs(r.pearls)+' 💎</b>');return o.join(" ")||'<span class="mut">0</span>'}
+function histHtml(who){
+  if(HIST.open!==who)return "";
+  if(HIST.busy&&!HIST.rows)return '<div class="box hist cen mut">'+beeWait("Открываем записи…")+'</div>';
+  if(HIST.err)return '<div class="box hist"><p class="note err" role="status">'+esc(HIST.err)+'</p></div>';
+  var t=HIST.tot||{},r=HIST.rows||[];
+  return '<div class="box hist"><h3 style="margin:0 0 6px">📒 Доходы и расходы</h3><div class="histtot"><span>Получено: <b class="hp">+'+(t.d_in||0)+' <i class=dti></i></b> <b class="hp">+'+(t.p_in||0)+' 💎</b></span><span>Потрачено: <b class="hm">−'+(t.d_out||0)+' <i class=dti></i></b> <b class="hm">−'+(t.p_out||0)+' 💎</b></span></div>'
+    +(r.length?'<div class="histlist">'+r.map(function(x){return '<div class="histrow"><small>'+histWhen(x.at)+'</small><span>'+esc(histLabel(x))+'</span><div>'+histAmt(x)+'</div></div>'}).join("")+'</div><p class="sm mut">Последние '+pn(r.length,"запись","записи","записей")+'.</p>':'<p class="sm mut">Записей пока нет.</p>')+'</div>'}
+function histToggle(who){
+  if(HIST.open===who){HIST.open="";render();return}
+  HIST={open:who,rows:null,tot:null,busy:true,err:"",key:who};render();
+  var sid=who==="me"?null:who,me=HIST;
+  rpc("wallet_history",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null,p_student:sid,p_limit:100})
+    .then(function(d){if(HIST!==me)return;me.rows=(d&&d.rows)||[];me.tot=(d&&d.tot)||{}})
+    .catch(function(e){if(HIST!==me)return;me.err="Не получилось загрузить записи. Попробуй ещё раз позже."})
+    .then(function(){if(HIST===me){me.busy=false;render()}})}
 function walLoad(force){
   if(!isKid()||!CLOUD||WALbusy||navigator.onLine===false)return;
   walOwn();
@@ -6789,6 +6817,7 @@ function walDo(fn,args,ok){if(UI.wbusy)return;if(navigator.onLine===false){flash
 function peekLoad(){if(PEEK&&PEEK.slug===G.slug&&Date.now()-PEEK.at<60000)return;PEEK={slug:G.slug,at:Date.now(),d:PEEK&&PEEK.slug===G.slug?PEEK.d:null,err:false};var me=PEEK;
   rpc("wallet_peek",{p_slug:G.slug,p_token:canEdit()?TOK:null,p_stoken:STOK?STOK.t:null,p_ptoken:PTOK?PTOK.t:null}).then(function(d){me.d=d||{};me.err=false;try{var q={};Object.keys(me.d).forEach(function(k){var o=me.d[k];if(o&&o.equip&&Object.keys(o.equip).length)q[k]=o.equip});PEQ[me.slug]=q;store.set("peq:"+me.slug,q)}catch(e){}render()}).catch(function(){me.err=true;me.at=Date.now()-52000;if(!me.d)me.d=null;render()})}
 function oasisAct(a,v,k){
+  if(a==="whist"){histToggle(v);return false}
   if(a==="wtab"){UI.wtab=v;UI.wtry=null;if(v==="city")cityRequest("view");return true}
   if(a==="wopen"){walDo("chest_open",{});return false}
   if(a==="wpick"){var o=WAL&&WAL.offer&&WAL.offer[+v];walDo("chest_pick",{p_idx:+v},function(){if(o)UI.wgot=o;setTimeout(function(){UI.wgot=null;render()},2600)});return false}
@@ -6823,7 +6852,8 @@ var CITY_BUILDINGS={
   madrasa:["📖","Медресе","Здесь учат Коран и таджвид"],
   clinic:["🏥","Больница","Здесь лечат жителей"],
   tower:["🏢","Многоэтажка","Жильё для 12 человек"],
-  university:["🎓","Университет","Здесь изучают науку и готовят учителей"]
+  university:["🎓","Университет","Здесь изучают науку и готовят учителей"],
+  stadium:["🏟️","Стадион","Спорт для жителей: 12 рабочих мест и радость"]
 };
 var CITY=null,CITY_SLOTS=36;
 function cityGroupEnabled(){return !!(S&&S.city===true)}
@@ -6894,7 +6924,7 @@ function cityZoomTo(z1,keep){var m=document.querySelector(".city-map"),z0=CITY_V
   function step(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/200),e=k*k*(3-2*k);CITY_VIEW.zoom=z0+(z1-z0)*e;cityClampView();cityRefresh(m,k<1);if(k<1)requestAnimationFrame(step);else{CITY_VIEW.zt=null;citySaveView()}}
   requestAnimationFrame(step)}
 function cityMix(a,b,t){var A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),m=function(sh){return Math.round(((A>>sh)&255)*(1-t)+((B>>sh)&255)*t)};return "#"+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1)}
-var CITY_TALL={well:24,house:26,mosque:50,garden:36,bakery:32,school:30,park:26,flowers:10,palms:36,fountain:30,market:20,bathhouse:24,workshop:26,library:30,madrasa:34,clinic:30,tower:62,university:38};
+var CITY_TALL={well:24,house:26,mosque:50,garden:36,bakery:32,school:30,park:26,flowers:10,palms:36,fountain:30,market:20,bathhouse:24,workshop:26,library:30,madrasa:34,clinic:30,tower:62,university:38,stadium:34};
 function cityShore(a){return 4.95+.15*Math.sin(2*a+.6)+.1*Math.sin(5*a+2.1)+.05*Math.sin(7*a+1)}
 function cityCamera(td){var nt=td==="night"||td==="evening";
   var V=CITY_VIEW,cs=Math.cos(V.yaw),sn=Math.sin(V.yaw),t=V.pitch,zf=Math.sqrt(1-t*t)/.866,S=24,ox=180,oy=205;
@@ -6976,11 +7006,20 @@ function cityIsoBld(code,cam,col,row){
   else if(code==="tower"){s=bx(-.6,-.6,.6,.6,50,"#cdd6e6");for(var r=0;r<5;r++)for(var c=0;c<2;c++){s+=winY(-.45+c*.55,-.2+c*.55,4+r*9,9+r*9,.6)+winX(-.45+c*.55,-.2+c*.55,4+r*9,9+r*9,.6)}
     s+=line(0,0,50,58,"#555",1.4)}
   else if(code==="university"){s=bx(-.85,-.7,.85,.7,14,"#e2c999")+winY(-.7,-.5,4,10,.7)+winY(-.3,-.1,4,10,.7)+winY(.15,.35,4,10,.7)+winY(.55,.75,4,10,.7)+winX(-.45,-.2,4,10,.85)+winX(.2,.45,4,10,.85)+dome(0,0,14,11,10,"#7c5cd6")+line(0,0,24,31,Y,1.4)}
+  else if(code==="stadium"){
+    var ring=function(rx,ry,z,n){var a=[];for(var i=0;i<n;i++){var th=i/n*Math.PI*2;a.push(P(Math.cos(th)*rx,Math.sin(th)*ry,z))}return a},EN=26,EH=15;
+    for(var ei=0;ei<EN;ei++){var t0=ei/EN*Math.PI*2,t1=(ei+1)/EN*Math.PI*2,tm=(t0+t1)/2,nx=Math.cos(tm)/.9,ny=Math.sin(tm)/.68,nl=Math.sqrt(nx*nx+ny*ny);nx/=nl;ny/=nl;
+      if(vis(nx,ny)){var ax=Math.cos(t0)*.9,ay=Math.sin(t0)*.68,bx2=Math.cos(t1)*.9,by2=Math.sin(t1)*.68;s+=poly([P(ax,ay,0),P(bx2,by2,0),P(bx2,by2,EH),P(ax,ay,EH)],shade(ei%4===0?"#e76f51":"#e7e2d6",nx,ny))}}
+    s+='<polygon points="'+ring(.9,.68,EH,EN).join(" ")+'" fill="'+C("#e76f51")+'"/><polygon points="'+ring(.76,.56,EH,EN).join(" ")+'" fill="'+C("#c3c9d1")+'"/><polygon points="'+ring(.52,.36,EH,EN).join(" ")+'" fill="'+C("#4cb85a")+'" stroke="'+C("#ffffff")+'" stroke-width=".8"/>'
+      +'<path d="M'+P(0,-.36,EH).replace(",", " ")+'L'+P(0,.36,EH).replace(",", " ")+'" stroke="'+C("#ffffff")+'" stroke-width=".8" fill="none"/>'
+      +line(-.8,-.5,EH,40,"#9aa3ad",1.6)+line(.8,-.5,EH,40,"#9aa3ad",1.6)+line(-.8,.5,EH,40,"#9aa3ad",1.6)+line(.8,.5,EH,40,"#9aa3ad",1.6)
+      +dot(-.8,-.5,40,2.4,nt?"#fff7c2":Y)+dot(.8,-.5,40,2.4,nt?"#fff7c2":Y)+dot(-.8,.5,40,2.4,nt?"#fff7c2":Y)+dot(.8,.5,40,2.4,nt?"#fff7c2":Y)}
   return s}
-var CITY_LV={},CITY_UP={},CITY_MULT=[1,1,1.5,2,3],CITY_HCAP=[0,4,6,9,13],CITY_TCAP=[0,12,18,27,40];
-function cityLv(k){var v=parseInt(CITY_LV[k],10);return v>=2&&v<=4?v:1}
+var CITY_LV={},CITY_UP={},CITY_MULT=[1,1,1.5,2,3,4],CITY_HCAP=[0,4,6,9,13,18],CITY_TCAP=[0,12,18,27,40,56];
+function cityLv(k){var v=parseInt(CITY_LV[k],10);return v>=2&&v<=5?v:1}
+function cityStars(l){return l<2?"":l===2?"★":l===3?"★★":l===4?"★★★":"★★★★"}
 function cityBoost(base,k){return Math.ceil(base*CITY_MULT[cityLv(k)])}
-var CITY_JOBS={bakery:6,garden:6,market:8,workshop:10,school:6,clinic:6,mosque:3,library:3,madrasa:5,university:8,bathhouse:3},CITY_JOY={park:3,flowers:1,palms:2,fountain:3,bathhouse:3,mosque:2,library:2,madrasa:1};
+var CITY_JOBS={bakery:6,garden:6,market:8,workshop:10,school:6,clinic:6,mosque:3,library:3,madrasa:5,university:8,bathhouse:3,stadium:12},CITY_JOY={park:3,flowers:1,palms:2,fountain:3,bathhouse:3,mosque:2,library:2,madrasa:1,stadium:6};
 function cityNeeds(plots,pop){
   if(!pop)return "";
   var jobs=0,joy=0;
@@ -7078,7 +7117,7 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
       tag=interactive?' data-a="city-slot" data-v="'+j+'" role="button" tabindex="0" style="cursor:pointer"':' role="img"',o='<g'+tag+' aria-label="'+(dd?dd[1]:"Свободный участок")+', участок '+(j+1)+'">';
     o+='<polygon class="ct" points="'+tile+'" fill="'+C(dd?"#88cc62":"#a6e08a")+'" stroke="'+(sel?"#f59e0b":dd?C("#e9e1c8"):"#fff")+'" stroke-width="'+(sel?3:dd?1.4:1.6)+'" stroke-linejoin="round"'+(dd||sel?"":' stroke-dasharray="5 4"')+'/>';
     if(dd){var sp=cam.proj(x+.14,y+.14,0);o+='<ellipse cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" rx="17" ry="'+(17*t).toFixed(1)+'" fill="#0a1a05" opacity=".22"/>'+(CITY_LITE?cityLiteBld(code,cam,col,row):cityIsoBld(code,cam,col,row))}
-    if(dd&&cityLv(j)>1)o+='<text x="'+c[0].toFixed(1)+'" y="'+(c[1]-CITY_TALL[code]*cam.zf-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#f59e0b" stroke="#fff" stroke-width=".7">'+(cityLv(j)===2?"★":cityLv(j)===3?"★★":"★★★")+'</text>';
+    if(dd&&cityLv(j)>1)o+='<text x="'+c[0].toFixed(1)+'" y="'+(c[1]-CITY_TALL[code]*cam.zf-6).toFixed(1)+'" font-size="12" text-anchor="middle" fill="#f59e0b" stroke="#fff" stroke-width=".7">'+cityStars(cityLv(j))+'</text>';
     else o+='<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="6.5" fill="#fff" opacity=".85"/><path d="M'+c[0].toFixed(1)+' '+(c[1]-3.2).toFixed(1)+'v6.4M'+(c[0]-3.2).toFixed(1)+' '+c[1].toFixed(1)+'h6.4" stroke="#16a34a" stroke-width="2.3" stroke-linecap="round"/>';
     if(sel){var ay=c[1]-(dd?CITY_TALL[code]:10)*cam.zf-22;o+='<g class="cy-arrow"><path d="M'+(c[0]-8).toFixed(1)+' '+ay.toFixed(1)+'h16l-8 11Z" fill="#f59e0b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g>'}
     return o+'<polygon points="'+pitch+'" fill="#000" fill-opacity="0" style="pointer-events:all"/></g>'}})})(j)}
@@ -7098,9 +7137,21 @@ function cityMapSvg(plots,slot,pop,interactive,paved){
 function cityLiteBld(code,cam,col,row){
   var cx=col-2.5,cy=row-2.5,f=.236,h=(CITY_TALL[code]||30)*.8,C=cam.C,pal=["#d9b97a","#e0957a","#8fbfdc","#ecd07f","#bba8dc","#99d3a5"],base=pal[(code.charCodeAt(0)+code.length)%6],s="";
   var P=function(x,y,z){var q=cam.proj(x,y,z);return q[0].toFixed(1)+","+q[1].toFixed(1)};
-  var sh=function(nx,ny){var r=cam.rot(nx,ny),d=(r[0]-r[1])/1.4142;return cityMix(base,"#000000",Math.max(0,Math.min(.3,.11+.155*d)))};
-  [[1,0,cx+f,cy-f,cx+f,cy+f],[0,1,cx+f,cy+f,cx-f,cy+f],[-1,0,cx-f,cy+f,cx-f,cy-f],[0,-1,cx-f,cy-f,cx+f,cy-f]].forEach(function(e){var r=cam.rot(e[0],e[1]);if(r[0]+r[1]>.001)s+='<polygon points="'+P(e[2],e[3],0)+" "+P(e[4],e[5],0)+" "+P(e[4],e[5],h)+" "+P(e[2],e[3],h)+'" fill="'+C(sh(e[0],e[1]))+'"/>'});
-  return s+'<polygon points="'+P(cx-f,cy-f,h)+" "+P(cx+f,cy-f,h)+" "+P(cx+f,cy+f,h)+" "+P(cx-f,cy+f,h)+'" fill="'+C(cityMix(base,"#ffffff",.3))+'"/>'}
+  var sh=function(b,nx,ny){var r=cam.rot(nx,ny),d=(r[0]-r[1])/1.4142;return cityMix(b,"#000000",Math.max(0,Math.min(.3,.11+.155*d)))};
+  var E=function(x,y,z,rx,ry,fill){var q=cam.proj(x,y,z);return '<ellipse cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" rx="'+rx+'" ry="'+ry+'" fill="'+C(fill)+'"/>'};
+  var z=cam.zf||1;
+  var green={park:["#3f9d4a","#58b95f"],palms:["#2f9a54","#4fc16f"],flowers:["#e86a92","#f4b942"]};
+  if(code==="stadium")return E(cx,cy,0,17*z,9*z,"#e76f51")+E(cx,cy,7,14*z,7.5*z,"#c3c9d1")+E(cx,cy,9,10*z,5*z,"#4cb85a");
+  if(green[code]){var g=green[code];return E(cx,cy,2,15*z,8*z,g[0])+E(cx-.08,cy-.08,h*.7,11*z,7*z,g[1])}
+  if(code==="fountain"||code==="well"){return E(cx,cy,0,15*z,8*z,"#cfd6dc")+E(cx,cy,5,11*z,6*z,"#6fc3ea")+(code==="well"?'<polygon points="'+P(cx-.12,cy,5)+" "+P(cx,cy,h)+" "+P(cx+.12,cy,5)+'" fill="'+C("#b0703c")+'"/>':E(cx,cy,h*.6,4*z,3*z,"#bfe7fb"))}
+  var sides=[[1,0,cx+f,cy-f,cx+f,cy+f],[0,1,cx+f,cy+f,cx-f,cy+f],[-1,0,cx-f,cy+f,cx-f,cy-f],[0,-1,cx-f,cy-f,cx+f,cy-f]];
+  var hh=code==="tower"||code==="university"?h:code==="mosque"?h*.62:h*.62,roof=code==="mosque"?0:code==="tower"||code==="university"?-1:1,wall=code==="mosque"?"#efe3c4":base;
+  sides.forEach(function(e){var r=cam.rot(e[0],e[1]);if(r[0]+r[1]>.001)s+='<polygon points="'+P(e[2],e[3],0)+" "+P(e[4],e[5],0)+" "+P(e[4],e[5],hh)+" "+P(e[2],e[3],hh)+'" fill="'+C(sh(wall,e[0],e[1]))+'"/>'});
+  if(roof===1){var ap=P(cx,cy,hh+h*.5),rc="#c4583a";
+    sides.forEach(function(e){var r=cam.rot(e[0],e[1]);if(r[0]+r[1]>.001)s+='<polygon points="'+P(e[2],e[3],hh)+" "+P(e[4],e[5],hh)+" "+ap+'" fill="'+C(sh(rc,e[0],e[1]))+'"/>'})}
+  else if(roof===0){s+='<polygon points="'+P(cx-f,cy-f,hh)+" "+P(cx+f,cy-f,hh)+" "+P(cx+f,cy+f,hh)+" "+P(cx-f,cy+f,hh)+'" fill="'+C("#f5ecd3")+'"/>'+E(cx,cy,hh+6,13*z,10*z,"#2fa58a")+E(cx,cy,hh+14,3*z,3*z,"#f5c542")}
+  else s+='<polygon points="'+P(cx-f,cy-f,hh)+" "+P(cx+f,cy-f,hh)+" "+P(cx+f,cy+f,hh)+" "+P(cx-f,cy+f,hh)+'" fill="'+C(cityMix(wall,"#ffffff",.3))+'"/>';
+  return s}
 /* жители: позиция считается скриптом, слой выбирается по глубине между зданиями */
 var CITY_CAMO=null,CITY_WD=[],CITY_NW=0,CITY_WALK=null,CITY_WRAF=0,CITY_WLAST=0;
 function cityWalkInit(m){
@@ -7187,11 +7238,12 @@ function vCity(){
     var mv=CITY_BUILDINGS[plots[state.move]];
     h+='<div class="city-plan"><b>↔️ Куда перенести: '+mv[0]+' '+mv[1]+'?</b><div class="sm mut">Нажми на свободный участок на карте. Перенос бесплатный.</div><div class="btns"><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button></div></div>';
   }else if(taken){
-    var lv=cityLv(state.slot),stars=lv>1?" "+(lv===2?"★":lv===3?"★★":"★★★"):"",upc=CITY_UP[state.slot];
-    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+stars+'</b> <span class="city-have">'+(lv>=4?'уровень 4 из 4 (самый высокий)':'уровень '+lv+' из 4')+'</span><div class="sm mut">'+taken[2]+(lv>=4?' Улучшено до предела.':' Улучшение: работы и радости ×'+CITY_MULT[lv+1]+', дом даёт '+CITY_HCAP[lv+1]+' жителей, колодец и башня — больше воды и жильцов.')+'</div>';
+    var h0=h;h="";
+    var lv=cityLv(state.slot),stars=lv>1?" "+cityStars(lv):"",upc=CITY_UP[state.slot];
+    h+='<div class="city-plan"><b>'+taken[0]+' '+taken[1]+stars+'</b> <span class="city-have">'+(lv>=5?'уровень 5 из 5 (самый высокий)':'уровень '+lv+' из 5')+'</span><div class="sm mut">'+taken[2]+(lv>=5?' Улучшено до предела.':'. Улучшение: работы и радости ×'+CITY_MULT[lv+1]+', дом даёт '+CITY_HCAP[lv+1]+' жителей, колодец и башня — больше воды и жильцов.')+'</div>';
     if(state.ask)h+='<p class="note err" role="status">Снести «'+esc(taken[1])+'»? Финики за постройку не вернутся.</p><div class="btns">'+cityButton("demolish","🗑️ Да, снести",busy)+'<button class="btn sm" data-a="city-action" data-k="askno">Отмена</button></div>';
-    else h+='<div class="btns">'+(plots[state.slot]&&lv<4&&upc?cityButton("upgrade",'⭐ Улучшить до '+(lv+1)+' ур. · '+upc+' <i class=dti></i>',busy||data.balance<upc):"")+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'<button class="btn sm" data-a="city-action" data-k="movemode"'+(firstEmpty===null||busy?' disabled':'')+'>↔️ Переместить</button><button class="btn sm" data-a="city-action" data-k="ask"'+(busy?' disabled':'')+'>🗑️ Снести</button></div>';
-    h+='</div>';
+    else h+='<div class="btns">'+(plots[state.slot]&&lv<5&&upc?cityButton("upgrade",'⭐ Улучшить до '+(lv+1)+' ур. · '+upc+' <i class=dti></i>',busy||data.balance<upc):"")+(firstEmpty!==null?'<button class="btn sm" data-a="city-slot" data-v="'+firstEmpty+'">Выбрать свободный участок</button>':"")+'<button class="btn sm" data-a="city-cam" data-k="focus">🔍 Приблизить</button><button class="btn sm" data-a="city-action" data-k="movemode"'+(firstEmpty===null||busy?' disabled':'')+'>↔️ Переместить</button><button class="btn sm" data-a="city-action" data-k="ask"'+(busy?' disabled':'')+'>🗑️ Снести</button></div>';
+    h+='</div>'+h0;
   }else if(firstEmpty!==null){
     h+='<div class="city-plan"><b>'+(suggested[0]==="well"?"Построй колодец, чтобы у жителей была вода":!data.population?"Построй дом, и в город приедут первые жители":!data.specialty?"Выбери, что будет производить твой город":"Строй город дальше")+'</b><div class="city-options">';
     var choices=state.all?Object.keys(CITY_BUILDINGS):suggested;
@@ -7279,7 +7331,7 @@ function vOasis(){
   }
   var w=WAL,tab=UI.wtab||(w.chests||w.offer?"c":"s"),eq=eqLv(w.equip||{},shopMyLv()),items=w.items||[],itemsV=itemsLv(items,shopMyLv());
   if(tab==="city"&&!cityEnabled())tab=UI.wtab=w.chests||w.offer?"c":"s";
-  var h='<div class="box oas"><div class="oashead"><div class="oassab">'+sabInline(UI.wtry&&shopItem(UI.wtry)&&shopItem(UI.wtry).slot!=="tent"?(function(){var e=JSON.parse(JSON.stringify(eq));e[shopItem(UI.wtry).slot]=UI.wtry;return e})():eq,110)+'</div><div><h2 style="margin:0 0 6px">Мой оазис</h2><div class="oasbal"><span><i class=dti></i> <b>'+w.dates+'</b><small>финики</small></span><span>💎 <b>'+w.pearls+'</b><small>жемчужины</small></span><span>🔥 <b>'+(w.streak||0)+'</b><small>дней подряд</small></span></div></div></div>';
+  var h='<div class="box oas"><div class="oashead"><div class="oassab">'+sabInline(UI.wtry&&shopItem(UI.wtry)&&shopItem(UI.wtry).slot!=="tent"?(function(){var e=JSON.parse(JSON.stringify(eq));e[shopItem(UI.wtry).slot]=UI.wtry;return e})():eq,110)+'</div><div><h2 style="margin:0 0 6px">Мой оазис</h2><div class="oasbal"><span><i class=dti></i> <b>'+w.dates+'</b><small>финики</small></span><span>💎 <b>'+w.pearls+'</b><small>жемчужины</small></span><span>🔥 <b>'+(w.streak||0)+'</b><small>дней подряд</small></span></div><button class="btn sm histbtn" data-a="whist" data-v="me">'+(HIST.open==="me"?"Скрыть историю":"📒 История: на что потрачено")+'</button></div></div>'+histHtml("me");
   h+='<p class="sm mut" style="margin:8px 0"><i class=dti></i> Финики — за каждый верный ответ в уроках. 💎 Жемчужины — за каждые 5 уроков, каждые 3 дня подряд, новый уровень, выученную суру и каждые 30 подтверждённых родителем намазов. 🎁 Сундук — за каждые 8 уроков.</p>';
   var tabs=[["c","🎁 Сундуки"],["s","🐪 Сабур"],["t","⛺ Шатёр"],["m","🕌 Мечеть"]];
   if(cityEnabled())tabs.push(["city","🏙️ Мой город"]);
@@ -7289,7 +7341,7 @@ function vOasis(){
     if(UI.wgot)h+='<div class="chgot">'+offerCard(UI.wgot,-1)+'<b>Это твоё! 🎉</b></div>';
     else if(w.offer){h+='<h3 class="cen">Выбери один подарок</h3><div class="offers">'+w.offer.map(function(o,i){return offerCard(o,i)}).join("")+'</div>'}
     else{h+='<div class="chests">'+(w.chests?Array.apply(null,Array(Math.min(w.chests,5))).map(function(){return '<div class="chest">'+chestSvg()+'</div>'}).join(""):'<div class="chest off">'+chestSvg()+'</div>')+'</div>';
-      h+=w.chests?'<div class="cen"><button class="btn pri big" data-a="wopen"'+(UI.wbusy?" disabled":"")+'>🎁 Открыть сундук'+(w.chests>1?" ("+w.chests+")":"")+'</button></div>':'<p class="cen mut">До следующего сундука: '+pn(3-(w.lessons%3),"урок","урока","уроков")+'</p>'}
+      h+=w.chests?'<div class="cen"><button class="btn pri big" data-a="wopen"'+(UI.wbusy?" disabled":"")+'>🎁 Открыть сундук'+(w.chests>1?" ("+w.chests+")":"")+'</button></div>':'<p class="cen mut">До следующего сундука: '+pn(8-(w.lessons%8),"урок","урока","уроков")+'</p>'}
   }else if(tab==="s"){
     h+=shopLadder(items)+shopWardNote(items)+'<p class="sm mut">Нажми на вещь — Сабур её примерит. Значок «ур.» — с какого уровня вещь открывается.</p>';
     ["hat","sc","bl"].forEach(function(sl){h+='<h3 class="oash">'+SLOTN[sl]+'</h3><div class="shop">'+'<button class="shopit'+(!eq[sl]?" on":"")+'" data-a="weq" data-k="'+sl+'" data-v=""><span class="shpv">'+(sl==="hat"?"🎓":sl==="sc"?"—":"🟥")+'</span><b>'+(sl==="hat"?"Шапочка учёного":sl==="sc"?"Без шарфа":"Бордовая попона")+'</b><small>'+(!eq[sl]?"надето":"надеть")+'</small></button>'+shopSorted(sl).map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'});
@@ -7402,6 +7454,7 @@ function act(a,b,e){
   if(a==="city-cam"){
     if(k==="rl")cityCam(Math.PI/4,0);else if(k==="rr")cityCam(-Math.PI/4,0);else if(k==="tu")cityCam(0,.1);else if(k==="td")cityCam(0,-.1);
     else if(k==="zi")cityZoomTo((CITY_VIEW.zt||CITY_VIEW.zoom)*1.3);else if(k==="zo")cityZoomTo((CITY_VIEW.zt||CITY_VIEW.zoom)/1.3);
+    else if(k==="focus"){var fc=cityModel(),fj=fc&&fc.slot;if(fj!==null&&fj!==undefined){var fcam=cityCamera(tod()),fq=fcam.proj(fj%6-2.5,Math.floor(fj/6)-2.5,((fc.data&&CITY_TALL[fc.data.plots[fj]])||30)*.5),fz=2.4,fh=CITY_GEO.h/fz;UI.citysheet=false;CITY_VIEW.px=fq[0]-180;CITY_VIEW.py=fq[1]-205-fh*.03;CITY_VIEW.zoom=Math.max(CITY_VIEW.zoom,1.3);cityClampView();render();cityZoomTo(fz)}}
     else if(k==="rs"){CITY_VIEW.px=0;CITY_VIEW.py=0;cityZoomTo(1.12);cityCam((Math.round(CITY_VIEW.yaw/(Math.PI*2))*Math.PI*2)-CITY_VIEW.yaw,.5-CITY_VIEW.pitch)}
     return;
   }
@@ -7488,7 +7541,7 @@ function act(a,b,e){
   if(a==="ptadj"){if(canEdit())mut(function(){if(!S.pt)S.pt={};var o=(S.pt.o||[0,0,0,0,0,0]).slice();o[+v]=Math.max(-60,Math.min(60,(o[+v]||0)+(+k)));S.pt.o=o});render();return}
   if(/^(tool|toolx|tbtap|tbreset)$/.test(a)){if(a==="tool"){UI.tool=v;UI.tb=null;window.scrollTo(0,0)}else if(a==="toolx"){UI.tool=null}else if(a==="tbreset"){UI.tb={i:0,n:0}}else if(!tbTap())return;render();return}
   if(/^(sj(on|x|all|l|hide|move)|gcflip|gcplay|limset|teenon|duelson|chk)$/.test(a)){if(subjAct(a,v,k))render();return}
-  if(/^(?:w(tab|open|pick|try|buy|eq|build|guest|tinc|tin|mqnext)|wlad|peekretry)$/.test(a)){if(oasisAct(a,v,k))render();return}
+  if(/^(?:w(tab|open|pick|try|buy|eq|build|guest|tinc|tin|mqnext|hist)|wlad|peekretry)$/.test(a)){if(oasisAct(a,v,k))render();return}
   if(a==="pl"){if(PL&&PL.k===v&&!PL.hw)plToggle();else plStart(v);return}
   if(a==="plhw"){var hx=HW&&HW.items?HW.items.filter(function(q){return q.id===id})[0]:null,hk=hx&&plFind(hx.sura||hx.title);
     if(hk){var left=hx.listen?Math.max(1,hx.listen-(hx.my_listens||0)):1;plStart(hk,{times:left,hw:hx.id})}return}
