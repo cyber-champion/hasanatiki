@@ -918,7 +918,15 @@ html[data-theme="dark"] .wr-intro{background:color-mix(in srgb,var(--lc) 22%,#1b
 html.teen{--brand:#7C3AED;--pri:#7C3AED}html.teen .say .who,html.teen .lsab,html.teen .fbee,html.teen .hive,html.teen .gcs,html.teen .hello svg{display:none!important}
 html.teen .say p{margin-left:0}html.teen .say{padding-left:0}html.teen .say p::before{content:"💡 ";}
 html.teen .box,html.teen .gcl,html.teen .lopt,html.teen .btn{border-radius:14px}html.teen[data-theme=light] body{background:linear-gradient(180deg,#F5F3FF,#EEF2FF 400px,#F8FAFC)}html.teen body::before,html.teen body::after{display:none}
-html.teen .brand i{display:none}html.teen .rwrow,html.teen .rwrow+.btn{display:none}
+html.teen .brand i{display:none}
+html.teen .hello{background:linear-gradient(135deg,#5B21B6,#3730A3);border-radius:18px;padding:16px;align-items:center}html.teen .hello p{padding-bottom:0;font-size:15px;font-weight:700}
+html.teen .tile{height:92px;border-radius:16px;box-shadow:none;background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 50%,#0f172a))}html.teen .tile>i{display:none}
+html.teen .lmapbg,html.teen[data-theme=dark] .lmapbg{background:var(--card2,#F5F3FF)!important;border-radius:16px;margin:6px 0 10px;box-shadow:inset 0 0 0 1px rgba(124,58,237,.14)}
+html.teen .hive,html.teen .fbee,html.teen .lsab{display:none!important}
+html.teen .wr-who,html.teen .wr-say .who{display:none}html.teen .wr-hero{background:linear-gradient(135deg,#EDE9FE,#E0E7FF)}
+html.teen .ab-stage,html.teen .ab-stage.wr{background:linear-gradient(180deg,#EDE9FE,#F5F3FF 45%,#E0E7FF)}
+html.teen[data-theme=dark] .ab-stage,html.teen[data-theme=dark] .ab-stage.wr{background:linear-gradient(180deg,#1E1B4B,#14122E)}
+html.teen .wr-say p{background:var(--card);border-color:rgba(124,58,237,.35)}html.teen .rwrow,html.teen .rwrow+.btn{display:none}
 .dutm{font-weight:900;color:var(--mut);margin-bottom:6px}.durow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.durow b{flex:0 1 auto}.durow small{flex:1;color:var(--mut);font-weight:800;text-align:right}.durow span{flex:1}.durow.inc{background:color-mix(in srgb,var(--brand) 8%,transparent);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
 .duban{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 html.teen .limbox>svg{display:none}
@@ -1572,7 +1580,7 @@ function camelEq(s){
 }
 function hallAv(w){var st=w&&w.id?by(w.id):null;return camelAv(st||{id:""})}
 function camelAv(s){return '<svg viewBox="10 14 144 144" aria-hidden="true">'+sabSvg(camelEq(s))+'</svg>'}
-function avh(s,cls){var l=lvl(s),inner=AVCAMEL?camelAv(s):PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av);return '<div class="av'+(AVCAMEL?" cam":"")+' '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
+function avh(s,cls){var l=lvl(s),cam=AVCAMEL&&!isTeen(),inner=cam?camelAv(s):PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av||(isTeen()?Array.from(s.name||"?")[0].toUpperCase():""));return '<div class="av'+(cam?" cam":"")+' '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
 function daysLeft(){return Math.ceil((new Date(S.season.end+"T23:59:59")-new Date())/864e5)}
 function seasonTotal(){return actS().reduce(function(a,s){return a+Math.max(0,tot(s))},0)}
 function exName(s){return esc(s.name)+(s.ex?'<span class="ex">пример</span>':"")}
@@ -5049,7 +5057,7 @@ function vMe(){
   var done=0,wait=0,todo=0;(HW&&HW.items||[]).forEach(function(x){if(x.my&&x.my.status==="accepted")done++;else if(x.my&&x.my.status==="sent")wait++;else todo++});
   var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+' · '+place(s)+' место</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего</span></div></div>';
-  if(TTSOK)h+='<div class="box"><div class="sjrow" style="border:0;padding:0"><button class="sw'+(vOn()?" on":"")+'" data-a="vtog" aria-label="Читать задания вслух"><i></i></button><b>🔊 Читать задания вслух<small class="mut" style="display:block;font-weight:600">Для тех, кто ещё не читает: приложение само прочитает вопрос и подсказки. Нажми на ответ — услышишь его, нажми ещё раз — ответишь.</small></b></div></div>';
+  if(TTSOK&&!isTeen())h+='<div class="box"><div class="sjrow" style="border:0;padding:0"><button class="sw'+(vOn()?" on":"")+'" data-a="vtog" aria-label="Читать задания вслух"><i></i></button><b>🔊 Читать задания вслух<small class="mut" style="display:block;font-weight:600">Для тех, кто ещё не читает: приложение само прочитает вопрос и подсказки. Нажми на ответ — услышишь его, нажми ещё раз — ответишь.</small></b></div></div>';
   h+='<div class="box"><h2>📋 Мои дела</h2>';
   h+='<a class="row" href="#/g/'+encodeURIComponent(G.slug)+'/hw" style="padding:10px 12px"><span style="font-size:24px">📚</span><div class="mid"><b>Задания</b><div class="sm mut">надо сделать: '+todo+' · на проверке: '+wait+' · принято: '+done+'</div></div><span class="mut">›</span></a>';
   h+='<a class="row" href="#/g/'+encodeURIComponent(G.slug)+'/suras" style="padding:10px 12px"><span style="font-size:24px">🎓</span><div class="mid"><b>Уроки-игры</b><div class="sm mut">⭐ '+st+' из '+LMOD.list.length*3+' звёзд</div></div><span class="mut">›</span></a>';
@@ -5466,8 +5474,8 @@ function vHome2(){
   var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p></div>';
   var base="#/g/"+encodeURIComponent(G.slug);
   var primary=todo?'<a class="btn pri" href="'+base+'/hw">Открыть задание учителя</a>':next?'<button class="btn pri" data-a="repgo" data-v="'+next+'">Продолжить «'+esc(NAMES[next])+'»</button>':'<a class="btn pri" href="'+base+'/suras">Открыть уроки</a>';
-  h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
-  h+=vPrayHome()+(lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
+  h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">'+(isTeen()?'🏙️ Мой город':'🏝️ Мой оазис')+'<small>'+(isTeen()?(cityEnabled()?"Финики, мечеть, город":"Финики и мечеть"):cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
+  h+=vPrayHome()+(isTeen()||lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
   var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
@@ -5623,7 +5631,7 @@ function wrStarRow(n,big){return '<span class="wr-st'+(big?" big":"")+'" aria-la
 function wrCard(){
   var pr=store.get(lpKey("writing"),{})||{},st=0,done=0;
   for(var i=0;i<10;i++){var q=wrStats(pr,i);st+=wrLevelStars(pr,i);done+=q.done}
-  return '<div class="wr-hero"><div class="wr-who">'+mas("sab",96)+mas("asl",48,"bee")+'</div><div class="wr-hd"><h2>✍️ Учусь писать</h2><p>Сабур и Асаль учат писать арабские буквы и слова пальцем. 10 уровней, у каждого до трёх звёзд. '+(R.local?'Звёзды сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="wr-pills"><span>⭐ '+st+' из 30</span><span>✏️ заданий: '+done+'</span></div></div><button class="btn pri wr-go" data-a="write-open">'+(done?"Продолжить":"Начать")+' ›</button></div>';
+  return '<div class="wr-hero"><div class="wr-who">'+mas("sab",96)+mas("asl",48,"bee")+'</div><div class="wr-hd"><h2>✍️ Учусь писать</h2><p>'+(isTeen()?'Пиши арабские буквы и слова пальцем — с подсказками по каждой форме.':'Сабур и Асаль учат писать арабские буквы и слова пальцем.')+' 10 уровней, у каждого до трёх звёзд. '+(R.local?'Звёзды сохраняются на этом устройстве.':'За каждую новую звезду — +1 балл в рейтинг.')+'</p><div class="wr-pills"><span>⭐ '+st+' из 30</span><span>✏️ заданий: '+done+'</span></div></div><button class="btn pri wr-go" data-a="write-open">'+(done?"Продолжить":"Начать")+' ›</button></div>';
 }
 var WR=null,WR_SERIAL=0,WR_POINTER=null;
 function abFs(inner,kind,en,teacher){
