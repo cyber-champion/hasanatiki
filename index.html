@@ -8126,7 +8126,7 @@ function offerCard(o,i){var ic,t;if(o.k==="d"){ic="<i class=dti></i>";t=o.n+" ф
   return i<0?'<div class="offer on"><span class="ofic">'+ic+'</span><b>'+t+'</b></div>':'<button class="offer" data-a="wpick" data-v="'+i+'"'+(UI.wbusy?" disabled":"")+'><span class="ofic">'+ic+'</span><b>'+t+'</b><small>Выбрать</small></button>'}
 function shopCard(x,items,eq){var own=items.indexOf(x.id)>-1,on=eq[x.slot]===x.id,poor=x.c==="p"?WAL.pearls<x.p:WAL.dates<x.p,tr=UI.wtry===x.id,need=shopNeed(x),tent=x.slot==="tent";
   var pv=tent?'<span class="shpv">'+(TENTIC[x.id]||"⛺")+'</span>':'<span class="shpv sv">'+sabInline((function(){var e={};e[x.slot]=x.id;return e})(),58)+'</span>';
-  var pill='<i class="lvb'+(need?" lk":" ok")+'">'+(need?"🔒":"✓")+' ур. '+x.lv+'</i>';
+  var pill=need?'':'<i class="lvb ok">✓ ур. '+x.lv+'</i>';
   var btn=own?(need?'<small class="lkd">👜 В гардеробе · '+(tent?"поставишь":"наденешь")+' на ур. '+need[0]+'</small>':tent?'<small class="ok">есть в шатре ✓</small>':on?'<small class="ok">надето ✓</small>':'<small>нажми — надеть</small>'):(need?'<small class="lkd">🔒 откроется на ур. '+need[0]+'</small>':'<small>'+cur(x.c,x.p)+'</small>');
   var act=own?(tent&&!need?"":' data-a="weq" data-k="'+x.slot+'" data-v="'+x.id+'"'):' data-a="wtry" data-v="'+x.id+'"';
   var h='<button class="shopit'+(on?" on":"")+(tr?" try":"")+(own?" own":"")+(need?" locked":"")+'"'+act+'>'+pill+pv+'<b>'+x.n+'</b>'+btn+'</button>';
