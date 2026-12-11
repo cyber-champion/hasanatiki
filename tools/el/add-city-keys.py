@@ -1,15 +1,17 @@
-# Добавляет в паки ключи фраз города (tools/el/city-phrases.json), у которых уже лежит mp3.
+# Добавляет в паки ключи фраз города (tools/el/city-phrases.json — оба голоса) и слов для сборки чисел
+# (tools/el/city-words.json — только Сабур/Крюков), у которых уже лежит mp3.
 # python3 -I tools/el/add-city-keys.py
 import json, os, re
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ph = json.load(open(os.path.join(root, 'tools/el/city-phrases.json'), encoding='utf-8'))
+wd = json.load(open(os.path.join(root, 'tools/el/city-words.json'), encoding='utf-8'))
 for voice, js, var in (('kryukov', 'kryukov-pack.js', 'HASANATIKI_KRY'), ('ekaterina', 'ekaterina-pack.js', 'HASANATIKI_EKAT')):
     p = os.path.join(root, js)
     s = open(p, encoding='utf-8').read()
     m = re.match(r'^(\s*window\.' + var + r'=)(\{.*\})(;?\s*)$', s, re.S)
     d = json.loads(m.group(2))
     add = 0
-    for x in ph:
+    for x in ph + (wd if voice == 'kryukov' else []):
         if not os.path.exists(os.path.join(root, 'audio', voice, 'el', x['id'] + '.mp3')):
             continue
         for k in x['keys']:

@@ -7607,6 +7607,14 @@ function cityActor(t){var k;for(k in CITY_MSG)if(CITY_MSG[k]===t)return "asl";re
 function citySay(lines){if(!TTSOK||!lines||!cityVoiceOn())return;var a=[].concat(lines).filter(Boolean).map(function(t){return {text:t,actor:cityActor(t),recorded:true}});if(a.length)ttsRead(a)}
 function cityAuto(lines){if(vOn()&&cityVoiceOn())citySay(lines)}
 function cityVoiceBtn(){if(!TTSOK)return "";var on=cityVoiceOn();return '<p class="city-voice"><button class="btn sm" data-a="cityvoice" aria-pressed="'+on+'">'+(on?"🔊 Голоса города: включены":"🔇 Голоса города: выключены")+'</button></p>'}
+/* Числа и склонения для озвучки фраз «на лету»: склеиваются из записанных слов Сабура (tools/el/city-words.json). Слова без знаков препинания в конце идут без паузы */
+var CITY_U=["","один","два","три","четыре","пять","шесть","семь","восемь","девять","десять","одиннадцать","двенадцать","тринадцать","четырнадцать","пятнадцать","шестнадцать","семнадцать","восемнадцать","девятнадцать"],CITY_T=["","","двадцать","тридцать","сорок","пятьдесят","шестьдесят","семьдесят","восемьдесят","девяносто"],CITY_H=["","сто","двести","триста","четыреста","пятьсот","шестьсот","семьсот","восемьсот","девятьсот"];
+function cityForm(n,a,b,c){var m=n%100,d=n%10;return m>=11&&m<=14?c:d===1?a:d>=2&&d<=4?b:c}
+function cityTri(x,fem){var o=[],h=Math.floor(x/100),r=x%100;if(h)o.push(CITY_H[h]);if(r>=20){o.push(CITY_T[Math.floor(r/10)]);r%=10}if(r){o.push(fem&&r===1?"одна":fem&&r===2?"две":CITY_U[r])}return o}
+function cityNum(n){n=Math.round(+n);if(!(n>=1&&n<=9999))return null;var th=Math.floor(n/1000),o=[];if(th)o=cityTri(th,true).concat([cityForm(th,"тысяча","тысячи","тысяч")]);return o.concat(cityTri(n%1000,false))}
+function cityPeople(n){n=Math.round(+n);var w=cityNum(n);return w?w.concat([cityForm(n,"житель","жителя","жителей")]):null}
+function cityDates(n){n=Math.round(+n);var w=cityNum(n);return w?w.concat([cityForm(n,"финик","финика","фиников")]):null}
+function cityJoin(){var o=[],i,x;for(i=0;i<arguments.length;i++){x=arguments[i];if(x===null||x===undefined)return [];o=o.concat(x)}return o}
 function csb(lines){if(!TTSOK||!cityVoiceOn()||!lines||!lines.length)return "";CITY_SAY.push(lines);return '<button class="ttsb city-tts" data-a="citysay" data-v="'+(CITY_SAY.length-1)+'" aria-label="Прочитать вслух">🔊</button>'}
 var CITY_BUILDINGS={
   well:["🪣","Колодец","Вода для 12 жителей"],
@@ -7688,7 +7696,7 @@ function cityRequest(action,code){
 function cityIncome(data,busy){
   var n=+data.income||0,r=+data.income_rate||0;
   if(!r)return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">'+CH.income0+' '+csb(CH.income0)+'</span></div>';
-  return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">Примерно '+String(r).replace(".",",")+' в день. Копятся до двух суток. '+csb(CH.income1)+'</span>'+cityButton("income",n?"💰 Собрать +"+n:"Пока копится…",busy||!n)+'</div>';
+  return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">Примерно '+String(r).replace(".",",")+' в день. Копятся до двух суток. '+csb(cityJoin("Примерно",cityDates(Math.max(1,Math.round(r))),"в день",CH.income1))+'</span>'+cityButton("income",n?"💰 Собрать +"+n:"Пока копится…",busy||!n)+'</div>';
 }
 function cityButton(action,label,disabled,code){
   return '<button class="btn sm'+(action==="build"?' pri':'')+'" data-a="city-action" data-k="'+action+'"'+(code?' data-v="'+esc(code)+'"':"")+(disabled?' disabled':'')+'>'+label+'</button>';
@@ -7818,16 +7826,16 @@ function cityNeeds(plots,pop){
   return '<div class="city-needs">'+bar("💼","Работа",jobs,needJ,pj)+bar("😊","Радость",joy,needF,pf)+'<p class="sm mut">'+tip+' '+csb(tip)+'</p></div>'}
 function cityCaps(plots){var hs=0,wt=0;Object.keys(plots||{}).forEach(function(k){var c=plots[k],l=cityLv(k);if(c==="house")hs+=CITY_HCAP[l];else if(c==="tower")hs+=CITY_TCAP[l];else if(c==="skyscraper")hs+=CITY_SCAP[l];else if(c==="well")wt+=CITY_TCAP[l]});return {house:hs,water:wt}}
 var CITY_LIMIT_WATER="Жителей ограничивает вода: построй колодцы или улучши их.",CITY_LIMIT_HOUSE="Жителей ограничивает жильё: построй дома или улучши их.";
-function cityLimitLine(plots,pop){var c=cityCaps(plots);if(!c.house&&!c.water)return "";var tip=c.water<c.house?CITY_LIMIT_WATER:c.house<c.water?CITY_LIMIT_HOUSE:"";return '<small class="city-limit">💧 Воды на '+c.water+' · 🏠 жилья на '+c.house+(tip?'. <b>'+tip+'</b> '+csb(tip):'')+'</small>'}
+function cityLimitLine(plots,pop){var c=cityCaps(plots);if(!c.house&&!c.water)return "";var tip=c.water<c.house?CITY_LIMIT_WATER:c.house<c.water?CITY_LIMIT_HOUSE:"";return '<small class="city-limit">💧 Воды на '+c.water+' · 🏠 жилья на '+c.house+(tip?'. <b>'+tip+'</b> ':'')+csb(cityJoin("Воды на",cityNum(c.water),"жилья на",cityNum(c.house),tip||[]))+'</small>'}
 function cityRankCard(data,plots){
   var T=[[0,"Пустырь"],[1,"Деревня"],[5,"Посёлок"],[12,"Город"],[25,"Большой город"],[60,"Мегаполис"],[150,"Столица"]],pop=data.population||0,nx=null;
   for(var i=0;i<T.length;i++)if(T[i][0]>pop){nx=T[i];break}
-  return '<div class="city-rank"><b>🏘️ '+cityLevelName(pop)+'</b><span>👥 '+pn(pop,"житель","жителя","жителей")+'</span>'+(nx?'<small>Ещё '+(nx[0]-pop)+' до «'+nx[1]+'»: стройте дома, колодцы и другие здания — так в городе селятся новые семьи.</small>':'<small>'+CH.topRank+' '+csb(CH.topRank)+'</small>')+cityLimitLine(plots,pop)+'<small>🗺️ Остров: '+CITY_N+'×'+CITY_N+' = '+CITY_SLOTS+' участков.</small></div>'}
+  return '<div class="city-rank"><b>🏘️ '+cityLevelName(pop)+'</b><span>👥 '+pn(pop,"житель","жителя","жителей")+'</span>'+(nx?'<small>Ещё '+(nx[0]-pop)+' до «'+nx[1]+'»: стройте дома, колодцы и другие здания — так в городе селятся новые семьи. '+csb(cityJoin("Ещё",cityPeople(nx[0]-pop),"и будет",nx[1],"Стройте дома, колодцы и другие здания — так в городе селятся новые семьи."))+'</small>':'<small>'+CH.topRank+' '+csb(CH.topRank)+'</small>')+cityLimitLine(plots,pop)+'<small>🗺️ Остров: '+CITY_N+'×'+CITY_N+' = '+CITY_SLOTS+' участков.</small></div>'}
 function cityLandCard(data,busy){
   var nx=data.land_next;
   if(!nx)return '<p class="sm mut city-life">🗺️ Остров расширен до предела: '+CITY_N+'×'+CITY_N+' участков. '+csb(CH.landMax)+'</p>';
   var ok=(data.population||0)>=nx.pop;
-  return '<div class="city-plan"><div class="city-option"><div><b>🗺️ Расширить остров до '+nx.n+'×'+nx.n+'</b><small>Больше места для зданий. Нужно '+pn(nx.pop,"житель","жителя","жителей")+(ok?"":" (сейчас "+(data.population||0)+", стройте дома и колодцы)")+' и '+nx.cost+' фиников'+(data.balance<nx.cost?' (сейчас '+data.balance+')':'')+'.</small></div>'+cityButton("expand",'🗺️ '+nx.cost+' <i class=dti></i>',busy||!ok||data.balance<nx.cost)+'</div></div>'}
+  return '<div class="city-plan"><div class="city-option"><div><b>🗺️ Расширить остров до '+nx.n+'×'+nx.n+'</b><small>Больше места для зданий. Нужно '+pn(nx.pop,"житель","жителя","жителей")+(ok?"":" (сейчас "+(data.population||0)+", стройте дома и колодцы)")+' и '+nx.cost+' фиников'+(data.balance<nx.cost?' (сейчас '+data.balance+')':'')+'. '+csb(cityJoin("Расширить остров.","Нужно",cityPeople(nx.pop),"Цена",cityDates(nx.cost)))+'</small></div>'+cityButton("expand",'🗺️ '+nx.cost+' <i class=dti></i>',busy||!ok||data.balance<nx.cost)+'</div></div>'}
 function cityGoals(plots,pop,paved,claimed,busy){
   var all=Object.keys(plots).map(function(k){return plots[k]}),cnt=function(k){return all.filter(function(x){return x===k}).length},has=function(k){return cnt(k)>0},
     jobs=0,joy=0,housing=0,water=0;
@@ -8077,7 +8085,7 @@ function vCity(){
     stage='<div class="city-stage'+(open?' so':'')+'"><div class="city-map stage">'+cityMapSvg(plots,state.slot,data.population,true,data.paved)+'</div>'
     +'<div class="city-chips"><button class="btn sm city-back" data-a="wtab" data-v="s" aria-label="Назад к оазису">←</button><span>🏘️ '+lvl+'</span><span>👥 '+data.population+'</span><span><i class=dti></i> '+data.balance+'</span><button class="city-land" data-a="wfr" aria-label="В гости к друзьям">👥 В гости</button><button class="city-land" data-a="city-sheet" aria-label="Расширить остров">🗺️ '+CITY_N+'×'+CITY_N+(data.land_next?' ➕':'')+'</button></div>'
     +cityCamBar(true)
-    +(state.ask&&plots[state.slot]&&CITY_BUILDINGS[plots[state.slot]]?'<div class="city-ask" role="alertdialog" aria-label="Снести здание?"><div><b style="font-size:19px">Точно снести?</b><p class="sm mut" style="margin:8px 0 0">'+CITY_BUILDINGS[plots[state.slot]][0]+' «'+esc(CITY_BUILDINGS[plots[state.slot]][1])+'» исчезнет. Финики за постройку не вернутся.</p><div class="btns">'+cityButton("demolish","🗑️ Да, снести",busy)+'<button class="btn sm" data-a="city-action" data-k="askno">Нет</button></div></div></div>':"")
+    +(state.ask&&plots[state.slot]&&CITY_BUILDINGS[plots[state.slot]]?'<div class="city-ask" role="alertdialog" aria-label="Снести здание?"><div><b style="font-size:19px">Точно снести?</b><p class="sm mut" style="margin:8px 0 0">'+CITY_BUILDINGS[plots[state.slot]][0]+' «'+esc(CITY_BUILDINGS[plots[state.slot]][1])+'» исчезнет. Финики за постройку не вернутся. '+csb(CH.demolish)+'</p><div class="btns">'+cityButton("demolish","🗑️ Да, снести",busy)+'<button class="btn sm" data-a="city-action" data-k="askno">Нет</button></div></div></div>':"")
     +(state.error?'<p class="note err city-err" role="status">'+esc(state.error)+'</p>':'')
     +'<div class="city-bar">'+(state.move!==null?'<span class="city-moving">↔️ Нажми на свободный участок</span><button class="btn sm" data-a="city-action" data-k="moveno">Отмена</button>':(data.income>0?'<button class="btn city-cash" data-a="city-action" data-k="income"'+(busy?' disabled':'')+'>💰 +'+data.income+'</button>':'')+'<button class="btn pri city-go" data-a="city-sheet">🏗️ Строить и цели'+(CITY_READY?' · 🎁 '+CITY_READY:'')+'</button>')+'</div>'
     +'<div class="city-sheet'+(open?' open':'')+'"><button class="btn sm city-close" data-a="city-sheet">⬇ Свернуть</button>'+h+'</div></div>';
