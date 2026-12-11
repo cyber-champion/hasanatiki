@@ -590,7 +590,7 @@ html[data-theme=dark] .ab-stage,html[data-theme=dark] .ab-stage.wr{background:li
 .ab-chips span,.ab-chips .ab-back,.ab-chips .ab-go{background:rgba(10,20,50,.66);color:#fff;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:800;backdrop-filter:blur(4px);border:0;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .ab-chips .ab-back{font-size:20px;line-height:1;padding:4px 12px 6px}.ab-chips .ab-go{background:var(--brand,#3B6BF5);margin-left:auto}
 .ab-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(12px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-@media(min-width:900px){.ab-scroll>*{max-width:760px;margin-left:auto;margin-right:auto}}
+@media(min-width:900px){.ab-stage .ab-scroll>*{max-width:760px;margin-left:auto;margin-right:auto}.ab-stage .ab-chips{padding-left:max(10px,calc((100% - 760px)/2));padding-right:max(10px,calc((100% - 760px)/2))}}
 .ab-stage .box{background:rgba(255,255,255,.88);backdrop-filter:blur(6px)}
 html[data-theme=dark] .ab-stage .box{background:rgba(20,26,60,.82)}
 .ab-stage .box.btns{display:flex;gap:8px;flex-wrap:wrap;padding:8px;margin:8px 0}.ab-stage .box.btns .btn{flex:1 1 140px;text-align:center}
