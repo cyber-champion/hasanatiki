@@ -311,7 +311,7 @@ div.fb{cursor:default}
 .annst span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .annst i{font-style:normal;font-weight:900;color:var(--ok);min-width:18px;text-align:center}
 .annst.on{border-color:var(--ok);background:rgba(34,197,94,.12)}
-.chhd{display:flex;align-items:center;gap:10px;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px;position:sticky;top:64px;z-index:14;background:var(--card)}
+.chwho{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}.chhd{display:flex;align-items:center;gap:10px;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px;position:sticky;top:64px;z-index:14;background:var(--card)}
 .chat{display:flex;flex-direction:column;gap:6px}
 .bb{max-width:84%;min-width:0;padding:8px 12px;border-radius:18px;border-bottom-left-radius:6px;background:var(--card2);align-self:flex-start;overflow-wrap:anywhere}
 .bb.me{align-self:flex-end;background:#2f4cc7;border-bottom-left-radius:18px;border-bottom-right-radius:6px}
@@ -2923,7 +2923,7 @@ function hwCardT(x){
     var order={sent:0,returned:1,accepted:2};
     subs.slice().sort(function(a,b){return order[a.status]-order[b.status]}).forEach(function(s){
       var st=by(s.student_id);
-      h+='<div class="sub"><div class="sh">'+avh(st,"s")+'<div class="mid"><b>'+esc(st.name)+'</b><div class="sm mut">'+rel(s.updated_at)+'</div></div><span class="tg '+stCls(s.status)+'">'+stName(s.status)+(s.status==="accepted"&&s.points?" · +"+s.points:"")+'</span></div>';
+      h+='<div class="sub"><div class="sh" data-a="open" data-id="'+st.id+'" role="button" tabindex="0" style="cursor:pointer" aria-label="Открыть профиль: '+esc(st.name)+'">'+avh(st,"s")+'<div class="mid"><b>'+esc(st.name)+'</b><div class="sm mut">'+rel(s.updated_at)+'</div></div><span class="tg '+stCls(s.status)+'">'+stName(s.status)+(s.status==="accepted"&&s.points?" · +"+s.points:"")+'</span></div>';
       var sp=s.returned_at&&s.status!=="returned"?subSplit(s):null;
       if(sp){
         h+='<div class="note" style="margin:8px 0"><b>🔁 Исправленная работа</b>'+(s.note?'<p class="hwb" style="margin:6px 0">'+rich(s.note)+'</p>':"")+(sp.nw.length?filesBlock(sp.nw,false):'<p class="sm mut">Новых файлов нет.</p>')+(!s.note&&!sp.nw.length?'<p class="sm mut">Ученик ничего не добавил — отправил ту же работу.</p>':"")+'</div>'+
@@ -3290,7 +3290,7 @@ function vChat(){
   if(!sid)return h;
   var st=thSt(sid),par=isPth(sid);if(!st)return h;
   if(!CH||CH.sid!==sid)chatOpen(sid);
-  h+='<div class="box"><div class="chhd">'+(canEdit()?'<button class="btn sm" data-a="chatback">‹ Все</button>':"")+avh(st,"s")+'<div class="mid"><b>'+(canEdit()?(par?"🏡 Родитель: ":"")+esc(st.name):par?"Чат с учителем · "+esc(st.name):"Чат с учителем")+'</b><div class="sm mut">'+(canEdit()?"голосовые и сообщения ученика":"отправляй чтение сур голосом")+'</div></div></div><div class="chat">';
+  h+='<div class="box"><div class="chhd">'+(canEdit()?'<button class="btn sm" data-a="chatback">‹ Все</button><div class="chwho" data-a="open" data-id="'+st.id+'" role="button" tabindex="0" aria-label="Открыть профиль: '+esc(st.name)+'">':"")+avh(st,"s")+'<div class="mid"><b>'+(canEdit()?(par?"🏡 Родитель: ":"")+esc(st.name):par?"Чат с учителем · "+esc(st.name):"Чат с учителем")+'</b><div class="sm mut">'+(canEdit()?"голосовые и сообщения ученика · профиль ›":"отправляй чтение сур голосом")+'</div></div>'+(canEdit()?'</div>':"")+'</div><div class="chat">';
   if(!CH.loaded)h+='<div class="loading" style="padding:20px 0">Загрузка…</div>';
   else if(CH.err)h+='<p class="note err">'+esc(CH.err)+'</p>';
   else if(!CH.items.length)h+=canEdit()?'<p class="mut sm cen" style="padding:14px 0">Сообщений пока нет.</p>':say("sab","Задания сдавай во вкладке «📚 Задания» — там за них баллы. А сюда можно задать вопрос учителю или прислать чтение суры сверх задания: выбери суру, нажми 🎙, прочитай и нажми ➤.");
