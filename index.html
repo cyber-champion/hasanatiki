@@ -2121,7 +2121,8 @@ function vSubgroupRating(){
     (members.length&&members.every(function(st){return score(st)===0})?'<p class="sm mut">Пока здесь нет начислений.</p>':"")+'</div>';
   if(groups.some(function(g){return g.history.length}))h+='<div class="btns"><button class="btn sm" data-a="tab" data-v="h">🏛️ Зал славы подгрупп</button></div>';
   if(me&&members.indexOf(me)>=0)h+=rkMe(members,score,me,"баллов за сезон",0);
-  h+=members.length?rkList(members,score,0,true):'<div class="box mut">В подгруппе пока нет учеников.</div>';
+  var pod=members.length?rkPodium(members,score):"";
+  h+=members.length?pod+rkList(members,score,pod?3:0,true):'<div class="box mut">В подгруппе пока нет учеников.</div>';
   if(g.goal>0){
     var done=members.filter(function(st){return Object.hasOwn(g.done,st.id)&&g.done[st.id]===true}).length;
     h+='<div class="rkgoal"><div><b>🎯 Цель · '+esc(g.name)+'</b><span>'+done+' из '+g.goal+'</span></div><div class="rkbar"><i style="width:'+Math.min(100,100*done/g.goal)+'%"></i></div><small>Ученики, у которых принято хотя бы одно задание подгруппы за сезон.</small></div>';
