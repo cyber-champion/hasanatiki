@@ -990,6 +990,13 @@ html[data-theme] body,html[data-theme][data-tod] body,html.teen[data-theme] body
 .pvsel{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.pvsel .pk.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card2))}.pwsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}.pwsum span{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:14px;background:var(--card2)}.pwsum b{font-size:20px}.pwsum small{color:var(--mut);font-size:11.5px;text-align:center}.pwch{display:flex;gap:6px;align-items:flex-end;height:150px;padding:0 2px}.pwd{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}.pwd em{font-style:normal;font-size:11px;font-weight:800;color:var(--mut);min-height:14px}.pwd u{display:block;width:100%;max-width:34px;background:linear-gradient(#34D399,#10B981);border-radius:8px 8px 3px 3px;min-height:0}.pwd.td u{background:linear-gradient(#FBBF24,#F59E0B)}.pwd i{font-style:normal;margin-top:4px;width:20px;height:20px;border-radius:50%;background:#7C3AED;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}.pwd i.z{background:transparent}.pwd small{font-size:11px;color:var(--mut);font-weight:800;margin-top:2px;white-space:nowrap}.pwleg{margin:6px 0 4px}.psj{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.psj:first-of-type{border-top:0}.psi{font-size:24px;width:32px;text-align:center}.psj .mid{flex:1;min-width:0}.psj small{color:var(--mut);font-weight:700;font-size:12px}.psj .tpr{display:block;height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin:4px 0}.psj .tpr u{display:block;height:100%;background:#10B981;border-radius:9px}.psw{color:#D97706}.pnud{display:flex;flex-wrap:wrap;gap:6px}.pnud .pk{font-size:13px;text-align:left}.kn{border:2px solid #F9A8D4;background:color-mix(in srgb,#F9A8D4 14%,var(--card))}.knr{display:flex;gap:10px;align-items:center;padding:4px 0}.knr+.knr{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}.kni{font-size:30px}.knr .mid{flex:1;min-width:0}.knr small{display:block;color:var(--mut);font-weight:800;font-size:12px}.knr b{font-size:16px}
 html[data-theme=dark] .c0{--pc:#DBF2FF;--pt:#0369A1}html[data-theme=dark] .c1{--pc:#FFF0C2;--pt:#B35C00}html[data-theme=dark] .c2{--pc:#DDF7E3;--pt:#1E8A44}html[data-theme=dark] .c3{--pc:#DDEBFF;--pt:#2952CC}html[data-theme=dark] .c4{--pc:#EDE3FF;--pt:#6B3FD1}html[data-theme=dark] .c5{--pc:#D7F5F2;--pt:#0F7C73}html[data-theme=dark] .c6{--pc:#FBE3EC;--pt:#B4235A}html[data-theme=dark] .c7{--pc:#FFEBD9;--pt:#C2410C}html[data-theme=dark] .abt,html[data-theme=dark] .abbig,html[data-theme=dark] .abf button{--abc:var(--pc);--abt:var(--pt)}html[data-theme=dark] .abpop{border-color:var(--pc)}html[data-theme=dark] .abt{box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .ordw{display:flex;gap:8px;align-items:center}.ordw .ordc{flex:1;min-width:0}.ordw .ordp{flex-shrink:0}.ords .ib{flex-shrink:0}
+.membership-tabs,.membership-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.membership-tabs{margin:0 0 12px}
+.membership-head{justify-content:space-between}
+.membership-section{margin:14px 0}
+.membership-section h3,.membership-section p{margin:0 0 7px}
+.membership-card{background:var(--card2);border-radius:14px;padding:12px;margin:0 0 8px}
+.membership-card .membership-head+*,.membership-card .btns+.btn{margin-top:8px}
 </style>
 <script>(function(){var t="light";try{t=JSON.parse(localStorage.getItem("theme"))||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");try{var d=JSON.parse(localStorage.getItem("tod"));if(d)document.documentElement.setAttribute("data-tod",d)}catch(e){}})()</script>
 <link rel="stylesheet" href="family.css">
@@ -1436,7 +1443,7 @@ function medal(i){return["🥇","🥈","🥉"][i]||String(i+1)}
 var TR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya","ә":"a","ө":"o","ү":"u","җ":"zh","ң":"n","һ":"h"};
 function slugify(s){return String(s||"").toLowerCase().split("").map(function(c){return TR[c]!=null?TR[c]:c}).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 function err(code){var e=new Error(code);e.code=code;return e}
-var ERR={subgroup_empty:"В этой подгруппе пока нет учеников",subgroup_missing:"Подгруппа больше недоступна. Проверьте состав.",subgroup_has_submissions:"К заданию уже есть ответы. Подгруппа закреплена.",group_saving:"Подождите, пока сохранится состав подгруппы, и повторите.",bad_time:"Выберите время в будущем (не позже чем через год)",student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
+var ERR={shared_student_remove:"У ученика общий профиль. Приостановите его вход в разделе «Группы и подгруппы».",shared_last_group:"У ученика должна остаться хотя бы одна группа с открытым входом.",shared_duplicate_name:"В этой группе уже есть карточка с таким именем. Сначала проверьте её.",shared_existing_data:"В выбранной группе уже есть другая история этого ученика. Изменения отменены.",shared_pair_exists:"Этот профиль уже связан с другой группой.",shared_link_missing:"Обновите страницу, чтобы увидеть актуальные группы.",subgroup_empty:"В этой подгруппе пока нет учеников",subgroup_missing:"Подгруппа больше недоступна. Проверьте состав.",subgroup_has_submissions:"К заданию уже есть ответы. Подгруппа закреплена.",group_saving:"Подождите, пока сохранится состав подгруппы, и повторите.",bad_time:"Выберите время в будущем (не позже чем через год)",student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
 function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
 
 /* ================= связь с базой ================= */
@@ -1833,7 +1840,10 @@ function poll(){
     if(r.closed){G=null;S=null;route();return}
     if(R.offline){R.offline=false;render()}
     cacheGroup(r);
+    var sharedUpdated=JSON.stringify(G.shared_profiles||{})!==JSON.stringify(r.shared_profiles||{});
+    G.shared_profiles=r.shared_profiles||{};
     if(r.version!==G.version){var old=S;S=migrate(r.data);G.version=r.version;G.name=r.name;bumpDiff(old,S);cacheGroup(r);render();checkCeleb();phLoad()}
+    else if(sharedUpdated)render();
   }).catch(function(x){if(R===routeRef&&x&&x.code==="network"&&!R.offline){R.offline=true;render()}});
 }
 
@@ -2075,14 +2085,26 @@ function visibleSubgroups(){
 }
 function vSubgroupRating(){
   var mine=STOK&&STOK.sid||PTOK&&PTOK.sid,me=mine&&by(mine),groups=visibleSubgroups();
-  var g=groups.find(function(item){return item.id===UI.rankSub})||groups[0];
+  var teacher=teacherContext(),g=groups.find(function(item){return item.id===UI.rankSub})||(!teacher?groups[0]:null);
+  var h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+'</span></div>';
+  if(teacher||groups.length>1){
+    var choices=groups.map(function(item){return {id:item.id,label:item.name,count:subgroupMembers(item).length}});
+    if(teacher)choices.unshift({id:"$all",label:"Вся группа",count:actS().length});
+    h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга">'+choices.map(function(item){
+      var active=item.id===(g?g.id:"$all");
+      return '<button type="button" class="btn sm'+(active?" pri":"")+'" data-a="subrank" data-v="'+esc(item.id)+'" aria-pressed="'+active+'">'+esc(item.label)+' · '+item.count+'</button>';
+    }).join("")+'</div>';
+  }
+  if(!g&&teacher){
+    var everyone=ranked();
+    return h+'<div class="box"><h2>Рейтинг всей группы</h2><p class="sm mut">Все активные ученики и их баллы за сезон. Отдельные рейтинги открываются кнопками выше.</p>'+
+      (canEdit()?'<button class="btn sm" data-a="rank-members">Настроить состав и подгруппы</button>':"")+'</div>'+
+      (everyone.length?rkList(everyone,tot,0,true):'<div class="box mut">В группе пока нет учеников.</div>');
+  }
   if(!g)return '<div class="box"><h2>Рейтинги подгрупп</h2><p class="mut">Здесь появится рейтинг твоей подгруппы после входа и назначения учителем.</p></div>';
   var members=subgroupRank(g),score=function(st){return subgroupScore(g,st.id)};
-  var h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+'</span></div>';
-  if(groups.length>1)h+='<div class="seg" role="group" aria-label="Рейтинг подгруппы">'+groups.map(function(item){
-    return '<button class="'+(g.id===item.id?"on":"")+'" data-a="subrank" data-v="'+esc(item.id)+'" aria-pressed="'+(g.id===item.id)+'">'+esc(item.name)+'</button>';
-  }).join("")+'</div>';
-  h+='<div class="box"><h2>Рейтинг · '+esc(g.name)+'</h2><p class="sm mut">Баллы за задания и занятия этой подгруппы.</p></div>';
+  h+='<div class="box"><h2>Рейтинг · '+esc(g.name)+'</h2><p class="sm mut">Баллы за задания и занятия этой подгруппы.</p>'+
+    (members.length&&members.every(function(st){return score(st)===0})?'<p class="sm mut">Пока здесь нет начислений.</p>':"")+'</div>';
   if(groups.some(function(g){return g.history.length}))h+='<div class="btns"><button class="btn sm" data-a="tab" data-v="h">🏛️ Зал славы подгрупп</button></div>';
   if(me&&members.indexOf(me)>=0)h+=rkMe(members,score,me,"баллов за сезон",0);
   h+=members.length?rkList(members,score,0,true):'<div class="box mut">В подгруппе пока нет учеников.</div>';
@@ -2475,7 +2497,7 @@ function subgroupSelect(action,selected,empty){
 }
 function vSubgroups(students){
   var current=subgroupBy(UI.subgroupConfig)||S.subgroups[0];
-  var h='<div class="box"><h2>Подгруппы</h2><p class="sm mut">Отметьте, кто ходит в каждую подгруппу. Ученик может состоять в нескольких.</p>';
+  var h='<div class="box"><h2>Подгруппы</h2><p class="sm mut">Подгруппы собирают учеников для отдельных рейтингов и заданий внутри этой группы. Можно отметить ученика в нескольких.</p>';
   if(current){
     h+='<div class="seg" role="group" aria-label="Выберите подгруппу">'+S.subgroups.map(function(g){
       return '<button type="button" class="'+(current.id===g.id?"on":"")+'" data-a="subgroup-config" data-v="'+esc(g.id)+'" aria-pressed="'+(current.id===g.id)+'">'+esc(g.name)+'</button>';
@@ -2643,16 +2665,15 @@ function vTeacher(){
   h+=JOURNAL_BOX(lg);
   return h}
   if(ts==="u"){
-  h+=vSubgroups(L);
   var ng=UI.newG||(S.defG==="f"?"f":"m");
-  h+='<div class="box"><h2>🧒 Ученики <small>'+L.length+'</small></h2><div class="field"><input id="newname" type="text" maxlength="30" placeholder="Имя ученика, например «Амир Г.»"></div><div class="btns" style="align-items:center;margin-bottom:12px"><div class="seg"><button class="'+(ng==="m"?"on":"")+'" data-a="newg" data-v="m">Мальчик</button><button class="'+(ng==="f"?"on":"")+'" data-a="newg" data-v="f">Девочка</button></div><button class="btn pri" data-a="add">Добавить</button></div>';
-  L.forEach(function(s){h+='<div class="row" data-a="open" data-id="'+s.id+'" role="button" tabindex="0" style="padding:8px 12px">'+avh(s,"s")+'<div class="mid"><div style="font-weight:800">'+exName(s)+'</div><div class="sm mut">'+lvl(s)[2]+' · '+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</div></div><span class="mut">›</span></div>'});
+  h+='<div class="box"><h2>🧒 Ученики этой группы <small>'+L.length+'</small></h2><p class="sm mut">Нажмите имя, чтобы настроить группы и подгруппы. Ученика из другой группы добавляйте через его существующую карточку.</p><div class="field"><input id="newname" type="text" maxlength="30" placeholder="Имя ученика, например «Амир Г.»"></div><div class="btns" style="align-items:center;margin-bottom:12px"><div class="seg"><button class="'+(ng==="m"?"on":"")+'" data-a="newg" data-v="m">Мальчик</button><button class="'+(ng==="f"?"on":"")+'" data-a="newg" data-v="f">Девочка</button></div><button class="btn pri" data-a="add">Создать профиль</button></div>';
+  L.forEach(function(s){h+='<div class="row" data-a="open" data-id="'+s.id+'" role="button" tabindex="0" style="padding:8px 12px">'+avh(s,"s")+'<div class="mid"><div style="font-weight:800">'+exName(s)+'</div><div class="sm mut">'+lvl(s)[2]+' · '+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</div>'+studentGroupLabel(s)+'</div><span class="mut">›</span></div>'});
   if(S.students.some(function(s){return s.ex}))h+='<button class="btn sm" data-a="clearex" style="margin-top:6px">Удалить все примеры</button>';
   h+='</div>';
-  h+=vPins();h+=vFamilies();
+  h+=vSubgroups(L)+vPins()+vFamilies();
   h+=vActivity(L)+vJournal();
-  if(HID.length){h+='<div class="box"><h2>🙈 Скрытые <small>'+HID.length+'</small></h2><p class="mut sm" style="margin:-6px 0 8px">Ушедшие ребята. Их нет в рейтинге и списках, но баллы, суры и значки сохранены. Вернуть можно в любой момент.</p>';
-    HID.forEach(function(s){h+='<div class="lst">'+avh(s,"s")+'<span class="mid nm">'+esc(s.name)+'<br><small class="mut">'+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</small></span><button class="btn sm" data-a="unhide" data-id="'+s.id+'">↩ Вернуть</button></div>'});h+='</div>'}
+  if(HID.length){h+='<div class="box"><h2>🙈 Скрытые и с приостановленным входом <small>'+HID.length+'</small></h2><p class="mut sm" style="margin:-6px 0 8px">Ушедшие ребята. Их нет в рейтинге и списках, но баллы, суры и значки сохранены. Вернуть можно в любой момент.</p>';
+    HID.forEach(function(s){h+='<div class="lst">'+avh(s,"s")+'<span class="mid nm">'+esc(s.name)+'<br><small class="mut">'+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</small></span>'+(sharedProfile(s)?'<button class="btn sm" data-a="open" data-id="'+s.id+'">Управлять входом</button>':'<button class="btn sm" data-a="unhide" data-id="'+s.id+'">↩ Вернуть</button>')+'</div>'});h+='</div>'}
   return h}
   h+=vRewBox();h+=vCatsBox();
   h+='<div class="box"><h2>🏁 Сезон и общая цель</h2><div class="grid2"><div class="field"><label for="sname">Название сезона</label><input id="sname" type="text" maxlength="40" value="'+esc(S.season.name)+'"></div><div class="field"><label for="send">Последний день сезона</label><input id="send" type="date" value="'+esc(S.season.end)+'"></div><div class="field"><label for="gtarget">Общая цель, баллов (0 — без цели)</label><input id="gtarget" type="number" min="0" max="100000" value="'+(S.goal.target|0)+'"></div><div class="field"><label for="gprize">Приз за цель</label><input id="gprize" type="text" maxlength="60" value="'+esc(S.goal.prize)+'" placeholder="Например: поездка всей группой"></div></div><div class="btns"><button class="btn pri" data-a="saveseason">Применить</button><button class="btn" data-a="goalsug">💡 Предложить цель</button>'+confirmBtn("season","🏁 Завершить сезон","endseason")+'</div>'+vGoalSug()+'<p class="mut sm" style="margin-top:8px">При завершении таблица обнулится, десятка лидеров попадёт в Зал славы. Опыт, звания и суры у ребят останутся.</p></div>';
@@ -2697,6 +2718,7 @@ function vSheet(){
   var h='<div class="ov'+(shownSheet===UI.sheet?"":" anim")+'" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(s.name)+'"><div class="grab"></div><div class="shd">'+avh(s,"xl")+'<div class="mid"><div class="nm" style="font-size:24px">'+exName(s)+'</div><div class="lvl" style="color:'+l[4]+';font-size:17px">'+l[1]+" "+l[2]+'</div><div class="sm mut">'+(S.subgroupMode?subgroupPlaces(s):place(s)+' место в сезоне')+(st?" · 🔥 "+pn(st,"неделя","недели","недель")+" подряд":"")+'</div></div><button class="close" data-a="close" aria-label="Закрыть">✕</button></div>';
   h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+fp(s.xp)+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+fp(tot(s))+'</b><span>Всего'+(s.f?" (−"+fp(s.f)+")":"")+'</span></div></div>';
+  if(canEdit())h+=vStudentMembership(s);
   if(canEdit()&&!s.hid)h+=cityStudentSetting(s);
   if(CLOUD&&(isKid()||canEdit()||isParent())){peekLoad();var ow=PEEK&&PEEK.d&&PEEK.d[s.id];if(ow===undefined&&PEEK&&PEEK.d)ow={};if(ow)h+='<button class="shoas" data-a="wtinc" data-v="'+s.id+'" aria-label="В гости к '+esc(s.name)+'">'+sabInline(eqLv(ow.equip,lvOfSid(s.id)),64)+'<div><b>Оазис '+esc(s.name)+'</b><small><i class=dti></i> '+(ow.earned||0)+' за уроки · 🕌 мечетей: '+(ow.mosques||0)+' · ⛺ '+(ow.items||[]).filter(function(x){return x[0]==="t"}).length+' вещей'+(ow.streak?' · 🔥 '+ow.streak:'')+'</small><small class="shgo">'+(UI.tinc===s.id?'👆 Нажми — закрыть шатёр':'🏕 Нажми — зайти в гости в шатёр')+'</small></div></button>'+(UI.tinc===s.id?tentRoom(itemsLv(ow.items,lvOfSid(s.id)),eqLv(ow.equip,lvOfSid(s.id)),"В гостях у "+s.name,false):"")+oasisExtra(ow,cityPeekGet(s.id))+'<button class="btn sm histbtn" data-a="whist" data-v="'+s.id+'">'+(HIST.open===s.id?"Скрыть историю":"📒 История фиников и жемчужин")+'</button>'+histHtml(s.id);else if(PEEK&&PEEK.err)h+='<button class="shoas" data-a="peekretry"><div><b>Оазис '+esc(s.name)+'</b><small>Не загрузился — 👆 нажми, чтобы повторить</small></div></button>';else h+='<p class="sm mut" style="margin:0 0 10px">🏕 Загружаем оазис…</p>'}
   if(duAllowed()&&s.id!==STOK.sid&&!s.hid)h+='<div class="btns" style="margin:0 0 10px"><button class="btn pri" data-a="duel" data-v="'+s.id+'">⚔️ Вызвать на дуэль</button></div>';
@@ -2731,10 +2753,99 @@ function teacherSheet(s){
   h+='<div class="sec">Имя</div><div class="btns" style="flex-wrap:nowrap;margin-bottom:10px"><input id="rename" type="text" maxlength="30" value="'+esc(s.name)+'"><button class="btn" data-a="rename" data-id="'+s.id+'">Сохранить</button></div>';
   h+='<div class="sec">Грамота</div><div class="field"><label for="certr">За что</label><select id="certr">'+certReasons(s).map(function(r){return '<option'+(r===UI.certReason?" selected":"")+'>'+esc(r)+'</option>'}).join("")+'</select></div><div class="btns"><button class="btn" data-a="mkcert" data-id="'+s.id+'">🖼️ Сделать грамоту</button></div>';
   if(UI.certImg&&UI.certFor===s.id)h+='<img class="certimg" alt="Грамота" src="'+UI.certImg+'"><div class="btns"><button class="btn pri" data-a="dlcert" data-id="'+s.id+'">⬇️ Скачать картинку</button></div>';
+  if(sharedProfile(s))return h;
   h+=vMoveStudent(s);
   h+='<div class="sec">Ушёл из группы</div><p class="mut sm" style="margin:-2px 0 8px">Скрытый ученик пропадёт из рейтинга и списков, но всё его сохранится. Вернуть — во вкладке «🧒 Ученики».</p><div class="btns"><button class="btn sm" data-a="'+(s.hid?"unhide":"hide")+'" data-id="'+s.id+'">'+(s.hid?"↩ Вернуть в группу":"🙈 Скрыть ученика")+'</button></div>';
   h+='<div class="sec">Удаление</div>'+confirmBtn("del"+s.id,"🗑 Удалить ученика навсегда","delst",s.id);
   return h;
+}
+function sharedProfile(student){
+  var links=G&&G.shared_profiles;
+  return links&&student&&Object.hasOwn(links,student.id)?links[student.id]:null;
+}
+function studentGroupLabel(student){
+  if(student.ex)return "";
+  var names=S.subgroups.filter(function(group){return subgroupHas(group,student.id)}).map(function(group){return group.name});
+  var peer=sharedProfile(student),labels=[];
+  if(names.length)labels.push(names.join(", "));
+  else if(S.subgroups.length)labels.push("Без подгруппы");
+  if(peer&&peer.active)labels.push("Также в «"+peer.name+"»");
+  return labels.length?'<div class="sm mut">'+esc(labels.join(" · "))+'</div>':"";
+}
+function membershipCard(student,group,shared,otherActive){
+  var label=group.active?"Вход открыт":"Вход приостановлен";
+  var disabled=UI.membershipBusy?' disabled':"";
+  var keys=' data-id="'+esc(student.id)+'" data-k="'+esc(group.slug||"")+'"';
+  var html='<section class="membership-card"><div class="membership-head"><b>'+esc(group.name)+'</b><span class="tg '+(group.active?"tn":"tx")+'">'+label+'</span></div>';
+  if(group.active&&group.slug&&group.subgroups.length){
+    html+='<p class="sm mut">Подгруппы</p><div class="btns">'+group.subgroups.map(function(item){
+      return '<button type="button" class="btn sm'+(item.member?" pri":"")+'" data-a="membership-subgroup"'+keys+' data-v="'+esc(item.id)+'" data-enabled="'+(!item.member)+'" aria-pressed="'+item.member+'"'+disabled+'>'+esc(item.name)+'</button>';
+    }).join("")+'</div>';
+  }else if(group.active){
+    var names=group.subgroups.filter(function(item){return item.member}).map(function(item){return item.name});
+    html+='<p class="sm mut">'+(names.length?esc(names.join(", ")):"Без подгруппы")+'</p>';
+  }
+  if(shared&&group.slug&&(!group.active||otherActive)){
+    var pauseKey="membership-pause:"+student.id+":"+group.slug;
+    if(group.active&&UI.confirm===pauseKey){
+      html+='<p class="sm">Приостановить вход в эту группу? Баллы, задания и подгруппы сохранятся.</p><div class="btns"><button type="button" class="btn sm dng" data-a="membership-access"'+keys+' data-enabled="false"'+disabled+'>Приостановить</button><button type="button" class="btn sm" data-a="noconf">Отмена</button></div>';
+    }else if(group.active){
+      html+='<button type="button" class="btn sm" data-a="conf" data-k="'+esc(pauseKey)+'"'+disabled+'>Приостановить вход</button>';
+    }else{
+      html+='<button type="button" class="btn sm pri" data-a="membership-access"'+keys+' data-enabled="true"'+disabled+'>Вернуть вход</button>';
+    }
+  }
+  return html+'</section>';
+}
+function vStudentMembership(student){
+  if(!CLOUD||!canEdit()||student.ex)return "";
+  var peer=sharedProfile(student),targets=moveTargets();
+  var here={name:G.name,slug:G.slug,active:!student.hid,subgroups:S.subgroups.map(function(group){
+    return {id:group.id,name:group.name,member:subgroupHas(group,student.id)};
+  })};
+  var h='<div class="membership-section"><h3>Группы и подгруппы</h3>'+
+    (peer?'<p class="sm mut">Один профиль и один PIN. Баллы рейтинга и задания у каждой группы свои.</p>':"")+
+    membershipCard(student,here,!!peer,!!(peer&&peer.active));
+  if(peer){
+    h+=membershipCard(student,peer,true,here.active);
+    if(!peer.slug)h+='<p class="sm mut">Доступ и подгруппы другой группы меняет её учитель.</p>';
+  }else if(!student.hid&&targets.length){
+    h+='<div class="field"><label for="membership_target">Добавить во вторую группу</label><select id="membership_target"><option value="">Выберите группу</option>'+
+      targets.map(function(g){return '<option value="'+esc(g.slug)+'">'+esc(g.name)+'</option>'}).join("")+
+      '</select></div><button type="button" class="btn sm pri" data-a="membership-link" data-id="'+esc(student.id)+'"'+(UI.membershipBusy?' disabled':"")+'>Добавить с тем же профилем</button>';
+  }
+  return h+'</div>';
+}
+async function changeMembership(action,button,student){
+  if(!canEdit()||!student||UI.membershipBusy)return;
+  var slug=G.slug,context=G,params={p_token:TOK,p_slug:slug,p_student:student.id};
+  var method="teacher_student_membership",message="Подгруппы обновлены";
+  if(action==="membership-link"){
+    params.p_target=val("membership_target");
+    if(!moveTargets().some(function(group){return group.slug===params.p_target})){
+      flash("Выберите вторую группу");render();return;
+    }
+    method="teacher_link_student";message="Ученик добавлен во вторую группу";
+  }else{
+    params.p_slug=button.dataset.k;
+    params.p_enabled=button.dataset.enabled==="true";
+    if(action==="membership-subgroup")params.p_subgroup=button.dataset.v;
+    else message=params.p_enabled?"Вход открыт":"Вход приостановлен";
+  }
+  UI.membershipBusy=true;UI.confirm=null;render();
+  try{
+    await waitSubgroupSave();
+    if(G!==context)return;
+    await rpc(method,params);
+    if(G!==context)return;
+    await refreshGroup();
+    if(G!==context)return;
+    if(action==="membership-access"&&params.p_slug===slug&&!params.p_enabled){
+      UI.sel=UI.sel.filter(function(id){return id!==student.id});
+    }
+    flash(message);
+  }catch(error){if(G===context)flash(emsg(error))}
+  finally{UI.membershipBusy=false;if(G===context)render()}
 }
 function moveTargets(){return CLOUD&&canEdit()?ME.groups.filter(function(g){return g.slug!==G.slug}):[]}
 function vMoveStudent(s){
@@ -3189,7 +3300,7 @@ function refreshGroup(){
   if(!G)return Promise.resolve();
   if(Q.length||saving){save();return Promise.resolve()}
   var slug=G.slug;
-  return rpc("group_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug||Q.length||saving||r.closed)return;S=migrate(r.data);G.version=r.version;G.name=r.name;R.offline=false}).catch(function(){});
+  return rpc("group_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug||Q.length||saving||r.closed)return;S=migrate(r.data);G.version=r.version;G.name=r.name;G.shared_profiles=r.shared_profiles||{};R.offline=false}).catch(function(){});
 }
 async function waitSubgroupSave(){
   var slug=G.slug,deadline=Date.now()+12000;
@@ -8521,6 +8632,8 @@ function setTab(t){if(t!=="d")cancelReviewRecording();R.tab=t;var h="#/g/"+encod
 var skipRoute=false;
 function act(a,b,e){
   var id=b.dataset.id,s=id&&S?by(id):null,k=b.dataset.k,v=b.dataset.v;
+  if(/^membership-(link|access|subgroup)$/.test(a)){changeMembership(a,b,s);return}
+  if(a==="rank-members"&&canEdit()){UI.tseg="u";go("#/g/"+encodeURIComponent(G.slug)+"/teacher");return}
   if(a==="city-toggle"){
     if(canEdit()){var enabled=!cityGroupEnabled();mut(function(){S.city=enabled});render()}
     return;
@@ -8748,7 +8861,7 @@ function act(a,b,e){
     case"isme":meStudent=id;store.set("me_"+G.slug,id);LP=null;setTimeout(actPing,500);if(s)store.set("seen_"+G.slug+"_"+s.id,seenOf(s));flash("Готово! Теперь это твой персонаж");break;
     case"notme":meStudent=null;store.set("me_"+G.slug,null);LP=null;break;
     case"savenow":save();return;
-    case"subrank":if(subgroupBy(v))UI.rankSub=v;break;
+    case"subrank":if(subgroupBy(v)||(v==="$all"&&teacherContext()))UI.rankSub=v;break;
     case"subgroup-config":if(canEdit()&&subgroupBy(v)){UI.subgroupConfig=v;UI.dropKeep=true}break;
     case"subgroup-add":{
       if(!canEdit())break;
@@ -8833,7 +8946,7 @@ function act(a,b,e){
       if(s)mut(function(){apply(id,k,delta,null,null,null,sg)});
       break;
     }
-    case"add":var inp=document.getElementById("newname"),nm=inp&&inp.value.trim().slice(0,30);if(nm){var nid=uid(),gg2=UI.newG||(S.defG==="f"?"f":"m");mut(function(){addStudent(nid,nm,gg2)});inp.value="";flash("Добавлен: "+nm)}break;
+    case"add":var inp=document.getElementById("newname"),nm=inp&&inp.value.trim().slice(0,30);if(nm){var nid=uid(),gg2=UI.newG||(S.defG==="f"?"f":"m");mut(function(){addStudent(nid,nm,gg2)});inp.value="";if(S.subgroups.length)UI.sheet=nid;flash("Добавлен: "+nm)}break;
     case"clearex":var exIds=S.students.filter(function(x){return x.ex}).map(function(x){return x.id});mut(function(){S.students=S.students.filter(function(x){return exIds.indexOf(x.id)<0});S.log=S.log.filter(function(e){return exIds.indexOf(e.s)<0})});if(meStudent&&exIds.indexOf(meStudent)>-1){meStudent=null;store.set("me_"+G.slug,null)}UI.sel=UI.sel.filter(function(x){return exIds.indexOf(x)<0});flash("Примеры удалены");break;
     case"rename":var rn=document.getElementById("rename"),rv=rn&&rn.value.trim().slice(0,30);if(s&&rv){mut(function(){var t=by(id);if(t){t.name=rv;delete t.ex}});flash("Имя сохранено")}break;
     case"setav":if(!s)break;
@@ -9018,7 +9131,7 @@ function route(){
         G={slug:g.slug,name:g.name,version:0};S=null;GATE={students:g.students||[]};UI.gErr="";
         document.title=g.name+" — "+APP;render();window.scrollTo(0,0);return}
       cacheGroup(g);R.offline=false;
-      G={slug:g.slug,name:g.name,version:g.version};S=migrate(g.data);
+      G={slug:g.slug,name:g.name,version:g.version,shared_profiles:g.shared_profiles||{}};S=migrate(g.data);
       if(STOK&&!by(STOK.sid))STOK=null;if(PTOK&&!by(PTOK.sid))PTOK=null;meStudent=teacherContext()?null:STOK?STOK.sid:PTOK?PTOK.sid:null;
       if(R.tab==="m"&&!STOK)R.tab="r";
       if(STOK&&!R.ex&&!R.chat&&!teacherContext())R.tab="o";if(!R.practice){hwLoad();phLoad();if(!PUSHV)pushInfo()}
