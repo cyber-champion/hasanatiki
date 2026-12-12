@@ -2097,7 +2097,7 @@ function vRankExplanation(mode){
     l:"Места здесь зависят от общего числа заработанных фиников за всё время. При равенстве сортировка по имени.",
     sur:"Места зависят от числа отмеченных выученных сур за всё время. При равном количестве выше ученик с отмеченным Аятом аль-Курси."
   };
-  return '<details class="box rklog" data-keep="rank-explanation-'+mode+'"><summary><b>Как считается рейтинг?</b></summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p></details>';
+  return '<details class="rklog" style="margin:0 0 8px" data-keep="rank-explanation-'+mode+'"><summary class="sm mut">Как считается рейтинг?</summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p></details>';
 }
 
 function visibleSubgroups(){
@@ -2138,9 +2138,10 @@ function vSubgroupRating(){
 }
 function vRating(){
   var SG=S.subgroupMode?visibleSubgroups():[];
-  if(SG.length&&UI.rankSub&&UI.rankSub!=="$all"&&SG.some(function(g){return g.id===UI.rankSub}))return vSubgroupRating();
-  var L=ranked(),dl=daysLeft(),h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
-  if(SG.length)h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга"><button type="button" class="btn sm pri" data-a="subrank" data-v="$all" aria-pressed="true">Общий · '+actS().length+'</button>'+SG.map(function(g){return '<button type="button" class="btn sm" data-a="subrank" data-v="'+esc(g.id)+'" aria-pressed="false">'+esc(g.name)+' · '+subgroupMembers(g).length+'</button>'}).join("")+'</div>';
+  var RG=SG.length&&UI.rankSub&&UI.rankSub!=="$all"?SG.filter(function(g){return g.id===UI.rankSub})[0]||null:null;RKG=RG;
+  var SC=RG?function(st){return subgroupScore(RG,st.id)}:tot;
+  var L=RG?subgroupRank(RG):ranked(),dl=daysLeft(),h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
+  if(SG.length)h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга"><button type="button" class="btn sm'+(RG?"":" pri")+'" data-a="subrank" data-v="$all" aria-pressed="'+!RG+'">Общий · '+actS().length+'</button>'+SG.map(function(g){var on=!!RG&&RG.id===g.id;return '<button type="button" class="btn sm'+(on?" pri":"")+'" data-a="subrank" data-v="'+esc(g.id)+'" aria-pressed="'+on+'">'+esc(g.name)+' · '+subgroupMembers(g).length+'</button>'}).join("")+'</div>';
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
   var rp=UI.rper||(isTeen()?"w":"s");if(isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🌴 Финики"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
   h+=vRankExplanation(rp);
@@ -2149,12 +2150,14 @@ function vRating(){
   if(!L.length)return h+'<div class="box cen"><div class="masbig">'+mas("sab",120)+'</div><h2>Пока нет учеников</h2><p class="mut">'+(canEdit()?"Добавьте ребят во вкладке «Учитель».":"Учитель скоро добавит ребят.")+'</p></div>';
   var m=meStudent&&by(meStudent);
   if(S.hall&&S.hall.length&&STOK&&!canEdit())h+='<div class="btns" style="justify-content:center;margin:-6px 0 12px"><button class="btn sm" data-a="tab" data-v="h">🏛️ Зал славы</button></div>';
-  if(m)h+=rkMe(L,tot,m,"баллов за сезон",1);
-  h+=rkPodium(L,tot)+rkList(L,tot,3);
+  if(RG)h+='<p class="sm mut" style="margin:0 0 8px">Сезон «'+esc(RG.name)+'»: баллы за занятия и задания этой подгруппы.</p>';
+  if(m&&L.indexOf(m)>=0)h+=rkMe(L,SC,m,"баллов за сезон",RG?0:1);
+  var podH=rkPodium(L,SC);h+=podH+rkList(L,SC,podH?3:0,!!RG);
   var tg=S.goal.target|0;
   if(tg>0){var sum=seasonTotal(),gp=Math.min(100,Math.round(sum/tg*100));h+='<div class="rkgoal"><div><b>🎯 Цель группы</b><span>'+fp(sum)+' из '+tg+'</span></div><div class="rkbar"><i style="width:'+gp+'%"></i></div>'+(S.goal.prize?'<small>Приз: '+esc(S.goal.prize)+'</small>':"")+'</div>'}
-  h+='<p class="rkhow">'+(isKid()?'Баллы бывают двух видов: 🕌 в мечети — учитель ставит за занятия, намаз, суры и поведение; 📱 дома — за уроки в приложении и намазы, которые подтвердили родители. Нажми на имя — увидишь, за что баллы.':'Баллы складываются из занятий в мечети (ставите вы) и занятий дома (уроки в приложении, намазы с подтверждением родителей). Нажмите на ученика, чтобы увидеть подробности.')+'</p>';
-  return h+vDuels()+'<details class="box rklog"'+(canEdit()?" open":"")+'><summary><b>Последние баллы</b></summary>'+logList(S.log.slice(0,8),false)+'</details>'+vDuelPick();
+  if(RG&&RG.goal>0){var gdone=L.filter(function(st){return Object.hasOwn(RG.done,st.id)&&RG.done[st.id]===true}).length;h+='<div class="rkgoal"><div><b>🎯 Цель · '+esc(RG.name)+'</b><span>'+gdone+' из '+RG.goal+'</span></div><div class="rkbar"><i style="width:'+Math.min(100,100*gdone/RG.goal)+'%"></i></div></div>'}
+  h+='<details class="box rklog"><summary><b>Откуда баллы?</b></summary><p class="rkhow" style="margin:6px 0 0">'+(isKid()?'Баллы бывают двух видов: 🕌 в мечети — учитель ставит за занятия, намаз, суры и поведение; 📱 дома — за уроки в приложении и намазы, которые подтвердили родители. Нажми на имя — увидишь, за что баллы.':'Баллы складываются из занятий в мечети (ставите вы) и занятий дома (уроки в приложении, намазы с подтверждением родителей). Нажмите на ученика, чтобы увидеть подробности.')+'</p></details>';
+  return h+vDuels()+'<details class="box rklog"'+(canEdit()?" open":"")+'><summary><b>Последние баллы</b></summary>'+logList((RG?S.log.filter(function(e){return subgroupHas(RG,e.s)}):S.log).slice(0,8),false)+'</details>'+vDuelPick();
 }
 // ---- общие части рейтинга: «я», пьедестал, список ----
 // баллы делятся на «в мечети» (ставит учитель) и «дома» (уроки в приложении и намазы, подтверждённые родителями)
@@ -2301,7 +2304,8 @@ function vWeekSum(){var w0=perStart("w"),D=7*864e5,a=weekScores(w0-D,w0),b=weekS
   if(me){var ia=La.indexOf(me),ib=Lb.indexOf(me);if(ia<0)h+='<p class="sm mut">На прошлой неделе у '+(isParent()?kidNm(me):'тебя')+' не было баллов. На этой — всё впереди!</p>';
     else{var d=ib<0?null:ib-ia;var pr=isParent(),w=pr?kidNm(me)+" "+kidV(me,"был","была"):"Ты был";h+='<p style="margin-top:8px">'+w+' на <b>'+(ia+1)+'-м</b> месте'+(d==null?"":d>0?' — <b style="color:var(--ok)">'+(pr?kidV(me,"поднялся","поднялась"):"поднялся")+' на '+pn(d,"место","места","мест")+' ⬆</b>':d<0?' — '+(pr?kidV(me,"опустился","опустилась"):"опустился")+' на '+pn(-d,"место","места","мест")+(pr?'. На этой неделе всё впереди!':'. На этой неделе отыграешься!'):" — "+(pr?kidV(me,"удержал","удержала"):"удержал")+" место 💪")+'</p>'}}
   return h+'</div>'}
-function vRatingPer(k){var sc=perScores(k),f=function(s){return sc[s.id]||0},L=actS().slice().sort(function(a,b){return f(b)-f(a)||a.name.localeCompare(b.name,"ru")});
+var RKG=null;
+function vRatingPer(k){var sc=perScores(k),f=function(s){return sc[s.id]||0},L=(RKG?subgroupMembers(RKG):actS()).slice().sort(function(a,b){return f(b)-f(a)||a.name.localeCompare(b.name,"ru")});
   var h=k==="w"&&new Date().getDay()!==0&&new Date().getDay()<4?vWeekSum():"",m=meStudent&&by(meStudent);
   if(k!=="l"&&L.every(function(s){return !f(s)}))return h+'<div class="box cen mut">'+(k==="w"?"На этой неделе ещё нет баллов. Кто будет первым?":"Сегодня ещё нет баллов. Кто будет первым?")+'</div>';
   if(m)h+=rkMe(L,f,m,k==="l"?"заработанных фиников":k==="w"?"баллов за неделю":"баллов сегодня");
