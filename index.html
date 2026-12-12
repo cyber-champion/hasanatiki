@@ -972,8 +972,6 @@ html.teen{--brand:#7C3AED;--pri:#7C3AED}html.teen .say .who,html.teen .lsab,html
 html.teen .say p{margin-left:0}html.teen .say{padding-left:0}html.teen .say p::before{content:"💡 ";}
 html.teen .box,html.teen .gcl,html.teen .lopt,html.teen .btn{border-radius:14px}html.teen[data-theme=light] body{background:linear-gradient(180deg,#F5F3FF,#EEF2FF 400px,#F8FAFC)}html.teen body::before,html.teen body::after{display:none}
 html.teen .brand i{display:none}
-html.teen .oassab.tico{font-size:56px;display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:24px;background:linear-gradient(135deg,#5B21B6,#3730A3)}
-html.teen .oastabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 html.teen .tt-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}html.teen .tt-stats div{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:inset 0 0 0 1px rgba(124,58,237,.14)}html.teen .tt-stats b{display:block;font-size:20px}html.teen .tt-stats small{color:var(--mut,#667);font-size:12px}
 html.teen .tteen .lgcard{margin:0 0 10px}
 html.teen .hello{background:linear-gradient(135deg,#5B21B6,#3730A3);border-radius:18px;padding:16px;align-items:center}html.teen .hello p{padding-bottom:0;font-size:15px;font-weight:700}
@@ -1660,7 +1658,8 @@ function subgroupRank(g){
   return subgroupMembers(g).sort(function(a,b){return subgroupScore(g,b.id)-subgroupScore(g,a.id)||a.name.localeCompare(b.name,"ru")});
 }
 function subgroupPlaces(s){
-  return S.subgroups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
+  var groups=studentSubgroupRatingsOnly()?visibleSubgroups():S.subgroups;
+  return groups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
     var L=subgroupRank(g);
     return esc(g.name)+' — '+(subgroupScore(g,s.id)>0?(L.indexOf(s)+1)+'-е место':'пока без баллов');
   }).join(' · ');
@@ -1668,7 +1667,7 @@ function subgroupPlaces(s){
 function subgroupChips(s){   // метки для ребёнка: по одной на подгруппу
   return S.subgroups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
     var L=subgroupRank(g),v=subgroupScore(g,s.id);
-    return '<span class="tg '+(v>0?"tx":"ts")+'">'+esc(g.name)+(v>0?': '+(L.indexOf(s)+1)+'-е':': пока 0')+'</span>';
+    return '<span class="tg '+(v>0?"tx":"ts")+'">'+esc(g.name)+' · '+fp(v)+' б.'+(v>0?' · '+(L.indexOf(s)+1)+'-е место':"")+'</span>';
   }).join("");
 }
 function ranked(){return actS().sort(function(a,b){return tot(b)-tot(a)||b.xp-a.xp||a.name.localeCompare(b.name,"ru")})}
@@ -1708,7 +1707,7 @@ function camelEq(s){
 }
 function hallAv(w){var st=w&&w.id?by(w.id):null;return camelAv(st||{id:""})}
 function camelAv(s){return '<svg viewBox="10 14 144 144" aria-hidden="true">'+sabSvg(camelEq(s))+'</svg>'}
-function avh(s,cls){var l=lvl(s),cam=AVCAMEL&&!isTeen(),inner=cam?camelAv(s):PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av||(isTeen()?Array.from(s.name||"?")[0].toUpperCase():""));return '<div class="av'+(cam?" cam":"")+' '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
+function avh(s,cls){var l=lvl(s),cam=AVCAMEL,inner=cam?camelAv(s):PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av||(isTeen()?Array.from(s.name||"?")[0].toUpperCase():""));return '<div class="av'+(cam?" cam":"")+' '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
 function daysLeft(){return Math.ceil((new Date(S.season.end+"T23:59:59")-new Date())/864e5)}
 function seasonTotal(){return actS().reduce(function(a,s){return a+Math.max(0,tot(s))},0)}
 function exName(s){return esc(s.name)+(s.ex?'<span class="ex">пример</span>':"")}
@@ -2108,7 +2107,7 @@ function vRankExplanation(mode,subgroup){
     sur:"Места зависят от числа отмеченных выученных сур за всё время. При равном количестве выше ученик с отмеченным Аятом аль-Курси."
   };
   if(subgroup){
-    text.s="Сезонный итог «"+subgroup.name+"» складывается из начислений этой подгруппы. При равенстве места идут по имени.";
+    text.s="Сезонный итог «"+subgroup.name+"» складывается из начислений этой подгруппы. Личный итог в профиле включает все начисления. При равенстве места идут по имени.";
     text.w="Начисления подгруппы «"+subgroup.name+"» с понедельника.";
     text.d="Начисления подгруппы «"+subgroup.name+"» с начала дня.";
     text.l="В таблице ученики подгруппы «"+subgroup.name+"» и все финики, которые они заработали за всё время.";
@@ -2122,12 +2121,20 @@ function visibleSubgroups(){
   var id=STOK&&STOK.sid||PTOK&&PTOK.sid;
   return teacherContext()?S.subgroups:S.subgroups.filter(function(g){return subgroupHas(g,id)});
 }
+function studentSubgroupRatingsOnly(){return !!(S&&S.subgroupMode&&isKid())}
+function currentRatingSubgroup(groups){
+  return groups.find(function(g){return g.id===UI.rankSub})||(studentSubgroupRatingsOnly()?groups[0]:null)||null;
+}
 function vRating(){
   var SG=S.subgroupMode?visibleSubgroups():[];
-  var RG=SG.find(function(g){return g.id===UI.rankSub})||null;
-  var SC=RG?function(st){return subgroupScore(RG,st.id)}:tot;
-  var L=RG?subgroupRank(RG):ranked(),dl=daysLeft(),h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
-  if(SG.length)h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга"><button type="button" class="btn sm'+(RG?"":" pri")+'" data-a="subrank" data-v="$all" aria-pressed="'+!RG+'">Общий · '+actS().length+'</button>'+SG.map(function(g){var on=!!RG&&RG.id===g.id;return '<button type="button" class="btn sm'+(on?" pri":"")+'" data-a="subrank" data-v="'+esc(g.id)+'" aria-pressed="'+on+'">'+esc(g.name)+' · '+subgroupMembers(g).length+'</button>'}).join("")+'</div>';
+  var onlySubgroup=studentSubgroupRatingsOnly(),RG=currentRatingSubgroup(SG),dl=daysLeft();
+  var h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
+  if(onlySubgroup&&!RG)return h+'<div class="box"><h2>Рейтинг подгруппы</h2><p class="mut">Рейтинг появится, когда учитель добавит тебя в подгруппу. Свои баллы можно посмотреть в разделе «Я».</p></div>';
+  var SC=RG?function(st){return subgroupScore(RG,st.id)}:tot,L=RG?subgroupRank(RG):ranked();
+  if(SG.length){
+    var overall=onlySubgroup?"":'<button type="button" class="btn sm'+(RG?"":" pri")+'" data-a="subrank" data-v="$all" aria-pressed="'+!RG+'">Общий · '+actS().length+'</button>';
+    h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга">'+overall+SG.map(function(g){var on=RG===g;return '<button type="button" class="btn sm'+(on?" pri":"")+'" data-a="subrank" data-v="'+esc(g.id)+'" aria-pressed="'+on+'">'+esc(g.name)+' · '+subgroupMembers(g).length+'</button>'}).join("")+'</div>';
+  }
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
   var rp=UI.rper||(isTeen()?"w":"s");if(!RG&&isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🌴 Финики"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
   h+=vRankExplanation(rp,RG);
@@ -2135,7 +2142,7 @@ function vRating(){
   if(rp!=="s"&&L.length)return h+vRatingPerX(rp,RG);
   if(!L.length)return h+'<div class="box cen"><div class="masbig">'+mas("sab",120)+'</div><h2>Пока нет учеников</h2><p class="mut">'+(canEdit()?"Добавьте ребят во вкладке «Учитель».":"Учитель скоро добавит ребят.")+'</p></div>';
   var m=meStudent&&by(meStudent);
-  if(S.hall&&S.hall.length&&STOK&&!canEdit())h+='<div class="btns" style="justify-content:center;margin:-6px 0 12px"><button class="btn sm" data-a="tab" data-v="h">🏛️ Зал славы</button></div>';
+  if(STOK&&!canEdit()&&(RG?RG.history.length:S.hall&&S.hall.length))h+='<div class="btns" style="justify-content:center;margin:-6px 0 12px"><button class="btn sm" data-a="tab" data-v="h">🏛️ Зал славы</button></div>';
   if(RG&&L.every(function(st){return SC(st)===0}))h+='<p class="sm mut">Места появятся после первых начислений.</p>';
   if(m)h+=rkMe(L,SC,m,"баллов за сезон",!RG,!!RG);
   h+=rkStandings(L,SC,!!RG);
@@ -2316,7 +2323,9 @@ function vRatingPer(k,subgroup){var sc=perScores(k,subgroup),f=function(s){retur
   var h=k==="w"&&new Date().getDay()!==0&&new Date().getDay()<4?vWeekSum(subgroup):"",m=meStudent&&by(meStudent);
   if(k!=="l"&&L.every(function(s){return !f(s)})){
     if(subgroup){
-      h+='<div class="box cen"><p class="mut">Пока нет начислений с отметкой «'+esc(subgroup.name)+'» '+(k==="w"?"за эту неделю":"за сегодня")+'. Общие начисления видны в общем рейтинге.</p><button type="button" class="btn sm" data-a="subrank" data-v="$all">'+(k==="w"?"Общий за неделю":"Общий за сегодня")+'</button></div>';
+      var help=studentSubgroupRatingsOnly()?' Личные баллы можно посмотреть в разделе «Я».':' Общие начисления видны в общем рейтинге.';
+      var other=studentSubgroupRatingsOnly()?"":'<button type="button" class="btn sm" data-a="subrank" data-v="$all">'+(k==="w"?"Общий за неделю":"Общий за сегодня")+'</button>';
+      h+='<div class="box cen"><p class="mut">Пока нет начислений с отметкой «'+esc(subgroup.name)+'» '+(k==="w"?"за эту неделю":"за сегодня")+'.'+help+'</p>'+other+'</div>';
     }else h+='<div class="box cen mut">'+(k==="w"?"За эту неделю пока 0 баллов.":"За сегодня пока 0 баллов.")+'</div>';
     return subgroup?h+rkStandings(L,f,true):h;
   }
@@ -5721,7 +5730,9 @@ function vMe(){
   if(!LP)lpLoad();
   var l=lvl(s),nx=nextLvl(s),pc=nx?Math.round((s.xp-l[3])/(nx[3]-l[3])*100):100,a=attOf(s),eb=badges(s),st=0;LMOD.list.forEach(function(n){st+=LP&&LP["s"+n]||0});
   var done=0,wait=0,todo=0;(HW&&HW.items||[]).forEach(function(x){if(x.my&&x.my.status==="accepted")done++;else if(x.my&&x.my.status==="sent")wait++;else todo++});
-  var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div style="font-weight:800;margin:4px 0">🏆 '+place(s)+'-е место в группе · '+pn(tot(s),"балл","балла","баллов")+'</div>'+(S.subgroupMode&&subgroupChips(s)?'<div class="tags" style="margin-bottom:6px">'+subgroupChips(s)+'</div>':"")+'<div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
+  var score=studentSubgroupRatingsOnly()?"⭐ Личный итог за сезон · ":"🏆 "+place(s)+"-е место в группе · ";
+  var groups=S.subgroupMode?subgroupChips(s):"";
+  var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div style="font-weight:800;margin:4px 0">'+score+pn(tot(s),"балл","балла","баллов")+'</div>'+(groups?'<div class="tags" style="margin-bottom:6px">'+groups+'</div>':"")+'<div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего</span></div></div>';
   if(TTSOK)h+='<div class="box"><div class="sjrow" style="border:0;padding:0"><button class="sw'+(vOn()?" on":"")+'" data-a="vtog" aria-label="Читать задания вслух"><i></i></button><b>🔊 Читать задания вслух<small class="mut" style="display:block;font-weight:600">Для тех, кто ещё не читает: приложение само прочитает вопрос и подсказки. Нажми на ответ — услышишь его, нажми ещё раз — ответишь.</small></b></div></div>';
   h+='<div class="box">'+appearanceEntry()+'</div><div class="box"><h2>📋 Мои дела</h2>';
@@ -6248,11 +6259,15 @@ function vHome2(){
   var h='<section class="kid-home"><div class="hello">'+mas("sab",92)+'<p><b>Ассаляму алейкум, '+esc(s.name)+'!</b> '+(line.length?"Сегодня: "+line.join(" и ")+". Вперёд!":"Всё сделано — ма ша Аллах! Повтори суры или поиграй ещё.")+'</p></div>';
   var base="#/g/"+encodeURIComponent(G.slug);
   var primary=todo?'<a class="btn pri" href="'+base+'/hw">Открыть задание учителя</a>':next?'<button class="btn pri" data-a="repgo" data-v="'+next+'">Продолжить «'+esc(NAMES[next])+'»</button>':'<a class="btn pri" href="'+base+'/suras">Открыть уроки</a>';
-  h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">'+(isTeen()?'🏙️ Мой город':'🏝️ Мой оазис')+'<small>'+(isTeen()?(cityEnabled()?"Финики, мечеть, город":"Финики и мечеть"):cityEnabled()?"Шатёр, мечеть и город":"Шатёр и мечеть")+'</small></a></div>';
+  h+='<div class="kid-start">'+primary+'<a class="btn" href="'+base+'/oasis">🏝️ Мой оазис<small>'+(cityEnabled()?"Сабур, шатёр и город":"Сабур, шатёр и мечеть")+'</small></a></div>';
   h+=(isTeen()?vTeenToday(s):"")+vPrayHome()+(isTeen()||lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
-  var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>'+'из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
+  var onlySubgroup=studentSubgroupRatingsOnly(),group=onlySubgroup?currentRatingSubgroup(visibleSubgroups()):null;
+  var rankTitle=onlySubgroup?"Мой рейтинг":place(s)+" место";
+  var rankSummary=onlySubgroup?(group?esc(group.name)+" · "+pn(subgroupScore(group,s.id),"балл","балла","баллов"):"Подгруппа пока не выбрана"):
+    "из "+actS().length+" · "+pn(tot(s),"балл","балла","баллов");
+  h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+rankTitle+'</b><small>'+rankSummary+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
   return h+'</section>';
 }
 var REPD=7*864e5;
@@ -6308,8 +6323,9 @@ function homeVoiceParts(home){
 }
 function vTeenToday(me){
   if(isKid()&&WAL&&Date.now()-(WAL._at||0)>60000){WAL._at=Date.now();walLoad(true)}
-  var sc=perScores("w"),L=actS().filter(function(x){return sc[x.id]>0}).sort(function(a,b){return sc[b.id]-sc[a.id]||a.name.localeCompare(b.name,"ru")}),pos=L.indexOf(me)+1,w=sc[me.id]||0,sk=WAL&&WAL.streak||0;
-  var h='<section class="tteen"><div class="tt-stats"><div><b>🔥 '+sk+'</b><small>'+pl(sk,"день","дня","дней")+' подряд</small></div><div><b>⭐ '+w+'</b><small>'+pl(w,"балл","балла","баллов")+' за неделю</small></div><div><b>'+(pos?"#"+pos:"—")+'</b><small>место недели</small></div></div>';
+  var onlySubgroup=studentSubgroupRatingsOnly(),group=onlySubgroup?currentRatingSubgroup(visibleSubgroups()):null;
+  var sc=perScores("w",group),L=group||!onlySubgroup?weekRank(sc,group):[],pos=L.indexOf(me)+1,w=sc[me.id]||0,sk=WAL&&WAL.streak||0;
+  var h='<section class="tteen"><div class="tt-stats"><div><b>🔥 '+sk+'</b><small>'+pl(sk,"день","дня","дней")+' подряд</small></div><div><b>⭐ '+fp(w)+'</b><small>'+pl(w,"балл","балла","баллов")+' за неделю</small></div><div><b>'+(pos?"#"+pos:"—")+'</b><small>'+(group?esc(group.name)+" · ":"")+'место недели</small></div></div>';
   if(m0w())h+=leagueCard(w);
   var T=[];[["aq","Акыда"],["ax","Ахляк"],["fq","Фикх"]].forEach(function(c){if(GC[c[0]]&&subjOn(c[0]==="aq"?"aq":c[0]==="ax"?"ax":"fq"))GC[c[0]].les.forEach(function(l){l.c.forEach(function(x){T.push([c[1],l.t,x])})})});
   if(T.length){var t=T[dayIdx(T.length)];h+='<div class="dlyw">'+dailyCard("thesis","💎","Тезис дня · "+t[0]+" · "+t[1],t[2][1],t[2][2])+'</div>'}
@@ -7396,7 +7412,7 @@ function subjOn(c){var o=lsCfg().on,at=lsCfg().at;if(at&&at[c]&&at[c]<=ymd(new D
 function lsOk(c,id){if(teacherContext())return true;var lk=c==="q"||c==="q29"?"s"+id:c==="ab"?"a"+(+id+1):c+(+id+1);if(LP&&LP[lk])return true;var cf=lsCfg(),op=cf.open;op=op&&op[c];if(!op||op.indexOf(String(id))>-1)return true;var la=cf.lat&&cf.lat[c+"|"+id];return !!(la&&la<=ymd(new Date()))}
 function chkN(c){var k=lsCfg().chk;if(!k)return 0;var n=0;Object.keys(k).forEach(function(x){if(k[x]&&x.indexOf(c+"|")===0)n++});return n}
 function subjLessons(c){if(c==="q29")return LM29.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="q")return LM30.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="ab")return ABLES.map(function(x,i){return [String(i),(i+1)+". "+x.t]});return GC[c]?GC[c].les.map(function(x,i){return [String(i),(i+1)+". "+x.t]}):[]}
-function vSubjCfg(subjects){var cf=lsCfg(),h='<div class="box"><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(isTeen()?" on":"")+'" data-a="teenon" aria-label="Подростковый режим"><i></i></button><b>🧑 Группа подростков (13–15)<small class="mut" style="display:block;font-weight:600">Взрослый стиль без мультяшек, недельные лиги</small></b></div><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(duelsOn()?" on":"")+'" data-a="duelson" aria-label="Дуэли"'+(isTeen()?" disabled":"")+'><i></i></button><b>⚔️ Дуэли между учениками<small class="mut" style="display:block;font-weight:600">'+(isTeen()?"В группе подростков включены всегда":"Ребята вызывают друг друга: 6 вопросов, победителю +10 фиников")+'</small></b></div><h3 style="margin-top:8px">👀 Что видят ученики</h3><p class="sm mut" style="margin:-4px 0 8px">Стрелки ↑ и ↓ меняют порядок предметов у всей группы. Выключенный предмет можно показать с замочком или скрыть. Закрытые уроки отмечены замочком, пройденные остаются открытыми.</p>';
+function vSubjCfg(subjects){var cf=lsCfg(),h='<div class="box"><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(isTeen()?" on":"")+'" data-a="teenon" aria-label="Подростковый режим"><i></i></button><b>🧑 Группа подростков (13–15)<small class="mut" style="display:block;font-weight:600">Взрослое оформление уроков и недельные лиги</small></b></div><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(duelsOn()?" on":"")+'" data-a="duelson" aria-label="Дуэли"'+(isTeen()?" disabled":"")+'><i></i></button><b>⚔️ Дуэли между учениками<small class="mut" style="display:block;font-weight:600">'+(isTeen()?"В группе подростков включены всегда":"Ребята вызывают друг друга: 6 вопросов, победителю +10 фиников")+'</small></b></div><h3 style="margin-top:8px">👀 Что видят ученики</h3><p class="sm mut" style="margin:-4px 0 8px">Стрелки ↑ и ↓ меняют порядок предметов у всей группы. Выключенный предмет можно показать с замочком или скрыть. Закрытые уроки отмечены замочком, пройденные остаются открытыми.</p>';
   h+=citySetting();
   h+='<h3>Занятия дома</h3>'+["home","arabic","print"].map(function(section){
     var on=cf.family?.[section]!==false,label=section==="home"?"Показывать «Занятия дома» на главной":FAMILY_SECTIONS[section][0];
@@ -8805,7 +8821,7 @@ function vCity(){
 /* --- экраны --- */
 function walOwn(){if(WAL&&WAL._k!==G.slug+":"+STOK.sid)WAL=null}
 function walChip(){
-  if(!isKid()||isTeen())return "";
+  if(!isKid())return "";
   walOwn();if(!WAL)walLoad();
   return '<a class="wchip" href="#/g/'+encodeURIComponent(G.slug)+'/oasis" aria-label="Мой оазис">🏝️ Оазис'+(WAL?' <i class=dti aria-hidden="true"></i> '+WAL.dates:"")+(WAL&&(WAL.chests||WAL.offer)?' <b>🎁</b>':"")+'</a>';
 }
@@ -8852,14 +8868,13 @@ function vOasis(){
     walLoad();
     return '<div class="box cen mut">'+(WALfailure&&WALfailure.scope===lpScope()&&!WALbusy?esc(WALfailure.message):beeWait("Открываем оазис…"))+'</div>';
   }
-  var w=WAL,tc=isTeen()&&cityEnabled(),tab=UI.wtab||(w.chests||w.offer?"c":tc?"city":"s"),eq=eqLv(w.equip||{},shopMyLv()),items=w.items||[],itemsV=itemsLv(items,shopMyLv());
-  if(tab==="city"&&!cityEnabled())tab=UI.wtab=w.chests||w.offer?"c":"s";
-  if(tc&&(tab==="s"||tab==="t"))tab=UI.wtab="city";
-  var h='<div class="box oas"><div class="oashead"><div class="oassab'+(tc?' tico':'')+'">'+(tc?'🏙️':sabInline(UI.wtry&&shopItem(UI.wtry)&&shopItem(UI.wtry).slot!=="tent"?(function(){var e=JSON.parse(JSON.stringify(eq));e[shopItem(UI.wtry).slot]=UI.wtry;return e})():eq,110))+'</div><div><h2 style="margin:0 0 6px">'+(tc?"Мой город":"Мой оазис")+'</h2><div class="oasbal"><span><i class=dti></i> <b>'+w.dates+'</b><small>финики</small></span><span>💎 <b>'+w.pearls+'</b><small>жемчужины</small></span><span>🔥 <b>'+(w.streak||0)+'</b><small>дней подряд</small></span></div><button class="btn sm histbtn" data-a="whist" data-v="me">'+(HIST.open==="me"?"Скрыть историю":"📒 История: на что потрачено")+'</button></div></div>'+histHtml("me");
+  var w=WAL,city=cityEnabled(),tab=UI.wtab||(w.chests||w.offer?"c":isTeen()&&city?"city":"s"),eq=eqLv(w.equip||{},shopMyLv()),items=w.items||[],itemsV=itemsLv(items,shopMyLv());
+  if(tab==="city"&&!city)tab=UI.wtab=w.chests||w.offer?"c":"s";
+  var h='<div class="box oas"><div class="oashead"><div class="oassab">'+sabInline(UI.wtry&&shopItem(UI.wtry)&&shopItem(UI.wtry).slot!=="tent"?(function(){var e=JSON.parse(JSON.stringify(eq));e[shopItem(UI.wtry).slot]=UI.wtry;return e})():eq,110)+'</div><div><h2 style="margin:0 0 6px">Мой оазис</h2><div class="oasbal"><span><i class=dti></i> <b>'+w.dates+'</b><small>финики</small></span><span>💎 <b>'+w.pearls+'</b><small>жемчужины</small></span><span>🔥 <b>'+(w.streak||0)+'</b><small>дней подряд</small></span></div><button class="btn sm histbtn" data-a="whist" data-v="me">'+(HIST.open==="me"?"Скрыть историю":"📒 История: на что потрачено")+'</button></div></div>'+histHtml("me");
   h+='<p class="sm mut" style="margin:8px 0"><i class=dti></i> Финики — за каждый верный ответ в уроках. 💎 Жемчужины — за каждые 5 уроков, каждые 3 дня подряд, новый уровень, выученную суру и каждые 30 подтверждённых родителем намазов. 🎁 Сундук — за каждые 8 уроков.</p>';
-  var tabs=tc?[["city","🏙️ Город"],["c","🎁 Сундуки"],["m","🕌 Мечеть"]]:[["c","🎁 Сундуки"],["s","🐪 Сабур"],["t","⛺ Шатёр"],["m","🕌 Мечеть"]];
-  if(cityEnabled()&&!tc)tabs.push(["city","🏙️ Мой город"]);
-  h+='<div class="seg wide2 oastabs'+(cityEnabled()?' city-tabs':'')+'">'+tabs.map(function(x){return '<button class="'+(tab===x[0]?"on":"")+'" data-a="wtab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+  var tabs=[["c","🎁 Сундуки"],["s","🐪 Сабур"],["t","⛺ Шатёр"],["m","🕌 Мечеть"]];
+  if(city)tabs.push(["city","🏙️ Мой город"]);
+  h+='<div class="seg wide2 oastabs'+(city?' city-tabs':'')+'">'+tabs.map(function(x){return '<button class="'+(tab===x[0]?"on":"")+'" data-a="wtab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(tab==="city")return h+(UI.cin?cityVisitHtml():vCity()+cityGuestsHtml())+'</div>';
   if(tab==="c"){
     if(UI.wgot)h+='<div class="chgot">'+offerCard(UI.wgot,-1)+'<b>Это твоё! 🎉</b></div>';
@@ -9219,7 +9234,7 @@ function act(a,b,e){
     case"isme":meStudent=id;store.set("me_"+G.slug,id);LP=null;setTimeout(actPing,500);if(s)store.set("seen_"+G.slug+"_"+s.id,seenOf(s));flash("Готово! Теперь это твой персонаж");break;
     case"notme":meStudent=null;store.set("me_"+G.slug,null);LP=null;break;
     case"savenow":save();return;
-    case"subrank":if(subgroupBy(v)||v==="$all")UI.rankSub=v;break;
+    case"subrank":if(v==="$all"?!studentSubgroupRatingsOnly():visibleSubgroups().some(function(g){return g.id===v}))UI.rankSub=v;break;
     case"subgroup-config":if(canEdit()&&subgroupBy(v)){UI.subgroupConfig=v;UI.dropKeep=true}break;
     case"subgroup-add":{
       if(!canEdit())break;
