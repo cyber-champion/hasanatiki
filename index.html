@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="app-icons/appearance.js"></script>
+<script src="app-icons/appearance.js?v=2"></script>
 <style>
 /* Ночное небо над мечетью: тёмно-синий фон, золото для главного, у каждой категории свой цвет */
 :root{
@@ -220,10 +220,13 @@ textarea{min-height:170px;resize:vertical;font-size:14px;line-height:1.5}
 .splash-icon{display:block;width:144px;height:144px;border-radius:32px;box-shadow:0 14px 42px rgba(0,0,0,.24)}
 .appearance-entry{display:flex;align-items:center;gap:9px}
 .appearance-entry img{width:28px;height:28px;border-radius:7px}
+.brand-icon{width:.95em;height:.95em;vertical-align:-.12em;margin-right:.25em;border-radius:.23em}
 .appearance-sheet{max-width:500px}
+.appearance-current{display:flex;align-items:center;gap:9px;margin:12px 0 0;color:var(--mut)}
+.appearance-current img{width:36px;height:36px;border-radius:9px}
 .appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.appearance-option{display:grid;justify-items:center;gap:8px;text-align:center;padding:12px 7px;cursor:pointer;border:2px solid var(--line);border-radius:17px;background:var(--card2);color:var(--tx);font:inherit;font-weight:800}
-.appearance-option[aria-pressed="true"]{border-color:var(--gold);background:var(--xbg)}
+.appearance-option{display:grid;justify-items:center;gap:8px;text-align:center;text-decoration:none;padding:12px 7px;cursor:pointer;border:2px solid var(--line);border-radius:17px;background:var(--card2);color:var(--tx);font:inherit;font-weight:800}
+.appearance-option[aria-pressed="true"],.appearance-option[aria-current="true"]{border-color:var(--gold);background:var(--xbg)}
 .appearance-option img{width:min(72px,100%);aspect-ratio:1;height:auto;border-radius:16px}
 .appearance-option small{font-weight:700}
 .splash .sic{width:164px;height:164px;transition:transform .45s cubic-bezier(.5,0,.75,0)}
@@ -1947,7 +1950,12 @@ function vBellPanel(){if(!UI.bell)return "";var r=bellItems(),sk=UI.bellPrev||[]
   if(!r.list.length)h+='<p class="mut">Пока ничего нового. Здесь появятся баллы, задания, сообщения и новые звания.</p>';
   h+=r.list.map(function(x){return '<a class="belli'+(sk.indexOf(x.k)<0?" new":"")+'" href="'+esc(x.go)+'" data-a="bellgo"><span class="bic">'+x.ic+'</span><span class="btx">'+esc(x.txt)+(x.t&&x.t.length>9?'<small>'+esc(bellWhen(x.t))+'</small>':"")+'</span></a>'}).join("");
   return h+'<button class="btn" data-a="bellx" style="width:100%;margin-top:10px">Закрыть</button></div></div>'}
-function brand(){return '<div class="brand" data-a="brand" role="button" tabindex="0" aria-label="'+esc(APP)+' — на главную"><i>✦</i>'+esc(APP)+'<i>✦</i></div>'}
+function brand(){
+  var icon=window.appAppearance&&window.appAppearance.current();
+  var custom=icon&&icon.id!=="default";
+  var mark=custom?'<img class="brand-icon" src="'+esc(icon.small)+'" alt="">':'<i>✦</i>';
+  return '<div class="brand" data-a="brand" role="button" tabindex="0" aria-label="'+esc(APP)+' — на главную">'+mark+esc(APP)+(custom?"":'<i>✦</i>')+'</div>';
+}
 // нажатие на «Хасанатики»: звёздочки вспыхивают, Сабур говорит доброе слово, и приложение ведёт на свою главную
 var BRANDSAY=["Ассаляму алейкум! Рад тебя видеть 🌙","За каждую прочитанную букву Корана — хасана, а хасана — десятикратно (ат-Тирмизи)","Учись с намерением ради Аллаха — и каждая минута станет наградой","Сделал доброе дело? Это тоже хасанат!","Не забудь сказать «Бисмиллях» перед уроком","Пророк ﷺ сказал: «Лучший из вас — тот, кто изучает Коран и обучает ему» (аль-Бухари)","Ма ша Аллах, ты сегодня молодец!"];
 function brandTap(b){try{b.classList.remove("bpop");void b.offsetWidth;b.classList.add("bpop")}catch(e){}
@@ -4168,15 +4176,23 @@ function appearanceEntry(){
 function vAppearance(){
   var appearance=window.appAppearance;
   if(!appearance)return "";
-  var current=appearance.current(),changed=current.id!==appearance.openWith,android=/Android/i.test(navigator.userAgent);
+  var current=appearance.current(),changed=current.id!==appearance.openWith;
+  var android=/Android/i.test(navigator.userAgent),native=appearance.nativePicker;
   var choices=appearance.options.map(function(icon){
     var selected=icon.id===current.id;
-    return '<button type="button" class="appearance-option" data-a="appearance-pick" data-v="'+esc(icon.id)+'" aria-pressed="'+selected+'"><img src="'+esc(icon.small)+'" alt=""><span>'+esc(icon.name)+'</span>'+(selected?'<small>✓ Выбрана</small>':"")+'</button>';
+    var body='<img src="'+esc(icon.small)+'" alt=""><span>'+esc(icon.name)+'</span>'+(selected?'<small>✓ Выбрана</small>':"");
+    if(native)return '<a class="appearance-option" data-a="appearance-native" href="'+esc(appearance.nativeLink(icon))+'" aria-current="'+selected+'">'+body+'</a>';
+    return '<button type="button" class="appearance-option" data-a="appearance-pick" data-v="'+esc(icon.id)+'" aria-pressed="'+selected+'">'+body+'</button>';
   }).join("");
-  var fallback=encodeURIComponent(location.href);
-  var native=android?'<a class="btn" href="intent://icon/'+esc(current.id)+'#Intent;scheme=hasanatiki;package=ru.hasanatiki.app;S.browser_fallback_url='+fallback+';end">Применить в Android APK</a>':"";
-  var install=changed?'<button class="btn" data-a="appearance-reload">Обновить для установки ярлыка</button>':deferredInstall?'<button class="btn" data-a="install">Добавить на экран</button>':"";
-  return '<div class="ov" data-a="appearance-backdrop"><div class="sheet appearance-sheet" role="dialog" aria-modal="true" aria-label="Иконка приложения"><div class="shd"><div class="mid"><h2>Иконка приложения</h2><p class="sm mut">Выбор действует на этом устройстве и меняет экран загрузки.</p></div><button class="close" data-a="appearance-close" aria-label="Закрыть">✕</button></div><div class="appearance-grid">'+choices+'</div><div class="btns">'+native+install+'</div><p class="sm mut" style="margin-top:10px">Ярлык из браузера берёт значок при добавлении на главный экран. Для уже добавленного ярлыка может понадобиться повторное добавление.</p></div></div>';
+  var apkLink=android&&!native?'<a class="btn'+(appearance.fromApk?' pri':'')+'" data-a="appearance-native" href="'+esc(appearance.nativeLink(current))+'">Применить в Android-приложении</a>':"";
+  var browserInstall=native||appearance.fromApk||standalone()?"":changed?'<button type="button" class="btn pri" data-a="appearance-reload">Подготовить ярлык</button>':deferredInstall?'<button type="button" class="btn pri" data-a="install">Добавить на экран</button>':"";
+  var hint;
+  if(appearance.apkHelp)hint='Android не открыл подтверждение. <a class="lnk" href="hasanatiki.apk" download>Скачайте обновление приложения</a> и попробуйте снова.';
+  else if(native)hint="Выберите иконку и подтвердите смену в окне Android. Если на рабочем столе остался старый ярлык, добавьте новый значок из списка приложений.";
+  else if(appearance.fromApk)hint="Для значка на экране телефона нажмите «Применить в Android-приложении» и подтвердите выбор.";
+  else if(standalone())hint="Для значка на экране телефона откройте «Хасанатики» в браузере и снова добавьте приложение на главный экран.";
+  else hint="В браузере выберите «Добавить на главный экран» или «Установить приложение». Для старого ярлыка может понадобиться повторное добавление.";
+  return '<div class="ov" data-a="appearance-backdrop"><div class="sheet appearance-sheet" role="dialog" aria-modal="true" aria-label="Иконка приложения"><div class="shd"><div class="mid"><h2>Иконка приложения</h2></div><button class="close" data-a="appearance-close" aria-label="Закрыть">✕</button></div><div class="appearance-current"><img src="'+esc(current.small)+'" alt=""><span>Выбрана «'+esc(current.name)+'»</span></div><div class="appearance-grid">'+choices+'</div><div class="btns">'+browserInstall+apkLink+'</div><p class="sm mut" style="margin-top:10px">'+hint+'</p></div></div>';
 }
 function render(){
   UI.coursePickerOpen=!!app.querySelector(".course-picker[open]");
@@ -9009,12 +9025,18 @@ function act(a,b,e){
     var appearance=window.appAppearance;
     if(v!==appearance.current().id){
       appearance.choose(v);deferredInstall=null;
+      flash("Иконка сохранена");
     }
     render();return;
+  }
+  if(a==="appearance-native"){
+    if(Q.length||saving){e.preventDefault();save();flash("Подождите, пока сохранятся изменения");render()}
+    return;
   }
   if(a==="appearance-reload"){
     if(Q.length||saving){save();flash("Подождите, пока сохранятся изменения");render();return}
     try{sessionStorage.setItem("hasanatiki-open-icon-catalog","1")}catch(error){}
+    sess.set("splash","");
     location.reload();return;
   }
   if(a==="hw-preview"){showHomeworkPreview();return}
@@ -9403,13 +9425,13 @@ thTick(1);setInterval(thTick,60000);
 /* ================= старт ================= */
 // заставка при запуске: мерцающие звёзды, вращающийся восьмиугольник (один раз за сеанс)
 var SPL=null,SPT=Date.now();
-var SPST=false;try{SPST=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone||/^android-app:/.test(document.referrer)}catch(e){}
+var SPST=false;try{SPST=standalone()||/^android-app:/.test(document.referrer)||!!(window.appAppearance&&window.appAppearance.nativePicker)}catch(e){}
 // в установленном приложении — при каждом запуске, в браузере — раз за сеанс
 if(SPST||!sess.get("splash")){sess.set("splash","1");SPL=document.createElement("div");SPL.className="splash";
-  var selectedIcon=window.appAppearance&&window.appAppearance.current(),customIcon=selectedIcon&&selectedIcon.id!=="default";
-  var splashArt=customIcon?'<img class="splash-icon" src="'+esc(selectedIcon.small)+'" srcset="'+esc(selectedIcon.large)+' 512w, '+esc(selectedIcon.small)+' 192w" sizes="144px" alt="">':'<div class="off-bee" aria-hidden="true">'+mas("asl",144)+'</div>';
-  SPL.innerHTML=splashArt+'<div class="snm">'+esc(APP)+'</div><div class="ssb">'+(customIcon?"Загружаем…":"Асаль уже летит…")+'</div>';
-  if(customIcon){
+  var selectedIcon=window.appAppearance&&window.appAppearance.current();
+  var splashArt=selectedIcon?'<img class="splash-icon" src="'+esc(selectedIcon.small)+'" srcset="'+esc(selectedIcon.large)+' 512w, '+esc(selectedIcon.small)+' 192w" sizes="144px" alt="">':'<div class="off-bee" aria-hidden="true">'+mas("asl",144)+'</div>';
+  SPL.innerHTML=splashArt+'<div class="snm">'+esc(APP)+'</div><div class="ssb">Загружаем…</div>';
+  if(selectedIcon){
     var splashImage=SPL.querySelector("img");
     splashImage.addEventListener("error",function(){splashImage.removeAttribute("srcset");splashImage.src=selectedIcon.small},{once:true});
   }
@@ -9420,6 +9442,7 @@ try{
     UI.appearanceOpen=true;
   }
 }catch(error){}
+if(window.appAppearance&&window.appAppearance.openCatalog)UI.appearanceOpen=true;
 function splashOff(){if(!SPL)return;var sp=SPL;SPL=null;setTimeout(function(){sp.classList.add("out");setTimeout(function(){sp.remove()},500)},Math.max(0,850-(Date.now()-SPT)))}
 setTimeout(splashOff,6500);
 if(window.startLessonDateBonus)startLessonDateBonus({context:bonusContext,store:store,collect:collectDate,

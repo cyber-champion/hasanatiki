@@ -6,7 +6,7 @@ var OFF_FILES = "hs-offline-files-v1";
 var OFF_AUDIO = "hs-offline-audio-v1";
 var CORE=["index.html","config.js","voice-pack.js","kryukov-pack.js","ekaterina-pack.js","arabic-pack.js","family-lessons.js","taharat-course.js","lesson-date.js","family.css","q30.json","manifest.webmanifest","offline-pack.json",
   "fonts/nunito.woff","fonts/hafs.woff","fonts/sch.woff","fonts/sch-b.woff","fonts/ruqaa.woff",
-  "icon-192.png","icon-512.png","apple-touch-icon.png","app-icons/appearance.js"].concat(
+  "icon-192.png","icon-512.png","apple-touch-icon.png","app-icons/appearance.js?v=2"].concat(
   ["night","book","pattern","asal","sabur","duo","honey","desert","garden","star","badge"].flatMap(function(id){
     return ["manifest-"+id+".webmanifest","app-icons/"+id+"-192.png"];
   })
@@ -102,7 +102,7 @@ self.addEventListener("fetch", function (e) {
   }
   if (/\.(?:apk|mp3)$/i.test(path)) return;
   // Read only public site resources on this origin. Supabase requests bypass the worker.
-  var fresh = r.mode === "navigate" || /\/$|\.html$|\.json$|sw\.js$|config\.js$/.test(url.pathname);
+  var fresh = r.mode === "navigate" || /\/$|\.html$|\.json$|\.webmanifest$|sw\.js$|config\.js$|\/app-icons\/appearance\.js$/.test(url.pathname);
   var shell=r.mode==="navigate"||path==="index.html";
   var controller=new AbortController();
   var timer=setTimeout(function(){controller.abort()},shell?SHELL_TIMEOUT:9000);

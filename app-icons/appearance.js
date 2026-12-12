@@ -23,9 +23,27 @@
       manifest: "manifest-" + icon.id + ".webmanifest"
     });
   });
+  function findIcon(id) {
+    return options.find(function (icon) { return icon.id === id; });
+  }
+  var startup = new URL(location.href);
+  var fromApk = /^android-app:\/\/ru\.hasanatiki\.app(?:\/|$)/i.test(document.referrer);
+  var nativeIcon = findIcon(startup.searchParams.get("apk-icon"));
+  var openCatalog = startup.searchParams.has("apk-icon-catalog");
+  var apkHelp = startup.searchParams.has("apk-icon-help");
   var saved = "";
-  try { saved = localStorage.getItem(key) || ""; } catch (error) {}
-  var selected = options.find(function (icon) { return icon.id === saved; }) || options[0];
+  try {
+    if (nativeIcon) sessionStorage.setItem("hasanatiki-apk-icon", nativeIcon.id);
+    else nativeIcon = findIcon(sessionStorage.getItem("hasanatiki-apk-icon"));
+    saved = localStorage.getItem(key) || "";
+  } catch (error) {}
+  if (startup.searchParams.has("apk-icon") || openCatalog || apkHelp) {
+    ["apk-icon", "apk-icon-catalog", "apk-icon-help"].forEach(function (name) {
+      startup.searchParams.delete(name);
+    });
+    try { history.replaceState(history.state, "", startup); } catch (error) {}
+  }
+  var selected = nativeIcon || findIcon(saved) || options[0];
   function setLink(rel, href) {
     var link = document.querySelector('link[rel="' + rel + '"]');
     if (!link) {
@@ -43,9 +61,20 @@
   window.appAppearance = {
     options: options,
     openWith: selected.id,
+    nativePicker: !!nativeIcon,
+    fromApk: fromApk,
+    openCatalog: openCatalog || apkHelp,
+    apkHelp: apkHelp,
+    nativeLink: function (icon) {
+      var fallback = new URL(location.href);
+      fallback.searchParams.set("apk-icon-help", "1");
+      return "intent://icon/" + icon.id + "?route=" + encodeURIComponent(location.hash.slice(1)) +
+        "#Intent;scheme=hasanatiki;package=ru.hasanatiki.app;S.browser_fallback_url=" +
+        encodeURIComponent(fallback.href) + ";end";
+    },
     current: function () { return selected; },
     choose: function (id) {
-      var choice = options.find(function (icon) { return icon.id === id; });
+      var choice = findIcon(id);
       if (!choice) return;
       selected = choice;
       try { localStorage.setItem(key, choice.id); } catch (error) {}

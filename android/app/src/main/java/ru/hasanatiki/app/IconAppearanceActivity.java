@@ -3,6 +3,7 @@ package ru.hasanatiki.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -51,26 +52,26 @@ public final class IconAppearanceActivity extends Activity {
         String key = uri.getPathSegments().get(0);
         for (Choice choice : Choice.values()) {
             if (choice.key.equals(key)) {
-                showChoice(choice);
+                showChoice(choice, uri.getQueryParameter("route"));
                 return;
             }
         }
         finish();
     }
 
-    private void showChoice(Choice choice) {
+    private void showChoice(Choice choice, String route) {
         // Менять значок можно только из диалога, даже если ссылку открыла другая программа.
         new AlertDialog.Builder(this)
                 .setTitle(choice.label)
                 .setIcon(choice.icon)
                 .setMessage("Поставить этот значок «Хасанатиков» на экран телефона?")
-                .setPositiveButton("Поставить", (dialog, which) -> applyChoice(choice))
+                .setPositiveButton("Поставить", (dialog, which) -> applyChoice(choice, route))
                 .setNegativeButton("Отмена", (dialog, which) -> finish())
                 .setOnCancelListener(dialog -> finish())
                 .show();
     }
 
-    private void applyChoice(Choice selected) {
+    private void applyChoice(Choice selected, String route) {
         PackageManager packages = getPackageManager();
         int flags = PackageManager.DONT_KILL_APP;
         try {
@@ -79,25 +80,37 @@ public final class IconAppearanceActivity extends Activity {
                 for (Choice choice : Choice.values()) {
                     int state = choice == selected ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                             : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-                    updates.add(new PackageManager.ComponentEnabledSetting(component(choice), state, flags));
+                    updates.add(new PackageManager.ComponentEnabledSetting(component(this, choice), state, flags));
                 }
                 packages.setComponentEnabledSettings(updates);
             } else {
                 // Сначала включаем новый значок, чтобы в списке приложений всегда оставался вход.
-                packages.setComponentEnabledSetting(component(selected), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, flags);
+                packages.setComponentEnabledSetting(component(this, selected), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, flags);
                 for (Choice choice : Choice.values()) {
                     if (choice != selected)
-                        packages.setComponentEnabledSetting(component(choice), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, flags);
+                        packages.setComponentEnabledSetting(component(this, choice), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, flags);
                 }
             }
             Toast.makeText(this, "Значок выбран", Toast.LENGTH_SHORT).show();
+            IconLaunchActivity.open(this, selected.key, route, true);
         } catch (IllegalArgumentException | SecurityException error) {
             Toast.makeText(this, "Не удалось сменить значок", Toast.LENGTH_SHORT).show();
         }
         finish();
     }
 
-    private ComponentName component(Choice choice) {
-        return new ComponentName(this, getPackageName() + "." + choice.alias);
+    static String selectedIcon(Context context) {
+        PackageManager packages = context.getPackageManager();
+        for (Choice choice : Choice.values()) {
+            if (packages.getComponentEnabledSetting(component(context, choice))
+                    == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                return choice.key;
+            }
+        }
+        return Choice.DEFAULT.key;
+    }
+
+    private static ComponentName component(Context context, Choice choice) {
+        return new ComponentName(context, context.getPackageName() + "." + choice.alias);
     }
 }
