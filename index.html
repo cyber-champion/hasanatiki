@@ -1654,20 +1654,32 @@ function subgroupAddScore(id,sid,points){
   var g=subgroupBy(id);
   if(g&&points)Object.defineProperty(g.scores,sid,{value:subgroupScore(g,sid)+points,writable:true,enumerable:true,configurable:true});
 }
+function subgroupSeasonPoints(g,student){
+  var hidden=S.rankHiddenScores;
+  var otherPoints=hidden&&Object.hasOwn(hidden,student.id)?Number(hidden[student.id])||0:0;
+  return S.subgroups.reduce(function(points,group){
+    return group.id===g.id?points:points-subgroupScore(group,student.id);
+  },tot(student)-otherPoints);
+}
+function entryCountsForSubgroup(entry,group){
+  return subgroupHas(group,entry.s)&&(!entry.sg||entry.sg===group.id);
+}
 function subgroupRank(g){
-  return subgroupMembers(g).sort(function(a,b){return subgroupScore(g,b.id)-subgroupScore(g,a.id)||a.name.localeCompare(b.name,"ru")});
+  return subgroupMembers(g).sort(function(a,b){return subgroupSeasonPoints(g,b)-subgroupSeasonPoints(g,a)||a.name.localeCompare(b.name,"ru")});
 }
 function subgroupPlaces(s){
   var groups=studentSubgroupRatingsOnly()?visibleSubgroups():S.subgroups;
   return groups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
     var L=subgroupRank(g);
-    return esc(g.name)+' — '+(subgroupScore(g,s.id)>0?(L.indexOf(s)+1)+'-е место':'пока без баллов');
+    return esc(g.name)+' — '+(subgroupSeasonPoints(g,s)>0?(L.indexOf(s)+1)+'-е место':'пока без баллов');
   }).join(' · ');
 }
 function subgroupChips(s){   // метки для ребёнка: по одной на подгруппу
-  return S.subgroups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
-    var L=subgroupRank(g),v=subgroupScore(g,s.id);
-    return '<span class="tg '+(v>0?"tx":"ts")+'">'+esc(g.name)+' · '+fp(v)+' б.'+(v>0?' · '+(L.indexOf(s)+1)+'-е место':"")+'</span>';
+  var groups=S.subgroups.filter(function(g){return subgroupHas(g,s.id)});
+  return groups.map(function(g){
+    var L=subgroupRank(g),v=subgroupSeasonPoints(g,s);
+    var points=groups.length===1&&v===tot(s)?"":' · '+fp(v)+' б.';
+    return '<span class="tg '+(v>0?"tx":"ts")+'">'+esc(g.name)+points+(v>0?' · '+(L.indexOf(s)+1)+'-е место':"")+'</span>';
   }).join("");
 }
 function ranked(){return actS().sort(function(a,b){return tot(b)-tot(a)||b.xp-a.xp||a.name.localeCompare(b.name,"ru")})}
@@ -1761,10 +1773,10 @@ function endSeason(){
   if(S.subgroups.length){
     S.subgroups.forEach(function(g){
       var members=subgroupRank(g);
-      var winners=members.filter(function(st){return subgroupScore(g,st.id)>0}).slice(0,10).map(function(st,index){
+      var winners=members.filter(function(st){return subgroupSeasonPoints(g,st)>0}).slice(0,10).map(function(st,index){
         var place=index+1;
         if(!st.seasonBest||st.seasonBest>place)st.seasonBest=place;
-        return {id:st.id,name:st.name,p:subgroupScore(g,st.id)};
+        return {id:st.id,name:st.name,p:subgroupSeasonPoints(g,st)};
       });
       var done=members.filter(function(st){return g.done[st.id]===true}).length;
       if(winners.length||done){
@@ -2107,12 +2119,17 @@ function vRankExplanation(mode,subgroup){
     sur:"Места зависят от числа отмеченных выученных сур за всё время. При равном количестве выше ученик с отмеченным Аятом аль-Курси."
   };
   if(subgroup){
-    text.s="Сезонный итог «"+subgroup.name+"» складывается из начислений этой подгруппы. Личный итог в профиле включает все начисления. При равенстве места идут по имени.";
-    text.w="Начисления подгруппы «"+subgroup.name+"» с понедельника.";
-    text.d="Начисления подгруппы «"+subgroup.name+"» с начала дня.";
+    var shared="Баллы без отметки дня идут в рейтинги всех подгрупп ученика. Баллы за подгруппу идут только в её рейтинг.";
+    text.s=shared+" Личный итог считает каждое начисление один раз. При равенстве места идут по имени.";
+    text.w="Баллы с понедельника. "+shared;
+    text.d="Баллы с начала дня. "+shared;
     text.l="В таблице ученики подгруппы «"+subgroup.name+"» и все финики, которые они заработали за всё время.";
   }else if(S.subgroupMode&&mode==="s"){
     text.s="В общем рейтинге участвуют все ученики группы, каждый один раз. "+text.s;
+  }else if(S.subgroupMode&&mode==="w"){
+    text.w="Сумма начислений и вычетов с понедельника по всем подгруппам. При равенстве места идут по имени.";
+  }else if(S.subgroupMode&&mode==="d"){
+    text.d="Сумма начислений и вычетов с начала дня по всем подгруппам. При равенстве места идут по имени.";
   }
   return '<details class="rklog" style="margin:0 0 8px" data-keep="rank-explanation-'+mode+'"><summary class="sm mut">Как считается рейтинг?</summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p></details>';
 }
@@ -2130,7 +2147,7 @@ function vRating(){
   var onlySubgroup=studentSubgroupRatingsOnly(),RG=currentRatingSubgroup(SG),dl=daysLeft();
   var h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
   if(onlySubgroup&&!RG)return h+'<div class="box"><h2>Рейтинг подгруппы</h2><p class="mut">Рейтинг появится, когда учитель добавит тебя в подгруппу. Свои баллы можно посмотреть в разделе «Я».</p></div>';
-  var SC=RG?function(st){return subgroupScore(RG,st.id)}:tot,L=RG?subgroupRank(RG):ranked();
+  var SC=RG?function(st){return subgroupSeasonPoints(RG,st)}:tot,L=RG?subgroupRank(RG):ranked();
   if(SG.length){
     var overall=onlySubgroup?"":'<button type="button" class="btn sm'+(RG?"":" pri")+'" data-a="subrank" data-v="$all" aria-pressed="'+!RG+'">Общий · '+actS().length+'</button>';
     h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга">'+overall+SG.map(function(g){var on=RG===g;return '<button type="button" class="btn sm'+(on?" pri":"")+'" data-a="subrank" data-v="'+esc(g.id)+'" aria-pressed="'+on+'">'+esc(g.name)+' · '+subgroupMembers(g).length+'</button>'}).join("")+'</div>';
@@ -2151,7 +2168,7 @@ function vRating(){
   if(tg>0){var sum=RG?L.reduce(function(n,st){return n+SC(st)},0):seasonTotal(),gp=Math.min(100,Math.round(sum/tg*100));h+='<div class="rkgoal"><div><b>🎯 Цель группы'+(RG?' · '+esc(RG.name):'')+'</b><span>'+fp(sum)+' из '+tg+'</span></div><div class="rkbar"><i style="width:'+gp+'%"></i></div>'+(gprize?'<small>Приз: '+esc(gprize)+'</small>':"")+'</div>'}
   if(RG&&RG.goal>0){var gdone=L.filter(function(st){return Object.hasOwn(RG.done,st.id)&&RG.done[st.id]===true}).length;h+='<div class="rkgoal"><div><b>✅ Сдали задание · '+esc(RG.name)+'</b><span>'+gdone+' из '+RG.goal+' учеников</span></div><div class="rkbar"><i style="width:'+Math.min(100,100*gdone/RG.goal)+'%"></i></div></div>'}
   h+='<details class="box rklog"><summary><b>Откуда баллы?</b></summary><p class="rkhow" style="margin:6px 0 0">'+(isKid()?'Баллы бывают двух видов: 🕌 в мечети — учитель ставит за занятия, намаз, суры и поведение; 📱 дома — за уроки в приложении и намазы, которые подтвердили родители. Нажми на имя — увидишь, за что баллы.':'Баллы складываются из занятий в мечети (ставите вы) и занятий дома (уроки в приложении, намазы с подтверждением родителей). Нажмите на ученика, чтобы увидеть подробности.')+'</p></details>';
-  return h+vDuels()+'<details class="box rklog"'+(canEdit()?" open":"")+'><summary><b>Последние баллы</b></summary>'+logList((RG?S.log.filter(function(e){return e.sg===RG.id&&subgroupHas(RG,e.s)}):S.log).slice(0,8),false)+'</details>'+vDuelPick();
+  return h+vDuels()+'<details class="box rklog"'+(canEdit()?" open":"")+'><summary><b>Последние баллы</b></summary>'+logList((RG?S.log.filter(function(e){return entryCountsForSubgroup(e,RG)}):S.log).slice(0,8),false)+'</details>'+vDuelPick();
 }
 // ---- общие части рейтинга: «я», пьедестал, список ----
 // баллы делятся на «в мечети» (ставит учитель) и «дома» (уроки в приложении и намазы, подтверждённые родителями)
@@ -2291,7 +2308,7 @@ function periodPointScores(from,to,subgroup){
   var scores=Object.create(null);
   subgroupMembers(subgroup).forEach(function(s){scores[s.id]=0});
   S.log.forEach(function(e){
-    if(!Object.hasOwn(scores,e.s)||(subgroup&&e.sg!==subgroup.id))return;
+    if(!Object.hasOwn(scores,e.s)||(subgroup&&!entryCountsForSubgroup(e,subgroup))||(S.subgroupMode&&e.t==="s"))return;
     var date=new Date(e.d).getTime();
     if(date>=from&&date<to)scores[e.s]+=e.t==="f"?-e.v:e.v;
   });
@@ -2323,9 +2340,7 @@ function vRatingPer(k,subgroup){var sc=perScores(k,subgroup),f=function(s){retur
   var h=k==="w"&&new Date().getDay()!==0&&new Date().getDay()<4?vWeekSum(subgroup):"",m=meStudent&&by(meStudent);
   if(k!=="l"&&L.every(function(s){return !f(s)})){
     if(subgroup){
-      var help=studentSubgroupRatingsOnly()?' Личные баллы можно посмотреть в разделе «Я».':' Общие начисления видны в общем рейтинге.';
-      var other=studentSubgroupRatingsOnly()?"":'<button type="button" class="btn sm" data-a="subrank" data-v="$all">'+(k==="w"?"Общий за неделю":"Общий за сегодня")+'</button>';
-      h+='<div class="box cen"><p class="mut">Пока нет начислений с отметкой «'+esc(subgroup.name)+'» '+(k==="w"?"за эту неделю":"за сегодня")+'.'+help+'</p>'+other+'</div>';
+      h+='<div class="box cen"><p class="mut">Пока 0 баллов в рейтинге «'+esc(subgroup.name)+'» '+(k==="w"?"за эту неделю":"за сегодня")+'.</p></div>';
     }else h+='<div class="box cen mut">'+(k==="w"?"За эту неделю пока 0 баллов.":"За сегодня пока 0 баллов.")+'</div>';
     return subgroup?h+rkStandings(L,f,true):h;
   }
@@ -2790,7 +2805,7 @@ function vTeacher(){
   if(ts==="b"){
   L=pointsRoster();
   var entries=pointsJournal();
-  h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите рейтинг и учеников, которым хотите начислить баллы.</p>'+subgroupSelect("points-subgroup",(teacherSubgroup(UI.pointSubgroup)||{}).id,"Общие баллы");
+  h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите рейтинг и учеников, которым хотите начислить баллы.</p>'+subgroupSelect("points-subgroup",(teacherSubgroup(UI.pointSubgroup)||{}).id,"Все рейтинги ученика");
   if(!L.length)h+='<p class="mut">Сначала добавьте учеников во вкладке «🧒 Ученики».</p>';
   else{
     var pd=UI.pday||"",tdy=ymd(new Date());
@@ -2882,7 +2897,7 @@ function teacherSheet(s){
   if(groups.length){
     var pointsGroup=teacherSubgroup(UI.pointSubgroup);
     var preferred=groups.find(function(g){return g===pointsGroup})||(groups.length===1?groups[0]:null);
-    h+='<div class="field"><label for="quick_score_subgroup">Куда начислять баллы</label><select id="quick_score_subgroup"><option value="">Общие баллы</option>'+groups.map(function(g){
+    h+='<div class="field"><label for="quick_score_subgroup">Куда начислять баллы</label><select id="quick_score_subgroup"><option value="">Все рейтинги ученика</option>'+groups.map(function(g){
       return '<option value="'+esc(g.id)+'"'+(preferred===g?' selected':'')+'>'+esc(g.name)+'</option>';
     }).join("")+'</select></div>';
   }
@@ -6265,7 +6280,7 @@ function vHome2(){
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
   var onlySubgroup=studentSubgroupRatingsOnly(),group=onlySubgroup?currentRatingSubgroup(visibleSubgroups()):null;
   var rankTitle=onlySubgroup?"Мой рейтинг":place(s)+" место";
-  var rankSummary=onlySubgroup?(group?esc(group.name)+" · "+pn(subgroupScore(group,s.id),"балл","балла","баллов"):"Подгруппа пока не выбрана"):
+  var rankSummary=onlySubgroup?(group?esc(group.name)+" · "+pn(subgroupSeasonPoints(group,s),"балл","балла","баллов"):"Подгруппа пока не выбрана"):
     "из "+actS().length+" · "+pn(tot(s),"балл","балла","баллов");
   h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+rankTitle+'</b><small>'+rankSummary+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
   return h+'</section>';
