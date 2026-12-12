@@ -1424,7 +1424,7 @@ function medal(i){return["🥇","🥈","🥉"][i]||String(i+1)}
 var TR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","ш":"sh","щ":"sch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya","ә":"a","ө":"o","ү":"u","җ":"zh","ң":"n","һ":"h"};
 function slugify(s){return String(s||"").toLowerCase().split("").map(function(c){return TR[c]!=null?TR[c]:c}).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 function err(code){var e=new Error(code);e.code=code;return e}
-var ERR={bad_time:"Выберите время в будущем (не позже чем через год)",student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
+var ERR={subgroup_empty:"В этой подгруппе пока нет учеников",subgroup_missing:"Подгруппа больше недоступна. Проверьте состав.",subgroup_has_submissions:"К заданию уже есть ответы. Подгруппа закреплена.",group_saving:"Подождите, пока сохранится состав подгруппы, и повторите.",bad_time:"Выберите время в будущем (не позже чем через год)",student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
 function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
 
 /* ================= связь с базой ================= */
@@ -1557,6 +1557,14 @@ function migrate(o){
     if(s.hid)s.hid=true;else delete s.hid;
     if(s.fam)s.fam=String(s.fam).replace(/[^\w-]/g,"").slice(0,24);if(!s.fam)delete s.fam;
   });
+  o.subgroups=(Array.isArray(o.subgroups)?o.subgroups:[]).filter(function(g){return g&&g.id&&g.name}).map(function(g){
+    var members=Array.isArray(g.students)?g.students.filter(function(id){return typeof id==="string"}):[];
+    return {id:cid(g.id),name:String(g.name).slice(0,40),students:Array.from(new Set(members)),
+      goal:Math.max(0,Number(g.goal)||0),weekday:Number.isInteger(g.weekday)&&g.weekday>=0&&g.weekday<7?g.weekday:null,
+      scores:g.scores&&typeof g.scores==="object"&&!Array.isArray(g.scores)?g.scores:{},
+      done:g.done&&typeof g.done==="object"&&!Array.isArray(g.done)?g.done:{}};
+  });
+  o.subgroupMode=o.subgroups.length>0||o.subgroupMode===true;
   o.log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&CAT[e.t]&&!isNaN(new Date(e.d))}).slice(0,Math.max(400,Number(o.logKeep)||0));
   o.log.forEach(function(e){e.id=cid(e.id);e.s=cid(e.s);e.g=cid(e.g);e.v=Math.round((+e.v||0)*2)/2;e.note=String(e.note||"").slice(0,80);if(e.lid)e.lid=cid(e.lid);else delete e.lid});
   o.hall=(Array.isArray(o.hall)?o.hall:[]).filter(function(h){return h&&typeof h==="object"});
@@ -1566,7 +1574,7 @@ function migrate(o){
   // посещения: att["ГГГГ-ММ-ДД"][id ученика] = {st:"p"|"e"|"a", lid: запись журнала с баллом}
   var att={};if(o.att&&typeof o.att==="object")Object.keys(o.att).sort().slice(-Math.max(80,Number(o.attKeep)||0)).forEach(function(d){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!o.att[d]||typeof o.att[d]!=="object")return;var m={};
-    Object.keys(o.att[d]).forEach(function(id){var x=o.att[d][id];if(x&&/^[pea]$/.test(x.st))m[cid(id)]={st:x.st,lid:x.lid?cid(x.lid):""}});att[d]=m});
+    Object.keys(o.att[d]).forEach(function(id){var x=o.att[d][id];if(x&&/^[pea]$/.test(x.st))m[cid(id)]={st:x.st,lid:x.lid?cid(x.lid):"",sg:x.sg?cid(x.sg):""}});att[d]=m});
   // за что баллы: настраивает учитель. k: n — намаз, q — Коран, x — доп. баллы, f — штраф
   var cats=(Array.isArray(o.cats)?o.cats:[]).filter(function(c){return c&&typeof c==="object"&&/^[nqxf]$/.test(c.k)}).slice(0,24).map(function(c){
     return {id:cid(c.id),k:c.k,e:String(c.e||"").slice(0,4)||({n:"🕌",q:"📖",x:"⭐",f:"⚠️"})[c.k],name:String(c.name||"").slice(0,30)||CAT[c.k][1],pts:Math.max(.5,Math.min(50,Math.round((+c.pts||1)*2)/2)),off:!!c.off}});
@@ -1587,6 +1595,23 @@ function lvl(s){var r=LV[0];LV.forEach(function(l){if(s.xp>=l[3])r=l});return r}
 function nextLvl(s){return LV[lvl(s)[0]]||null}
 function by(id){for(var i=0;i<S.students.length;i++)if(S.students[i].id===id)return S.students[i];return null}
 function actS(){return S.students.filter(function(s){return !s.hid})}
+function subgroupBy(id){return (S.subgroups||[]).find(function(g){return g.id===id})}
+function subgroupHas(g,id){return !!g&&g.students.indexOf(id)>=0}
+function subgroupMembers(g){return g?actS().filter(function(st){return subgroupHas(g,st.id)}):actS()}
+function subgroupScore(g,id){return Object.hasOwn(g.scores,id)?Number(g.scores[id])||0:0}
+function subgroupAddScore(id,sid,points){
+  var g=subgroupBy(id);
+  if(g&&points)Object.defineProperty(g.scores,sid,{value:subgroupScore(g,sid)+points,writable:true,enumerable:true,configurable:true});
+}
+function subgroupRank(g){
+  return subgroupMembers(g).sort(function(a,b){return subgroupScore(g,b.id)-subgroupScore(g,a.id)||a.name.localeCompare(b.name,"ru")});
+}
+function subgroupPlaces(s){
+  return S.subgroups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
+    var L=subgroupRank(g);
+    return esc(g.name)+': '+(L.indexOf(s)+1)+'-е место из '+L.length+' · '+fp(subgroupScore(g,s.id))+' б.';
+  }).join(' · ');
+}
 function ranked(){return actS().sort(function(a,b){return tot(b)-tot(a)||b.xp-a.xp||a.name.localeCompare(b.name,"ru")})}
 function place(s){return ranked().indexOf(s)+1}
 function streak(s){var k=wkey(new Date());if(!(s.wk[k]>0))k=addDays(k,-7);var n=0;while(s.wk[k]>0){n++;k=addDays(k,-7)}return n}
@@ -1635,12 +1660,16 @@ function mut(fn){fn();if(!G)return;Q.push(fn);saveErr=null;schedule();}
 function schedule(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(save,1200);stash()}
 function stash(){if(G&&Q.length)store.set("pending_"+G.slug,{v:G.version,data:S})}
 function logPush(e){e.id=uid();e.d=e.d||new Date().toISOString();S.log.unshift(e);var keep=Math.max(400,Number(S.logKeep)||0);if(S.log.length>keep)S.log.length=keep}
-function apply(sid,t,v,g,note,d){
+function apply(sid,t,v,g,note,d,sg){
   var s=by(sid);if(!s)return;var before=lvl(s)[0];
   if(t==="f"){var nf=Math.max(0,s.f+v),df=nf-s.f;if(!df)return;v=df;s.f=nf;s.xp=Math.max(0,s.xp-v)}
   else{var nv=Math.max(0,s[t]+v),dv=nv-s[t];if(!dv)return;v=dv;s[t]=nv;s.xp=Math.max(0,s.xp+v);
     if(t==="n"){var k=wkey(d||new Date());s.wk[k]=Math.max(0,(s.wk[k]||0)+v);if(!s.wk[k])delete s.wk[k]}}
   var entry={s:s.id,t:t,v:v,g:g||uid(),note:note||"",d:d||""};
+  if(subgroupHas(subgroupBy(sg),sid)){
+    entry.sg=sg;
+    subgroupAddScore(sg,sid,t==="f"?-v:v);
+  }
   if(v>0&&(t==="n"||t==="q"||t==="x"))entry.award=true;
   logPush(entry);
   if(lvl(s)[0]>before)flash(s.name+" — новое звание «"+lvl(s)[2]+"» "+lvl(s)[1]);
@@ -1653,6 +1682,7 @@ function revert(id){
     else{s[e.t]=Math.max(0,s[e.t]-e.v);s.xp=Math.max(0,s.xp-e.v);
       if(e.t==="n"){var k=wkey(e.d);s.wk[k]=Math.max(0,(s.wk[k]||0)-e.v);if(!s.wk[k])delete s.wk[k]}}
   }
+  if(e.sg)subgroupAddScore(e.sg,e.s,e.t==="f"?e.v:-e.v);
   S.log=S.log.filter(function(x){return x.id!==id});
 }
 function setSur(sid,name,on){
@@ -1673,6 +1703,7 @@ function endSeason(){
   ["n","q","x"].forEach(function(k){var b=S.students.slice().sort(function(a,c){return c[k]-a[k]})[0];if(b&&b[k]>0)best[k]={name:b.name,v:b[k]}});
   S.hall.unshift({name:S.season.name,end:S.season.end,total:seasonTotal(),target:S.goal.target,prize:S.goal.prize,w:r.slice(0,10).filter(function(s){return tot(s)>0}).map(function(s){return{id:s.id,name:s.name,av:s.av,p:tot(s)}}),best:best});
   S.students.forEach(function(s){s.n=0;s.q=0;s.x=0;s.f=0});
+  S.subgroups.forEach(function(g){g.scores={};g.done={}});
   S.log=S.log.filter(function(e){return e.t==="s"}).slice(0,60);
   S.season={name:"Новый сезон",end:ymd(new Date(Date.now()+60*864e5))};
 }
@@ -1994,7 +2025,27 @@ function vRankExplanation(mode){
   return '<details class="box rklog" data-keep="rank-explanation-'+mode+'"><summary><b>Как считается рейтинг?</b></summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p></details>';
 }
 
+function vSubgroupRating(){
+  var mine=STOK&&STOK.sid||PTOK&&PTOK.sid,me=mine&&by(mine);
+  var groups=teacherContext()?S.subgroups:S.subgroups.filter(function(g){return subgroupHas(g,mine)});
+  var g=groups.find(function(item){return item.id===UI.rankSub})||groups[0];
+  if(!g)return '<div class="box"><h2>Рейтинги подгрупп</h2><p class="mut">Здесь появится рейтинг твоей подгруппы после входа и назначения учителем.</p></div>';
+  var members=subgroupRank(g),score=function(st){return subgroupScore(g,st.id)};
+  var h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+'</span></div>';
+  if(groups.length>1)h+='<div class="seg" role="group" aria-label="Рейтинг подгруппы">'+groups.map(function(item){
+    return '<button class="'+(g.id===item.id?"on":"")+'" data-a="subrank" data-v="'+esc(item.id)+'" aria-pressed="'+(g.id===item.id)+'">'+esc(item.name)+'</button>';
+  }).join("")+'</div>';
+  h+='<div class="box"><h2>Рейтинг · '+esc(g.name)+'</h2><p class="sm mut">Баллы за задания и занятия этой подгруппы.</p></div>';
+  if(me&&members.indexOf(me)>=0)h+=rkMe(members,score,me,"баллов за сезон",0);
+  h+=members.length?rkList(members,score,0,true):'<div class="box mut">В подгруппе пока нет учеников.</div>';
+  if(g.goal>0){
+    var done=members.filter(function(st){return Object.hasOwn(g.done,st.id)&&g.done[st.id]===true}).length;
+    h+='<div class="rkgoal"><div><b>🎯 Цель · '+esc(g.name)+'</b><span>'+done+' из '+g.goal+'</span></div><div class="rkbar"><i style="width:'+Math.min(100,100*done/g.goal)+'%"></i></div><small>Ученики, у которых принято хотя бы одно задание подгруппы за сезон.</small></div>';
+  }
+  return h;
+}
 function vRating(){
+  if(S.subgroupMode)return vSubgroupRating();
   var L=ranked(),dl=daysLeft(),h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
   var rp=UI.rper||(isTeen()?"w":"s");if(isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🌴 Финики"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
@@ -2020,8 +2071,8 @@ function rkMe(L,sc,m,unit,split){var i=L.indexOf(m);if(i<0)return "";var v=sc(m)
 function rkPodium(L,sc){var T=L.slice(0,3).filter(function(s){return sc(s)>0});if(!T.length)return "";
   var p=function(s,i){if(!s)return '<div class="rkp e"></div>';return '<div class="rkp p'+(i+1)+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0">'+(i===0?'<span class="rkcr">👑</span>':"")+avh(s,i===0?"xl":"l")+'<b class="rkpn">'+esc(s.name)+'</b><div class="rkst"><span class="rkpl">'+(i+1)+'</span><span class="rkpp">'+fp(sc(s))+bumpH(s)+'</span></div></div>'};
   return '<div class="rkpod">'+p(T[1],1)+p(T[0],0)+p(T[2],2)+'</div>'}
-function rkList(L,sc,from){var R=L.slice(from);if(!R.length)return "";var mx=Math.max(1,sc(L[0]));
-  return '<div class="box rkl">'+R.map(function(s,k){var i=k+from,l=lvl(s),v=sc(s);return '<div class="rkr'+(s.id===meStudent?" me":"")+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0"><span class="rkn">'+(i+1)+'</span>'+avh(s)+'<div class="rkmid"><b>'+exName(s)+'</b><small style="color:'+l[4]+'">'+l[1]+' '+l[2]+'</small><div class="rkbar"><i style="width:'+Math.max(3,Math.round(v/mx*100))+'%"></i></div></div><span class="rkv">'+bumpH(s)+fp(v)+'</span></div>'}).join("")+'</div>'}
+function rkList(L,sc,from,scoped){var R=L.slice(from);if(!R.length)return "";var mx=Math.max(1,sc(L[0]));
+  return '<div class="box rkl">'+R.map(function(s,k){var i=k+from,l=lvl(s),v=sc(s);return '<div class="rkr'+(s.id===meStudent?" me":"")+'" data-a="open" data-id="'+s.id+'" role="button" tabindex="0"><span class="rkn">'+(i+1)+'</span>'+avh(s)+'<div class="rkmid"><b>'+exName(s)+'</b><small style="color:'+l[4]+'">'+l[1]+' '+l[2]+'</small><div class="rkbar"><i style="width:'+Math.max(3,Math.round(v/mx*100))+'%"></i></div></div><span class="rkv">'+(scoped?"":bumpH(s))+fp(v)+'</span></div>'}).join("")+'</div>'}
 
 
 
@@ -2325,6 +2376,7 @@ function vSurRating(){
   return h+'</div>';
 }
 function vHall(){
+  if(S.subgroupMode&&!teacherContext())return vSubgroupRating();
   if(!S.hall.length)return '<div class="box cen"><div class="big">🏛️</div><h2>Зал славы пока пуст</h2><p class="mut" style="margin-top:6px">Когда учитель завершит сезон, победители навсегда останутся здесь.</p></div>';
   return S.hall.map(function(se){
     var h='<div class="box"><h2>🏆 '+esc(se.name)+'</h2><p class="mut sm" style="margin:-6px 0 10px">Закончился '+fdate(se.end+"T12:00:00",{day:"numeric",month:"long",year:"numeric"})+' · группа набрала '+pn(se.total||0,"балл","балла","баллов")+(se.target&&se.total>=se.target?" — общая цель выполнена 🎉":"")+'</p>';
@@ -2362,28 +2414,69 @@ function vRules(){
   h+='<div class="box"><h2>Сезоны</h2><p class="mut">Рейтинг идёт до конца сезона. Потом учитель начинает новый сезон: таблица обнуляется, а десятка лучших попадает в Зал славы. Опыт, звание, значки и выученные суры остаются с тобой.</p></div>';
   return h;
 }
+function subgroupSelect(action,selected,empty){
+  if(!S.subgroups.length)return "";
+  if(!subgroupBy(selected))selected="";
+  return '<div class="seg" role="group" aria-label="Подгруппа">'+[{id:"",name:empty}].concat(S.subgroups).map(function(g){
+    return '<button type="button" class="'+((selected||"")===g.id?"on":"")+'" data-a="'+action+'" data-v="'+esc(g.id)+'" aria-pressed="'+((selected||"")===g.id)+'">'+esc(g.name)+'</button>';
+  }).join("")+'</div>';
+}
+function vSubgroups(students){
+  var current=subgroupBy(UI.subgroupConfig)||S.subgroups[0];
+  var h='<div class="box"><h2>Подгруппы</h2><p class="sm mut">Отметьте, кто ходит в каждую подгруппу. Ученик может состоять в нескольких.</p>';
+  if(current){
+    h+='<div class="seg" role="group" aria-label="Выберите подгруппу">'+S.subgroups.map(function(g){
+      return '<button type="button" class="'+(current.id===g.id?"on":"")+'" data-a="subgroup-config" data-v="'+esc(g.id)+'" aria-pressed="'+(current.id===g.id)+'">'+esc(g.name)+'</button>';
+    }).join("")+'</div><div class="grid2" style="margin-top:8px"><div class="field"><label for="subgroup_name">Название</label><input id="subgroup_name" maxlength="40" value="'+esc(current.name)+'"></div><div class="field"><label for="subgroup_goal">Цель, учеников за сезон</label><input id="subgroup_goal" type="number" min="0" max="500" value="'+current.goal+'"></div></div>';
+    h+='<button class="btn sm" data-a="subgroup-save" data-v="'+esc(current.id)+'">Сохранить название и цель</button><div class="mark">'+students.map(function(st){
+      var on=subgroupHas(current,st.id);
+      return '<button class="mk'+(on?" on":"")+'" data-a="subgroup-member" data-v="'+esc(current.id)+'" data-id="'+esc(st.id)+'" aria-pressed="'+on+'">'+avh(st,"s")+'<span>'+esc(st.name)+(on?" ✓":"")+'</span></button>';
+    }).join("")+'</div>';
+  }
+  h+='<div class="btns" style="margin-top:8px">';
+  if(!S.subgroups.some(function(g){return g.weekday===6}))h+='<button class="btn sm" data-a="subgroup-add" data-v="6">+ Суббота</button>';
+  if(!S.subgroups.some(function(g){return g.weekday===0}))h+='<button class="btn sm" data-a="subgroup-add" data-v="0">+ Воскресенье</button>';
+  return h+'<button class="btn sm" data-a="subgroup-add">+ Другая подгруппа</button></div></div>';
+}
 function confirmBtn(key,label,action,id){
   if(UI.confirm===key)return '<span class="btns"><button class="btn sm dng" data-a="'+action+'"'+(id?' data-id="'+id+'"':"")+'>Да, точно</button><button class="btn sm" data-a="noconf">Отмена</button></span>';
   return '<button class="btn sm dng" data-a="conf" data-k="'+key+'">'+label+'</button>';
 }
 /* ---- журнал посещений (уроки по воскресеньям) ---- */
 function lastSunday(d){d=new Date(d||Date.now());d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay());return d}
-function attDay(){return UI.attDay||ymd(lastSunday())}
+function attendanceSubgroup(){return subgroupBy(UI.attSubgroup)}
+function lastClassDay(){
+  var cohort=attendanceSubgroup(),weekday=cohort&&cohort.weekday;
+  if(weekday==null)return cohort?new Date():lastSunday();
+  var d=new Date();
+  d.setDate(d.getDate()-(d.getDay()+7-weekday)%7);
+  return d;
+}
+function attDay(){return UI.attDay||ymd(lastClassDay())}
+function attendanceRoster(){return subgroupMembers(attendanceSubgroup())}
+function pointsRoster(){return subgroupMembers(subgroupBy(UI.pointSubgroup))}
 function attOf(s){var n=0,p=0;Object.keys(S.att).forEach(function(d){var x=S.att[d][s.id];if(x&&x.st!=="e"){n++;if(x.st==="p")p++}});return{p:p,n:n}}
-function attSet(sid,day,st){
+function attSet(sid,day,st,sg){
+  if(sg&&!subgroupHas(subgroupBy(sg),sid))return;
   var m=S.att[day]||(S.att[day]={}),old=m[sid];
+  if(old&&old.sg&&old.sg!==sg)return;
   if(old&&old.lid){revert(old.lid)}
-  if(!st||(old&&old.st===st)){delete m[sid];if(!Object.keys(m).length)delete S.att[day];return}
-  var x={st:st,lid:""};
-  if(st==="p"&&S.attPts>0){apply(sid,"x",S.attPts,null,"Урок "+fdate(day+"T12:00:00",{day:"numeric",month:"short"}));if(S.log[0]&&S.log[0].s===sid)x.lid=S.log[0].id}
+  if(!st||(old&&old.st===st&&(old.sg||"")===(sg||""))){delete m[sid];if(!Object.keys(m).length)delete S.att[day];return}
+  var x={st:st,lid:"",sg:sg||""};
+  if(st==="p"&&S.attPts>0){
+    var prior=S.log[0];
+    apply(sid,"x",S.attPts,null,"Урок "+fdate(day+"T12:00:00",{day:"numeric",month:"short"}),null,sg);
+    if(S.log[0]&&S.log[0]!==prior)x.lid=S.log[0].id;
+  }
   m[sid]=x;
 }
 var ATT={p:["✅","Был","var(--ok)"],e:["🤒","Уваж.","var(--gold)"],a:["❌","Не был","var(--err)"]};
 function vAttend(L){
-  var day=attDay(),m=S.att[day]||{},dt=new Date(day+"T12:00:00"),isSun=dt.getDay()===0;
+  var day=attDay(),m=S.att[day]||{},isClassDay=day===ymd(lastClassDay());
   var cnt={p:0,e:0,a:0};L.forEach(function(s){var x=m[s.id];if(x)cnt[x.st]++});
-  var h='<div class="box"><h2>📅 Посещения</h2><p class="mut sm" style="margin:-6px 0 8px">Уроки по воскресеньям. Отметьте каждого: ✅ был, 🤒 уважительная причина, ❌ не был. '+(S.attPts?"За посещение — +"+pn(S.attPts,"балл","балла","баллов")+" в рейтинг.":"")+'</p>';
-  h+='<div class="btns" style="align-items:center;flex-wrap:nowrap"><button class="btn sm" data-a="attday" data-v="-7" aria-label="Предыдущее воскресенье">‹</button><div style="flex:1;text-align:center;font-weight:900">'+(isSun?"Воскресенье, ":"")+fdate(day+"T12:00:00",{day:"numeric",month:"long",year:"numeric"})+'</div><button class="btn sm" data-a="attday" data-v="7" aria-label="Следующее воскресенье"'+(day>=ymd(lastSunday())?" disabled":"")+'>›</button></div>';
+  var h='<div class="box"><h2>📅 Посещения</h2><p class="mut sm" style="margin:-6px 0 8px">Отметьте каждого: ✅ был, 🤒 уважительная причина, ❌ не был. '+(S.attPts?"За посещение — +"+pn(S.attPts,"балл","балла","баллов")+" в рейтинг.":"")+'</p>';
+  h+=subgroupSelect("att-subgroup",UI.attSubgroup,"Вся группа");
+  h+='<div class="btns" style="align-items:center;flex-wrap:nowrap"><button class="btn sm" data-a="attday" data-v="-7" aria-label="Предыдущая неделя">‹</button><div style="flex:1;text-align:center;font-weight:900">'+fdate(day+"T12:00:00",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+'</div><button class="btn sm" data-a="attday" data-v="7" aria-label="Следующая неделя"'+(day>=ymd(lastClassDay())?" disabled":"")+'>›</button></div>';
   h+='<div class="sm mut" style="text-align:center;margin:4px 0 10px">✅ '+cnt.p+' · 🤒 '+cnt.e+' · ❌ '+cnt.a+' · не отмечено '+(L.length-cnt.p-cnt.e-cnt.a)+'</div>';
   if(!L.length)return h+'<p class="mut">Сначала добавьте учеников.</p></div>';
   h+='<div class="btns" style="margin-bottom:8px"><button class="btn sm pri" data-a="attall">✅ Отметить остальных: были</button><button class="btn sm" data-a="atttable">'+(UI.attTable?"✏️ Отмечать":"📋 Таблица посещений")+'</button></div>';
@@ -2392,7 +2485,7 @@ function vAttend(L){
     h+='<div class="lst">'+avh(s,"s")+'<span class="mid nm">'+esc(s.name)+'<br><small class="mut">'+(a.n?"был "+a.p+" из "+a.n:"ещё не отмечали")+'</small></span><span style="display:flex;gap:4px">';
     ["p","e","a"].forEach(function(k){var on=x&&x.st===k;h+='<button class="ib'+(on?" on":"")+'" style="width:40px;height:40px;font-size:17px;'+(on?"background:"+ATT[k][2]+";":"opacity:.55;")+'" data-a="att" data-id="'+s.id+'" data-v="'+k+'" aria-label="'+ATT[k][1]+'" aria-pressed="'+on+'">'+ATT[k][0]+'</button>'});
     h+='</span></div>'});
-  h+='<div class="grid2" style="margin-top:10px"><div class="field"><label for="attother">Урок в другой день</label><input id="attother" type="date" value="'+(isSun?"":day)+'" max="'+ymd(new Date())+'"></div><div class="field"><label for="attpts">Баллы за посещение</label><select id="attpts">'+[0,1,2,3].map(function(n){return '<option value="'+n+'"'+(S.attPts===n?" selected":"")+'>'+(n?"+"+pn(n,"балл","балла","балла"):"не начислять")+'</option>'}).join("")+'</select></div></div>';
+  h+='<div class="grid2" style="margin-top:10px"><div class="field"><label for="attother">Урок в другой день</label><input id="attother" type="date" value="'+(isClassDay?"":day)+'" max="'+ymd(new Date())+'"></div><div class="field"><label for="attpts">Баллы за посещение</label><select id="attpts">'+[0,1,2,3].map(function(n){return '<option value="'+n+'"'+(S.attPts===n?" selected":"")+'>'+(n?"+"+pn(n,"балл","балла","балла"):"не начислять")+'</option>'}).join("")+'</select></div></div>';
   return h+'</div>';
 }
 function attTable(L){
@@ -2456,8 +2549,10 @@ function vTeacher(){
   var ts=UI.tseg||store.get("tseg",null)||(new Date().getDay()===0?"a":"b");if(!L.length&&ts!=="m")ts="u";
   h+=tabs4("tseg",ts,[["a","📅","Урок"],["b","⭐","Баллы"],["u","🧒","Ученики"],["m","⚙️","Ещё"]]);
   if(ts==="m"){h+='<div class="box" id="limbox">'+vLimCfg().replace('<h3 style="margin:14px 0 4px">','<h3 style="margin:0 0 4px">')+'<p class="sm mut" style="margin-top:8px">То же самое есть во вкладке «Уроки» внизу блока «Что видят ученики».</p></div>'+vProjBox();if(subjOn("tr"))h+=vPrayGroup();h+=vMiss()+vTaps()+vIconRef()}
-  if(ts==="a")return h+vAttend(L);
-  if(ts==="b"){h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите, кто пришёл, и нажмите кнопку — балл получат все выбранные сразу.</p>';
+  if(ts==="a")return h+vAttend(attendanceRoster());
+  if(ts==="b"){
+  L=pointsRoster();
+  h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите, кто пришёл, и нажмите кнопку — балл получат все выбранные сразу.</p>'+subgroupSelect("points-subgroup",UI.pointSubgroup,"Общие баллы");
   if(!L.length)h+='<p class="mut">Сначала добавьте учеников во вкладке «🧒 Ученики».</p>';
   else{
     var pd=UI.pday||"",tdy=ymd(new Date());
@@ -2472,6 +2567,7 @@ function vTeacher(){
   h+=JOURNAL_BOX(lg);
   return h}
   if(ts==="u"){
+  h+=vSubgroups(L);
   var ng=UI.newG||(S.defG==="f"?"f":"m");
   h+='<div class="box"><h2>🧒 Ученики <small>'+L.length+'</small></h2><div class="field"><input id="newname" type="text" maxlength="30" placeholder="Имя ученика, например «Амир Г.»"></div><div class="btns" style="align-items:center;margin-bottom:12px"><div class="seg"><button class="'+(ng==="m"?"on":"")+'" data-a="newg" data-v="m">Мальчик</button><button class="'+(ng==="f"?"on":"")+'" data-a="newg" data-v="f">Девочка</button></div><button class="btn pri" data-a="add">Добавить</button></div>';
   L.forEach(function(s){h+='<div class="row" data-a="open" data-id="'+s.id+'" role="button" tabindex="0" style="padding:8px 12px">'+avh(s,"s")+'<div class="mid"><div style="font-weight:800">'+exName(s)+'</div><div class="sm mut">'+lvl(s)[2]+' · '+pn(tot(s),"балл","балла","баллов")+' · '+pn(surCount(s),"сура","суры","сур")+'</div></div><span class="mut">›</span></div>'});
@@ -2522,7 +2618,7 @@ function weekText(){
 function vSheet(){
   var s=by(UI.sheet);if(!s){UI.sheet=null;return""}
   var l=lvl(s),nx=nextLvl(s),pc=nx?Math.round((s.xp-l[3])/(nx[3]-l[3])*100):100,bs=badges(s),st=streak(s);
-  var h='<div class="ov'+(shownSheet===UI.sheet?"":" anim")+'" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(s.name)+'"><div class="grab"></div><div class="shd">'+avh(s,"xl")+'<div class="mid"><div class="nm" style="font-size:24px">'+exName(s)+'</div><div class="lvl" style="color:'+l[4]+';font-size:17px">'+l[1]+" "+l[2]+'</div><div class="sm mut">'+place(s)+' место в сезоне'+(st?" · 🔥 "+pn(st,"неделя","недели","недель")+" подряд":"")+'</div></div><button class="close" data-a="close" aria-label="Закрыть">✕</button></div>';
+  var h='<div class="ov'+(shownSheet===UI.sheet?"":" anim")+'" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(s.name)+'"><div class="grab"></div><div class="shd">'+avh(s,"xl")+'<div class="mid"><div class="nm" style="font-size:24px">'+exName(s)+'</div><div class="lvl" style="color:'+l[4]+';font-size:17px">'+l[1]+" "+l[2]+'</div><div class="sm mut">'+(S.subgroupMode?subgroupPlaces(s):place(s)+' место в сезоне')+(st?" · 🔥 "+pn(st,"неделя","недели","недель")+" подряд":"")+'</div></div><button class="close" data-a="close" aria-label="Закрыть">✕</button></div>';
   h+='<div class="sm mut" style="display:flex;justify-content:space-between;margin-bottom:5px"><span>Опыт: <b style="color:var(--tx)">'+fp(s.xp)+'</b></span><span>'+(nx?"до «"+nx[2]+"» "+nx[1]+": "+(nx[3]-s.xp):"высшее звание")+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+fp(tot(s))+'</b><span>Всего'+(s.f?" (−"+fp(s.f)+")":"")+'</span></div></div>';
   if(canEdit()&&!s.hid)h+=cityStudentSetting(s);
@@ -2606,7 +2702,7 @@ function lsnLine(sid,sura){if(!sura||!canEdit())return "";var n=lsnN(sid,sura);i
 function surPick(s){var q=UI.surq.trim().toLowerCase();return SUR.filter(function(x){return!q||x.toLowerCase().indexOf(q)>-1||String(NUM[x]||"")===q}).map(function(x){var ask=UI.confirm==="sur"+s.id+x;return '<button class="pk'+(s.sur.indexOf(x)>-1?" on":"")+'" data-a="sur" data-id="'+s.id+'" data-v="'+esc(x)+'"'+(ask?' style="background:var(--err);color:#fff"':"")+'>'+(ask?"Убрать «"+esc(x)+"»?":(NUM[x]?'<span class="sm mut">'+NUM[x]+'.</span> ':"")+esc(x)+(lsnN(s.id,x)?' <small class="sm" title="Прослушал раз">🎧'+lsnN(s.id,x)+'</small>':""))+'</button>'}).join("")}
 function certReasons(s){
   var r=[],p=place(s),l=lvl(s),sc=surCount(s);
-  if(p<=3&&tot(s)>0)r.push("за "+p+" место в сезоне «"+S.season.name+"»");
+  if(!S.subgroupMode&&p>0&&p<=3&&tot(s)>0)r.push("за "+p+" место в сезоне «"+S.season.name+"»");
   if(l[0]>1)r.push("за звание «"+l[2]+"»");
   if(sc>0)r.push("за изучение "+pn(sc,"суры","сур","сур")+" Корана наизусть");
   if(juz(s)>=JUZ.length)r.push("за изучение 30-го джуза (Джуз Амма)");
@@ -2845,7 +2941,7 @@ function vHw(){
     var list=snap&&snap.items||[];
     return '<div class="box"><h2>'+(teacher?"Задания группы":"Домашние задания")+'</h2><p class="sm mut">'+
       (teacher?(snap?"Показаны сохранённые задания группы. Для проверки работ и новых заданий нужна связь с сервером.":"Для загрузки заданий группы нужна связь с сервером."):(snap?"Сохранённые задания. Для отправки работы и открытия сетевых вложений нужна связь.":"Сохранённой копии пока нет. Откройте задания один раз с интернетом."))+
-      '</p>'+list.map(function(x){return '<div class="lg"><div class="lt">'+esc(x.title)+(x.body?'<small>'+esc(x.body)+'</small>':"")+
+      '</p>'+list.map(function(x){return '<div class="lg"><div class="lt">'+esc(x.title)+'<small>'+homeworkByline(x)+'</small>'+(x.body?'<small>'+esc(x.body)+'</small>':"")+
         '</div>'+(teacher?"":hwSt({status:x.my&&x.my.status,got:x.my&&x.my.got,due:x.due}))+'</div>'}).join("")+
       '<button class="btn sm" data-a="netretry">Проверить связь</button></div>'+offLink();
   }
@@ -2862,8 +2958,15 @@ function vHw(){
   HW.items.forEach(function(x){h+=role==="teacher"?hwCardT(x):hwCardS(x,role)});
   return h;
 }
+function homeworkByline(x){
+  return '<span class="sm mut">'+esc(x.author_label||"Учитель")+(x.subgroup_label?' · '+esc(x.subgroup_label):"")+'</span>';
+}
+function currentHomeworkAuthor(){
+  var name=ME&&ME.name||"Учитель";
+  return /^Амина(?:\s|$)/i.test(name.trim())?"Амина апа":name;
+}
 function hwHead(x){
-  return '<h2 style="margin-bottom:6px">'+esc(x.title)+'</h2><div class="tags" style="margin-bottom:10px">'+(x.sura?'<span class="tg tq">📜 '+(NUM[x.sura]?NUM[x.sura]+". ":"")+esc(x.sura)+'</span>':"")+(x.points?'<span class="tg tx">⭐ +'+x.points+" "+pl(x.points,"балл","балла","баллов")+'</span>':"")+(x.due?'<span class="tg ts">🗓 '+dueTxt(x.due)+'</span>':"")+'</div>'+(x.body?'<p class="hwb">'+rich(x.body)+'</p>':"")+hwListen(x)+filesBlock(x.files,false);
+  return '<h2 style="margin-bottom:6px">'+esc(x.title)+'</h2><p style="margin:0 0 6px">'+homeworkByline(x)+'</p><div class="tags" style="margin-bottom:10px">'+(x.sura?'<span class="tg tq">📜 '+(NUM[x.sura]?NUM[x.sura]+". ":"")+esc(x.sura)+'</span>':"")+(x.points?'<span class="tg tx">⭐ +'+x.points+" "+pl(x.points,"балл","балла","баллов")+'</span>':"")+(x.due?'<span class="tg ts">🗓 '+dueTxt(x.due)+'</span>':"")+'</div>'+(x.body?'<p class="hwb">'+rich(x.body)+'</p>':"")+hwListen(x)+filesBlock(x.files,false);
 }
 /* ---- ученик и гость ---- */
 function vStudentCab(){
@@ -2901,7 +3004,7 @@ function hwCardS(x,role){
 /* ---- учитель ---- */
 function showHomeworkPreview(){
   var card=document.getElementById("homework-preview"),F=UI.hwForm;if(!card||!F)return;
-  card.innerHTML=hwHead({title:val("hw_title")||"Задание",body:val("hw_body"),sura:val("hw_sura"),due:val("hw_due"),points:+val("hw_pts"),listen:+val("hw_listen"),files:F.files||[]})+
+  card.innerHTML=hwHead({title:val("hw_title")||"Задание",body:val("hw_body"),sura:val("hw_sura"),due:val("hw_due"),points:+val("hw_pts"),listen:+val("hw_listen"),author_label:F.author||currentHomeworkAuthor(),subgroup_label:(subgroupBy(F.subgroup)||{}).name,files:F.files||[]})+
     '<button class="btn sm" data-a="preview-read">▶ Послушать инструкцию</button>';card.hidden=false;
 }
 function hwToTag(x){
@@ -2913,8 +3016,14 @@ function hwSelOf(x){var m={};((x&&x.to_students)||[]).forEach(function(i){m[i]=t
 function hwTo(x){var A=actS();if(!x||!x.to_students||!x.to_students.length)return A;return A.filter(function(st){return x.to_students.indexOf(st.id)>-1})}
 function hwWho(F){
   var L=annStudents(),n=L.filter(function(st){return F.sel[st.id]}).length;
-  var h='<div class="field"><label>Кому</label><div class="annrow"><button type="button" class="btn sm'+(F.all?" pri":"")+'" data-a="hwall" data-v="1">Всем ('+L.length+')</button><button type="button" class="btn sm'+(F.all?"":" pri")+'" data-a="hwall" data-v="0">Выбрать'+(F.all?"":" ("+n+")")+'</button></div>';
-  if(!F.all){
+  if(F.lockSubgroup&&F.subgroup)return '<div class="field"><label>Кому</label><p>'+esc((subgroupBy(F.subgroup)||{}).name||F.subgroupLabel)+'</p></div>';
+
+  var h='<div class="field"><label>Кому</label><div class="annrow"><button type="button" class="btn sm'+(F.all&&!F.subgroup?" pri":"")+'" data-a="hwall" data-v="1">Всем ('+L.length+')</button><button type="button" class="btn sm'+(F.all||F.subgroup?"":" pri")+'" data-a="hwall" data-v="0">Выбрать'+(F.all?"":" ("+n+")")+'</button>'+(!F.lockSubgroup?S.subgroups.map(function(g){
+    return '<button type="button" class="btn sm'+(F.subgroup===g.id?" pri":"")+'" data-a="hwsubgroup" data-v="'+esc(g.id)+'">'+esc(g.name)+' ('+subgroupMembers(g).length+')</button>';
+  }).join(""):"")+'</div>';
+  if(F.subgroup){
+    h+='<p class="sm mut">Баллы за задание пойдут в рейтинг этой подгруппы.</p>';
+  }else if(!F.all){
     h+='<div class="annlist">';
     L.forEach(function(st){var on=!!F.sel[st.id];h+='<button type="button" class="annst'+(on?" on":"")+'" data-a="hwpick" data-id="'+esc(st.id)+'" aria-pressed="'+on+'">'+avh(st,"s")+'<span>'+esc(st.name)+'</span><i>'+(on?"✓":"")+'</i></button>'});
     h+='</div><p class="mut sm" style="margin-top:6px">Остальные ученики это задание не увидят.</p>';
@@ -2994,13 +3103,24 @@ function refreshGroup(){
   var slug=G.slug;
   return rpc("group_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug||Q.length||saving||r.closed)return;S=migrate(r.data);G.version=r.version;G.name=r.name;R.offline=false}).catch(function(){});
 }
+async function waitSubgroupSave(){
+  var slug=G.slug,deadline=Date.now()+12000;
+  while(Q.length||saving){
+    if(!G||G.slug!==slug)throw {code:"group_saving"};
+    if(saveErr)throw {code:saveErr};
+    if(Date.now()>deadline)throw {code:"group_saving"};
+    if(!saving)save();
+    await new Promise(function(resolve){setTimeout(resolve,100)});
+  }
+}
 function hwAct(a,b){
   var id=b.dataset.id,v=b.dataset.v,k=b.dataset.k,x=id&&HW?HW.items.filter(function(h){return h.id===id})[0]:null,F;
   switch(a){
     case"hwreload":HWerr="";hwLoad();break;
-    case"hwnew":UI.hwForm={id0:null,id:null,title:"",body:"",due:"",points:3,sura:"",listen:"",files:[],all:true,sel:{}};UI.dropKeep=true;break;
-    case"hwedit":if(x){UI.hwForm={id0:x.id,id:x.id,title:x.title,body:x.body,due:x.due||"",points:x.points,sura:x.sura||"",listen:x.listen||"",files:[],all:!(x.to_students&&x.to_students.length),sel:hwSelOf(x)};UI.dropKeep=true}break;
-    case"hwall":F=UI.hwForm;if(F){F.all=v==="1";F.err=""}break;
+    case"hwnew":UI.hwForm={id0:null,id:null,title:"",body:"",due:"",points:3,sura:"",listen:"",files:[],all:true,sel:{},subgroup:"",originalSubgroup:""};UI.dropKeep=true;break;
+    case"hwedit":if(x){UI.hwForm={id0:x.id,id:x.id,title:x.title,body:x.body,due:x.due||"",points:x.points,sura:x.sura||"",listen:x.listen||"",files:[],all:!(x.to_students&&x.to_students.length),sel:hwSelOf(x),author:x.author_label,subgroup:x.subgroup_id||"",originalSubgroup:x.subgroup_id||"",subgroupLabel:x.subgroup_label||"",lockSubgroup:!!(x.subs&&x.subs.length)};UI.dropKeep=true}break;
+    case"hwall":F=UI.hwForm;if(F&&!(F.lockSubgroup&&F.subgroup)){F.subgroup="";F.all=v==="1";F.err=""}break;
+    case"hwsubgroup":F=UI.hwForm;if(F&&!F.lockSubgroup&&subgroupBy(v)){F.subgroup=v;F.all=false;F.err=""}break;
     case"hwpick":F=UI.hwForm;if(F){F.sel[id]=!F.sel[id];F.err=""}break;
     case"hwclose":recStop();UI.hwForm=null;UI.confirm=null;UI.dropKeep=true;break;
     case"hwtoggle":
@@ -3015,10 +3135,12 @@ function hwAct(a,b){
       if(F.listen&&!F.sura){F.err="Чтобы считать прослушивания, выберите суру в списке «Выучить суру»";break}
       if(F.listen&&!plFind(F.sura)){F.err="Для этой суры пока нет записи в плеере. Есть: Аль-Фатиха, Аят аль-Курси и суры 78–114";break}
       if(REC){F.err="Сначала остановите запись";break}
-      var toIds=null;if(!F.all){toIds=annStudents().filter(function(st){return F.sel[st.id]}).map(function(st){return st.id});if(!toIds.length){F.err="Отметьте, кому дать задание, или нажмите «Всем»";break}}
+      var toIds=null;if(!F.all&&!F.subgroup){toIds=annStudents().filter(function(st){return F.sel[st.id]}).map(function(st){return st.id});if(!toIds.length){F.err="Отметьте, кому дать задание, или нажмите «Всем»";break}}
       F.busy=true;F.err="";F.prog="Сохраняю…";render();
       var hwArgs={p_token:TOK,p_slug:G.slug,p_id:F.id,p_title:F.title,p_body:F.body,p_due:F.due||null,p_points:F.points,p_sura:F.sura||null,p_listen:F.listen||null};if(toIds)hwArgs.p_to=toIds;
-      rpc("hw_save",hwArgs)
+      var scoped=!!(F.subgroup||F.originalSubgroup);
+      if(scoped){hwArgs.p_to=toIds;hwArgs.p_subgroup=F.subgroup}
+      (scoped?waitSubgroupSave():Promise.resolve()).then(function(){return rpc(scoped?"hw_save_subgroup":"hw_save",hwArgs)})
         .then(function(r){F.id=r.id;return upAll(r.id,F)})
         .then(function(){UI.hwForm=null;UI.dropKeep=true;flash("Задание сохранено");kick();return hwLoad()})
         .catch(function(e){if(F.id)kick();F.busy=false;F.err=emsg(e)+(F.id?". Задание сохранено, но не все файлы загрузились — нажмите кнопку ещё раз.":"");hwLoad()});
@@ -3273,12 +3395,17 @@ function bubble(m,st){
 var CHLAST=null;
 function hwOpenFor(sid){
   if(!HW||!HW.items)return [];
-  return HW.items.filter(function(h){var sb=(h.subs||[]).filter(function(q){return q.student_id===sid})[0];return !(sb&&sb.status==="accepted")});
+  return HW.items.filter(function(h){
+    if(h.to_students&&h.to_students.length&&h.to_students.indexOf(sid)<0)return false;
+    var sb=(h.subs||[]).find(function(q){return q.student_id===sid});
+    return !(sb&&sb.status==="accepted");
+  });
 }
 function surNorm(x){return String(x||"").toLowerCase().replace(/ё/g,"е").replace(/^[\s\d.]+/,"").replace(/^(аль|ал|ан|ат|ас|аш|ад|аз|ар|ат-т|ан-н)[-\s]+/,"").replace(/я/g,"а").replace(/[ьъ]/g,"").replace(/[^a-zа-я]/g,"")}
 function hwMatch(sid,sura){
   if(!sura)return null;var n=surNorm(sura);
-  return hwOpenFor(sid).filter(function(h){if(h.sura)return h.sura===sura;var t=surNorm(h.title);return n.length>2&&(t===n||t.indexOf(n)>-1)})[0]||null;
+  var items=hwOpenFor(sid).filter(function(h){if(h.sura)return h.sura===sura;var t=surNorm(h.title);return n.length>2&&(t===n||t.indexOf(n)>-1)});
+  return items.length&&items.every(function(h){return h.subgroup_id===items[0].subgroup_id})?items[0]:null;
 }
 function chBtns(m,st){
   var h="",mt="margin-top:6px;margin-right:6px",hh=hwMatch(st.id,m.sura),isS=m.sura&&SUR.indexOf(m.sura)>-1,got=isS&&st.sur.indexOf(m.sura)>-1;
@@ -3286,7 +3413,7 @@ function chBtns(m,st){
   if(isS&&!got)h+='<button class="btn sm pri" data-a="chsura" data-v="'+esc(m.sura)+'" style="'+mt+'">✅ Засчитать суру'+(hh?" и задание":"")+'</button>';
   else if(hh)h+='<button class="btn sm pri" data-a="chhw" data-id="'+hh.id+'" style="'+mt+'">📚 Принять задание «'+esc(hh.title)+'»'+(hh.points?" +"+hh.points:"")+'</button>';
   else if(got)h+='<div class="sm" style="margin-top:6px;color:var(--ok)">✓ сура засчитана</div>';
-  if(!hh&&m.id===CHLAST){var op=hwOpenFor(st.id).slice(0,3);op.forEach(function(x){h+='<button class="btn sm" data-a="chhw" data-id="'+x.id+'" style="'+mt+'">📚 Зачесть как «'+esc(x.title)+'»</button>'})}
+  if(!hh&&m.id===CHLAST){var op=hwOpenFor(st.id).slice(0,3);op.forEach(function(x){h+='<button class="btn sm" data-a="chhw" data-id="'+x.id+'" style="'+mt+'">📚 Зачесть как «'+esc(x.title)+'»'+(x.subgroup_label?' · '+esc(x.subgroup_label):'')+'</button>'})}
   return h;
 }
 function surOpts(){return SUR.map(function(n){return '<option value="'+esc(n)+'"'+(UI.chSura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n)+" (2:255)")+'</option>'}).join("")}
@@ -3540,7 +3667,7 @@ function nav(){
   var teacher=teacherContext();
   if(STOK&&!teacher)return navStudent();
   // тот же порядок, что у ученика: [своё главное] · Уроки · Рейтинг · Задания (у родителя — Чат) · остальное
-  var nb=hwBadge(),t=(teacher?[["t","🧑‍🏫","Учитель"]]:[]).concat([["s","🎓","Уроки"],["r","🏆","Рейтинг"]]).concat(isParent()?[["c","💬","Чат"]]:[["d","📚","Задания"]]).concat(S&&S.hall&&S.hall.length?[["h","🏛️","Зал славы"]]:[]).concat([["p","❓","Правила"]]);
+  var nb=hwBadge(),t=(teacher?[["t","🧑‍🏫","Учитель"]]:[]).concat([["s","🎓","Уроки"],["r","🏆","Рейтинг"]]).concat(isParent()?[["c","💬","Чат"]]:[["d","📚","Задания"]]).concat(S&&S.hall&&S.hall.length&&(!S.subgroupMode||teacher)?[["h","🏛️","Зал славы"]]:[]).concat([["p","❓","Правила"]]);
   return '<nav class="nav"><div>'+t.map(function(x){return '<button class="'+(R.tab===x[0]?"on":"")+'" data-a="tab" data-v="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+((x[0]==="d"||x[0]==="c")&&nb?'<b>'+nb+'</b>':"")+'</button>'}).join("")+'</div></nav>';
 }
 function vCeleb(){
@@ -5144,7 +5271,7 @@ function vMe(){
   if(!LP)lpLoad();
   var l=lvl(s),nx=nextLvl(s),pc=nx?Math.round((s.xp-l[3])/(nx[3]-l[3])*100):100,a=attOf(s),eb=badges(s),st=0;LMOD.list.forEach(function(n){st+=LP&&LP["s"+n]||0});
   var done=0,wait=0,todo=0;(HW&&HW.items||[]).forEach(function(x){if(x.my&&x.my.status==="accepted")done++;else if(x.my&&x.my.status==="sent")wait++;else todo++});
-  var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+' · '+place(s)+' место</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
+  var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+(S.subgroupMode?' · '+subgroupPlaces(s):' · '+place(s)+' место')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего</span></div></div>';
   if(TTSOK)h+='<div class="box"><div class="sjrow" style="border:0;padding:0"><button class="sw'+(vOn()?" on":"")+'" data-a="vtog" aria-label="Читать задания вслух"><i></i></button><b>🔊 Читать задания вслух<small class="mut" style="display:block;font-weight:600">Для тех, кто ещё не читает: приложение само прочитает вопрос и подсказки. Нажми на ответ — услышишь его, нажми ещё раз — ответишь.</small></b></div></div>';
   h+='<div class="box"><h2>📋 Мои дела</h2>';
@@ -5355,7 +5482,8 @@ function parKidCard(p,cur){
     var l=lvl(st),a=attOf(st),N=ranked().length,ac=d.act||{},he=st.g==="f"?"она":"он",first=String(st.name).split(" ")[0];
     var hw=parentHomework(p),wait=hw.filter(function(x){return x.status!=="accepted"&&x.status!=="sent"&&x.status!=="returned"}).length,ret=hw.filter(function(x){return x.status==="returned"}).length,chk=hw.filter(function(x){return x.status==="sent"}).length;
     var lines=[];
-    lines.push('🏆 '+esc(first)+' сейчас на <b>'+place(st)+'-м месте из '+N+'</b> — '+pn(tot(st),"балл","балла","баллов")+', звание «'+esc(l[2])+'».');
+    if(S.subgroupMode){var places=subgroupPlaces(st);if(places)lines.push('🏆 '+places)}
+    else lines.push('🏆 '+esc(first)+' сейчас на <b>'+place(st)+'-м месте из '+N+'</b> — '+pn(tot(st),"балл","балла","баллов")+', звание «'+esc(l[2])+'».');
     lines.push('📅 На уроках в мечети '+(a.n?kidV(st,"был","была")+' '+a.p+' из '+a.n+'.':'отметок пока нет.'));
     lines.push('📱 За неделю '+he+' заходил'+(st.g==="f"?"а":"")+' в приложение '+pn(ac.v7||0,"раз","раза","раз")+'.');
     lines.push('📚 Задания: '+(!hw.length?'сейчас заданий нет.':wait||ret||chk?(wait?'ждут сдачи — '+wait:'')+(ret?(wait?', ':'')+'на доработке — '+ret:'')+(chk?(wait||ret?', ':'')+'на проверке у учителя — '+chk:''):'всё сдано.'));
@@ -5382,7 +5510,7 @@ function vParent(){
     var S0=S;S=migrate(d.data);var s=by(d.student_id);
     if(!s){S=S0;h+='<p class="mut">Ребёнка больше нет в группе.</p></div>';return}
     var l=lvl(s),a=attOf(s),N=ranked().length,ac=d.act||{},le=d.les||{},av=parCamel(p,s),eb=earned(s);
-    h+='<div class="mecard"><div class="av xl cam" style="--c:'+l[4]+'">'+av+'<em>'+l[0]+'</em></div><div class="mid"><div class="nm" style="font-size:22px">'+esc(s.name)+'</div><div class="sm mut">'+esc(d.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div class="sm">🏆 '+place(s)+' место из '+N+' · '+pn(tot(s),"балл","балла","баллов")+'</div></div></div>';
+    h+='<div class="mecard"><div class="av xl cam" style="--c:'+l[4]+'">'+av+'<em>'+l[0]+'</em></div><div class="mid"><div class="nm" style="font-size:22px">'+esc(s.name)+'</div><div class="sm mut">'+esc(d.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div class="sm">🏆 '+(S.subgroupMode?subgroupPlaces(s):place(s)+' место из '+N+' · '+pn(tot(s),"балл","балла","баллов"))+'</div></div></div>';
     h+='<div class="stats" style="margin-top:10px"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--f)">'+s.f+'</b><span>⚠️ Штраф</span></div></div>';
     h+='<div class="tags" style="margin:8px 0">'+'<span class="tg tn">📅 Уроки: '+(a.n?a.p+" из "+a.n:"—")+'</span><span class="tg tq">📱 За неделю: '+(ac.v7||0)+' '+pl(ac.v7||0,"заход","захода","заходов")+', '+dur(ac.s7)+'</span><span class="tg tx">🎓 Игры: ⭐'+(le.stars||0)+'</span><span class="tg ts">📜 Суры: '+surCount(s)+'</span><span class="tg">🏅 Значки: '+eb.length+'</span></div>';
     var subjL=parSubjRows(d.weekly);h+='</div>'+vParWeek(k)+vParSubj(subjL)+vParentWeekly(d)+vParNotes(k)+'<div class="box">';
@@ -5391,7 +5519,7 @@ function vParent(){
     if(wantedHomework&&shown.indexOf(wantedHomework)<0)shown.unshift(wantedHomework);
     if(shown.length){h+='<div class="sec">📚 Задания</div>';shown.forEach(function(x){
       var target=!!x.id&&x.id===R.homework,summary=esc(x.title)+" "+hwSt(x);
-      h+='<details class="parent-hw" data-open-key="parent-hw-'+esc(k+"|"+(x.id||x.title))+'" style="padding:8px 0;border-bottom:1px solid var(--line)"'+(target?' open data-target':"")+'><summary>'+summary+'</summary>';
+      h+='<details class="parent-hw" data-open-key="parent-hw-'+esc(k+"|"+(x.id||x.title))+'" style="padding:8px 0;border-bottom:1px solid var(--line)"'+(target?' open data-target':"")+'><summary>'+summary+'</summary><div style="margin-top:4px">'+homeworkByline(x)+'</div>';
       if(x.body)h+='<p class="sm" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px">'+esc(x.body)+'</p>';
       if(x.teacher_note||x.teacher_voice)h+='<div class="sm" style="margin:8px 0"><b>Комментарий учителя</b>'+
         (x.teacher_note?'<div>'+rich(x.teacher_note)+'</div>':"")+reviewVoicePlayer(x.teacher_voice,k)+'</div>';
@@ -5567,7 +5695,7 @@ function vHome2(){
   h+=(isTeen()?vTeenToday(s):"")+vPrayHome()+(isTeen()||lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
-  var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
+  var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+(S.subgroupMode?'Мои рейтинги':place(s)+' место')+'</b><small>'+(S.subgroupMode?subgroupPlaces(s):'из '+L.length+' · '+pn(tot(s),"балл","балла","баллов"))+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
   return h+'</section>';
 }
 var REPD=7*864e5;
@@ -8481,6 +8609,38 @@ function act(a,b,e){
     case"isme":meStudent=id;store.set("me_"+G.slug,id);LP=null;setTimeout(actPing,500);if(s)store.set("seen_"+G.slug+"_"+s.id,seenOf(s));flash("Готово! Теперь это твой персонаж");break;
     case"notme":meStudent=null;store.set("me_"+G.slug,null);LP=null;break;
     case"savenow":save();return;
+    case"subrank":if(subgroupBy(v))UI.rankSub=v;break;
+    case"subgroup-config":if(canEdit()&&subgroupBy(v)){UI.subgroupConfig=v;UI.dropKeep=true}break;
+    case"subgroup-add":{
+      if(!canEdit())break;
+      var week=v==="6"?6:v==="0"?0:null,groupId=uid();
+      var name=week===6?"Суббота":week===0?"Воскресенье":"Подгруппа "+(S.subgroups.length+1);
+      mut(function(){
+        if(subgroupBy(groupId)||(week!==null&&S.subgroups.some(function(g){return g.weekday===week})))return;
+        S.subgroups.push({id:groupId,name:name,students:[],weekday:week,goal:0,scores:{},done:{}});
+        S.subgroupMode=true;
+      });
+      UI.subgroupConfig=groupId;UI.dropKeep=true;break;
+    }
+    case"subgroup-save":{
+      if(!canEdit()||!subgroupBy(v))break;
+      var newName=val("subgroup_name").trim().slice(0,40),newGoal=Math.max(0,Math.min(500,parseInt(val("subgroup_goal"),10)||0));
+      if(!newName){flash("Введите название подгруппы");break}
+      mut(function(){var g=subgroupBy(v);if(g){g.name=newName;g.goal=newGoal}});
+      UI.dropKeep=true;break;
+    }
+    case"subgroup-member":{
+      var cohort=subgroupBy(v);
+      if(!canEdit()||!cohort||!s||s.hid)break;
+      var belongs=!subgroupHas(cohort,id);
+      mut(function(){
+        var g=subgroupBy(v),st=by(id);
+        if(!g||!st||st.hid)return;
+        if(belongs&&!subgroupHas(g,id))g.students.push(id);
+        if(!belongs)g.students=g.students.filter(function(member){return member!==id});
+      });
+      break;
+    }
     case"catgo":UI.tseg="m";store.set("tseg","m");UI.cats=JSON.parse(JSON.stringify(S.cats));UI.dropKeep=true;render();setTimeout(function(){var el=document.getElementById("catbox");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60);return true;
     case"catedit":UI.cats=JSON.parse(JSON.stringify(S.cats));UI.dropKeep=true;break;
     case"catcancel":UI.cats=null;UI.dropKeep=true;break;
@@ -8493,9 +8653,19 @@ function act(a,b,e){
       mut(function(){S.cats=nc});UI.cats=null;UI.dropKeep=true;flash("Настройки баллов сохранены");break;
     case"tseg":UI.tseg=v;store.set("tseg",v);UI.confirm=null;window.scrollTo(0,0);break;
     case"cseg":UI.cseg=v;store.set("cseg",v);UI.form=null;UI.confirm=null;window.scrollTo(0,0);break;
-    case"att":if(s){var aday=attDay(),ast=v;mut(function(){attSet(s.id,aday,ast)})}break;
-    case"attall":var aday2=attDay();actS().forEach(function(x){if(!(S.att[aday2]&&S.att[aday2][x.id])){var xid=x.id;mut(function(){if(!(S.att[aday2]&&S.att[aday2][xid]))attSet(xid,aday2,"p")})}});flash("Отмечено");break;
-    case"attday":var nd=new Date(attDay()+"T12:00:00");nd.setDate(nd.getDate()+(parseInt(v,10)||0));if(nd.getDay()!==0)nd=lastSunday(nd);if(ymd(nd)>ymd(lastSunday()))nd=lastSunday();UI.attDay=ymd(nd);UI.dropKeep=true;break;
+    case"att-subgroup":if(canEdit()){UI.attSubgroup=v;UI.attDay="";UI.dropKeep=true}break;
+    case"points-subgroup":if(canEdit()){UI.pointSubgroup=v;UI.sel=[];UI.dropKeep=true}break;
+    case"att":if(s&&attendanceRoster().indexOf(s)>=0){
+      var aday=attDay(),ast=v,asub=(attendanceSubgroup()||{}).id||"",mark=S.att[aday]&&S.att[aday][id];
+      if(mark&&mark.sg&&mark.sg!==asub){flash("Эта отметка относится к другой подгруппе");break}
+      mut(function(){attSet(id,aday,ast,asub)});
+    }break;
+    case"attall":{
+      var day=attDay(),sg=(attendanceSubgroup()||{}).id||"",ids=attendanceRoster().map(function(st){return st.id});
+      mut(function(){ids.forEach(function(sid){if(!(S.att[day]&&S.att[day][sid]))attSet(sid,day,"p",sg)})});
+      flash("Отмечено");break;
+    }
+    case"attday":var nd=addDays(attDay(),parseInt(v,10)||0);UI.attDay=nd>ymd(lastClassDay())?ymd(lastClassDay()):nd;UI.dropKeep=true;break;
     case"atttable":UI.attTable=!UI.attTable;break;
     case"famsel":if(s){UI.famSel=UI.famSel||[];var fj=UI.famSel.indexOf(s.id);if(fj>-1)UI.famSel.splice(fj,1);else UI.famSel.push(s.id)}break;
     case"famno":UI.famSel=[];break;
@@ -8507,15 +8677,16 @@ function act(a,b,e){
     case"famdrop":{var dv=String(v||""),dIds=S.students.filter(function(t){return t.fam===dv}).map(function(t){return t.id});
       mut(function(){S.students.forEach(function(t){if(t.fam===dv)delete t.fam})});flash("Семью разъединили")}break;
     case"sel":if(s){var j=UI.sel.indexOf(s.id);if(j>-1)UI.sel.splice(j,1);else UI.sel.push(s.id)}break;
-    case"selall":UI.sel=actS().map(function(x){return x.id});break;
+    case"selall":UI.sel=pointsRoster().map(function(x){return x.id});break;
     case"selno":UI.sel=[];break;
     case"undo":if(S.log.length){var g0=S.log[0].g,ids=S.log.filter(function(x){return x.g===g0}).map(function(x){return x.id});mut(function(){ids.forEach(revert)});flash("Отменено: "+pn(ids.length,"запись","записи","записей"))}break;
     case"mass":
-      var sel=actS().filter(function(st){return UI.sel.indexOf(st.id)>-1}).map(function(st){return st.id});if(!sel.length){flash("Сначала выберите учеников");break}
+      var sel=pointsRoster().filter(function(st){return UI.sel.indexOf(st.id)>-1}).map(function(st){return st.id});if(!sel.length){flash("Сначала выберите учеников");break}
       var cc=v?S.cats.filter(function(c){return c.id===v})[0]:null,gid=uid();
       var amt=cc?cc.pts:Math.max(1,Math.min(50,parseInt(UI.amt,10)||1)),note=cc?(cc.k==="n"||cc.k==="q"?"":cc.e+" "+cc.name):UI.note;
       var pdd=UI.pday&&UI.pday!==ymd(new Date())?new Date(UI.pday+"T12:00:00").toISOString():"";
-      mut(function(){sel.forEach(function(sid){var st=by(sid);if(st&&!st.hid)apply(sid,k,amt,gid,note,pdd)})});
+      var psub=(subgroupBy(UI.pointSubgroup)||{}).id||"";
+      mut(function(){sel.forEach(function(sid){var st=by(sid);if(st&&!st.hid&&(!psub||subgroupHas(subgroupBy(psub),sid)))apply(sid,k,amt,gid,note,pdd,psub)})});
       flash((k==="f"?(cc?cc.name+" −":"Баллы сняты: −"):"+")+amt+" "+CAT[k][0]+" · "+pn(sel.length,"ученик","ученика","учеников")+(pdd?" · "+fdate(pdd):""),gid);
       if(!cc&&(k==="x"||k==="f")){UI.note="";var ni=document.getElementById("note");if(ni)ni.value=""}break;
     case"inc":if(s)mut(function(){apply(id,k,1)});break;
