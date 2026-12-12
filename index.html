@@ -1658,8 +1658,14 @@ function subgroupRank(g){
 function subgroupPlaces(s){
   return S.subgroups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
     var L=subgroupRank(g);
-    return esc(g.name)+': '+(L.indexOf(s)+1)+'-е место из '+L.length+' · '+fp(subgroupScore(g,s.id))+' б.';
+    return esc(g.name)+' — '+(subgroupScore(g,s.id)>0?(L.indexOf(s)+1)+'-е место':'пока без баллов');
   }).join(' · ');
+}
+function subgroupChips(s){   // метки для ребёнка: по одной на подгруппу
+  return S.subgroups.filter(function(g){return subgroupHas(g,s.id)}).map(function(g){
+    var L=subgroupRank(g),v=subgroupScore(g,s.id);
+    return '<span class="tg '+(v>0?"tx":"ts")+'">'+esc(g.name)+(v>0?': '+(L.indexOf(s)+1)+'-е':': пока 0')+'</span>';
+  }).join("");
 }
 function ranked(){return actS().sort(function(a,b){return tot(b)-tot(a)||b.xp-a.xp||a.name.localeCompare(b.name,"ru")})}
 function place(s){return ranked().indexOf(s)+1}
@@ -5672,7 +5678,7 @@ function vMe(){
   if(!LP)lpLoad();
   var l=lvl(s),nx=nextLvl(s),pc=nx?Math.round((s.xp-l[3])/(nx[3]-l[3])*100):100,a=attOf(s),eb=badges(s),st=0;LMOD.list.forEach(function(n){st+=LP&&LP["s"+n]||0});
   var done=0,wait=0,todo=0;(HW&&HW.items||[]).forEach(function(x){if(x.my&&x.my.status==="accepted")done++;else if(x.my&&x.my.status==="sent")wait++;else todo++});
-  var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+(S.subgroupMode?' · '+subgroupPlaces(s):' · '+place(s)+' место')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
+  var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+'</div><div style="font-weight:800;margin:4px 0">🏆 '+place(s)+'-е место в группе · '+pn(tot(s),"балл","балла","баллов")+'</div>'+(S.subgroupMode&&subgroupChips(s)?'<div class="tags" style="margin-bottom:6px">'+subgroupChips(s)+'</div>':"")+'<div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего</span></div></div>';
   if(TTSOK)h+='<div class="box"><div class="sjrow" style="border:0;padding:0"><button class="sw'+(vOn()?" on":"")+'" data-a="vtog" aria-label="Читать задания вслух"><i></i></button><b>🔊 Читать задания вслух<small class="mut" style="display:block;font-weight:600">Для тех, кто ещё не читает: приложение само прочитает вопрос и подсказки. Нажми на ответ — услышишь его, нажми ещё раз — ответишь.</small></b></div></div>';
   h+='<div class="box">'+appearanceEntry()+'</div><div class="box"><h2>📋 Мои дела</h2>';
@@ -6096,7 +6102,7 @@ function vHome2(){
   h+=(isTeen()?vTeenToday(s):"")+vPrayHome()+(isTeen()||lsCfg().family?.home===false?"":familyLink())+vKidNotes()+'<div class="home-sync">'+lessonPending()+'</div>'+vRepeat()+vDaily();
   h+='<div class="tgrid">'+subjectTiles(orderedSubjects()).filter(function(t){var c=TCM[t[0]];return !(c&&subjHid(c))}).map(function(t){var at2=0;ABLES.forEach(function(x,i){at2+=LP&&LP["a"+(i+1)]||0});var pr=t[0]==="q"?Math.round(st/(LMOD.list.length*3)*100):t[0]==="a"?Math.round(at2/(ABLES.length*3)*100):GC[TCM[t[0]]]?(function(c){var z=0;GC[c].les.forEach(function(_,i){z+=LP&&LP[c+(i+1)]||0});return Math.round(z/(GC[c].les.length*3)*100)})(TCM[t[0]]):0,av=t[5]&&(!TCM[t[0]]||subjOn(TCM[t[0]]));
     return '<button class="tile'+(av?"":" soon")+'" style="--tc:'+t[3]+'"'+(av?' data-a="course" data-v="'+TCM[t[0]]+'"':' data-a="soon"'+(t[5]?' data-k="lock"':""))+'><b>'+t[1]+'</b><small>'+(av?t[2]:t[5]?"🔒 закрыто":"скоро")+'</small>'+(av?'<span class="tpr"><u style="width:'+Math.max(4,pr)+'%"></u></span>':"")+'<i>'+t[4]+'</i></button>'}).join("")+'</div>';
-  var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+(S.subgroupMode?'Мои рейтинги':place(s)+' место')+'</b><small>'+(S.subgroupMode?subgroupPlaces(s):'из '+L.length+' · '+pn(tot(s),"балл","балла","баллов"))+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
+  var L=ranked();h+='<div class="qrow"><button class="qc" data-a="tab" data-v="r"><i>🏆</i><b>'+place(s)+' место</b><small>'+'из '+L.length+' · '+pn(tot(s),"балл","балла","баллов")+'</small></button><button class="qc" data-a="tab" data-v="d"><i>📚</i><b>'+(todo?pn(todo,"задание","задания","заданий"):"Задания")+'</b><small>'+(todo?"ждут тебя":"все сданы")+'</small></button></div>'+vTools()+'<div class="btns home-tools"><button class="btn sm" data-a="read-home">🔊 Прочитать главную</button><a class="btn sm" href="#/offline/voices">Голоса</a></div>'+offLink();
   return h+'</section>';
 }
 var REPD=7*864e5;
