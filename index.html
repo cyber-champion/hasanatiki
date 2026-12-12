@@ -1595,6 +1595,7 @@ function migrate(o){
     return {id:cid(g.id),name:String(g.name).slice(0,40),students:Array.from(new Set(members)),
       goal:Math.max(0,Number(g.goal)||0),weekday:Number.isInteger(g.weekday)&&g.weekday>=0&&g.weekday<7?g.weekday:null,
       teacher:typeof g.teacher==="string"&&/^[0-9a-f-]{36}$/i.test(g.teacher)?g.teacher:undefined,
+      pts:Math.max(0,Math.min(100000,Number(g.pts)||0)),prize:String(g.prize||"").slice(0,60),
       scores:g.scores&&typeof g.scores==="object"&&!Array.isArray(g.scores)?g.scores:{},
       done:g.done&&typeof g.done==="object"&&!Array.isArray(g.done)?g.done:{},
       history:(Array.isArray(g.history)?g.history:[]).filter(function(h){return h&&/^\d{4}-\d{2}-\d{2}$/.test(h.end)}).slice(0,12).map(function(h){
@@ -2153,9 +2154,10 @@ function vRating(){
   if(RG)h+='<p class="sm mut" style="margin:0 0 8px">Сезон «'+esc(RG.name)+'»: баллы за занятия и задания этой подгруппы.</p>';
   if(m&&L.indexOf(m)>=0)h+=rkMe(L,SC,m,"баллов за сезон",RG?0:1);
   var podH=rkPodium(L,SC);h+=podH+rkList(L,SC,podH?3:0,!!RG);
-  var tg=S.goal.target|0;
-  if(tg>0){var sum=seasonTotal(),gp=Math.min(100,Math.round(sum/tg*100));h+='<div class="rkgoal"><div><b>🎯 Цель группы</b><span>'+fp(sum)+' из '+tg+'</span></div><div class="rkbar"><i style="width:'+gp+'%"></i></div>'+(S.goal.prize?'<small>Приз: '+esc(S.goal.prize)+'</small>':"")+'</div>'}
-  if(RG&&RG.goal>0){var gdone=L.filter(function(st){return Object.hasOwn(RG.done,st.id)&&RG.done[st.id]===true}).length;h+='<div class="rkgoal"><div><b>🎯 Цель · '+esc(RG.name)+'</b><span>'+gdone+' из '+RG.goal+'</span></div><div class="rkbar"><i style="width:'+Math.min(100,100*gdone/RG.goal)+'%"></i></div></div>'}
+  var subGoals=SG.some(function(g){return g.pts>0});
+  var tg=RG?RG.pts|0:(subGoals?0:S.goal.target|0),gprize=RG?RG.prize:S.goal.prize;
+  if(tg>0){var sum=RG?L.reduce(function(n,st){return n+SC(st)},0):seasonTotal(),gp=Math.min(100,Math.round(sum/tg*100));h+='<div class="rkgoal"><div><b>🎯 Цель группы'+(RG?' · '+esc(RG.name):'')+'</b><span>'+fp(sum)+' из '+tg+'</span></div><div class="rkbar"><i style="width:'+gp+'%"></i></div>'+(gprize?'<small>Приз: '+esc(gprize)+'</small>':"")+'</div>'}
+  if(RG&&RG.goal>0){var gdone=L.filter(function(st){return Object.hasOwn(RG.done,st.id)&&RG.done[st.id]===true}).length;h+='<div class="rkgoal"><div><b>✅ Сдали задание · '+esc(RG.name)+'</b><span>'+gdone+' из '+RG.goal+' учеников</span></div><div class="rkbar"><i style="width:'+Math.min(100,100*gdone/RG.goal)+'%"></i></div></div>'}
   h+='<details class="box rklog"><summary><b>Откуда баллы?</b></summary><p class="rkhow" style="margin:6px 0 0">'+(isKid()?'Баллы бывают двух видов: 🕌 в мечети — учитель ставит за занятия, намаз, суры и поведение; 📱 дома — за уроки в приложении и намазы, которые подтвердили родители. Нажми на имя — увидишь, за что баллы.':'Баллы складываются из занятий в мечети (ставите вы) и занятий дома (уроки в приложении, намазы с подтверждением родителей). Нажмите на ученика, чтобы увидеть подробности.')+'</p></details>';
   return h+vDuels()+'<details class="box rklog"'+(canEdit()?" open":"")+'><summary><b>Последние баллы</b></summary>'+logList((RG?S.log.filter(function(e){return subgroupHas(RG,e.s)}):S.log).slice(0,8),false)+'</details>'+vDuelPick();
 }
@@ -2539,8 +2541,8 @@ function vSubgroups(students){
       h+=members.length?'<div class="roster-list">'+members.map(function(st){
         return '<div class="roster-row">'+avh(st,"s")+'<b>'+esc(st.name)+'</b></div>';
       }).join("")+'</div>':'<p class="sm mut">В этой подгруппе пока нет учеников.</p>';
-      h+='<details class="sec-d" data-keep="subgroup-settings-'+esc(current.id)+'"><summary>Название и цель сезона</summary>'+
-        '<div class="grid2" style="margin-top:8px"><div class="field"><label for="subgroup_name">Название</label><input id="subgroup_name" type="text" maxlength="40" value="'+esc(current.name)+'"></div><div class="field"><label for="subgroup_goal">Цель, учеников за сезон</label><input id="subgroup_goal" type="number" min="0" max="500" value="'+current.goal+'"></div></div>'+
+      h+='<details class="sec-d" data-keep="subgroup-settings-'+esc(current.id)+'"><summary>Название, цель группы и приз</summary>'+
+        '<div class="grid2" style="margin-top:8px"><div class="field"><label for="subgroup_name">Название</label><input id="subgroup_name" type="text" maxlength="40" value="'+esc(current.name)+'"></div><div class="field"><label for="subgroup_goal">Цель, учеников за сезон</label><input id="subgroup_goal" type="number" min="0" max="500" value="'+current.goal+'"></div><div class="field"><label for="subgroup_pts">Цель группы, баллов за сезон</label><input id="subgroup_pts" type="number" min="0" max="100000" value="'+(current.pts||0)+'"></div><div class="field"><label for="subgroup_prize">Приз за цель</label><input id="subgroup_prize" type="text" maxlength="60" value="'+esc(current.prize||"")+'"></div></div>'+
         '<button class="btn sm" data-a="subgroup-save" data-v="'+esc(current.id)+'">Сохранить название и цель</button></details>';
     }
   }
@@ -9084,7 +9086,8 @@ function act(a,b,e){
       if(!canEdit()||!subgroupBy(v))break;
       var newName=val("subgroup_name").trim().slice(0,40),newGoal=Math.max(0,Math.min(500,parseInt(val("subgroup_goal"),10)||0));
       if(!newName){flash("Введите название подгруппы");break}
-      mut(function(){var g=subgroupBy(v);if(g){g.name=newName;g.goal=newGoal}});
+      var newPts=Math.max(0,Math.min(100000,parseInt(val("subgroup_pts"),10)||0)),newPrize=val("subgroup_prize").trim().slice(0,60);
+      mut(function(){var g=subgroupBy(v);if(g){g.name=newName;g.goal=newGoal;g.pts=newPts;g.prize=newPrize}});
       UI.dropKeep=true;break;
     }
     case"catgo":UI.tseg="m";store.set("tseg","m");UI.cats=JSON.parse(JSON.stringify(S.cats));UI.dropKeep=true;render();setTimeout(function(){var el=document.getElementById("catbox");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60);return true;
