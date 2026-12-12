@@ -1004,6 +1004,7 @@ html[data-theme=dark] .c0{--pc:#DBF2FF;--pt:#0369A1}html[data-theme=dark] .c1{--
 <script src="ekaterina-pack.js"></script>
 <script src="arabic-pack.js"></script>
 <script src="family-lessons.js"></script>
+<script src="taharat-course.js"></script>
 <script src="lesson-date.js"></script>
 <script>
 (function(){
@@ -1279,6 +1280,7 @@ function ttsScreen(questionOnly){
   function add(el){if(el)parts.push({text:el.textContent,actor:ttsActor(el),recorded:box.classList.contains("abbox")})}
   if(tt.length){
     var ar=box.querySelector(".lsar"),rec=arabicClip(ar&&ar.textContent);
+    if(LS?.gc==="th")add(box.querySelector(".lstip"));
     tt.forEach(function(el,i){add(el);if(i===0&&rec)parts.push({src:rec})});
     return parts;
   }
@@ -3112,11 +3114,15 @@ function hwWho(F){
   }
   return h+'</div>';
 }
+function taharatHomeworkOptions(){
+  if(!GC.th||!subjOn("th"))return "";
+  return '<details class="field"><summary>Задания из предмета «Тахарат»</summary><div class="btns" style="margin-top:8px">'+GC.th.les.map(function(lesson,i){return '<button type="button" class="btn sm" data-a="hw-taharat" data-v="'+i+'">'+esc(lesson.t)+'</button>'}).join("")+'</div></details>';
+}
 function vHwForm(x){
   var F=UI.hwForm;
   if(!x&&!(F&&!F.id0))return '<div class="box"><button class="btn pri wide" data-a="hwnew">+ Новое задание</button></div>';
   if(!F)return"";
-  return '<div class="'+(x?"form":"box")+'">'+(x?"":'<h2>Новое задание</h2>')+'<div class="field"><label for="hw_title">Название</label><input id="hw_title" type="text" maxlength="120" placeholder="Например: выучить суру Аль-Ихлас" value="'+esc(F.title)+'"></div><div class="field"><label for="hw_body">Что нужно сделать</label><textarea id="hw_body" maxlength="4000" style="min-height:110px" placeholder="Опишите задание. Можно вставить ссылку.">'+esc(F.body)+'</textarea></div><div class="field"><label for="hw_sura">Выучить суру (необязательно) — при приёме она засчитается сама</label><select id="hw_sura"><option value="">— без суры —</option>'+SUR.map(function(n){return '<option value="'+esc(n)+'"'+(F.sura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n))+'</option>'}).join("")+'</select></div><div class="field"><label for="hw_listen">🎧 Сколько раз прослушать суру в плеере (необязательно)</label><input id="hw_listen" type="number" min="0" max="500" placeholder="Например: 33" value="'+(F.listen?esc(F.listen):"")+'"><p class="mut sm" style="margin-top:4px">Ученик слушает чтение аль-Хусари в приложении, а вы видите, сколько раз он прослушал суру целиком.</p></div>'+hwWho(F)+'<div class="grid2"><div class="field"><label for="hw_due">Сдать до (необязательно)</label><input id="hw_due" type="date" value="'+esc(F.due)+'"></div><div class="field"><label for="hw_pts">Баллов за выполнение</label><input id="hw_pts" type="number" min="0" max="50" value="'+esc(F.points)+'"></div></div>'+
+  return '<div class="'+(x?"form":"box")+'">'+(x?"":'<h2>Новое задание</h2>'+taharatHomeworkOptions())+'<div class="field"><label for="hw_title">Название</label><input id="hw_title" type="text" maxlength="120" placeholder="Например: выучить суру Аль-Ихлас" value="'+esc(F.title)+'"></div><div class="field"><label for="hw_body">Что нужно сделать</label><textarea id="hw_body" maxlength="4000" style="min-height:110px" placeholder="Опишите задание. Можно вставить ссылку.">'+esc(F.body)+'</textarea></div><div class="field"><label for="hw_sura">Выучить суру (необязательно) — при приёме она засчитается сама</label><select id="hw_sura"><option value="">— без суры —</option>'+SUR.map(function(n){return '<option value="'+esc(n)+'"'+(F.sura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n))+'</option>'}).join("")+'</select></div><div class="field"><label for="hw_listen">🎧 Сколько раз прослушать суру в плеере (необязательно)</label><input id="hw_listen" type="number" min="0" max="500" placeholder="Например: 33" value="'+(F.listen?esc(F.listen):"")+'"><p class="mut sm" style="margin-top:4px">Ученик слушает чтение аль-Хусари в приложении, а вы видите, сколько раз он прослушал суру целиком.</p></div>'+hwWho(F)+'<div class="grid2"><div class="field"><label for="hw_due">Сдать до (необязательно)</label><input id="hw_due" type="date" value="'+esc(F.due)+'"></div><div class="field"><label for="hw_pts">Баллов за выполнение</label><input id="hw_pts" type="number" min="0" max="50" value="'+esc(F.points)+'"></div></div>'+
     (x?filesBlock(x.files,true):"")+pickedBlock(F)+'<p><button class="btn" data-a="hw-preview">Как увидит ученик</button></p><article class="box hw" id="homework-preview" hidden></article><p class="mut sm" style="margin-bottom:10px">Аудио, PDF, Word, фото, видео — до 25 МБ каждый файл.</p>'+(F.err?'<p class="note err" style="margin-bottom:10px">'+esc(F.err)+'</p>':"")+
     '<div class="btns"><button class="btn pri" data-a="hwsave"'+(F.busy?" disabled":"")+'>'+(F.busy?esc(F.prog||"Сохраняю…"):x?"Сохранить":"Опубликовать задание")+'</button>'+(F.busy?"":'<button class="btn" data-a="hwclose">Отмена</button>')+(x&&!F.busy?confirmBtn("hwdel"+x.id,"🗑 Удалить задание","hwdel",x.id):"")+'</div></div>';
 }
@@ -5145,7 +5151,7 @@ function lsPos(){return LS.step==="learn"?LS.li:LS.step==="game"?(LS.ln||0)+LS.k
 function lsTop(title){var T=lsTotal(),P=lsPos(),d="";
   if(T&&T<=18){for(var i=0;i<T;i++)d+='<i class="'+(i<P?"on":i===P&&LS.step!=="res"?"cur":"")+'"></i>'}else d='<b class="lsbar"><u style="width:'+(T?Math.round(P/T*100):0)+'%"></u></b>';
   return '<div class="lstop"><button class="lsx lsxt" data-a="lquit" aria-label="Выйти из урока"><b>←</b> Назад</button><div class="lsdots">'+d+'</div>'+vBtn()+'</div>'+(title?'<div class="lstitle">'+title+'</div>':"")}
-var SCN={q:"oasis",q29:"oasis",fq:"msq",nm:"msq",du:"home",aq:"sky",an:"sky",h4:"book",hd:"book",ax:"dune",si:"dune",tj:"paper",ab:"paper"};
+var SCN={q:"oasis",q29:"oasis",fq:"msq",nm:"msq",th:"msq",du:"home",aq:"sky",an:"sky",h4:"book",hd:"book",ax:"dune",si:"dune",tj:"paper",ab:"paper"};
 function lsScene(){if(!LS)return "";var c=LS.gc!=null?LS.gc:LS.ab!=null?"ab":LS.du?"sky":(LS.n>=67&&LS.n<=77?"q29":"q");return SCN[c]||"sky"}
 function sceneSvg(k){var S={
  oasis:'<svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMax slice"><path d="M0 110Q100 90 200 104T400 100V140H0Z" fill="var(--sc2)"/><g fill="var(--sc3)"><path d="M60 104q-2-34 4-52l3 0q-4 22-3 52z"/><path d="M66 54q-22-6-34 6q16-4 34 0zm0 0q20-10 34 0q-16-4-34 0zm0 0q-14 4-22 22q8-14 22-22zm0 0q14 6 20 22q-8-14-20-22z"/><path d="M330 102q-2-30 4-46l3 0q-4 20-3 46z"/><path d="M336 58q-20-6-30 5q14-4 30 0zm0 0q18-9 30 0q-14-4-30 0zm0 0q-12 4-19 19q7-12 19-19zm0 0q12 5 17 19q-7-12-17-19z"/></g><ellipse cx="200" cy="118" rx="60" ry="8" fill="var(--sc4)"/></svg>',
@@ -5656,8 +5662,8 @@ function navStudent(){
   var me=STOK&&by(STOK.sid);
   return '<nav class="nav"><div>'+t.map(function(x){return '<button class="'+(R.tab===x[0]||(x[0]==="m"&&R.tab==="p")?"on":"")+'" data-a="tab" data-v="'+x[0]+'"><span'+(x[0]==="m"&&me?' class="navav"':"")+'>'+(x[0]==="m"&&me?avh(me,"s"):x[1])+'</span>'+x[2]+(x[0]==="d"&&nb?'<b>'+nb+'</b>':"")+'</button>'}).join("")+'</div></nav>';
 }
-var TCM={q:"q",j:"q29",a:"ab",f:"fq",k:"aq",x:"ax",h:"hd",t:"tj",s:"si",n:"an",m:"nm",4:"h4",u:"du"};
-var TILES=[["q","Джуз 30","Коран: суры 78–114","#22C55E","📖",1],["j","Джуз 29","Коран: Табарак","#16A34A","📗",1],["a","Алифба","буквы и чтение","#3B6CF6",'<svg viewBox="0 0 120 100" width="78" height="65" aria-hidden="true"><g transform="rotate(-8 30 70)"><rect x="8" y="48" width="44" height="44" rx="10" fill="#FFC93C"/><rect x="8" y="48" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="30" y="82" font-size="34" text-anchor="middle" fill="#7A4A06" style="font-family:Hafs,Sch,serif">ب</text></g><g transform="rotate(7 84 72)"><rect x="62" y="50" width="44" height="44" rx="10" fill="#38BDF8"/><rect x="62" y="50" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="84" y="84" font-size="34" text-anchor="middle" fill="#fff" style="font-family:Hafs,Sch,serif">ت</text></g><g transform="rotate(-3 58 28)"><rect x="36" y="6" width="44" height="44" rx="10" fill="#22C55E"/><rect x="36" y="6" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="58" y="42" font-size="36" text-anchor="middle" fill="#fff" style="font-family:Hafs,Sch,serif">ا</text></g><path d="M102 12l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fff"/></svg>',1],["f","Фикх","намаз и омовение","#FF8A00","🕌",1],["k","Акыда","во что мы верим","#7C3AED","💎",1],["x","Ахляк","как поступить правильно","#0E7490","🤝",1],["h","Хадисы","избранные хадисы","#0EA5E9","📜",1],["t","Таджвид","тренажёр правил","#10B981","🎨",1],["s","Сира","жизнь Пророка ﷺ","#B45309","🐪",1],["n","99 имён Аллаха","Асма уль-Хусна","#F59E0B","✨",1],["m","Намаз","шаг за шагом","#6366F1","🕋",1],["4","40 хадисов","ан-Навави","#0284C7","📘",1],["u","Дуа","на каждый день","#0D9488","🤲",1]];
+var TCM={q:"q",j:"q29",a:"ab",f:"fq",k:"aq",x:"ax",h:"hd",t:"tj",s:"si",n:"an",m:"nm",p:"th",4:"h4",u:"du"};
+var TILES=[["q","Джуз 30","Коран: суры 78–114","#22C55E","📖",1],["j","Джуз 29","Коран: Табарак","#16A34A","📗",1],["a","Алифба","буквы и чтение","#3B6CF6",'<svg viewBox="0 0 120 100" width="78" height="65" aria-hidden="true"><g transform="rotate(-8 30 70)"><rect x="8" y="48" width="44" height="44" rx="10" fill="#FFC93C"/><rect x="8" y="48" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="30" y="82" font-size="34" text-anchor="middle" fill="#7A4A06" style="font-family:Hafs,Sch,serif">ب</text></g><g transform="rotate(7 84 72)"><rect x="62" y="50" width="44" height="44" rx="10" fill="#38BDF8"/><rect x="62" y="50" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="84" y="84" font-size="34" text-anchor="middle" fill="#fff" style="font-family:Hafs,Sch,serif">ت</text></g><g transform="rotate(-3 58 28)"><rect x="36" y="6" width="44" height="44" rx="10" fill="#22C55E"/><rect x="36" y="6" width="44" height="8" rx="4" fill="#fff" opacity=".35"/><text x="58" y="42" font-size="36" text-anchor="middle" fill="#fff" style="font-family:Hafs,Sch,serif">ا</text></g><path d="M102 12l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#fff"/></svg>',1],["f","Фикх","намаз и омовение","#FF8A00","🕌",1],["k","Акыда","во что мы верим","#7C3AED","💎",1],["x","Ахляк","как поступить правильно","#0E7490","🤝",1],["h","Хадисы","избранные хадисы","#0EA5E9","📜",1],["t","Таджвид","тренажёр правил","#10B981","🎨",1],["s","Сира","жизнь Пророка ﷺ","#B45309","🐪",1],["n","99 имён Аллаха","Асма уль-Хусна","#F59E0B","✨",1],["p","Тахарат","омовение и чистота","#0E9C9C","💧",1],["m","Намаз","шаг за шагом","#6366F1","🕋",1],["4","40 хадисов","ан-Навави","#0284C7","📘",1],["u","Дуа","на каждый день","#0D9488","🤲",1]];
 /* ================= Время намазов (свой астрономический расчёт) и Кибла ================= */
 // По умолчанию — Можга. Учитель может подогнать каждое время на ±минуты под расписание мечети.
 var PTN=[["Фаджр","🌅"],["Восход","☀️"],["Зухр","🌞"],["Аср","🌤"],["Магриб","🌇"],["Иша","🌙"]];
@@ -6868,6 +6874,8 @@ var GC={
       ["Ният (намерение) делается…",["сердцем","ногами","только вслух громко"],0,"Главное — намерение в сердце."],
       ["Можно ли молиться без омовения?",["Нет","Да"],0,"Это первое условие намаза."]]}
  ]}};
+if(window.HASANATIKI_TAHARAT)GC.th=window.HASANATIKI_TAHARAT;
+else TILES=TILES.filter(function(tile){return TCM[tile[0]]!=="th"});
 function gcOpen(c,i){if(PL&&PL.playing)plToggle(false);var cs=GC[c].les[i].c||[];LS={gc:c,i:i,step:cs.length?"learn":"intro",li:0,ln:cs.length,tasks:null,k:0,err:0,ok:0,fb:null,res:null};window.scrollTo(0,0)}
 function gcBuild(c,i){var L=GC[c].les[i];if(L.gen)return tjGen(L.gen,i===GC[c].les.length-1?10:8);var out=shuf(L.q.map(function(x){var idx=x[1].map(function(_,k){return k}),mix=shuf(idx.slice());
   return {t:"gq",q:x[0],opts:mix.map(function(k){return x[1][k]}),good:mix.indexOf(x[2]),hint:x[3]}}));
@@ -6877,27 +6885,29 @@ function gcBuild(c,i){var L=GC[c].les[i];if(L.gen)return tjGen(L.gen,i===GC[c].l
       out.splice(1+rnd(out.length),0,{t:"gq",q:"Какое дуа подходит?",pic:k[0],picl:k[1],oar:1,opts:op,good:op.indexOf(k[3]),hint:"Вспомни карточку «"+k[1]+"»."})})}
   // шаги по порядку
   if(L.ord){var a=L.ord[0],b=L.ord[1],w=Math.min(6,b-a+1),st=a+rnd(b-a+2-w),stp=L.c.slice(st,st+w).map(function(k){return k[1].replace(/^\d+\.\s*/,"").replace(/\s*\((фард|про себя)\)/,"")}),mx=shuf(stp.map(function(_,k){return k}));
-    out.push({t:"gord",q:"Расставь шаги по порядку",steps:stp,mix:mx,got:[],from:st+1})}
+    out.push({t:"gord",q:L.orderHint||"Расставь шаги по порядку",steps:stp,mix:mx,got:[],from:L.orderHint?st-a+1:st+1})}
   return out}
 function gcMap(c){if(c==="an"&&UI.asmaTree)return asmaTreeView();var C=GC[c],L=C.les,cur=null;L.forEach(function(_,i){if(cur==null&&!(LP&&LP[c+(i+1)])&&lsOk(c,i))cur=i});
   var h='<div class="box gcbox" style="--gcc:'+C.col+'"><h2>'+C.ic+' '+C.n+' <small class="mut" style="font-size:14px">— '+C.sub+'</small></h2>';
   if(c==="an")h+='<button class="btn pri" data-a="asma-open" style="margin-bottom:10px">🌿 Дерево имён Аллаха</button>';
   var tot=0;L.forEach(function(_,i){tot+=LP&&LP[c+(i+1)]||0});h+='<div class="sm" style="margin-bottom:10px">⭐ '+tot+' из '+L.length*3+'</div><div class="gcpath">';
   L.forEach(function(x,i){var b=LP&&LP[c+(i+1)]||0,ok=lsOk(c,i);h+='<button class="gcl c'+(i%8)+(i===cur?" cur":b?" done":"")+(ok?"":" lock")+'" data-a="lopen" data-k="'+c+'" data-v="'+i+'"><span class="gci">'+(ok?(x.ic.indexOf("fig:")===0?prayFig(x.ic.slice(4)):x.ic):"🔒")+'</span><span class="gct"><b>'+(i+1)+'. '+esc(x.t)+(canEdit()&&lsCfg().chk&&lsCfg().chk[c+"|"+i]?' <span class="chk1" title="Тексты проверены">✔</span>':"")+'</b><small>'+(ok?(b?[1,2,3].map(function(k){return k<=b?"⭐":"☆"}).join(""):i===cur?"Начни отсюда!":"Новый урок"):"Учитель ещё не открыл")+'</small></span>'+(i===cur?'<span class="gcs">'+mas("sab",52)+'</span>':"")+'</button>'});
-  return h+'</div><p class="mut sm" style="margin-top:10px;font-size:12px">Фикх — по ханафитскому мазхабу, акыда — по учению ахлю-с-сунна валь-джамаа.</p></div>'}
+  return h+'</div><p class="mut sm" style="margin-top:10px;font-size:12px">'+(c==="th"?"Правила очищения по ханафитскому мазхабу.":"Фикх — по ханафитскому мазхабу, акыда — по учению ахлю-с-сунна валь-джамаа.")+'</p></div>'}
 function vGc(){var c=LS.gc,C=GC[c],x=C.les[LS.i];
   var h='<div class="box gcbox ls2" style="--gcc:'+C.col+'">'+lsTop(LS.step==="learn"||LS.step==="intro"?(x.ic.indexOf("fig:")===0?"":x.ic+' ')+esc(x.t):"");
   if(LS.step==="learn"){var k=x.c[LS.li],last=LS.li>=x.c.length-1;
     h+='<div class="lscard">'+(LS.li===0&&x.tip?'<p class="lstip">'+esc(x.tip)+'</p>':"")+'<div class="lspic">'+(k[5]?prayFig(k[5]):'<span class="lsem">'+k[0]+'</span>')+'</div><h3 class="lsh" data-tts="1">'+esc(k[1])+'</h3>'+(k[3]?'<p class="lsar" dir="rtl" lang="ar">'+esc(k[3])+'</p>':"")+(k[4]?'<button class="btn lsplay'+(GCP&&GCP.k===k[4]&&GCP.on?" on":"")+'" data-a="gcplay" data-v="'+k[4]+'">'+(GCP&&GCP.k===k[4]&&GCP.on?"⏸ Стоп":"▶ Слушать")+'</button>':"")+'</div>';
+    if(k[7])h+='<p class="mut sm">'+esc(k[7])+'</p>';
     h+=playArabicButton(k[3],c==="an"?"Послушать имя":"");
     h+='<div class="say lsay"><div class="who">'+mas("sab",84)+'</div><p data-tts="1">'+esc(k[2])+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="'+(c==="an"?"Послушать значение по-русски":"Прочитать вслух")+'">🔊</button>':"")+'</div>';
+    if(k[6])h+='<p class="mut sm"><a href="'+esc(k[6][1])+'" target="_blank" rel="noopener noreferrer">'+esc(k[6][0])+' ↗</a></p>';
     if(canEdit()){var ck0=c+"|"+LS.i,cd0=lsCfg().chk&&lsCfg().chk[ck0];h+='<div class="chkbar"><button class="btn sm'+(cd0?" pri":"")+'" data-a="chk" data-v="'+ck0+'">'+(cd0?"✔ Тексты проверены":"☐ Отметить: тексты проверены")+'</button><button class="btn sm" data-a="lgrid">📋 Все карточки</button></div>'}
     return h+'<div class="lsbtns">'+(LS.li>0?'<button class="btn lsback" data-a="lpv" aria-label="Назад">←</button>':"")+'<button class="btn pri lsgo" data-a="lnx">'+(last?"Проверь себя →":"Понятно! →")+'</button></div></div>'}
   if(LS.step==="intro"&&x.gen&&!QD){qdLoad();return h+'<p class="mut">Загрузка аятов…</p></div>'}
   if(LS.step==="intro"){h+=sayS("sab",x.tip)+'<div class="gccards">'+x.c.map(function(k,j){return '<button class="gcc c'+(j%8)+(UI.gcf===j?" on":"")+'" data-a="gcflip" data-v="'+j+'"><span class="gce">'+(k[5]?prayFig(k[5]):k[0])+'</span><b>'+esc(k[1])+'</b>'+(k[4]?'<span class="gcpl'+(GCP&&GCP.k===k[4]&&GCP.on?" on":"")+'" role="button" data-a="gcplay" data-v="'+k[4]+'">'+(GCP&&GCP.k===k[4]&&GCP.on?"⏸ Стоп":"▶ Слушать")+'</span>':"")+(k[3]?'<p class="gcar'+(k[3].length>70?" l":"")+'" dir="rtl" lang="ar">'+esc(k[3])+'</p>':"")+'<p>'+esc(k[2])+'</p></button>'}).join("")+'</div>';
     if(canEdit()){var ckk=c+"|"+LS.i,ckd=lsCfg().chk&&lsCfg().chk[ckk];h+='<div class="chkbar"><button class="btn sm'+(ckd?" pri":"")+'" data-a="chk" data-v="'+ckk+'">'+(ckd?"✔ Тексты проверены":"☐ Отметить: тексты проверены")+'</button><small class="mut">'+(ckd?"отмечено "+new Date(ckd+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"}):"видно только учителю")+'</small></div>'}
     return h+'<div class="btns" style="margin-top:12px"><button class="btn pri" data-a="lstart">🎮 Проверь себя</button></div></div>'}
-  if(LS.step==="res")return h+vLessonRes()+'</div>';
+  if(LS.step==="res"){var practice=c==="th"&&x.c[x.c.length-1];return h+(practice?'<h3>'+esc(practice[1])+'</h3>'+sayS("sab",esc(practice[2])):"")+vLessonRes()+'</div>'}
   var t=lsCur(),L=LS.tasks.length;
   void L;
   if(t.t==="gord"){var gd=t.got.length===t.steps.length;
@@ -6907,12 +6917,12 @@ function vGc(){var c=LS.gc,C=GC[c],x=C.les[LS.i];
     return h+'</div>'}
   h+=(t.pic?'<div class="gpic"><span>'+t.pic+'</span><b>'+esc(t.picl)+'</b></div>':"")+'<h3>'+esc(t.q)+'</h3>'+(t.arh?'<div class="ar gcar">'+t.arh+'</div><p class="sm mut" style="margin:-4px 0 10px;text-align:right">'+esc(t.src)+'</p>':"")+'<div class="gcopts">';
   h+=t.opts.map(function(o,v){var cls="lopt",miss=t.miss&&t.miss.indexOf(v)>-1;if(LS.fb){if(v===t.good)cls+=" ok";else if(LS.fb.pick===v||miss)cls+=" bad"}else if(miss)cls+=" bad off";if(t.oar)cls+=" ar";return '<button class="'+cls+'" data-a="lans" data-v="'+v+'"'+(LS.fb||miss?" disabled":"")+(t.oar?' dir="rtl" lang="ar"':"")+'>'+esc(o)+'</button>'}).join("")+'</div>';
-  if(!LS.fb&&t.miss)h+=sayS("sab","Подумай ещё: "+esc(t.hint));
+  if(!LS.fb&&t.miss)h+=sayS("sab",c==="th"?esc(t.hint):"Подумай ещё: "+esc(t.hint));
   if(LS.fb)h+=(LS.fb.ok?sayS("asl",t.miss?"Верно, со второй попытки! Молодец 👍":LS.fb.praise):sayS("asl",ASAL_REPLIES.wrong))+'<button class="btn pri" data-a="lnext">Дальше ›</button>';
   return h+'</div>'}
 
 /* ---- что видят ученики: предметы и открытые уроки (выбирает учитель) ---- */
-var SUBJ=[["q","📖","Коран: 30-й джуз"],["q29","📗","Коран: 29-й джуз"],["ab","🔤","Алифба"],["fq","🕌","Фикх"],["aq","💎","Акыда"],["ax","🤝","Ахляк"],["hd","📜","Хадисы"],["tj","🎨","Таджвид (тренажёр)"],["si","🐪","Сира"],["an","✨","99 имён Аллаха"],["nm","🕋","Намаз"],["h4","📘","40 хадисов ан-Навави"],["du","🤲","Дуа на каждый день"]];
+var SUBJ=[["q","📖","Коран: 30-й джуз"],["q29","📗","Коран: 29-й джуз"],["ab","🔤","Алифба"],["fq","🕌","Фикх"],["aq","💎","Акыда"],["ax","🤝","Ахляк"],["hd","📜","Хадисы"],["tj","🎨","Таджвид (тренажёр)"],["si","🐪","Сира"],["an","✨","99 имён Аллаха"],["th","💧","Тахарат"],["nm","🕋","Намаз"],["h4","📘","40 хадисов ан-Навави"],["du","🤲","Дуа на каждый день"]].filter(function(subject){return subject[0]!=="th"||GC.th});
 function lsCfg(){return S&&S.lsn||{}}
 function orderedSubjects(){
   var available=new Map(SUBJ.map(function(x){return [x[0],x]})),stored=lsCfg().order,ordered=[];
@@ -6930,7 +6940,7 @@ function subjectArrow(c,name,step,disabled){
   return '<button class="btn sm" id="sj-move-'+c+'-'+(up?"up":"down")+'" data-a="sjmove" data-v="'+c+'" data-k="'+step+'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(disabled?' disabled':'')+'>'+(up?"↑":"↓")+'</button>';
 }
 // новинки скрыты от учеников, пока учитель их не включит
-var DEFOFF={an:1,nm:1,h4:1,du:1,tb:1,tr:1,pt:1};
+var DEFOFF={an:1,nm:1,th:1,h4:1,du:1,tb:1,tr:1,pt:1};
 var FEAT=[["tr","✅","Мои намазы (трекер)"],["pt","🕰","Время намазов и Кибла"],["tb","📿","Тасбих после намаза"]];
 function subjHid(c){if(subjOn(c))return false;var h=lsCfg().hide;if(h&&h[c]!=null)return !!h[c];return !!DEFOFF[c]}
 function subjOn(c){var o=lsCfg().on,at=lsCfg().at;if(at&&at[c]&&at[c]<=ymd(new Date()))return true;if(DEFOFF[c])return !!(o&&o[c]===true);return !o||o[c]!==false}
@@ -8674,6 +8684,16 @@ function act(a,b,e){
     location.reload();return;
   }
   if(a==="hw-preview"){showHomeworkPreview();return}
+  if(a==="hw-taharat"){
+    var template=canEdit()&&UI.hwForm&&!UI.hwForm.id&&GC.th?.les[+v];
+    var hwTitle=document.getElementById("hw_title"),hwBody=document.getElementById("hw_body");
+    if(template&&hwTitle&&hwBody){
+      UI.hwForm.title=hwTitle.value="Тахарат · "+template.t;
+      UI.hwForm.body=hwBody.value=template.c[template.c.length-1][2];
+      b.closest("details").open=false;
+    }
+    return;
+  }
   if(a==="preview-read"){speak([val("hw_title"),val("hw_body")].filter(Boolean).join(". "),"sab");return}
   if(a==="repgo"){var rc=k||(+v>=67&&+v<=77?"q29":"q");UI.course=rc;UI.lseg="l";LS=null;if(R.tab!=="s")setTab("s");lessonAct("lopen",v,k||"");render();return}
   if(a==="course"){var picker=b.closest(".course-picker");if(picker)picker.open=false;if(R.local)window.scrollTo(0,0);UI.course=v;LS=null;UI.lseg="l";if(R.tab!=="s"){go("#/g/"+encodeURIComponent(G.slug)+"/suras")}render();setTimeout(function(){var on=app.querySelector(".seg.subj button.on");if(on)try{on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}catch(e){}var c=app.querySelector(".seg.subj");if(c){var y=c.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY<y-40||window.scrollY>y+40)window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}},60);return}

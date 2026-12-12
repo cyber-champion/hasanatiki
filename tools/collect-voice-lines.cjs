@@ -24,6 +24,8 @@ const inventory = `window.collectVoices=function(quran){
   Object.values(GC).forEach(function(course){
     course.les.forEach(function(l){
       add("sab",l.tip);
+      add("sab",l.orderHint);
+      if(l.orderHint)l.c.slice(l.ord[0],l.ord[1]+1).forEach(function(c){add("sab",c[1].replace(/^\\d+\\.\\s*/,""))});
       (l.c||[]).forEach(function(c){texts("sab",c.slice(1,3))});
       (l.q||[]).forEach(function(q){
         add("sab",q[0]);texts("sab",q[1]);add("sab",q[3]);
@@ -72,7 +74,7 @@ window.cleanVoiceLine=ttsSpeechText;
 window.arabicVoiceLines=function(){
   return {
     names:ASMA.map(function(a){return {title:a[0],arabic:a[1]}}),
-    duas:GC.du.les.flatMap(function(l){return l.c.filter(function(c){return c[3]}).map(function(c){return {title:c[1],arabic:c[3]}})})
+    duas:GC.du.les.concat(GC.th?.les||[]).flatMap(function(l){return l.c.filter(function(c){return c[3]}).map(function(c){return {title:c[1],arabic:c[3]}})})
   };
 };
 return;`;
@@ -86,8 +88,8 @@ async function run(){
       if(url.pathname==='/index.html')return route.fulfill({
         contentType:'text/html; charset=utf-8',body:document.slice(0,init)+inventory+document.slice(init)
       });
-      if(url.pathname==='/family-lessons.js')return route.fulfill({
-        contentType:'text/javascript',path:path.join(stage,'family-lessons.js')
+      if(['/family-lessons.js','/taharat-course.js'].includes(url.pathname))return route.fulfill({
+        contentType:'text/javascript',path:path.join(stage,url.pathname.slice(1))
       });
       if(url.pathname.endsWith('.js'))return route.fulfill({contentType:'text/javascript',body:''});
       return route.fulfill({status:404});

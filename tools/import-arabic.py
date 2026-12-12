@@ -16,6 +16,7 @@ DUA_VARIANTS = {
     "Чихнул": "188.mp3",
 }
 STUDY_VERSE = "فَتَعَالَى اللَّهُ الْمَلِكُ الْحَقُّ وَلَا تَعْجَلْ بِالْقُرْآنِ مِنْ قَبْلِ أَنْ يُقْضَى إِلَيْكَ وَحْيُهُ وَقُلْ رَبِّ زِدْنِي عِلْمًا"
+DAILY_DHIKR = "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
 
 def key(value):
     value = unicodedata.normalize("NFC", value)
@@ -47,6 +48,10 @@ def parse_duas(folder, verse, rows):
                 # Audio is paired with the exact Arabic words of the individual entry.
                 result.setdefault(key(entry["text"]), (file, ""))
                 versions[file.name] = (file, entry["text"])
+    if "93.mp3" in versions:
+        file, full = versions["93.mp3"]
+        if key(DAILY_DHIKR) == key(full.split("))", 1)[0]):
+            result[key(DAILY_DHIKR)] = (file, "")
     versions[verse.name] = (verse, STUDY_VERSE)
     for row in rows:
         name = verse.name if row["title"] == "Перед учёбой" else DUA_VARIANTS.get(row["title"])

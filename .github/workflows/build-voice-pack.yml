@@ -7,6 +7,7 @@ on:
       - .github/workflows/build-voice-pack.yml
       - index.html
       - family-lessons.js
+      - taharat-course.js
       - q30.json
       - tools/build-voices.py
       - tools/voice_pronunciation.py
