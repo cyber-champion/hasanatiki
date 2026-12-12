@@ -2101,9 +2101,9 @@ function vSubgroupRating(){
   var mine=STOK&&STOK.sid||PTOK&&PTOK.sid,me=mine&&by(mine),groups=visibleSubgroups();
   var teacher=teacherContext(),g=groups.find(function(item){return item.id===UI.rankSub})||(!teacher?groups[0]:null);
   var h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+'</span></div>';
-  if(teacher||groups.length>1){
+  if(groups.length){
     var choices=groups.map(function(item){return {id:item.id,label:item.name,count:subgroupMembers(item).length}});
-    if(teacher)choices.unshift({id:"$all",label:"Вся группа",count:actS().length});
+    choices.unshift({id:"$all",label:"Общий",count:actS().length});
     h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга">'+choices.map(function(item){
       var active=item.id===(g?g.id:"$all");
       return '<button type="button" class="btn sm'+(active?" pri":"")+'" data-a="subrank" data-v="'+esc(item.id)+'" aria-pressed="'+active+'">'+esc(item.label)+' · '+item.count+'</button>';
@@ -2130,8 +2130,10 @@ function vSubgroupRating(){
   return h;
 }
 function vRating(){
-  if(S.subgroupMode)return vSubgroupRating();
+  var SG=S.subgroupMode?visibleSubgroups():[];
+  if(SG.length&&UI.rankSub&&UI.rankSub!=="$all"&&SG.some(function(g){return g.id===UI.rankSub}))return vSubgroupRating();
   var L=ranked(),dl=daysLeft(),h='<div class="chips"><span class="chip">🏁 '+esc(S.season.name)+' · '+(dl>0?"ещё "+pn(dl,"день","дня","дней"):"сезон закончился")+'</span></div>';
+  if(SG.length)h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга"><button type="button" class="btn sm pri" data-a="subrank" data-v="$all" aria-pressed="true">Общий · '+actS().length+'</button>'+SG.map(function(g){return '<button type="button" class="btn sm" data-a="subrank" data-v="'+esc(g.id)+'" aria-pressed="false">'+esc(g.name)+' · '+subgroupMembers(g).length+'</button>'}).join("")+'</div>';
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
   var rp=UI.rper||(isTeen()?"w":"s");if(isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🌴 Финики"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
   h+=vRankExplanation(rp);
@@ -9042,7 +9044,7 @@ function act(a,b,e){
     case"isme":meStudent=id;store.set("me_"+G.slug,id);LP=null;setTimeout(actPing,500);if(s)store.set("seen_"+G.slug+"_"+s.id,seenOf(s));flash("Готово! Теперь это твой персонаж");break;
     case"notme":meStudent=null;store.set("me_"+G.slug,null);LP=null;break;
     case"savenow":save();return;
-    case"subrank":if(subgroupBy(v)||(v==="$all"&&teacherContext()))UI.rankSub=v;break;
+    case"subrank":if(subgroupBy(v)||v==="$all")UI.rankSub=v;break;
     case"subgroup-config":if(canEdit()&&subgroupBy(v)){UI.subgroupConfig=v;UI.dropKeep=true}break;
     case"subgroup-add":{
       if(!canEdit())break;
