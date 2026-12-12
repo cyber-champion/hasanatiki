@@ -19,15 +19,119 @@
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/night" />
             <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/night" />
             <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR" android:resource="@color/night" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="@string/host" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".IconLaunchActivity" android:exported="false" />
+        <activity-alias android:name=".LauncherDefault"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherNight"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_night">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherBook"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_book">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherPattern"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_pattern">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherAsal"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_asal">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherSabur"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_sabur">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherDuo"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_duo">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherHoney"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_honey">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherDesert"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_desert">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherGarden"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_garden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherStar"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_star">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".LauncherBadge"
+            android:targetActivity=".IconLaunchActivity"
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_badge">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity android:name=".IconAppearanceActivity"
+            android:exported="true" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="hasanatiki" android:host="icon" />
             </intent-filter>
         </activity>
 

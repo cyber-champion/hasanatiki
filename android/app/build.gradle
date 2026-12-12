@@ -3,10 +3,20 @@ plugins { id 'com.android.application' }
 def host = project.findProperty('siteHost')
 def url = project.findProperty('siteUrl')
 def vcode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def personalIconResources = layout.buildDirectory.dir('generated/personal-icon-res')
+
+def preparePersonalIcons = tasks.register('preparePersonalIcons', Copy) {
+    from(rootProject.file('../app-icons')) {
+        include '*-192.png'
+        rename(/(.+)-192\.png/, 'ic_$1.png')
+    }
+    into(personalIconResources.map { it.dir('mipmap-nodpi') })
+}
 
 android {
     namespace 'ru.hasanatiki.app'
     compileSdk 36
+    sourceSets.main.res.srcDir(personalIconResources)
     defaultConfig {
         applicationId 'ru.hasanatiki.app'
         minSdk 24
@@ -37,6 +47,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn preparePersonalIcons }
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4'

@@ -6,7 +6,11 @@ var OFF_FILES = "hs-offline-files-v1";
 var OFF_AUDIO = "hs-offline-audio-v1";
 var CORE=["index.html","config.js","voice-pack.js","kryukov-pack.js","ekaterina-pack.js","arabic-pack.js","family-lessons.js","lesson-date.js","family.css","q30.json","manifest.webmanifest","offline-pack.json",
   "fonts/nunito.woff","fonts/hafs.woff","fonts/sch.woff","fonts/sch-b.woff","fonts/ruqaa.woff",
-  "icon-192.png","icon-512.png","apple-touch-icon.png"];
+  "icon-192.png","icon-512.png","apple-touch-icon.png","app-icons/appearance.js"].concat(
+  ["night","book","pattern","asal","sabur","duo","honey","desert","garden","star","badge"].flatMap(function(id){
+    return ["manifest-"+id+".webmanifest","app-icons/"+id+"-192.png"];
+  })
+);
 var LETTERS=Array.from("ابتثجحخدذرزسشصضطظعغفقكلمنهوي",function(c){
   return "audio/ab/recorded/"+c.charCodeAt(0).toString(16).padStart(4,"0")+".wav";
 });

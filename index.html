@@ -15,6 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="app-icons/appearance.js"></script>
 <style>
 /* Ночное небо над мечетью: тёмно-синий фон, золото для главного, у каждой категории свой цвет */
 :root{
@@ -216,6 +217,15 @@ textarea{min-height:170px;resize:vertical;font-size:14px;line-height:1.5}
 @keyframes off-fly{0%,100%{transform:translate(-7px,2px) rotate(-9deg)}50%{transform:translate(7px,-7px) rotate(10deg)}}
 @media(prefers-reduced-motion:reduce){.off-bee{animation:none}}
 .splash.out{opacity:0;pointer-events:none}
+.splash-icon{display:block;width:144px;height:144px;border-radius:32px;box-shadow:0 14px 42px rgba(0,0,0,.24)}
+.appearance-entry{display:flex;align-items:center;gap:9px}
+.appearance-entry img{width:28px;height:28px;border-radius:7px}
+.appearance-sheet{max-width:500px}
+.appearance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.appearance-option{display:grid;justify-items:center;gap:8px;text-align:center;padding:12px 7px;cursor:pointer;border:2px solid var(--line);border-radius:17px;background:var(--card2);color:var(--tx);font:inherit;font-weight:800}
+.appearance-option[aria-pressed="true"]{border-color:var(--gold);background:var(--xbg)}
+.appearance-option img{width:min(72px,100%);aspect-ratio:1;height:auto;border-radius:16px}
+.appearance-option small{font-weight:700}
 .splash .sic{width:164px;height:164px;transition:transform .45s cubic-bezier(.5,0,.75,0)}
 .splash.out .sic{transform:scale(1.35)}
 .splash .sic svg{width:100%;height:100%;display:block;overflow:visible}
@@ -1562,7 +1572,14 @@ function migrate(o){
     return {id:cid(g.id),name:String(g.name).slice(0,40),students:Array.from(new Set(members)),
       goal:Math.max(0,Number(g.goal)||0),weekday:Number.isInteger(g.weekday)&&g.weekday>=0&&g.weekday<7?g.weekday:null,
       scores:g.scores&&typeof g.scores==="object"&&!Array.isArray(g.scores)?g.scores:{},
-      done:g.done&&typeof g.done==="object"&&!Array.isArray(g.done)?g.done:{}};
+      done:g.done&&typeof g.done==="object"&&!Array.isArray(g.done)?g.done:{},
+      history:(Array.isArray(g.history)?g.history:[]).filter(function(h){return h&&/^\d{4}-\d{2}-\d{2}$/.test(h.end)}).slice(0,12).map(function(h){
+        return {name:String(h.name||"Сезон").slice(0,40),end:h.end,subgroup:String(h.subgroup||g.name).slice(0,40),
+          target:Math.max(0,h.target|0),completed:Math.max(0,h.completed|0),
+          w:(Array.isArray(h.w)?h.w:[]).filter(Boolean).slice(0,10).map(function(row){
+            return {id:cid(row.id),name:String(row.name||"").slice(0,30),p:Math.round((Number(row.p)||0)*2)/2};
+          })};
+      })};
   });
   o.subgroupMode=o.subgroups.length>0||o.subgroupMode===true;
   o.log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&CAT[e.t]&&!isNaN(new Date(e.d))}).slice(0,Math.max(400,Number(o.logKeep)||0));
@@ -1571,10 +1588,18 @@ function migrate(o){
   o.hall.forEach(function(h){h.name=String(h.name||"Сезон");if(!/^\d{4}-\d{2}-\d{2}$/.test(h.end||""))h.end="2026-01-01";h.total=h.total|0;h.target=h.target|0;h.prize=String(h.prize||"");
     h.w=(Array.isArray(h.w)?h.w:[]).slice(0,10).map(function(w){var o={name:String(w.name||""),av:AVM[w.av]?w.av:(OLD_EMOJI[w.av]||"n-star"),p:w.p|0};if(w.id)o.id=cid(w.id);return o});
     var b={};["n","q","x"].forEach(function(k){var x=h.best&&h.best[k];if(x)b[k]={name:String(x.name||""),v:x.v|0}});h.best=b});
-  // посещения: att["ГГГГ-ММ-ДД"][id ученика] = {st:"p"|"e"|"a", lid: запись журнала с баллом}
+  // Сама отметка хранит начисление на случай, если запись журнала уже вытеснена.
+  o.attSeason=String(o.attSeason||"").slice(0,24);
+  var attendanceLog=new Map(o.log.map(function(entry){return [entry.id,entry]}));
   var att={};if(o.att&&typeof o.att==="object")Object.keys(o.att).sort().slice(-Math.max(80,Number(o.attKeep)||0)).forEach(function(d){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!o.att[d]||typeof o.att[d]!=="object")return;var m={};
-    Object.keys(o.att[d]).forEach(function(id){var x=o.att[d][id];if(x&&/^[pea]$/.test(x.st))m[cid(id)]={st:x.st,lid:x.lid?cid(x.lid):"",sg:x.sg?cid(x.sg):""}});att[d]=m});
+    Object.keys(o.att[d]).forEach(function(id){
+      var x=o.att[d][id];
+      if(!x||!/^[pea]$/.test(x.st))return;
+      var lid=x.lid?cid(x.lid):"",entry=attendanceLog.get(lid),known=Number.isFinite(x.pts);
+      var points=known?x.pts:entry&&entry.s===id&&entry.t==="x"?entry.v:0;
+      m[cid(id)]={st:x.st,lid:lid,sg:x.sg?cid(x.sg):"",pts:Math.max(0,points),season:known?String(x.season||"").slice(0,24):o.attSeason};
+    });att[d]=m});
   // за что баллы: настраивает учитель. k: n — намаз, q — Коран, x — доп. баллы, f — штраф
   var cats=(Array.isArray(o.cats)?o.cats:[]).filter(function(c){return c&&typeof c==="object"&&/^[nqxf]$/.test(c.k)}).slice(0,24).map(function(c){
     return {id:cid(c.id),k:c.k,e:String(c.e||"").slice(0,4)||({n:"🕌",q:"📖",x:"⭐",f:"⚠️"})[c.k],name:String(c.name||"").slice(0,30)||CAT[c.k][1],pts:Math.max(.5,Math.min(50,Math.round((+c.pts||1)*2)/2)),off:!!c.off}});
@@ -1683,13 +1708,14 @@ function revert(id){
       if(e.t==="n"){var k=wkey(e.d);s.wk[k]=Math.max(0,(s.wk[k]||0)-e.v);if(!s.wk[k])delete s.wk[k]}}
   }
   if(e.sg)subgroupAddScore(e.sg,e.s,e.t==="f"?e.v:-e.v);
+  clearAttendanceAward(e.s,id);
   S.log=S.log.filter(function(x){return x.id!==id});
 }
-function setSur(sid,name,on){
+function setSur(sid,name,on,sg){
   var s=by(sid);if(!s)return;var i=s.sur.indexOf(name);
   if(!on&&i>-1){s.sur.splice(i,1);var ls=S.log.filter(function(x){return x.t==="s"&&x.s===s.id&&x.note===name&&x.lid}).map(function(x){return x.lid});S.log=S.log.filter(function(x){return!(x.t==="s"&&x.s===s.id&&x.note===name)});ls.forEach(revert)}
   else if(on&&i<0){var had=earned(s).map(function(b){return b.n});s.sur.push(name);var gg=uid(),lid="";
-    if(S.surPts>0){apply(s.id,"x",S.surPts,gg,"📜 Сура «"+name+"»");if(S.log[0]&&S.log[0].s===s.id&&S.log[0].t==="x")lid=S.log[0].id}
+    if(S.surPts>0){apply(s.id,"x",S.surPts,gg,"📜 Сура «"+name+"»",null,sg);if(S.log[0]&&S.log[0].s===s.id&&S.log[0].t==="x")lid=S.log[0].id}
     logPush({s:s.id,t:"s",v:1,g:gg,note:name});if(lid)S.log[0].lid=lid;var nb=earned(s).filter(function(b){return had.indexOf(b.n)<0});if(nb.length)flash(s.name+": новый значок "+nb[0].e+" «"+nb[0].n+"»")}
 }
 function addStudent(id,name,g){
@@ -1699,11 +1725,27 @@ function addStudent(id,name,g){
   S.students.push({id:id,name:name,g:g,av:pick,n:0,q:0,x:0,f:0,xp:0,sur:[],wk:{}});
 }
 function endSeason(){
-  var r=ranked(),best={};
-  ["n","q","x"].forEach(function(k){var b=S.students.slice().sort(function(a,c){return c[k]-a[k]})[0];if(b&&b[k]>0)best[k]={name:b.name,v:b[k]}});
-  S.hall.unshift({name:S.season.name,end:S.season.end,total:seasonTotal(),target:S.goal.target,prize:S.goal.prize,w:r.slice(0,10).filter(function(s){return tot(s)>0}).map(function(s){return{id:s.id,name:s.name,av:s.av,p:tot(s)}}),best:best});
+  if(S.subgroups.length){
+    S.subgroups.forEach(function(g){
+      var members=subgroupRank(g);
+      var winners=members.filter(function(st){return subgroupScore(g,st.id)>0}).slice(0,10).map(function(st,index){
+        var place=index+1;
+        if(!st.seasonBest||st.seasonBest>place)st.seasonBest=place;
+        return {id:st.id,name:st.name,p:subgroupScore(g,st.id)};
+      });
+      var done=members.filter(function(st){return g.done[st.id]===true}).length;
+      if(winners.length||done){
+        g.history=[{name:S.season.name,end:S.season.end,subgroup:g.name,w:winners,target:g.goal,completed:done}].concat(g.history).slice(0,12);
+      }
+    });
+  }else{
+    var r=ranked(),best={};
+    ["n","q","x"].forEach(function(k){var b=S.students.slice().sort(function(a,c){return c[k]-a[k]})[0];if(b&&b[k]>0)best[k]={name:b.name,v:b[k]}});
+    S.hall.unshift({name:S.season.name,end:S.season.end,total:seasonTotal(),target:S.goal.target,prize:S.goal.prize,w:r.slice(0,10).filter(function(s){return tot(s)>0}).map(function(s){return{id:s.id,name:s.name,av:s.av,p:tot(s)}}),best:best});
+  }
   S.students.forEach(function(s){s.n=0;s.q=0;s.x=0;s.f=0});
   S.subgroups.forEach(function(g){g.scores={};g.done={}});
+  S.attSeason=uid();
   S.log=S.log.filter(function(e){return e.t==="s"}).slice(0,60);
   S.season={name:"Новый сезон",end:ymd(new Date(Date.now()+60*864e5))};
 }
@@ -2025,9 +2067,12 @@ function vRankExplanation(mode){
   return '<details class="box rklog" data-keep="rank-explanation-'+mode+'"><summary><b>Как считается рейтинг?</b></summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p></details>';
 }
 
+function visibleSubgroups(){
+  var id=STOK&&STOK.sid||PTOK&&PTOK.sid;
+  return teacherContext()?S.subgroups:S.subgroups.filter(function(g){return subgroupHas(g,id)});
+}
 function vSubgroupRating(){
-  var mine=STOK&&STOK.sid||PTOK&&PTOK.sid,me=mine&&by(mine);
-  var groups=teacherContext()?S.subgroups:S.subgroups.filter(function(g){return subgroupHas(g,mine)});
+  var mine=STOK&&STOK.sid||PTOK&&PTOK.sid,me=mine&&by(mine),groups=visibleSubgroups();
   var g=groups.find(function(item){return item.id===UI.rankSub})||groups[0];
   if(!g)return '<div class="box"><h2>Рейтинги подгрупп</h2><p class="mut">Здесь появится рейтинг твоей подгруппы после входа и назначения учителем.</p></div>';
   var members=subgroupRank(g),score=function(st){return subgroupScore(g,st.id)};
@@ -2036,6 +2081,7 @@ function vSubgroupRating(){
     return '<button class="'+(g.id===item.id?"on":"")+'" data-a="subrank" data-v="'+esc(item.id)+'" aria-pressed="'+(g.id===item.id)+'">'+esc(item.name)+'</button>';
   }).join("")+'</div>';
   h+='<div class="box"><h2>Рейтинг · '+esc(g.name)+'</h2><p class="sm mut">Баллы за задания и занятия этой подгруппы.</p></div>';
+  if(groups.some(function(g){return g.history.length}))h+='<div class="btns"><button class="btn sm" data-a="tab" data-v="h">🏛️ Зал славы подгрупп</button></div>';
   if(me&&members.indexOf(me)>=0)h+=rkMe(members,score,me,"баллов за сезон",0);
   h+=members.length?rkList(members,score,0,true):'<div class="box mut">В подгруппе пока нет учеников.</div>';
   if(g.goal>0){
@@ -2376,10 +2422,14 @@ function vSurRating(){
   return h+'</div>';
 }
 function vHall(){
-  if(S.subgroupMode&&!teacherContext())return vSubgroupRating();
-  if(!S.hall.length)return '<div class="box cen"><div class="big">🏛️</div><h2>Зал славы пока пуст</h2><p class="mut" style="margin-top:6px">Когда учитель завершит сезон, победители навсегда останутся здесь.</p></div>';
-  return S.hall.map(function(se){
-    var h='<div class="box"><h2>🏆 '+esc(se.name)+'</h2><p class="mut sm" style="margin:-6px 0 10px">Закончился '+fdate(se.end+"T12:00:00",{day:"numeric",month:"long",year:"numeric"})+' · группа набрала '+pn(se.total||0,"балл","балла","баллов")+(se.target&&se.total>=se.target?" — общая цель выполнена 🎉":"")+'</p>';
+  var history=S.subgroupMode?visibleSubgroups().flatMap(function(g){return g.history}).sort(function(a,b){return b.end.localeCompare(a.end)}):S.hall;
+  if(!history.length)return '<div class="box cen"><div class="big">🏛️</div><h2>Зал славы пока пуст</h2><p class="mut" style="margin-top:6px">Когда учитель завершит сезон, победители навсегда останутся здесь.</p></div>';
+  return history.map(function(se){
+    var summary=se.subgroup
+      ? (se.target?' · цель '+se.completed+' из '+se.target+(se.completed>=se.target?' · выполнена 🎉':''):'')
+      : ' · группа набрала '+pn(se.total||0,"балл","балла","баллов")+(se.target&&se.total>=se.target?" · общая цель выполнена 🎉":"");
+    var title=se.subgroup?se.subgroup+' · '+se.name:se.name;
+    var h='<div class="box"><h2>🏆 '+esc(title)+'</h2><p class="mut sm" style="margin:-6px 0 10px">Закончился '+fdate(se.end+"T12:00:00",{day:"numeric",month:"long",year:"numeric"})+summary+'</p>';
     (se.w||[]).forEach(function(w,i){if(i>2){h+='<div class="hall-w" style="padding:3px 0;opacity:.85"><span class="m" style="font-size:15px;width:26px;text-align:center;font-weight:900;color:var(--mut)">'+(i+1)+'</span><div class="av s" style="--c:var(--line);width:32px;height:32px">'+hallAv(w)+'</div><span class="mid nm" style="font-size:15px">'+esc(w.name)+'</span><b>'+w.p+'</b></div>';return}h+='<div class="hall-w"><span class="m">'+medal(i)+'</span><div class="av s" style="--c:var(--gold)">'+hallAv(w)+'</div><span class="mid nm" style="font-size:17px">'+esc(w.name)+'</span><b style="color:var(--gold)">'+w.p+'</b></div>'});
     var b=se.best||{};
     if(b.n||b.q||b.x)h+='<div class="tags" style="margin-top:10px">'+(b.n?'<span class="tg tn">🕌 Больше всех намазов: '+esc(b.n.name)+' ('+b.n.v+')</span>':"")+(b.q?'<span class="tg tq">📖 Больше всех Корана: '+esc(b.q.name)+' ('+b.q.v+')</span>':"")+(b.x?'<span class="tg tx">⭐ Самый активный: '+esc(b.x.name)+'</span>':"")+'</div>';
@@ -2433,6 +2483,10 @@ function vSubgroups(students){
       return '<button class="mk'+(on?" on":"")+'" data-a="subgroup-member" data-v="'+esc(current.id)+'" data-id="'+esc(st.id)+'" aria-pressed="'+on+'">'+avh(st,"s")+'<span>'+esc(st.name)+(on?" ✓":"")+'</span></button>';
     }).join("")+'</div>';
   }
+  if(current){
+    var unassigned=students.filter(function(st){return !S.subgroups.some(function(g){return subgroupHas(g,st.id)})});
+    if(unassigned.length)h+='<p class="sm mut">Пока без подгруппы: '+esc(unassigned.map(function(st){return st.name}).join(", "))+'</p>';
+  }
   h+='<div class="btns" style="margin-top:8px">';
   if(!S.subgroups.some(function(g){return g.weekday===6}))h+='<button class="btn sm" data-a="subgroup-add" data-v="6">+ Суббота</button>';
   if(!S.subgroups.some(function(g){return g.weekday===0}))h+='<button class="btn sm" data-a="subgroup-add" data-v="0">+ Воскресенье</button>';
@@ -2456,17 +2510,37 @@ function attDay(){return UI.attDay||ymd(lastClassDay())}
 function attendanceRoster(){return subgroupMembers(attendanceSubgroup())}
 function pointsRoster(){return subgroupMembers(subgroupBy(UI.pointSubgroup))}
 function attOf(s){var n=0,p=0;Object.keys(S.att).forEach(function(d){var x=S.att[d][s.id];if(x&&x.st!=="e"){n++;if(x.st==="p")p++}});return{p:p,n:n}}
+function clearAttendanceAward(sid,lid){
+  var day=Object.keys(S.att).find(function(date){var mark=S.att[date][sid];return mark&&mark.lid===lid});
+  if(day){var mark=S.att[day][sid];mark.lid="";mark.pts=0}
+}
 function attSet(sid,day,st,sg){
   if(sg&&!subgroupHas(subgroupBy(sg),sid))return;
   var m=S.att[day]||(S.att[day]={}),old=m[sid];
   if(old&&old.sg&&old.sg!==sg)return;
-  if(old&&old.lid){revert(old.lid)}
-  if(!st||(old&&old.st===st&&(old.sg||"")===(sg||""))){delete m[sid];if(!Object.keys(m).length)delete S.att[day];return}
-  var x={st:st,lid:"",sg:sg||""};
+  var oldEntry=old&&old.lid&&S.log.find(function(entry){return entry.id===old.lid});
+  var points=old&&old.season===S.attSeason?old.pts||0:0;
+  if(old&&old.st===st&&(old.sg||"")!==(sg||"")){
+    if(points>0){
+      subgroupAddScore(old.sg,sid,-points);
+      subgroupAddScore(sg,sid,points);
+      if(oldEntry){if(sg)oldEntry.sg=sg;else delete oldEntry.sg}
+    }
+    old.sg=sg||"";
+    return;
+  }
+  if(oldEntry)revert(oldEntry.id);
+  else if(points>0){
+    var student=by(sid);
+    if(student){student.x=Math.max(0,student.x-points);student.xp=Math.max(0,student.xp-points)}
+    subgroupAddScore(old.sg,sid,-points);
+  }
+  if(!st||(old&&old.st===st)){delete m[sid];if(!Object.keys(m).length)delete S.att[day];return}
+  var x={st:st,lid:"",sg:sg||"",pts:0,season:S.attSeason};
   if(st==="p"&&S.attPts>0){
     var prior=S.log[0];
     apply(sid,"x",S.attPts,null,"Урок "+fdate(day+"T12:00:00",{day:"numeric",month:"short"}),null,sg);
-    if(S.log[0]&&S.log[0]!==prior)x.lid=S.log[0].id;
+    if(S.log[0]&&S.log[0]!==prior){x.lid=S.log[0].id;x.pts=S.log[0].v}
   }
   m[sid]=x;
 }
@@ -2640,7 +2714,15 @@ function avPicker(s){
     (CLOUD?'<div class="btns" style="margin-bottom:6px"><button class="btn sm" data-a="avphoto" data-id="'+s.id+'">📷 '+(ph?"Другое фото":"Своё фото или картинка")+'</button>'+(ph?'<button class="btn sm" data-a="avnophoto" data-id="'+s.id+'">Убрать фото</button>':"")+'</div>':"");
 }
 function teacherSheet(s){
-  var h='<div class="sec" style="color:var(--gold)">Для учителя</div><div class="qa">';
+  var h='<div class="sec" style="color:var(--gold)">Для учителя</div>';
+  var groups=S.subgroups.filter(function(g){return subgroupHas(g,s.id)});
+  if(groups.length){
+    var preferred=groups.find(function(g){return g.id===UI.pointSubgroup})||(groups.length===1?groups[0]:null);
+    h+='<div class="field"><label for="quick_score_subgroup">Куда начислять баллы</label><select id="quick_score_subgroup"><option value="">Общие баллы</option>'+groups.map(function(g){
+      return '<option value="'+esc(g.id)+'"'+(preferred===g?' selected':'')+'>'+esc(g.name)+'</option>';
+    }).join("")+'</select></div>';
+  }
+  h+='<div class="qa">';
   ["n","q","x","f"].forEach(function(k){var c=CAT[k];h+='<div>'+c[0]+" "+(k==="x"?"Доп.":c[1])+'<b>'+s[k]+'</b><div class="btns"><button class="btn sm" data-a="dec" data-k="'+k+'" data-id="'+s.id+'" aria-label="Минус">−</button><button class="btn sm" data-a="inc" data-k="'+k+'" data-id="'+s.id+'" aria-label="Плюс">+</button></div></div>'});
   h+='</div><div class="sec">Пол</div><div class="btns" style="align-items:center;margin-bottom:4px"><div class="seg"><button class="'+(s.g!=="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="m">Мальчик</button><button class="'+(s.g==="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="f">Девочка</button></div></div><p class="mut sm" style="margin:4px 0 8px">Вместо аватарки у ученика везде его верблюд — в той одежде, что открыта его уровнем.</p>';
   h+='<div class="sec">Отметить суры</div><p class="mut sm" style="margin:-2px 0 6px">'+(S.surPts>0?"За новую суру — +"+pn(S.surPts,"балл","балла","баллов")+" в рейтинг. ":"")+'Чтобы убрать суру, нажмите на неё два раза.</p><input id="surq" type="search" placeholder="Поиск суры по названию или номеру" value="'+esc(UI.surq)+'"><div class="pick" id="surlist">'+surPick(s)+'</div>';
@@ -3757,6 +3839,24 @@ window.addEventListener("popstate",function(e){
   }
 });
 window.addEventListener("hashchange",function(){NAVHASH=location.hash});
+function appearanceEntry(){
+  if(!window.appAppearance)return "";
+  var icon=window.appAppearance.current();
+  return '<button class="btn sm appearance-entry" data-a="appearance-open"><img src="'+esc(icon.small)+'" alt="">Иконка приложения</button>';
+}
+function vAppearance(){
+  var appearance=window.appAppearance;
+  if(!appearance)return "";
+  var current=appearance.current(),changed=current.id!==appearance.openWith,android=/Android/i.test(navigator.userAgent);
+  var choices=appearance.options.map(function(icon){
+    var selected=icon.id===current.id;
+    return '<button type="button" class="appearance-option" data-a="appearance-pick" data-v="'+esc(icon.id)+'" aria-pressed="'+selected+'"><img src="'+esc(icon.small)+'" alt=""><span>'+esc(icon.name)+'</span>'+(selected?'<small>✓ Выбрана</small>':"")+'</button>';
+  }).join("");
+  var fallback=encodeURIComponent(location.href);
+  var native=android?'<a class="btn" href="intent://icon/'+esc(current.id)+'#Intent;scheme=hasanatiki;package=ru.hasanatiki.app;S.browser_fallback_url='+fallback+';end">Применить в Android APK</a>':"";
+  var install=changed?'<button class="btn" data-a="appearance-reload">Обновить для установки ярлыка</button>':deferredInstall?'<button class="btn" data-a="install">Добавить на экран</button>':"";
+  return '<div class="ov" data-a="appearance-backdrop"><div class="sheet appearance-sheet" role="dialog" aria-modal="true" aria-label="Иконка приложения"><div class="shd"><div class="mid"><h2>Иконка приложения</h2><p class="sm mut">Выбор действует на этом устройстве и меняет экран загрузки.</p></div><button class="close" data-a="appearance-close" aria-label="Закрыть">✕</button></div><div class="appearance-grid">'+choices+'</div><div class="btns">'+native+install+'</div><p class="sm mut" style="margin-top:10px">Ярлык из браузера берёт значок при добавлении на главный экран. Для уже добавленного ярлыка может понадобиться повторное добавление.</p></div></div>';
+}
 function render(){
   UI.coursePickerOpen=!!app.querySelector(".course-picker[open]");
   ordCancel();
@@ -3774,6 +3874,8 @@ function render(){
   teenSync();gcSync();lmodSync();
   var html=R.view==="group"?vGroup():R.view==="privacy"?vPrivacy():R.view==="offline"?vOffline():R.view==="family"?vFamily():R.view==="parent"?vParent():R.view==="login"?vLogin():R.view==="cab"?vCab():R.view==="home"?vHome():'<div class="loading">Загрузка…</div>';
   if(R.view==="parent"&&UI.bell)html+=vBellPanel();
+  if(R.view==="home"||R.view==="parent"||R.view==="cab")html+='<div class="btns" style="margin:12px 0">'+appearanceEntry()+'</div>';
+  if(UI.appearanceOpen)html+=vAppearance();
   if(UI.lbx)html+=vLbx();
   app.innerHTML=html+(toastMsg?'<div class="toast" role="status">'+esc(toastMsg)+(toastUndo?' <button class="btn sm" data-a="undog" data-v="'+esc(toastUndo)+'" style="margin-left:8px;padding:6px 12px">↩ Отменить</button>':"")+'</div>':"");
   Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(!el)return;if(el.type==="checkbox")el.checked=keep[id];else el.value=keep[id]});
@@ -5274,14 +5376,14 @@ function vMe(){
   var h='<div class="box me"><div class="mecard">'+avh(s,"xl")+'<div class="mid"><div class="sm mut">Мой кабинет</div><div class="nm" style="font-size:24px">'+esc(s.name)+'</div><div class="lvl" style="color:'+l[4]+'">'+l[1]+" "+l[2]+(S.subgroupMode?' · '+subgroupPlaces(s):' · '+place(s)+' место')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="sm mut" style="margin-top:4px">'+(nx?"До звания «"+nx[2]+"» "+nx[1]+": "+pn(nx[3]-s.xp,"опыт","опыта","опыта"):"Высшее звание!")+'</div></div></div></div>';
   h+='<div class="stats"><div class="st"><b style="color:var(--n)">'+fp(s.n)+'</b><span>🕌 Намаз</span></div><div class="st"><b style="color:var(--q)">'+fp(s.q)+'</b><span>📖 Коран</span></div><div class="st"><b style="color:var(--x)">'+fp(s.x)+'</b><span>⭐ Доп.</span></div><div class="st"><b style="color:var(--gold)">'+tot(s)+'</b><span>Всего</span></div></div>';
   if(TTSOK)h+='<div class="box"><div class="sjrow" style="border:0;padding:0"><button class="sw'+(vOn()?" on":"")+'" data-a="vtog" aria-label="Читать задания вслух"><i></i></button><b>🔊 Читать задания вслух<small class="mut" style="display:block;font-weight:600">Для тех, кто ещё не читает: приложение само прочитает вопрос и подсказки. Нажми на ответ — услышишь его, нажми ещё раз — ответишь.</small></b></div></div>';
-  h+='<div class="box"><h2>📋 Мои дела</h2>';
+  h+='<div class="box">'+appearanceEntry()+'</div><div class="box"><h2>📋 Мои дела</h2>';
   h+='<a class="row" href="#/g/'+encodeURIComponent(G.slug)+'/hw" style="padding:10px 12px"><span style="font-size:24px">📚</span><div class="mid"><b>Задания</b><div class="sm mut">надо сделать: '+todo+' · на проверке: '+wait+' · принято: '+done+'</div></div><span class="mut">›</span></a>';
   h+='<a class="row" href="#/g/'+encodeURIComponent(G.slug)+'/suras" style="padding:10px 12px"><span style="font-size:24px">🎓</span><div class="mid"><b>Уроки-игры</b><div class="sm mut">⭐ '+st+' из '+LMOD.list.length*3+' звёзд</div></div><span class="mut">›</span></a>';
   h+='<div class="row" style="padding:10px 12px"><span style="font-size:24px">📅</span><div class="mid"><b>Уроки в мечети</b><div class="sm mut">'+(a.n?"был "+a.p+" из "+a.n:"ещё не отмечали")+'</div></div></div>';
   h+='<div class="row" style="padding:10px 12px"><span style="font-size:24px">📜</span><div class="mid"><b>Суры наизусть</b><div class="sm mut">'+(s.sur.length?s.sur.map(esc).join(", "):"пока нет")+'</div></div></div></div>';
   h+='<div class="box"><h2>🏅 Мои значки <small>'+eb.filter(function(b){return b.ok}).length+' из '+eb.length+'</small></h2><div class="bgrid">'+eb.map(function(b){return '<div class="bd'+(b.ok?"":" off")+'"><i>'+b.e+'</i><b>'+b.n+'</b><span>'+(b.ok?"получен":b.r)+'</span></div>'}).join("")+'</div></div>';
   h+='<div class="box"><h2>🐪 Мой верблюд</h2><p class="mut sm" style="margin:-6px 0 8px">Вместо аватарки везде виден твой верблюд. Одевай его в Оазисе: вещи надеваются по твоему уровню.</p></div>';
-  h+='<div class="box"><button class="row" data-a="tab" data-v="p" style="width:100%;border:0;padding:10px 12px"><span style="font-size:24px">❓</span><div class="mid" style="text-align:left"><b>Правила</b><div class="sm mut">как получить баллы, уровни и значки</div></div><span class="mut">›</span></button>'+(S.hall&&S.hall.length?'<button class="row" data-a="tab" data-v="h" style="width:100%;border:0;padding:10px 12px"><span style="font-size:24px">🏛️</span><div class="mid" style="text-align:left"><b>Зал славы</b></div><span class="mut">›</span></button>':"")+'<button class="row" data-a="theme" style="width:100%;border:0;padding:10px 12px;margin:0"><span style="font-size:24px">'+(theme()==="dark"?"☀️":"🌙")+'</span><div class="mid" style="text-align:left"><b>'+(theme()==="dark"?"Светлая тема":"Тёмная тема")+'</b><div class="sm mut">можно менять в любой момент</div></div><span class="mut">›</span></button></div>';
+  h+='<div class="box"><button class="row" data-a="tab" data-v="p" style="width:100%;border:0;padding:10px 12px"><span style="font-size:24px">❓</span><div class="mid" style="text-align:left"><b>Правила</b><div class="sm mut">как получить баллы, уровни и значки</div></div><span class="mut">›</span></button>'+((S.subgroupMode?visibleSubgroups().some(function(g){return g.history.length}):S.hall.length)?'<button class="row" data-a="tab" data-v="h" style="width:100%;border:0;padding:10px 12px"><span style="font-size:24px">🏛️</span><div class="mid" style="text-align:left"><b>Зал славы</b></div><span class="mut">›</span></button>':"")+'<button class="row" data-a="theme" style="width:100%;border:0;padding:10px 12px;margin:0"><span style="font-size:24px">'+(theme()==="dark"?"☀️":"🌙")+'</span><div class="mid" style="text-align:left"><b>'+(theme()==="dark"?"Светлая тема":"Тёмная тема")+'</b><div class="sm mut">можно менять в любой момент</div></div><span class="mut">›</span></button></div>';
   h+='<div class="box"><div class="btns" style="align-items:center;justify-content:space-between"><span class="sm mut">Телефоном пользуется брат или сестра? Выйди — и они войдут под своим именем.</span><button class="btn dng sm" data-a="sout2">🚪 Выйти</button></div></div>';
   return h;
 }
@@ -8554,6 +8656,23 @@ function act(a,b,e){
   if(a==="family-setting"&&canEdit()&&(v==="home"||v==="arabic"||v==="print")){
     mut(function(){if(!S.lsn)S.lsn={};if(!S.lsn.family)S.lsn.family={};S.lsn.family[v]=S.lsn.family[v]===false;});render();return;
   }
+  if(a==="appearance-open"){UI.appearanceOpen=true;render();return}
+  if(a==="appearance-close"||a==="appearance-backdrop"){
+    if(a==="appearance-close"||e.target===b){UI.appearanceOpen=false;render()}
+    return;
+  }
+  if(a==="appearance-pick"&&window.appAppearance){
+    var appearance=window.appAppearance;
+    if(v!==appearance.current().id){
+      appearance.choose(v);deferredInstall=null;
+    }
+    render();return;
+  }
+  if(a==="appearance-reload"){
+    if(Q.length||saving){save();flash("Подождите, пока сохранятся изменения");render();return}
+    try{sessionStorage.setItem("hasanatiki-open-icon-catalog","1")}catch(error){}
+    location.reload();return;
+  }
   if(a==="hw-preview"){showHomeworkPreview();return}
   if(a==="preview-read"){speak([val("hw_title"),val("hw_body")].filter(Boolean).join(". "),"sab");return}
   if(a==="repgo"){var rc=k||(+v>=67&&+v<=77?"q29":"q");UI.course=rc;UI.lseg="l";LS=null;if(R.tab!=="s")setTab("s");lessonAct("lopen",v,k||"");render();return}
@@ -8617,7 +8736,7 @@ function act(a,b,e){
       var name=week===6?"Суббота":week===0?"Воскресенье":"Подгруппа "+(S.subgroups.length+1);
       mut(function(){
         if(subgroupBy(groupId)||(week!==null&&S.subgroups.some(function(g){return g.weekday===week})))return;
-        S.subgroups.push({id:groupId,name:name,students:[],weekday:week,goal:0,scores:{},done:{}});
+        S.subgroups.push({id:groupId,name:name,students:[],weekday:week,goal:0,scores:{},done:{},history:[]});
         S.subgroupMode=true;
       });
       UI.subgroupConfig=groupId;UI.dropKeep=true;break;
@@ -8689,8 +8808,11 @@ function act(a,b,e){
       mut(function(){sel.forEach(function(sid){var st=by(sid);if(st&&!st.hid&&(!psub||subgroupHas(subgroupBy(psub),sid)))apply(sid,k,amt,gid,note,pdd,psub)})});
       flash((k==="f"?(cc?cc.name+" −":"Баллы сняты: −"):"+")+amt+" "+CAT[k][0]+" · "+pn(sel.length,"ученик","ученика","учеников")+(pdd?" · "+fdate(pdd):""),gid);
       if(!cc&&(k==="x"||k==="f")){UI.note="";var ni=document.getElementById("note");if(ni)ni.value=""}break;
-    case"inc":if(s)mut(function(){apply(id,k,1)});break;
-    case"dec":if(s)mut(function(){apply(id,k,-1)});break;
+    case"inc":case"dec":{
+      var sg=val("quick_score_subgroup"),delta=a==="inc"?1:-1;
+      if(s)mut(function(){apply(id,k,delta,null,null,null,sg)});
+      break;
+    }
     case"add":var inp=document.getElementById("newname"),nm=inp&&inp.value.trim().slice(0,30);if(nm){var nid=uid(),gg2=UI.newG||(S.defG==="f"?"f":"m");mut(function(){addStudent(nid,nm,gg2)});inp.value="";flash("Добавлен: "+nm)}break;
     case"clearex":var exIds=S.students.filter(function(x){return x.ex}).map(function(x){return x.id});mut(function(){S.students=S.students.filter(function(x){return exIds.indexOf(x.id)<0});S.log=S.log.filter(function(e){return exIds.indexOf(e.s)<0})});if(meStudent&&exIds.indexOf(meStudent)>-1){meStudent=null;store.set("me_"+G.slug,null)}UI.sel=UI.sel.filter(function(x){return exIds.indexOf(x)<0});flash("Примеры удалены");break;
     case"rename":var rn=document.getElementById("rename"),rv=rn&&rn.value.trim().slice(0,30);if(s&&rv){mut(function(){var t=by(id);if(t){t.name=rv;delete t.ex}});flash("Имя сохранено")}break;
@@ -8703,7 +8825,7 @@ function act(a,b,e){
     case"setg":if(s)mut(function(){var t=by(id);if(t){t.g=v;var set=v==="f"?"g":"b";if(AVM[t.av]&&AVM[t.av][2]!==set&&AVM[t.av][2]!=="n")t.av=avDefault(v)}});break;
     case"sur":if(s){var on=s.sur.indexOf(v)<0;
       if(!on&&UI.confirm!=="sur"+id+v){UI.confirm="sur"+id+v;break}
-      UI.confirm=null;mut(function(){setSur(id,v,on)});if(on&&S.surPts>0)flash("📜 «"+v+"» засчитана · +"+pn(S.surPts,"балл","балла","баллов"))}break;
+      UI.confirm=null;var surSubgroup=val("quick_score_subgroup");mut(function(){setSur(id,v,on,surSubgroup)});if(on&&S.surPts>0)flash("📜 «"+v+"» засчитана · +"+pn(S.surPts,"балл","балла","баллов"))}break;
     case"hide":if(s){mut(function(){var t=by(id);if(t)t.hid=true});UI.sel=UI.sel.filter(function(x){return x!==id});UI.sheet=null;flash(s.name+" скрыт(а) — баллы сохранены")}break;
     case"unhide":if(s){mut(function(){var t=by(id);if(t)delete t.hid});flash(s.name+" снова в группе")}break;
     case"pdaynow":UI.pday="";break;
@@ -8754,6 +8876,9 @@ function doLogin(){var l=val("li_login"),p=val("li_pass");if(!l||!p){UI.formErr=
 function doSetup(){rpc("setup_admin",{p_login:val("su_login"),p_name:val("su_name"),p_password:val("su_pass")}).then(function(r){INFO=null;afterAuth(r)}).catch(function(x){UI.formErr=emsg(x);render()})}
 function refreshMe(){return confirmTeacher().then(render)}
 
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&UI.appearanceOpen){UI.appearanceOpen=false;render()}
+});
 document.addEventListener("click",function(e){var verse=e.target.closest(".tjayah");if(verse&&app.contains(verse)){tjHit(verse,e);return}var b=e.target.closest("[data-a]");if(!b||!app.contains(b))return;act(b.dataset.a,b,e)});
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){if(celeb){celeb=null;render()}else if(UI.sheet){UI.sheet=null;render()}return}
@@ -8937,7 +9062,20 @@ var SPL=null,SPT=Date.now();
 var SPST=false;try{SPST=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone||/^android-app:/.test(document.referrer)}catch(e){}
 // в установленном приложении — при каждом запуске, в браузере — раз за сеанс
 if(SPST||!sess.get("splash")){sess.set("splash","1");SPL=document.createElement("div");SPL.className="splash";
-  SPL.innerHTML='<div class="off-bee" aria-hidden="true">'+mas("asl",144)+'</div><div class="snm">'+esc(APP)+'</div><div class="ssb">Асаль уже летит…</div>';document.body.appendChild(SPL)}
+  var selectedIcon=window.appAppearance&&window.appAppearance.current(),customIcon=selectedIcon&&selectedIcon.id!=="default";
+  var splashArt=customIcon?'<img class="splash-icon" src="'+esc(selectedIcon.small)+'" srcset="'+esc(selectedIcon.large)+' 512w, '+esc(selectedIcon.small)+' 192w" sizes="144px" alt="">':'<div class="off-bee" aria-hidden="true">'+mas("asl",144)+'</div>';
+  SPL.innerHTML=splashArt+'<div class="snm">'+esc(APP)+'</div><div class="ssb">'+(customIcon?"Загружаем…":"Асаль уже летит…")+'</div>';
+  if(customIcon){
+    var splashImage=SPL.querySelector("img");
+    splashImage.addEventListener("error",function(){splashImage.removeAttribute("srcset");splashImage.src=selectedIcon.small},{once:true});
+  }
+  document.body.appendChild(SPL)}
+try{
+  if(sessionStorage.getItem("hasanatiki-open-icon-catalog")==="1"){
+    sessionStorage.removeItem("hasanatiki-open-icon-catalog");
+    UI.appearanceOpen=true;
+  }
+}catch(error){}
 function splashOff(){if(!SPL)return;var sp=SPL;SPL=null;setTimeout(function(){sp.classList.add("out");setTimeout(function(){sp.remove()},500)},Math.max(0,850-(Date.now()-SPT)))}
 setTimeout(splashOff,6500);
 if(window.startLessonDateBonus)startLessonDateBonus({context:bonusContext,store:store,collect:collectDate,
