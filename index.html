@@ -2904,11 +2904,28 @@ function showHomeworkPreview(){
   card.innerHTML=hwHead({title:val("hw_title")||"Задание",body:val("hw_body"),sura:val("hw_sura"),due:val("hw_due"),points:+val("hw_pts"),listen:+val("hw_listen"),files:F.files||[]})+
     '<button class="btn sm" data-a="preview-read">▶ Послушать инструкцию</button>';card.hidden=false;
 }
+function hwToTag(x){
+  if(!x||!x.to_students||!x.to_students.length)return"";
+  var L=hwTo(x).map(function(st){return String(st.name).split(" ")[0]});
+  return '<span class="tg ts">👥 '+(L.length<=3?"только: "+esc(L.join(", ")):"выбранным: "+L.length)+'</span>';
+}
+function hwSelOf(x){var m={};((x&&x.to_students)||[]).forEach(function(i){m[i]=true});return m}
+function hwTo(x){var A=actS();if(!x||!x.to_students||!x.to_students.length)return A;return A.filter(function(st){return x.to_students.indexOf(st.id)>-1})}
+function hwWho(F){
+  var L=annStudents(),n=L.filter(function(st){return F.sel[st.id]}).length;
+  var h='<div class="field"><label>Кому</label><div class="annrow"><button type="button" class="btn sm'+(F.all?" pri":"")+'" data-a="hwall" data-v="1">Всем ('+L.length+')</button><button type="button" class="btn sm'+(F.all?"":" pri")+'" data-a="hwall" data-v="0">Выбрать'+(F.all?"":" ("+n+")")+'</button></div>';
+  if(!F.all){
+    h+='<div class="annlist">';
+    L.forEach(function(st){var on=!!F.sel[st.id];h+='<button type="button" class="annst'+(on?" on":"")+'" data-a="hwpick" data-id="'+esc(st.id)+'" aria-pressed="'+on+'">'+avh(st,"s")+'<span>'+esc(st.name)+'</span><i>'+(on?"✓":"")+'</i></button>'});
+    h+='</div><p class="mut sm" style="margin-top:6px">Остальные ученики это задание не увидят.</p>';
+  }
+  return h+'</div>';
+}
 function vHwForm(x){
   var F=UI.hwForm;
   if(!x&&!(F&&!F.id0))return '<div class="box"><button class="btn pri wide" data-a="hwnew">+ Новое задание</button></div>';
   if(!F)return"";
-  return '<div class="'+(x?"form":"box")+'">'+(x?"":'<h2>Новое задание</h2>')+'<div class="field"><label for="hw_title">Название</label><input id="hw_title" type="text" maxlength="120" placeholder="Например: выучить суру Аль-Ихлас" value="'+esc(F.title)+'"></div><div class="field"><label for="hw_body">Что нужно сделать</label><textarea id="hw_body" maxlength="4000" style="min-height:110px" placeholder="Опишите задание. Можно вставить ссылку.">'+esc(F.body)+'</textarea></div><div class="field"><label for="hw_sura">Выучить суру (необязательно) — при приёме она засчитается сама</label><select id="hw_sura"><option value="">— без суры —</option>'+SUR.map(function(n){return '<option value="'+esc(n)+'"'+(F.sura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n))+'</option>'}).join("")+'</select></div><div class="field"><label for="hw_listen">🎧 Сколько раз прослушать суру в плеере (необязательно)</label><input id="hw_listen" type="number" min="0" max="500" placeholder="Например: 33" value="'+(F.listen?esc(F.listen):"")+'"><p class="mut sm" style="margin-top:4px">Ученик слушает чтение аль-Хусари в приложении, а вы видите, сколько раз он прослушал суру целиком.</p></div><div class="grid2"><div class="field"><label for="hw_due">Сдать до (необязательно)</label><input id="hw_due" type="date" value="'+esc(F.due)+'"></div><div class="field"><label for="hw_pts">Баллов за выполнение</label><input id="hw_pts" type="number" min="0" max="50" value="'+esc(F.points)+'"></div></div>'+
+  return '<div class="'+(x?"form":"box")+'">'+(x?"":'<h2>Новое задание</h2>')+'<div class="field"><label for="hw_title">Название</label><input id="hw_title" type="text" maxlength="120" placeholder="Например: выучить суру Аль-Ихлас" value="'+esc(F.title)+'"></div><div class="field"><label for="hw_body">Что нужно сделать</label><textarea id="hw_body" maxlength="4000" style="min-height:110px" placeholder="Опишите задание. Можно вставить ссылку.">'+esc(F.body)+'</textarea></div><div class="field"><label for="hw_sura">Выучить суру (необязательно) — при приёме она засчитается сама</label><select id="hw_sura"><option value="">— без суры —</option>'+SUR.map(function(n){return '<option value="'+esc(n)+'"'+(F.sura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n))+'</option>'}).join("")+'</select></div><div class="field"><label for="hw_listen">🎧 Сколько раз прослушать суру в плеере (необязательно)</label><input id="hw_listen" type="number" min="0" max="500" placeholder="Например: 33" value="'+(F.listen?esc(F.listen):"")+'"><p class="mut sm" style="margin-top:4px">Ученик слушает чтение аль-Хусари в приложении, а вы видите, сколько раз он прослушал суру целиком.</p></div>'+hwWho(F)+'<div class="grid2"><div class="field"><label for="hw_due">Сдать до (необязательно)</label><input id="hw_due" type="date" value="'+esc(F.due)+'"></div><div class="field"><label for="hw_pts">Баллов за выполнение</label><input id="hw_pts" type="number" min="0" max="50" value="'+esc(F.points)+'"></div></div>'+
     (x?filesBlock(x.files,true):"")+pickedBlock(F)+'<p><button class="btn" data-a="hw-preview">Как увидит ученик</button></p><article class="box hw" id="homework-preview" hidden></article><p class="mut sm" style="margin-bottom:10px">Аудио, PDF, Word, фото, видео — до 25 МБ каждый файл.</p>'+(F.err?'<p class="note err" style="margin-bottom:10px">'+esc(F.err)+'</p>':"")+
     '<div class="btns"><button class="btn pri" data-a="hwsave"'+(F.busy?" disabled":"")+'>'+(F.busy?esc(F.prog||"Сохраняю…"):x?"Сохранить":"Опубликовать задание")+'</button>'+(F.busy?"":'<button class="btn" data-a="hwclose">Отмена</button>')+(x&&!F.busy?confirmBtn("hwdel"+x.id,"🗑 Удалить задание","hwdel",x.id):"")+'</div></div>';
 }
@@ -2916,7 +2933,7 @@ function hwCardT(x){
   var subs=(x.subs||[]).filter(function(s){return by(s.student_id)}),sent=subs.filter(function(s){return s.status==="sent"}),acc=subs.filter(function(s){return s.status==="accepted"}),ret=subs.filter(function(s){return s.status==="returned"});
   var open=UI.hwOpen===x.id,edit=UI.hwForm&&UI.hwForm.id0===x.id;
   var h='<div class="box hw">'+hwHead(x);
-  h+='<div class="hwst"><span class="tags"><span class="tg tx">⏳ ждут проверки '+sent.length+'</span><span class="tg tn">✅ принято '+acc.length+' из '+actS().length+'</span>'+(ret.length?'<span class="tg tf">↩ на доработке '+ret.length+'</span>':"")+(x.listen&&x.listens?'<span class="tg tq">🎧 прослушали '+pn(x.listen,"раз","раза","раз")+': '+actS().filter(function(st){return (x.listens[st.id]||0)>=x.listen}).length+' из '+actS().length+'</span>':"")+'</span></div>';
+  h+='<div class="hwst"><span class="tags">'+hwToTag(x)+'<span class="tg tx">⏳ ждут проверки '+sent.length+'</span><span class="tg tn">✅ принято '+acc.length+' из '+hwTo(x).length+'</span>'+(ret.length?'<span class="tg tf">↩ на доработке '+ret.length+'</span>':"")+(x.listen&&x.listens?'<span class="tg tq">🎧 прослушали '+pn(x.listen,"раз","раза","раз")+': '+hwTo(x).filter(function(st){return (x.listens[st.id]||0)>=x.listen}).length+' из '+hwTo(x).length+'</span>':"")+'</span></div>';
   h+='<div class="btns" style="margin-top:10px"><button class="btn sm'+(sent.length?" pri":"")+'" data-a="hwtoggle" data-id="'+x.id+'">'+(open?"Свернуть":"Ответы учеников")+'</button>'+(edit?"":'<button class="btn sm" data-a="hwedit" data-id="'+x.id+'">✏️ Изменить</button>')+'</div>';
   if(edit)h+=vHwForm(x);
   if(open){
@@ -2941,12 +2958,12 @@ function hwCardT(x){
       h+='</div>';
     });
     if(x.listen&&x.listens){
-      var LL=actS().map(function(st){return {st:st,n:x.listens[st.id]||0}}).sort(function(a,b){return b.n-a.n||a.st.name.localeCompare(b.st.name,"ru")});
+      var LL=hwTo(x).map(function(st){return {st:st,n:x.listens[st.id]||0}}).sort(function(a,b){return b.n-a.n||a.st.name.localeCompare(b.st.name,"ru")});
       h+='<div class="sec">🎧 Прослушали суру · нужно '+pn(x.listen,"раз","раза","раз")+'</div><div class="lsn" style="margin-top:0">';
       LL.forEach(function(r){var ok=r.n>=x.listen;h+='<div class="lst">'+avh(r.st,"s")+'<span class="mid nm">'+esc(r.st.name)+'</span><b style="color:'+(ok?"var(--ok)":r.n?"var(--gold)":"var(--mut)")+'">'+(ok?"✅ ":"")+r.n+' / '+x.listen+'</b></div>'});
       h+='</div>';
     }
-    var none=actS().filter(function(st){return !subs.some(function(s){return s.student_id===st.id})}).sort(function(a,b){return a.name.localeCompare(b.name,"ru")});
+    var none=hwTo(x).filter(function(st){return !subs.some(function(s){return s.student_id===st.id})}).sort(function(a,b){return a.name.localeCompare(b.name,"ru")});
     if(!subs.length)h+='<p class="mut sm" style="margin-top:10px">Ответов пока нет.</p>';
     if(none.length)h+='<div class="sec">Не сдали · '+none.length+'</div><p class="mut sm" style="margin-bottom:8px">Если ученик ответил на уроке, нажмите на имя — задание зачтётся с баллами.</p><div class="pick">'+none.map(function(st){return '<button class="pk" data-a="rvok" data-id="'+x.id+'" data-v="'+esc(st.id)+'" data-k="oral">✓ '+esc(st.name)+'</button>'}).join("")+'</div>';
   }
@@ -2981,8 +2998,10 @@ function hwAct(a,b){
   var id=b.dataset.id,v=b.dataset.v,k=b.dataset.k,x=id&&HW?HW.items.filter(function(h){return h.id===id})[0]:null,F;
   switch(a){
     case"hwreload":HWerr="";hwLoad();break;
-    case"hwnew":UI.hwForm={id0:null,id:null,title:"",body:"",due:"",points:3,sura:"",listen:"",files:[]};UI.dropKeep=true;break;
-    case"hwedit":if(x){UI.hwForm={id0:x.id,id:x.id,title:x.title,body:x.body,due:x.due||"",points:x.points,sura:x.sura||"",listen:x.listen||"",files:[]};UI.dropKeep=true}break;
+    case"hwnew":UI.hwForm={id0:null,id:null,title:"",body:"",due:"",points:3,sura:"",listen:"",files:[],all:true,sel:{}};UI.dropKeep=true;break;
+    case"hwedit":if(x){UI.hwForm={id0:x.id,id:x.id,title:x.title,body:x.body,due:x.due||"",points:x.points,sura:x.sura||"",listen:x.listen||"",files:[],all:!(x.to_students&&x.to_students.length),sel:hwSelOf(x)};UI.dropKeep=true}break;
+    case"hwall":F=UI.hwForm;if(F){F.all=v==="1";F.err=""}break;
+    case"hwpick":F=UI.hwForm;if(F){F.sel[id]=!F.sel[id];F.err=""}break;
     case"hwclose":recStop();UI.hwForm=null;UI.confirm=null;UI.dropKeep=true;break;
     case"hwtoggle":
       cancelReviewRecording();
@@ -2996,8 +3015,10 @@ function hwAct(a,b){
       if(F.listen&&!F.sura){F.err="Чтобы считать прослушивания, выберите суру в списке «Выучить суру»";break}
       if(F.listen&&!plFind(F.sura)){F.err="Для этой суры пока нет записи в плеере. Есть: Аль-Фатиха, Аят аль-Курси и суры 78–114";break}
       if(REC){F.err="Сначала остановите запись";break}
+      var toIds=null;if(!F.all){toIds=annStudents().filter(function(st){return F.sel[st.id]}).map(function(st){return st.id});if(!toIds.length){F.err="Отметьте, кому дать задание, или нажмите «Всем»";break}}
       F.busy=true;F.err="";F.prog="Сохраняю…";render();
-      rpc("hw_save",{p_token:TOK,p_slug:G.slug,p_id:F.id,p_title:F.title,p_body:F.body,p_due:F.due||null,p_points:F.points,p_sura:F.sura||null,p_listen:F.listen||null})
+      var hwArgs={p_token:TOK,p_slug:G.slug,p_id:F.id,p_title:F.title,p_body:F.body,p_due:F.due||null,p_points:F.points,p_sura:F.sura||null,p_listen:F.listen||null};if(toIds)hwArgs.p_to=toIds;
+      rpc("hw_save",hwArgs)
         .then(function(r){F.id=r.id;return upAll(r.id,F)})
         .then(function(){UI.hwForm=null;UI.dropKeep=true;flash("Задание сохранено");kick();return hwLoad()})
         .catch(function(e){if(F.id)kick();F.busy=false;F.err=emsg(e)+(F.id?". Задание сохранено, но не все файлы загрузились — нажмите кнопку ещё раз.":"");hwLoad()});
