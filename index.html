@@ -3431,7 +3431,7 @@ function refreshGroup(){
   if(!G)return Promise.resolve();
   if(Q.length||saving){save();return Promise.resolve()}
   var slug=G.slug;
-  return rpc("group_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug||Q.length||saving||r.closed)return;S=migrate(r.data);G.version=r.version;G.name=r.name;G.shared_profiles=r.shared_profiles||{};R.offline=false}).catch(function(){});
+  return rpc("group_get",V_({p_slug:slug})).then(function(r){if(!G||G.slug!==slug||Q.length||saving||r.closed)return;S=migrate(r.data);G.version=r.version;G.name=r.name;G.shared_profiles=r.shared_profiles||{};R.offline=false;var rcn=store.get("recent",[]);if(rcn.some(function(x){return x.slug===slug&&x.name!==r.name})){store.set("recent",rcn.map(function(x){return x.slug===slug?{slug:x.slug,name:r.name}:x}))}}).catch(function(){});
 }
 async function waitSubgroupSave(){
   var slug=G.slug,deadline=Date.now()+12000;
