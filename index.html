@@ -3413,7 +3413,7 @@ function vPins(){
   var L=actS().sort(function(a,b){return a.name.localeCompare(b.name,"ru")});
   h+='<p class="sm" style="margin:0 0 10px">Код группы: <b class="pin">'+esc(G.slug)+'</b> — он нужен родителям при входе.</p>';
   L.forEach(function(s){var c=UI.pins[s.id]||{};h+='<div class="pinr"><div class="pinn">'+avh(s,"s")+'<b>'+esc(s.name)+'</b></div><div class="pinc"><span class="pinx"><small>ученик</small><b>'+esc(c.c||"—")+'</b></span><span class="pinx"><small>родитель</small><b>'+esc(c.p||"—")+'</b></span><button class="btn sm" data-a="pincopy1" data-id="'+s.id+'" aria-label="Скопировать сообщение для семьи">📋</button>'+(UI.confirm==="pin"+s.id?'<span class="btns"><button class="btn sm dng" data-a="pinnew" data-id="'+s.id+'">Новый PIN ученика</button><button class="btn sm dng" data-a="pinnewp" data-id="'+s.id+'">Новый код родителя</button><button class="btn sm" data-a="noconf">Отмена</button></span>':'<button class="btn sm" data-a="conf" data-k="pin'+s.id+'" aria-label="Выдать новый код">🔁</button>')+'</div></div>'});
-  return h+'<div class="btns" style="margin-top:10px"><button class="btn" data-a="pinshide">Скрыть</button></div></div>';
+  return h+'<div class="btns" style="margin-top:10px"><button class="btn pri" data-a="pincopyall">📋 Скопировать все коды</button><button class="btn" data-a="pinshide">Скрыть</button></div><p class="mut sm" style="margin-top:6px">Список всех учеников с кодами — для себя или второго учителя, не для общего чата.</p></div>';
 }
 /* Семьи: учитель отмечает братьев и сестёр одного родителя. Родитель входит по коду одного ребёнка — остальные появляются в его кабинете сами (родитель_siblings в базе) */
 function famGroups(){var m={};actS().forEach(function(s){if(s.fam)(m[s.fam]=m[s.fam]||[]).push(s)});return Object.keys(m).map(function(k){return{id:k,list:m[k]}}).filter(function(f){return f.list.length>1})}
@@ -3599,6 +3599,9 @@ function hwAct(a,b){
     case"pincopy1":var pc1=UI.pins&&UI.pins[id]||{},st1=by(id);if(!st1)return true;
       copy([APP+" · "+G.name,"Ассаляму алейкум! Ссылка на группу: "+groupLink(G.slug),"Код группы: "+G.slug,"","🧒 Для ребёнка: «Я ученик» → "+st1.name+" → PIN "+(pc1.c||"—"),"🏡 Для родителя: «Я родитель» → код группы "+G.slug+" → "+st1.name+" → код родителя "+(pc1.p||"—"),"","Коды личные — не пересылайте их в общий чат."].join("\n"),"Сообщение для семьи скопировано");return true;
     case"pinnew":rpc("student_pins",{p_token:TOK,p_slug:G.slug,p_make:false,p_student:id}).then(function(r){UI.pins=pinsMap(r);UI.confirm=null;flash("Выдан новый PIN-код");render()}).catch(function(e){flash(emsg(e));render()});return true;
+    case"pincopyall":if(!UI.pins)return true;
+      var pall=actS().slice().sort(function(a,b){return a.name.localeCompare(b.name,"ru")}).map(function(st,i){var c=UI.pins[st.id]||{};return (i+1)+". "+st.name+" — ученик "+(c.c||"—")+", родитель "+(c.p||"—")});
+      copy([APP+" · "+G.name,"Ссылка: "+groupLink(G.slug),"Код группы: "+G.slug,"","PIN ученика (4 цифры) — «Я ученик». Код родителя (6 цифр) — «Я родитель».",""].concat(pall).concat(["","Коды личные — не публикуйте их в общем чате."]).join("\n"),"Скопированы коды: "+pall.length);return true;
     case"pinshide":UI.pins=null;break;
 
     default:return false;
