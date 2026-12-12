@@ -51,3 +51,8 @@ insert into teacher_groups(teacher_id, group_id)
 select t.id, g.id from teachers t, groups g where t.login = 'zulfat' and g.slug = '7hbdxa'
   and not exists (select 1 from teacher_groups x where x.teacher_id = t.id and x.group_id = g.id);
 select chat_teachers('7hbdxa') teachers;
+
+-- 2026-12-12, вторая часть (ПРИМЕНЕНО): учителя в чате — по подгруппам ученика.
+-- У подгруппы поле teacher (id учителя). «Медресе»: Суббота → Амина, Воскресенье → Зульфат.
+-- chat_teachers(p_slug, p_student): учителя подгрупп ученика; если у подгрупп группы учителя не заданы — все учителя группы.
+-- (полный текст функции применён через SQL Editor, см. ЖУРНАЛ.md 2026-12-12)
