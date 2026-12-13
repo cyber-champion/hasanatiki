@@ -1424,7 +1424,7 @@ function sayS(k,html){return '<div class="say sm3" data-narrator="'+(k==="asl"?"
 var PRAISE=["Ма ша Аллах!","Баракаллаху фик! Так держать","Отлично! Ты молодец","Верно! Ещё шаг к цели","АльхамдулиЛлях, правильно!"];
 function praise(){return PRAISE[rnd(PRAISE.length)]}
 function taskPraise(task){return task.praise||(task.praise=praise())}
-function say(k,html,spoken){var tb=TTSOK&&k!=="duo";return '<div class="say"'+(spoken?' data-say="'+esc(spoken)+'"':"")+(tb?' data-narrator="'+(k==="asl"?"asl":"sab")+'"':"")+'><div class="who">'+(k==="duo"?mas("sab",96)+mas("asl",44,"bee"):mas(k,96))+'</div><p>'+html+'</p>'+(tb?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>'}
+function say(k,html,spoken,src){var tb=TTSOK&&k!=="duo";return '<div class="say"'+(spoken?' data-say="'+esc(spoken)+'"':"")+(src?' data-say-src="'+esc(src)+'"':"")+(tb?' data-narrator="'+(k==="asl"?"asl":"sab")+'"':"")+'><div class="who">'+(k==="duo"?mas("sab",96)+mas("asl",44,"bee"):mas(k,96))+'</div><p>'+html+'</p>'+(tb?'<button class="ttsb" data-a="tts" aria-label="Прочитать вслух">🔊</button>':"")+'</div>'}
 var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;render()});
 window.addEventListener("appinstalled",function(){deferredInstall=null;flash("Приложение установлено");render()});
@@ -3499,9 +3499,9 @@ function vStudentCab(){
 function cabSay(s,done,wait,todo){
   if(!HW||!HW.items.length||UI.seg==="chat")return"";
   var ret=HW.items.filter(function(x){return x.my&&x.my.status==="returned"}).length,first=esc(String(s.name).split(" ")[0]);
-  if(ret){var rw=ret>1?(ret===2?"два задания":ret===3?"три задания":ret===4?"четыре задания":"несколько заданий"):"задание",rs="Учитель вернул "+rw+" на доработку. Посмотри "+(ret>1?"их комментарии":"его комментарий")+", исправь и сдай снова — у тебя получится!";return say("sab",first+", учитель вернул "+(ret>1&&ret<5?rw:ret>1?pn(ret,"задание","задания","заданий"):"задание")+" на доработку. Посмотри "+(ret>1?"их комментарии":"его комментарий")+", исправь и сдай снова — у тебя получится!",rs)}
-  if(todo)return say("sab",first+", тебя ждёт "+pn(todo,"задание","задания","заданий")+". Выполни и нажми «Сдать задание» — я буду болеть за тебя!");
-  if(wait)return say("asl","Отлично, "+first+"! Учитель скоро проверит твою работу — а я пока соберу для тебя хасанаты 🍯");
+  if(ret){var rw=ret>1?(ret===2?"два задания":ret===3?"три задания":ret===4?"четыре задания":"несколько заданий"):"задание";return say("sab",first+", учитель вернул "+(ret>1&&ret<5?rw:ret>1?pn(ret,"задание","задания","заданий"):"задание")+" на доработку. Посмотри "+(ret>1?"их комментарии":"его комментарий")+", исправь и сдай снова — у тебя получится!",null,"audio/kryukov/el/5ec4fa2b3aff9c63.mp3")}
+  if(todo)return say("sab",first+", тебя ждёт "+pn(todo,"задание","задания","заданий")+". Выполни и нажми «Сдать задание» — я буду болеть за тебя!",null,"audio/kryukov/el/074b1197cd55ca2a.mp3");
+  if(wait)return say("asl","Отлично, "+first+"! Учитель скоро проверит твою работу — а я пока соберу для тебя хасанаты 🍯",null,"audio/ekaterina/el/058f47f68cad6f69.mp3");
   return say("duo","Ма ша Аллах, "+first+"! Все задания сданы. Мы тобой гордимся!");
 }
 function hwCardS(x,role){
@@ -9465,7 +9465,15 @@ function act(a,b,e){
   if(a==="bellx"){UI.bell=0;render();return}
   if(a==="bellgo"){UI.bell=0;if(b.hash===location.hash){if(R.view==="parent"){refreshParentPrayers(true);window.scrollTo(0,0)}render()}return}
   if(a==="brand"){brandTap(b);return}
-  if(a==="tts"){var sp=b.closest(".say,.hello");if(sp){var pp=sp.querySelector("p");ttsRead([{text:sp.getAttribute("data-say")||(pp?pp.textContent:""),actor:ttsActor(sp),recorded:!!sp.closest(".abbox")}])}return}
+  if(a==="tts"){
+    var sp=b.closest(".say,.hello");
+    if(sp){
+      var src=sp.getAttribute("data-say-src"),pp=sp.querySelector("p");
+      if(src)ttsRead([{src:src}]);
+      else ttsRead([{text:sp.getAttribute("data-say")||(pp?pp.textContent:""),actor:ttsActor(sp),recorded:!!sp.closest(".abbox")}]);
+    }
+    return;
+  }
   if(a==="ttsall"){ttsRead(ttsScreen());return}
   if(a==="tts-question"&&LS&&LS.step==="game"){laStop();ttsRead(ttsScreen(true));return}
   if(a==="tts-asal-toggle"){store.set("voice_asal",asalOn()?0:1);ttsCancel();render();return}
