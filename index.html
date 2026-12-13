@@ -3586,9 +3586,12 @@ function hwLessonOptions(F){
       return '<option value="'+esc(lesson[0])+'">'+esc(lesson[1])+'</option>';
     }).join("")+'</select></div></div><button type="button" class="btn sm" data-a="hw-add-lesson">Добавить урок</button></details>';
 }
-function hwReadLessonDraft(F){
+function hwReadDraft(F){
   F.title=val("hw_title");F.body=val("hw_body");F.sura=val("hw_sura");F.listen=val("hw_listen");
-  F.due=val("hw_due");F.points=val("hw_pts");F.topicSubject=val("hw_topic_subject");F.topicOpen=true;F.review=null;
+  F.due=val("hw_due");F.points=val("hw_pts");
+}
+function hwReadLessonDraft(F){
+  hwReadDraft(F);F.topicSubject=val("hw_topic_subject");F.topicOpen=true;F.review=null;
 }
 function hwAddLesson(F){
   if(!F||F.busy)return;
@@ -3617,6 +3620,40 @@ function hwLessonBody(body){
     return rich(line);
   }).join("<br>");
 }
+function hwIsSuraRepeat(F){
+  return !F.sura&&(F.suraPreset?.mode==="repeat"||
+    /^Повторить (?:суру «|Аят аль-Курси(?:[ .]|$))/i.test(F.title||"")||
+    /^Повтори наизусть (?:суру «|Аят аль-Курси(?:[ .]|$))/i.test(F.body||""));
+}
+function hwSuraPreset(mode,sura){
+  if(!SUR.includes(sura)||(mode!=="learn"&&mode!=="repeat"))return null;
+  var repeat=mode==="repeat",name=sura===AYAT?sura:"суру «"+sura+"»";
+  return {
+    mode:mode,sura:repeat?"":sura,points:10,
+    title:(repeat?"Повторить ":"Выучить ")+name,
+    body:(repeat?"Повтори наизусть ":"Выучи наизусть ")+name+". Запиши чтение целиком и прикрепи голосовое к заданию."
+  };
+}
+function vHwSuraPresets(F){
+  var selected=F.presetSura||F.sura,disabled=F.busy?" disabled":"";
+  return '<details class="field" data-open-key="hw-sura-presets"'+(F.suraPreset?" open":"")+'><summary><b>Заготовки по сурам</b> <span class="sm mut">· 10 баллов</span></summary>'+
+    '<div class="field" style="margin-top:8px"><label for="hw_preset_sura">Выберите суру</label><select id="hw_preset_sura"'+disabled+'><option value="">— Выберите —</option>'+
+    SUR.map(function(n){return '<option value="'+esc(n)+'"'+(selected===n?" selected":"")+'>'+esc((NUM[n]?NUM[n]+". ":"")+n)+'</option>'}).join("")+
+    '</select></div><div class="btns"><button type="button" class="btn sm" data-a="hw-sura-preset" data-v="learn"'+disabled+'>Выучить суру</button>'+
+    '<button type="button" class="btn sm" data-a="hw-sura-preset" data-v="repeat"'+disabled+'>Повторить суру</button></div></details>';
+}
+function hwApplySuraPreset(F,mode){
+  if(!F||F.id0||F.id||F.busy)return;
+  var sura=val("hw_preset_sura"),preset=hwSuraPreset(mode,sura);
+  if(!preset){flash("Сначала выберите суру");return}
+  hwReadDraft(F);
+  var body=F.body.trim(),previous=F.suraPreset,extra=previous&&body.startsWith(previous.body)?body.slice(previous.body.length).trim():body;
+  var nextBody=[preset.body,extra].filter(Boolean).join("\n\n");
+  if(nextBody.length>4000){flash("Сократите текст, чтобы добавить заготовку");return}
+  F.suraPreset=preset;F.presetSura=sura;F.title=preset.title;F.body=nextBody;F.sura=preset.sura;F.points=preset.points;
+  if(mode==="repeat")F.listen="";
+  F.review=null;F.err="";UI.dropKeep=true;
+}
 function taharatHomeworkOptions(){
   if(!GC.th||!subjOn("th"))return "";
   return '<details class="field"><summary>Задания из предмета «Тахарат»</summary><div class="btns" style="margin-top:8px">'+GC.th.les.map(function(lesson,i){return '<button type="button" class="btn sm" data-a="hw-taharat" data-v="'+i+'">'+esc(lesson.t)+'</button>'}).join("")+'</div></details>';
@@ -3625,7 +3662,7 @@ function vHwForm(x){
   var F=UI.hwForm;
   if(!x&&!(F&&!F.id0))return '<div class="box"><button class="btn pri wide" data-a="hwnew">+ Новое задание</button></div>';
   if(!F)return"";
-  return '<div class="'+(x?"form":"box")+'">'+(x?"":'<h2>Новое задание</h2>'+taharatHomeworkOptions())+hwLessonOptions(F)+'<div class="field"><label for="hw_title">Название</label><input id="hw_title" type="text" maxlength="120" placeholder="Например: выучить суру Аль-Ихлас" value="'+esc(F.title)+'"></div><div class="field"><label for="hw_body">Что нужно сделать</label><textarea id="hw_body" maxlength="4000" style="min-height:110px" placeholder="Опишите задание. Можно вставить ссылку.">'+esc(F.body)+'</textarea></div><div class="field"><label for="hw_sura">Выучить суру (необязательно) — при приёме она засчитается сама</label><select id="hw_sura"><option value="">— без суры —</option>'+SUR.map(function(n){return '<option value="'+esc(n)+'"'+(F.sura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n))+'</option>'}).join("")+'</select></div><div class="field"><label for="hw_listen">🎧 Сколько раз прослушать суру в плеере (необязательно)</label><input id="hw_listen" type="number" min="0" max="500" placeholder="Например: 33" value="'+(F.listen?esc(F.listen):"")+'"><p class="mut sm" style="margin-top:4px">Ученик слушает чтение аль-Хусари в приложении, а вы видите, сколько раз он прослушал суру целиком.</p></div>'+hwWho(F)+'<div class="grid2"><div class="field"><label for="hw_due">Сдать до (необязательно)</label><input id="hw_due" type="date" value="'+esc(F.due)+'"></div><div class="field"><label for="hw_pts">Баллов за выполнение</label><input id="hw_pts" type="number" min="0" max="50" value="'+esc(F.points)+'"></div></div>'+
+  return '<div class="'+(x?"form":"box")+'">'+(x?"":'<h2>Новое задание</h2>'+vHwSuraPresets(F)+taharatHomeworkOptions())+hwLessonOptions(F)+'<div class="field"><label for="hw_title">Название</label><input id="hw_title" type="text" maxlength="120" placeholder="Например: выучить суру Аль-Ихлас" value="'+esc(F.title)+'"></div><div class="field"><label for="hw_body">Что нужно сделать</label><textarea id="hw_body" maxlength="4000" style="min-height:110px" placeholder="Опишите задание. Можно вставить ссылку.">'+esc(F.body)+'</textarea></div><div class="field"><label for="hw_sura">Выучить суру (необязательно) — при приёме она засчитается сама</label><select id="hw_sura"><option value="">— без суры —</option>'+SUR.map(function(n){return '<option value="'+esc(n)+'"'+(F.sura===n?" selected":"")+'>'+(NUM[n]?NUM[n]+". "+esc(n):esc(n))+'</option>'}).join("")+'</select></div><div class="field"><label for="hw_listen">🎧 Сколько раз прослушать суру в плеере (необязательно)</label><input id="hw_listen" type="number" min="0" max="500" placeholder="Например: 33" value="'+(F.listen?esc(F.listen):"")+'"><p class="mut sm" style="margin-top:4px">Ученик слушает чтение аль-Хусари в приложении, а вы видите, сколько раз он прослушал суру целиком.</p></div>'+hwWho(F)+'<div class="grid2"><div class="field"><label for="hw_due">Сдать до (необязательно)</label><input id="hw_due" type="date" value="'+esc(F.due)+'"></div><div class="field"><label for="hw_pts">Баллов за выполнение</label><input id="hw_pts" type="number" min="0" max="50" value="'+esc(F.points)+'"></div></div>'+
     (x?filesBlock(x.files,true):"")+pickedBlock(F)+'<p><button class="btn" data-a="hw-preview">Как увидит ученик</button></p><article class="box hw" id="homework-preview" hidden></article><p class="mut sm" style="margin-bottom:10px">Аудио, PDF, Word, фото, видео — до 25 МБ каждый файл.</p>'+(F.err?'<p class="note err" style="margin-bottom:10px">'+esc(F.err)+'</p>':"")+
     homeworkReviewPreview(F)+'<div class="btns"><button class="btn pri" data-a="hwsave"'+(F.busy?" disabled":"")+'>'+(F.busy?esc(F.prog||"Сохраняю…"):F.id&&!F.id0?"Повторить загрузку":F.review?(x?"Применить и уведомить":"Опубликовать задание"):x&&!F.audienceTouched?"Сохранить":"Проверить получателей")+'</button>'+(F.busy?"":'<button class="btn" data-a="hwclose">Отмена</button>')+(x&&!F.busy?confirmBtn("hwdel"+x.id,"🗑 Удалить задание","hwdel",x.id):"")+'</div></div>';
 }
@@ -3747,7 +3784,7 @@ function hwAct(a,b){
       F.title=val("hw_title").trim();F.sura=val("hw_sura");if(!F.title&&F.sura)F.title="Выучить суру «"+F.sura+"»";F.body=val("hw_body").trim();F.due=val("hw_due");F.points=Math.max(0,Math.min(50,parseInt(val("hw_pts"),10)||0));
       if(!F.title){F.err="Введите название задания";break}
       F.listen=Math.max(0,Math.min(500,parseInt(val("hw_listen"),10)||0))||"";
-      if(!F.sura){var fk=plFind(F.title);if(fk)F.sura=plName(fk)}      // «Ихлас» в названии — значит, сура Аль-Ихлас
+      if(!F.sura&&!hwIsSuraRepeat(F)){var fk=plFind(F.title);if(fk)F.sura=plName(fk)}      // «Ихлас» в названии — значит, сура Аль-Ихлас
       if(F.listen&&!F.sura){F.err="Чтобы считать прослушивания, выберите суру в списке «Выучить суру»";break}
       if(F.listen&&!plFind(F.sura)){F.err="Для этой суры пока нет записи в плеере. Есть: Аль-Фатиха, Аят аль-Курси и суры 78–114";break}
       if(REC){F.err="Сначала остановите запись";break}
@@ -4093,6 +4130,11 @@ function chRecord(sura,to){
 }
 function chBtns(m,st){
   var h="",mt="margin-top:6px;margin-right:6px",hh=hwMatch(st.id,m.sura),isS=m.sura&&SUR.indexOf(m.sura)>-1,got=isS&&st.sur.indexOf(m.sura)>-1;
+  if(hh&&hwIsSuraRepeat(hh)){
+    h+='<button type="button" class="btn sm pri" data-a="chhw" data-id="'+esc(hh.id)+'" style="'+mt+'">Принять повтор'+(hh.points?" · +"+hh.points:"")+'</button>';
+    if(isS&&m.file&&m.dur!=null&&!m.failed&&!isPth(CH.sid))h+=vChSuraFix(m);
+    return h;
+  }
   if(isS&&!got)h+=lsnLine(st.id,m.sura);
   if(isS&&!got)h+='<button class="btn sm pri" data-a="chsura" data-v="'+esc(m.sura)+'" style="'+mt+'">✅ Засчитать суру'+(hh?" и задание":"")+'</button>';
   else if(hh)h+='<button class="btn sm pri" data-a="chhw" data-id="'+hh.id+'" style="'+mt+'">📚 Принять задание «'+esc(hh.title)+'»'+(hh.points?" +"+hh.points:"")+'</button>';
@@ -9545,10 +9587,12 @@ function act(a,b,e){
   }
   if(a==="hw-preview"){showHomeworkPreview();return}
   if(a==="hw-add-lesson"){if(canEdit()){hwAddLesson(UI.hwForm);render()}return}
+  if(a==="hw-sura-preset"){if(canEdit()){hwApplySuraPreset(UI.hwForm,v);render()}return}
   if(a==="hw-taharat"){
     var template=canEdit()&&UI.hwForm&&!UI.hwForm.id&&GC.th?.les[+v];
     var hwTitle=document.getElementById("hw_title"),hwBody=document.getElementById("hw_body");
     if(template&&hwTitle&&hwBody){
+      if(UI.hwForm.suraPreset){UI.hwForm.suraPreset=null;UI.hwForm.sura="";document.getElementById("hw_sura").value=""}
       UI.hwForm.title=hwTitle.value="Тахарат · "+template.t;
       UI.hwForm.body=hwBody.value=template.c[template.c.length-1][2];
       b.closest("details").open=false;
@@ -9811,6 +9855,7 @@ document.addEventListener("input",function(e){
   else if(t.id==="surq"){UI.surq=t.value;var s=by(UI.sheet),box=document.getElementById("surlist");if(s&&box)box.innerHTML=surPick(s)}
 });
 document.addEventListener("change",function(e){
+  if(e.target.id==="hw_preset_sura"&&UI.hwForm){UI.hwForm.presetSura=e.target.value;return}
   if(e.target.id==="hw_topic_subject"&&UI.hwForm){hwReadLessonDraft(UI.hwForm);UI.dropKeep=true;render();return}
   var t=e.target;
   if(t.dataset.prayerBonus&&canEdit()){
