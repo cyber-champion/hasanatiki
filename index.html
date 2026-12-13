@@ -1445,7 +1445,8 @@ function avShown(id){if(!SYMBOLS_ONLY||!AVM[id]||AVM[id][2]==="n")return id;var 
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var sess={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function fp(n){n=Math.round((+n||0)*2)/2;return String(n).replace(".",",")}
+function roundPoints(n){return Math.round((Number(n)||0)*4)/4}
+function fp(n){return String(roundPoints(n)).replace(".",",")}
 function pl(n,a,b,c){if(n%1)return b;var m=Math.abs(n)%100,k=m%10;return (m>10&&m<20)?c:k===1?a:(k>1&&k<5)?b:c}
 function pn(n,a,b,c){return (n%1?fp(n):n)+" "+pl(n,a,b,c)}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -1459,7 +1460,7 @@ var TR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh"
 function slugify(s){return String(s||"").toLowerCase().split("").map(function(c){return TR[c]!=null?TR[c]:c}).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 function err(code){var e=new Error(code);e.code=code;return e}
 var ERR={roster_student_unavailable:"Список учеников изменился. Обновите группу и заново проверьте состав.",homework_recipients_changed:"Состав получателей изменился. Проверьте список и подтвердите ещё раз.",homework_recipients_locked:"К заданию уже есть ответы или файлы. Состав получателей сохранён.",shared_student_remove:"У ученика общий профиль. Приостановите его вход в разделе «Группы и подгруппы».",shared_last_group:"У ученика должна остаться хотя бы одна группа с открытым входом.",shared_duplicate_name:"В этой группе уже есть карточка с таким именем. Сначала проверьте её.",shared_existing_data:"В выбранной группе уже есть другая история этого ученика. Изменения отменены.",shared_pair_exists:"Этот профиль уже связан с другой группой.",shared_link_missing:"Обновите страницу, чтобы увидеть актуальные группы.",subgroup_empty:"В этой подгруппе пока нет учеников",subgroup_missing:"Подгруппа больше недоступна. Проверьте состав.",subgroup_has_submissions:"К заданию уже есть ответы. Подгруппа закреплена.",group_saving:"Подождите, пока сохранится состав подгруппы, и повторите.",bad_time:"Выберите время в будущем (не позже чем через год)",student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
-function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(c==="tent_extra_off")return "Учитель выключил дополнительные предметы шатра.";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
+function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(c==="tent_extra_off")return "Учитель выключил дополнительные предметы шатра.";if(c==="refresh_listen_points")return "Обновите приложение, чтобы сохранять баллы с точностью до четверти.";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
 
 /* ================= связь с базой ================= */
 var TOK=store.get("tok",null),ME=null,ME_LIVE=false,ME_WAIT=!!TOK,AUTH_TASK=null;
@@ -1588,7 +1589,7 @@ function migrate(o){
     if(!AVM[s.av])s.av=OLD_EMOJI[s.av]&&AVM[OLD_EMOJI[s.av]]?OLD_EMOJI[s.av]:avDefault(s.g);
     s.sur=(Array.isArray(s.sur)?s.sur:[]).filter(function(x,i,a){return SUR.indexOf(x)>-1&&a.indexOf(x)===i});
     var wk={};if(s.wk&&typeof s.wk==="object")Object.keys(s.wk).forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(s.wk[k]|0)>0)wk[k]=s.wk[k]|0});s.wk=wk;
-    ["n","q","x","f","xp"].forEach(function(k){s[k]=Math.max(0,Math.round((+s[k]||0)*2)/2)});
+    ["n","q","x","f","xp"].forEach(function(k){s[k]=Math.max(0,roundPoints(s[k]))});
     if(s.hid)s.hid=true;else delete s.hid;
     if(s.fam)s.fam=String(s.fam).replace(/[^\w-]/g,"").slice(0,24);if(!s.fam)delete s.fam;
   });
@@ -1604,17 +1605,17 @@ function migrate(o){
         return {name:String(h.name||"Сезон").slice(0,40),end:h.end,subgroup:String(h.subgroup||g.name).slice(0,40),
           target:Math.max(0,h.target|0),completed:Math.max(0,h.completed|0),
           w:(Array.isArray(h.w)?h.w:[]).filter(Boolean).slice(0,10).map(function(row){
-            return {id:cid(row.id),name:String(row.name||"").slice(0,30),p:Math.round((Number(row.p)||0)*2)/2};
+            return {id:cid(row.id),name:String(row.name||"").slice(0,30),p:roundPoints(row.p)};
           })};
       })};
   });
   o.subgroupMode=o.subgroups.length>0||o.subgroupMode===true;
   o.log=(Array.isArray(o.log)?o.log:[]).filter(function(e){return e&&CAT[e.t]&&!isNaN(new Date(e.d))}).slice(0,Math.max(400,Number(o.logKeep)||0));
-  o.log.forEach(function(e){e.id=cid(e.id);e.s=cid(e.s);e.g=cid(e.g);e.v=Math.round((+e.v||0)*2)/2;e.note=String(e.note||"").slice(0,80);if(e.lid)e.lid=cid(e.lid);else delete e.lid});
+  o.log.forEach(function(e){e.id=cid(e.id);e.s=cid(e.s);e.g=cid(e.g);e.v=roundPoints(e.v);e.note=String(e.note||"").slice(0,80);if(e.lid)e.lid=cid(e.lid);else delete e.lid});
   o.hall=(Array.isArray(o.hall)?o.hall:[]).filter(function(h){return h&&typeof h==="object"});
-  o.hall.forEach(function(h){h.name=String(h.name||"Сезон");if(!/^\d{4}-\d{2}-\d{2}$/.test(h.end||""))h.end="2026-01-01";h.total=h.total|0;h.target=h.target|0;h.prize=String(h.prize||"");
-    h.w=(Array.isArray(h.w)?h.w:[]).slice(0,10).map(function(w){var o={name:String(w.name||""),av:AVM[w.av]?w.av:(OLD_EMOJI[w.av]||"n-star"),p:w.p|0};if(w.id)o.id=cid(w.id);return o});
-    var b={};["n","q","x"].forEach(function(k){var x=h.best&&h.best[k];if(x)b[k]={name:String(x.name||""),v:x.v|0}});h.best=b});
+  o.hall.forEach(function(h){h.name=String(h.name||"Сезон");if(!/^\d{4}-\d{2}-\d{2}$/.test(h.end||""))h.end="2026-01-01";h.total=roundPoints(h.total);h.target=h.target|0;h.prize=String(h.prize||"");
+    h.w=(Array.isArray(h.w)?h.w:[]).slice(0,10).map(function(w){var o={name:String(w.name||""),av:AVM[w.av]?w.av:(OLD_EMOJI[w.av]||"n-star"),p:roundPoints(w.p)};if(w.id)o.id=cid(w.id);return o});
+    var b={};["n","q","x"].forEach(function(k){var x=h.best&&h.best[k];if(x)b[k]={name:String(x.name||""),v:roundPoints(x.v)}});h.best=b});
   // Сама отметка хранит начисление на случай, если запись журнала уже вытеснена.
   o.attSeason=String(o.attSeason||"").slice(0,24);
   var attendanceLog=new Map(o.log.map(function(entry){return [entry.id,entry]}));
@@ -1636,9 +1637,9 @@ function migrate(o){
   o.cats=cats;
   o.att=att;o.attPts=[0,1,2,3].indexOf(o.attPts)>-1?o.attPts:1;
   o.surPts=Math.max(0,Math.min(10,o.surPts|0));
-  // начисления дома: ls — за прослушивание суры, lr — за повтор за чтецом, lc — потолок баллов в день за прослушивание (читает сервер listen_score)
+  // ls и lr — обычные ставки, lc — число прослушиваний до снижения, la — ставка после порога.
   var rw=o.rew&&typeof o.rew==="object"?o.rew:{},hf=function(v,d,hi){v=+v;if(!isFinite(v)||v<0)v=d;return Math.min(hi,Math.round(v*2)/2)};
-  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,1,10),lc:Math.min(500,Math.round(isFinite(+rw.lc)&&+rw.lc>=0&&rw.lc!==""&&rw.lc!=null?+rw.lc:50)),cd:isFinite(+rw.cd)&&+rw.cd>=0&&rw.cd!==""&&rw.cd!=null?Math.min(50,Math.round(+rw.cd*2)/2):3.5,cm:isFinite(+rw.cm)&&+rw.cm>=0&&rw.cm!==""&&rw.cm!=null?Math.min(100,Math.round(+rw.cm)):10};
+  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,1,10),lc:listenThreshold(rw.lc),la:listenAfterRate(rw.la),cd:isFinite(+rw.cd)&&+rw.cd>=0&&rw.cd!==""&&rw.cd!=null?Math.min(50,Math.round(+rw.cd*2)/2):3.5,cm:isFinite(+rw.cm)&&+rw.cm>=0&&rw.cm!==""&&rw.cm!=null?Math.min(100,Math.round(+rw.cm)):10};
   o.v=4;return o;
 }
 var S=null,G=null;           // данные открытой группы и {slug,name,version}
@@ -2564,9 +2565,9 @@ function vHall(){
       : ' · группа набрала '+pn(se.total||0,"балл","балла","баллов")+(se.target&&se.total>=se.target?" · общая цель выполнена 🎉":"");
     var title=se.subgroup?se.subgroup+' · '+se.name:se.name;
     var h='<div class="box"><h2>🏆 '+esc(title)+'</h2><p class="mut sm" style="margin:-6px 0 10px">Закончился '+fdate(se.end+"T12:00:00",{day:"numeric",month:"long",year:"numeric"})+summary+'</p>';
-    (se.w||[]).forEach(function(w,i){if(i>2){h+='<div class="hall-w" style="padding:3px 0;opacity:.85"><span class="m" style="font-size:15px;width:26px;text-align:center;font-weight:900;color:var(--mut)">'+(i+1)+'</span><div class="av s" style="--c:var(--line);width:32px;height:32px">'+hallAv(w)+'</div><span class="mid nm" style="font-size:15px">'+esc(w.name)+'</span><b>'+w.p+'</b></div>';return}h+='<div class="hall-w"><span class="m">'+medal(i)+'</span><div class="av s" style="--c:var(--gold)">'+hallAv(w)+'</div><span class="mid nm" style="font-size:17px">'+esc(w.name)+'</span><b style="color:var(--gold)">'+w.p+'</b></div>'});
+    (se.w||[]).forEach(function(w,i){if(i>2){h+='<div class="hall-w" style="padding:3px 0;opacity:.85"><span class="m" style="font-size:15px;width:26px;text-align:center;font-weight:900;color:var(--mut)">'+(i+1)+'</span><div class="av s" style="--c:var(--line);width:32px;height:32px">'+hallAv(w)+'</div><span class="mid nm" style="font-size:15px">'+esc(w.name)+'</span><b>'+fp(w.p)+'</b></div>';return}h+='<div class="hall-w"><span class="m">'+medal(i)+'</span><div class="av s" style="--c:var(--gold)">'+hallAv(w)+'</div><span class="mid nm" style="font-size:17px">'+esc(w.name)+'</span><b style="color:var(--gold)">'+fp(w.p)+'</b></div>'});
     var b=se.best||{};
-    if(b.n||b.q||b.x)h+='<div class="tags" style="margin-top:10px">'+(b.n?'<span class="tg tn">🕌 Больше всех намазов: '+esc(b.n.name)+' ('+b.n.v+')</span>':"")+(b.q?'<span class="tg tq">📖 Больше всех Корана: '+esc(b.q.name)+' ('+b.q.v+')</span>':"")+(b.x?'<span class="tg tx">⭐ Самый активный: '+esc(b.x.name)+'</span>':"")+'</div>';
+    if(b.n||b.q||b.x)h+='<div class="tags" style="margin-top:10px">'+(b.n?'<span class="tg tn">🕌 Больше всех намазов: '+esc(b.n.name)+' ('+fp(b.n.v)+')</span>':"")+(b.q?'<span class="tg tq">📖 Больше всех Корана: '+esc(b.q.name)+' ('+fp(b.q.v)+')</span>':"")+(b.x?'<span class="tg tx">⭐ Самый активный: '+esc(b.x.name)+'</span>':"")+'</div>';
     return h+'</div>';
   }).join("");
 }
@@ -2797,9 +2798,15 @@ function attTable(L){
     h+='<td style="text-align:center;font-weight:800">'+(a.n?Math.round(a.p/a.n*100)+"%":"—")+'</td></tr>'});
   return h+'</table></div>';
 }
+function listenThreshold(value){
+  return value!=null&&value!==""&&Number.isFinite(+value)&&+value>=0?Math.min(10000,Math.round(+value)):50;
+}
+function listenAfterRate(value){
+  return value!=null&&value!==""&&Number.isFinite(+value)&&+value>=0?Math.min(10,roundPoints(value)):.25;
+}
 // «Начисления»: баллы дома (читает сервер) и посещения — всё в одном месте, с телефона
 function vRewBox(){
-  var R=S.rew||{ls:.5,lr:1,lc:50},H=[0,.5,1,1.5,2,3],C=[10,20,30,50,100,200];
+  var R=S.rew||{ls:.5,lr:1,lc:50,la:.25},H=[0,.5,1,1.5,2,3];
   var cd=R.cd!=null?R.cd:3.5,cm=R.cm!=null?R.cm:10;
   var sel=function(id,lab,val,opts,off,fmt){opts=opts.slice();if(opts.indexOf(val)<0){opts.push(val);opts.sort(function(a,b){return a-b})}return '<div class="field" style="margin:0 0 10px"><label for="'+id+'">'+lab+'</label><select id="'+id+'">'+opts.map(function(n){return '<option value="'+n+'"'+(n===val?" selected":"")+'>'+(n?fmt(n):off)+'</option>'}).join("")+'</select></div>'};
   var pts=function(n){return "+"+pn(n,"балл","балла","баллов")};
@@ -2808,7 +2815,9 @@ function vRewBox(){
     '<div class="sec" style="margin-top:0">🏠 Дома, в своём кабинете</div>'+
     sel("rew_ls","🎧 За прослушивание суры целиком",R.ls,H,"не начислять",pts)+
     sel("rew_lr","🔁 За повтор суры за чтецом (с паузами)",R.lr,H,"не начислять",pts)+
-    sel("rew_lc","📅 Не больше в день за прослушивание",R.lc,C,"",function(n){return pn(n,"балла","балла","баллов")})+
+    '<div class="grid2"><div class="field"><label for="rew_lc">После скольких прослушиваний уменьшать балл</label><input id="rew_lc" type="number" inputmode="numeric" min="0" max="10000" step="1" value="'+listenThreshold(R.lc)+'"></div>'+
+    '<div class="field"><label for="rew_la">Баллы за каждое прослушивание после порога</label><input id="rew_la" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="'+listenAfterRate(R.la)+'"></div></div>'+
+    '<p class="mut sm" style="margin:-4px 0 10px">Прослушивания и повторы считают вместе за день. После порога применяется меньшая из ставок, без дневного потолка.</p>'+
     '<div class="sec">🏙️ Город ребёнка</div>'+
     sel("rew_cd","🏗️ Сколько зданий дают 1 финик в день",cd,[0,2,3,3.5,5,7,10],"город не приносит финики",function(n){return String(n).replace(".",",")+" "+(n<5?"здания":"зданий")})+
     sel("rew_cm","📅 Не больше фиников в день от города",cm,[3,5,10,20,30],"",function(n){return pn(n,"финик","финика","фиников")})+
@@ -4472,7 +4481,7 @@ function plCounted(P){
   rpc("listen_score",{p_slug:slug,p_stoken:STOK.t,p_sura:name,p_rep:P.gap>0}).then(function(r){
     if(G&&G.slug===slug&&STOK&&STOK.t===credit.token&&r&&r.ok&&r.points>0){flash("🎧 +"+pn(r.points,"балл","балла","баллов")+(P.gap>0?" за повторение за чтецом":" за прослушивание суры"));sfx("ok");refreshGroup().then(render)}
     if(PL!==P)return;
-    if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Баллы за прослушивание на сегодня закончились (до "+pn(S&&S.rew&&S.rew.lc!=null?S.rew.lc:50,"балла","балла","баллов")+" в день). Слушай дальше — завтра баллы пойдут снова";if(HW&&HW.items)HW.items.forEach(function(h){if(h.sura===name&&h.my_listens!=null)h.my_listens++});render()}
+    if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Прослушивание засчитано. По настройкам группы оно без баллов.";if(HW&&HW.items)HW.items.forEach(function(h){if(h.sura===name&&h.my_listens!=null)h.my_listens++});render()}
     else P.msg=r&&r.why==="limit"?"На сегодня прослушиваний достаточно":"Это прослушивание не засчитано: запись проиграна слишком быстро";
     plRender();
   }).catch(function(){if(PL===P){P.msg="Нет связи — прослушивание не засчитано";plRender()}});
@@ -9500,7 +9509,16 @@ document.addEventListener("input",function(e){
   if(t.id==="amt")UI.amt=t.value;
   if(t.id==="g_sid")UI.gSid=t.value;
   if(t.id==="pday"){var pv=t.value;UI.pday=/^\d{4}-\d{2}-\d{2}$/.test(pv)&&pv<=ymd(new Date())?pv:"";render()}
-  if(/^rew_(ls|lr|lc|cd|cm)$/.test(t.id)&&canEdit()){var rk=t.id.slice(4),rv=parseFloat(t.value);if(isFinite(rv)&&rv>=0){mut(function(){S.rew=S.rew||{ls:.5,lr:1,lc:50};S.rew[rk]=rv});flash("Начисление сохранено");render()}}
+  if(/^rew_(ls|lr|lc|la|cd|cm)$/.test(t.id)&&canEdit()){
+    var rk=t.id.slice(4),rv=parseFloat(t.value);
+    if(Number.isFinite(rv)&&rv>=0){
+      if(rk==="lc")rv=listenThreshold(rv);
+      if(rk==="la")rv=listenAfterRate(rv);
+      mut(function(){S.rew=S.rew||{ls:.5,lr:1,lc:50,la:.25};S.rew[rk]=rv});
+      flash("Начисление сохранено");
+      render();
+    }
+  }
   if(t.id==="surpts"&&canEdit()){var spv=parseInt(t.value,10)||0;mut(function(){S.surPts=spv});flash(spv?"За новую суру: +"+pn(spv,"балл","балла","баллов"):"За суры баллы в рейтинг не начисляются");render()}
   else if(t.id==="note")UI.note=t.value;
   else if(t.id==="ch_text"){UI.chDraft=t.value;chFit()}
