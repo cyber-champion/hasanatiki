@@ -1012,6 +1012,12 @@ button.roster-row:focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .roster-review li{overflow-wrap:anywhere}
 .homework-scope{background:var(--card2);padding:12px;border-radius:13px;margin:8px 0}
 .homework-scope p{margin:4px 0}
+.prayer-template,.sura-fix{padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+.prayer-template>summary{cursor:pointer}.prayer-template p,.sura-fix p{margin:7px 0}
+.prayer-template-row{padding:8px 0;border-top:1px solid var(--line)}.prayer-template-name,.prayer-template-checks{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prayer-template-name{justify-content:space-between}.prayer-template-name strong{color:var(--brand)}
+.prayer-template-checks label{font-size:14px;display:flex;align-items:center;gap:6px;min-height:38px}
+.prayer-template-checks input{width:20px;height:20px;accent-color:var(--brand)}
 </style>
 <script>(function(){var t="light";try{t=JSON.parse(localStorage.getItem("theme"))||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");try{var d=JSON.parse(localStorage.getItem("tod"));if(d)document.documentElement.setAttribute("data-tod",d)}catch(e){}})()</script>
 <link rel="stylesheet" href="family.css">
@@ -2784,6 +2790,41 @@ async function dateGrantSend(){
     if(G&&G.slug===slug&&TOK===token)flash(e.code==="dates_roster_changed"?"Список группы изменился. Выберите учеников заново.":emsg(e));
   }finally{UI.dateGrantBusy=false;if(G&&G.slug===slug&&TOK===token){UI.dropKeep=true;render()}}
 }
+function pointsDate(){return UI.pday&&UI.pday!==ymd(new Date())?new Date(UI.pday+"T12:00:00").toISOString():""}
+function prayerTemplateRows(roster){
+  var marked=UI.prayerTemplate||{};
+  return roster.filter(function(s){return UI.sel.indexOf(s.id)>=0}).map(function(s){
+    var b=Object.hasOwn(marked,s.id)?marked[s.id]:{};
+    return {id:s.id,name:s.name,dua:!!b.dua,salam:!!b.salam};
+  });
+}
+function vPrayerTemplate(roster){
+  var rows=prayerTemplateRows(roster);
+  var h='<details class="field prayer-template" data-open-key="prayer-template"><summary><b>🕌 Коллективный намаз</b> <span class="sm mut">3–5 баллов</span></summary>';
+  if(!rows.length)return h+'<p class="sm mut">Выберите участников намаза в списке выше.</p></details>';
+  h+='<p class="sm mut">Каждому выбранному — 3 балла. Отметьте, кто остался до дуа и кто поздоровался со взрослыми.</p>';
+  return h+rows.map(function(row){
+    return '<div class="prayer-template-row"><div class="prayer-template-name"><b>'+esc(row.name)+'</b><strong>+'+(3+Number(row.dua)+Number(row.salam))+'</strong></div>'+
+      '<div class="prayer-template-checks"><label><input type="checkbox" data-prayer-bonus="dua" data-student="'+esc(row.id)+'"'+(row.dua?" checked":"")+'> До дуа +1</label>'+
+      '<label><input type="checkbox" data-prayer-bonus="salam" data-student="'+esc(row.id)+'"'+(row.salam?" checked":"")+'> Салам взрослым +1</label></div></div>';
+  }).join("")+'<button type="button" class="btn pri" data-a="prayer-template-award">Начислить · '+pn(rows.length,"ученику","ученикам","ученикам")+'</button></details>';
+}
+function awardPrayerTemplate(){
+  if(!canEdit())return;
+  var rows=prayerTemplateRows(pointsRoster()),scope=(teacherSubgroup(UI.pointSubgroup)||{}).id||"",batch=uid(),day=pointsDate();
+  if(!rows.length)return;
+  mut(function(){
+    rows.forEach(function(row){
+      var st=by(row.id);
+      if(!st||st.hid||scope&&!subgroupHas(subgroupBy(scope),row.id))return;
+      apply(row.id,"n",3,batch,"Коллективный намаз",day,scope);
+      if(row.dua)apply(row.id,"x",1,batch,"Остался до дуа",day,scope);
+      if(row.salam)apply(row.id,"x",1,batch,"Салам взрослым",day,scope);
+    });
+  });
+  UI.prayerTemplate=null;UI.sel=[];UI.dropKeep=true;
+  flash("Начислено за коллективный намаз · "+pn(rows.length,"ученику","ученикам","ученикам"),batch);
+}
 function pointsJournal(){
   var scope=(teacherSubgroup(UI.pointSubgroup)||{}).id||"";
   return S.log.filter(function(e){return (e.sg||"")===scope});
@@ -2922,6 +2963,7 @@ function vTeacher(){
     h+='<div class="btns"><button class="btn sm" data-a="selall">Выбрать всех</button><button class="btn sm" data-a="selno">Снять выбор</button><button class="btn sm" data-a="undo"'+(entries.length?"":" disabled")+'>↩ Отменить последнее</button></div><div class="mark">';
     L.forEach(function(s){var on=UI.sel.indexOf(s.id)>-1;h+='<button class="mk'+(on?" on":"")+'" data-a="sel" data-id="'+s.id+'" aria-pressed="'+on+'">'+avh(s,"s")+'<span>'+esc(s.name)+'</span></button>'});
     h+='</div><div class="sticky"><div class="btns" style="align-items:center">'+S.cats.filter(function(c){return !c.off}).map(function(c){return '<button class="btn '+(c.k==="f"?"dng":"pri")+'" data-a="mass" data-k="'+c.k+'" data-v="'+c.id+'">'+(c.k==="f"?"−":"+")+fp(c.pts)+' '+esc(c.e)+' '+esc(c.name)+'</button>'}).join("")+'<span class="sm mut">Выбрано: <b style="color:var(--tx)">'+UI.sel.length+'</b></span></div></div>';
+    h+=vPrayerTemplate(L);
     h+='<button class="btn sm" data-a="catgo" style="margin:4px 0 6px">⚙️ Настроить кнопки: за что и сколько баллов</button><div class="sec">Другое количество баллов</div><div class="grid2"><div class="field"><label for="amt">Сколько баллов</label><input id="amt" type="number" min="1" max="50" value="'+esc(UI.amt)+'"></div><div class="field"><label for="note">За что (необязательно)</label><input id="note" type="text" maxlength="60" placeholder="Например: рассказал хадис" value="'+esc(UI.note)+'"></div></div><div class="btns"><button class="btn" data-a="mass" data-k="x">⭐ Добавить доп. баллы</button><button class="btn dng" data-a="mass" data-k="f">➖ Снять баллы</button></div>';
   }
   if(L.length)h+=vDateGrant();
@@ -3939,20 +3981,33 @@ function chatTeachers(){   // учителя группы для выбора «
   return c.list;
 }
 function chatToName(){var L=chatTeachers();if(L.length===1)UI.chTo=L[0].id;var t=L.filter(function(x){return x.id===UI.chTo})[0];return t?t.name:null}
-function chatSend(o){   // o: {body, file, dur, sura, auto}
-  var sid=chatSid();if(!sid||!CH)return;
-  if(!canEdit()&&!o.auto&&chatTeachers().length>1&&!chatToName()){if(o.body)UI.chDraft=o.body;flash("Сначала выберите, кому написать — нажмите на имя учителя");render();return}
-  if(UI.chReply&&!o.auto){o.body=("↩ "+UI.chReply.a+": "+UI.chReply.s).slice(0,140)+(o.body?"\n"+o.body:"");UI.chReply=null}
-  var tmp={id:"tmp"+Date.now(),pending:true,by_teacher:canEdit(),to:canEdit()?null:chatToName(),body:o.body||"",dur:o.dur,sura:o.sura||null,created_at:new Date().toISOString(),
+function chatSend(o){
+  var sid=chatSid(),chat=CH,teacher=canEdit();if(!sid||!chat||!G)return;
+  var slug=G.slug,credentials=auth(),to=teacher?null:o.to||(chatToName()?UI.chTo:null);
+  if(!teacher&&!o.auto&&chatTeachers().length>1&&!to){
+    if(o.body)UI.chDraft=o.body;
+    flash("Сначала выберите, кому написать — нажмите на имя учителя");render();return;
+  }
+  var reply=o.reply===undefined?UI.chReply:o.reply;
+  if(reply&&!o.auto){
+    o.body=("↩ "+reply.a+": "+reply.s).slice(0,140)+(o.body?"\n"+o.body:"");
+    if(o.reply===undefined)UI.chReply=null;
+  }
+  o.reply=false;
+  var target=to&&chatTeachers().find(function(t){return t.id===to});
+  var tmp={id:"tmp"+uid(),pending:true,by_teacher:teacher,to:target?target.name:null,body:o.body||"",dur:o.dur,sura:o.sura||null,created_at:new Date().toISOString(),
     file:o.file?{id:null,name:o.file.name,mime:o.file.type,size:o.file.size}:null,localUrl:o.file?URL.createObjectURL(o.file):null};
-  CH.items.push(tmp);CH.scroll=true;render();
+  chat.items.push(tmp);chat.scroll=true;render();
   var p=Promise.resolve(null);
-  if(o.file)p=rpc("msg_file_begin",A({p_slug:G.slug,p_student:sid,p_name:o.file.name||"файл",p_mime:o.file.type||"",p_size:o.file.size})).then(function(r){
+  if(o.file)p=rpc("msg_file_begin",Object.assign({p_slug:slug,p_student:sid,p_name:o.file.name||"файл",p_mime:o.file.type||"",p_size:o.file.size},credentials)).then(function(r){
     return fetch(surl(r.path),{method:"POST",headers:shead({"Content-Type":o.file.type||"application/octet-stream","x-upsert":"false"}),body:o.file})
-      .catch(function(){throw err("network")}).then(function(x){if(!x.ok)throw err("upload_failed");return rpc("file_done",A({p_slug:G.slug,p_id:r.id}))}).then(function(){return r.id})});
-  p.then(function(fid){return rpc("msg_send",A({p_slug:G.slug,p_student:sid,p_body:o.body||"",p_file:fid,p_dur:o.dur==null?null:o.dur,p_sura:o.sura||null,p_to:canEdit()?null:(chatToName()?UI.chTo:null)}))})
-   .then(function(m){var i=CH.items.indexOf(tmp);if(i>-1){if(m.file&&tmp.localUrl&&tmp.file){var b=o.file;FC[m.file.id]={url:tmp.localUrl,blob:b,name:m.file.name,mime:m.file.mime,open:false}}CH.items[i]=m}kick();render()})
-   .catch(function(x){tmp.pending=false;tmp.failed=emsg(x);tmp.retry=o;render()});
+      .catch(function(){throw err("network")}).then(function(x){if(!x.ok)throw err("upload_failed");return rpc("file_done",Object.assign({p_slug:slug,p_id:r.id},credentials))}).then(function(){return r.id})});
+  p.then(function(fid){return rpc("msg_send",Object.assign({p_slug:slug,p_student:sid,p_body:o.body||"",p_file:fid,p_dur:o.dur==null?null:o.dur,p_sura:o.sura||null,p_to:to},credentials))})
+    .then(function(m){
+      var i=chat.items.indexOf(tmp);
+      if(i>-1){if(m.file&&tmp.localUrl&&tmp.file)FC[m.file.id]={url:tmp.localUrl,blob:o.file,name:m.file.name,mime:m.file.mime,open:false};chat.items[i]=m}
+      kick();if(CH===chat)render()
+    }).catch(function(x){tmp.pending=false;tmp.failed=emsg(x);tmp.retry=o;if(CH===chat)render()});
 }
 function voiceOpen(id,reviewAuth){
   var c=FC[id];if(c&&c.url){playAu(id);return}
@@ -3981,6 +4036,7 @@ function bubble(m,st){
   var qs=chQSplit(m.body);
   if(qs.q)h+='<div class="qt">'+esc(qs.q)+'</div>';
   if(qs.t)h+='<div class="hwb">'+rich(qs.t)+'</div>';
+  if(STOK&&!canEdit()&&m.by_teacher&&m.sura&&qs.t.startsWith("На доработку\n"))h+='<button type="button" class="btn sm pri" data-a="ch-sura-fix-record" data-id="'+esc(m.id)+'">🎙 Записать исправление</button>';
   var read=mine&&!m.pending&&!m.failed&&CH.other&&CH.other>=m.created_at;
   h+='<div class="tm">'+(m.pending?"отправляю…":m.failed?'<span style="color:#fecaca">не отправлено</span>':hhmm(m.created_at)+(m.edited?' <span class="edt">· изменено</span>':"")+(mine?(read?" ✓✓":" ✓"):""))+'</div>';
   if(m.failed)h+='<button class="btn sm" data-a="chretry" data-id="'+m.id+'" style="margin-top:4px">Повторить</button>';
@@ -4003,12 +4059,45 @@ function hwMatch(sid,sura){
   var items=hwOpenFor(sid).filter(function(h){if(h.sura)return h.sura===sura;var t=surNorm(h.title);return n.length>2&&(t===n||t.indexOf(n)>-1)});
   return items.length&&items.every(function(h){return h.subgroup_id===items[0].subgroup_id})?items[0]:null;
 }
+function chSuraFixMessage(id){
+  return CH&&CH.items.find(function(m){return String(m.id)===String(id)&&!m.pending&&!m.failed&&m.sura&&SUR.includes(m.sura)});
+}
+function vChSuraFix(m){
+  var draft=UI.chSuraFix;
+  if(!draft||draft.id!==String(m.id))return '<button type="button" class="btn sm" data-a="ch-sura-fix" data-id="'+esc(m.id)+'">На доработку</button>';
+  return '<div class="sura-fix"><div class="grid2"><div class="field"><label for="ch_sura_fix_ayah">Номер аята</label>'+
+    '<input id="ch_sura_fix_ayah" type="text" inputmode="numeric" maxlength="3" value="'+esc(draft.ayah)+'" placeholder="Например, 2"></div>'+
+    '<div class="field"><label for="ch_sura_fix_hint">Слово или подсказка</label><input id="ch_sura_fix_hint" type="text" maxlength="180" value="'+esc(draft.hint)+'"></div></div>'+
+    '<p class="sm mut">Оставьте поля пустыми, чтобы попросить перечитать суру целиком.</p>'+
+    '<div class="btns"><button type="button" class="btn pri sm" data-a="ch-sura-fix-send" data-id="'+esc(m.id)+'">Отправить на доработку</button>'+
+    '<button type="button" class="btn sm" data-a="ch-sura-fix-cancel">Отмена</button></div></div>';
+}
+function chSuraFixBody(ayah,hint){
+  var direction=ayah?"Повтори аят "+ayah+" и пришли запись этого аята.":hint?
+    "Поправь указанный отрывок и пришли запись.":"Перечитай суру целиком и пришли новую запись.";
+  return "На доработку\n"+direction+(hint?"\n"+hint:"");
+}
+function chRecord(sura,to){
+  if(UI.chEdit||UI.chPend||REC||recRequest){flash("Сначала закончите текущую запись или правку");render();return}
+  var chat=CH,sid=chatSid(),teacher=canEdit();
+  UI.chSura=sura||"";UI.chDraft=val("ch_text").trim();UI.chRecMode="send";
+  recStart(function(f,d){
+    if(CH!==chat||chatSid()!==sid)return;
+    if(UI.chRecMode==="stop")UI.chPend={id:Date.now(),file:f,dur:d,sura:teacher?null:sura,to:to,url:URL.createObjectURL(f)};
+    else{
+      var draft=UI.chDraft;UI.chDraft="";chClear();
+      chatSend({file:f,dur:d,sura:teacher?null:sura,to:to,body:draft});
+    }
+    render();
+  },true);
+}
 function chBtns(m,st){
   var h="",mt="margin-top:6px;margin-right:6px",hh=hwMatch(st.id,m.sura),isS=m.sura&&SUR.indexOf(m.sura)>-1,got=isS&&st.sur.indexOf(m.sura)>-1;
   if(isS&&!got)h+=lsnLine(st.id,m.sura);
   if(isS&&!got)h+='<button class="btn sm pri" data-a="chsura" data-v="'+esc(m.sura)+'" style="'+mt+'">✅ Засчитать суру'+(hh?" и задание":"")+'</button>';
   else if(hh)h+='<button class="btn sm pri" data-a="chhw" data-id="'+hh.id+'" style="'+mt+'">📚 Принять задание «'+esc(hh.title)+'»'+(hh.points?" +"+hh.points:"")+'</button>';
   else if(got)h+='<div class="sm" style="margin-top:6px;color:var(--ok)">✓ сура засчитана</div>';
+  if(isS&&m.file&&m.dur!=null&&!m.failed&&!isPth(CH.sid))h+=vChSuraFix(m);
   if(!hh&&m.id===CHLAST){var op=hwOpenFor(st.id).slice(0,3);op.forEach(function(x){h+='<button class="btn sm" data-a="chhw" data-id="'+x.id+'" style="'+mt+'">📚 Зачесть как «'+esc(x.title)+'»'+(x.subgroup_label?' · '+esc(x.subgroup_label):'')+'</button>'})}
   return h;
 }
@@ -4199,8 +4288,8 @@ function chatAct(a,b){
     case"annvoicex":if(UI.ann&&UI.ann.voice){URL.revokeObjectURL(UI.ann.voice.url);UI.ann.voice=null}break;
     case"annphotox":if(UI.ann){if(UI.ann.url)URL.revokeObjectURL(UI.ann.url);UI.ann.file=null;UI.ann.url=null}break;
     case"annsend":if(UI.ann)UI.ann.text=val("ann_text");annSend();return true;
-    case"chatopen":UI.chat=id;UI.chReply=null;CH=null;break;
-    case"chatback":recCancel();UI.chEdit=null;UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
+    case"chatopen":UI.chat=id;UI.chReply=null;UI.chSuraFix=null;CH=null;break;
+    case"chatback":recCancel();UI.chSuraFix=null;UI.chEdit=null;UI.chReply=null;UI.chMenu=null;UI.chPend=null;UI.chDraft="";UI.chat=null;CH=null;THR=null;break;
     case"vplay":voiceOpen(id);return true;
     case"chedit":var em=CH&&CH.items.filter(function(i){return String(i.id)===id})[0];UI.chMenu=null;UI.chDel=null;
       if(!em||UI.chPend||REC){flash("Сначала закончите запись");render();return true}
@@ -4216,14 +4305,33 @@ function chatAct(a,b){
         UI.chEdit=null;UI.chDraft="";flash("Сообщение изменено");render()}).catch(function(x){flash(emsg(x));render()});
       return true}
     if(UI.chPend){act("chpendsend",b,{target:b});return true}var t=val("ch_text").trim();if(!t)return true;UI.chSura=val("ch_sura")||UI.chSura||"";UI.chDraft="";chatSend({body:t,sura:null});var el=document.getElementById("ch_text");if(el)el.value="";return true;
-    case"chrec":if(UI.chEdit){flash("Сначала закончите изменение");return true}UI.chSura=val("ch_sura")||"";UI.chDraft=val("ch_text").trim();UI.chRecMode="send";
-      recStart(function(f,d){var sura=canEdit()?null:UI.chSura;
-        if(UI.chRecMode==="stop"){UI.chPend={id:Date.now(),file:f,dur:d,sura:sura,url:URL.createObjectURL(f)}}
-        else{var dr=UI.chDraft;UI.chDraft="";chClear();chatSend({file:f,dur:d,sura:sura,body:dr})}
-        render()},true);return true;
+    case"ch-sura-fix":{
+      var message=chSuraFixMessage(id);
+      if(canEdit()&&message&&!message.by_teacher&&message.file&&message.dur!=null)UI.chSuraFix={id:id,ayah:"",hint:""};
+      break;
+    }
+    case"ch-sura-fix-cancel":UI.chSuraFix=null;break;
+    case"ch-sura-fix-send":{
+      var original=chSuraFixMessage(id),draft=UI.chSuraFix;
+      if(!canEdit()||!original||original.by_teacher||!draft||draft.id!==id)return true;
+      var number=draft.ayah.trim(),hint=draft.hint.trim();
+      if(number&&(!/^\d+$/.test(number)||+number<1||+number>286)){flash("Укажите номер аята от 1 до 286");render();return true}
+      UI.chSuraFix=null;
+      chatSend({body:chSuraFixBody(number?+number:null,hint),sura:original.sura,reply:{a:chAuthor(original),s:chSnip(original)||"Чтение суры"}});
+      return true;
+    }
+    case"ch-sura-fix-record":{
+      var requested=chSuraFixMessage(id);
+      if(canEdit()||!STOK||!requested||!requested.by_teacher||!chBody(requested.body).startsWith("На доработку\n"))return true;
+      if(UI.chEdit||UI.chPend||REC||recRequest){flash("Сначала закончите текущую запись или правку");render();return true}
+      UI.chReply={a:chAuthor(requested),s:"Доработка суры «"+requested.sura+"»"};
+      chRecord(requested.sura,requested.teacher_id||null);
+      render();return true;
+    }
+    case"chrec":chRecord(val("ch_sura"),null);return true;
     case"chrecsend":UI.chRecMode="send";recStop();return true;
     case"chrecstop":UI.chRecMode="stop";recStop();return true;
-    case"chpendsend":var P=UI.chPend;if(!P)return true;var cap=val("ch_text").trim();UI.chPend=null;UI.chDraft="";chClear();chatSend({file:P.file,dur:P.dur,sura:P.sura,body:cap});return true;
+    case"chpendsend":var P=UI.chPend;if(!P)return true;var cap=val("ch_text").trim();UI.chPend=null;UI.chDraft="";chClear();chatSend({file:P.file,dur:P.dur,sura:P.sura,to:P.to,body:cap});return true;
     case"chpenddel":if(UI.chPend){URL.revokeObjectURL(UI.chPend.url);UI.chPend=null}break;
     case"chreccancel":recCancel();return true;
     case"chfile":if(UI.chEdit){flash("Сначала закончите изменение");return true}UI.chSura=val("ch_sura")||"";UI.chPick=true;var fi=document.getElementById("hwfile");if(fi){fi.value="";fi.accept="";fi.multiple=false;fi.click()}return true;
@@ -9552,7 +9660,7 @@ function act(a,b,e){
     case"tseg":UI.tseg=v;store.set("tseg",v);UI.confirm=null;window.scrollTo(0,0);break;
     case"cseg":UI.cseg=v;store.set("cseg",v);UI.form=null;UI.confirm=null;window.scrollTo(0,0);break;
     case"att-subgroup":if(canEdit()){UI.attSubgroup=v;UI.attDay="";UI.dropKeep=true}break;
-    case"points-subgroup":if(canEdit()){UI.pointSubgroup=v;UI.sel=[];UI.dropKeep=true}break;
+    case"points-subgroup":if(canEdit()){UI.pointSubgroup=v;UI.sel=[];UI.prayerTemplate=null;UI.dropKeep=true}break;
     case"att":if(s&&attendanceRoster().indexOf(s)>=0){
       var aday=attDay(),ast=v,asub=(attendanceSubgroup()||{}).id||"",mark=S.att[aday]&&S.att[aday][id];
       if(mark&&mark.sg&&mark.sg!==asub){flash("Эта отметка относится к другой подгруппе");break}
@@ -9576,16 +9684,17 @@ function act(a,b,e){
       mut(function(){S.students.forEach(function(t){if(t.fam===dv)delete t.fam})});flash("Семью разъединили")}break;
     case"sel":if(s){var j=UI.sel.indexOf(s.id);if(j>-1)UI.sel.splice(j,1);else UI.sel.push(s.id)}break;
     case"selall":UI.sel=pointsRoster().map(function(x){return x.id});break;
-    case"selno":UI.sel=[];break;
+    case"selno":UI.sel=[];UI.prayerTemplate=null;break;
     case"undo":var recentPoints=pointsJournal();if(recentPoints.length){var g0=recentPoints[0].g,ids=recentPoints.filter(function(x){return x.g===g0}).map(function(x){return x.id});mut(function(){ids.forEach(revert)});flash("Отменено: "+pn(ids.length,"запись","записи","записей"))}break;
     case"dates-preview":if(canEdit())dateGrantPreview();break;
     case"dates-cancel":UI.dateGrantConfirm=null;UI.dropKeep=true;break;
     case"dates-send":dateGrantSend();return;
+    case"prayer-template-award":awardPrayerTemplate();break;
     case"mass":
       var sel=pointsRoster().filter(function(st){return UI.sel.indexOf(st.id)>-1}).map(function(st){return st.id});if(!sel.length){flash("Сначала выберите учеников");break}
       var cc=v?S.cats.filter(function(c){return c.id===v})[0]:null,gid=uid();
       var amt=cc?cc.pts:Math.max(1,Math.min(50,parseInt(UI.amt,10)||1)),note=cc?(cc.k==="n"||cc.k==="q"?"":cc.e+" "+cc.name):UI.note;
-      var pdd=UI.pday&&UI.pday!==ymd(new Date())?new Date(UI.pday+"T12:00:00").toISOString():"";
+      var pdd=pointsDate();
       var psub=(teacherSubgroup(UI.pointSubgroup)||{}).id||"";
       mut(function(){sel.forEach(function(sid){var st=by(sid);if(st&&!st.hid&&(!psub||subgroupHas(subgroupBy(psub),sid)))apply(sid,k,amt,gid,note,pdd,psub)})});
       flash((k==="f"?(cc?cc.name+" −":"Баллы сняты: −"):"+")+amt+" "+CAT[k][0]+" · "+pn(sel.length,"ученик","ученика","учеников")+(pdd?" · "+fdate(pdd):""),gid);
@@ -9695,6 +9804,8 @@ document.addEventListener("input",function(e){
   if(t.id==="surpts"&&canEdit()){var spv=parseInt(t.value,10)||0;mut(function(){S.surPts=spv});flash(spv?"За новую суру: +"+pn(spv,"балл","балла","баллов"):"За суры баллы в рейтинг не начисляются");render()}
   else if(t.id==="note")UI.note=t.value;
   else if(t.id==="ch_text"){UI.chDraft=t.value;chFit()}
+  else if(UI.chSuraFix&&t.id==="ch_sura_fix_ayah")UI.chSuraFix.ayah=t.value;
+  else if(UI.chSuraFix&&t.id==="ch_sura_fix_hint")UI.chSuraFix.hint=t.value;
   else if(t.id==="ann_text"&&UI.ann){UI.ann.text=t.value}
   else if(t.id==="ann_at"&&UI.ann){UI.ann.at=t.value}
   else if(t.id==="surq"){UI.surq=t.value;var s=by(UI.sheet),box=document.getElementById("surlist");if(s&&box)box.innerHTML=surPick(s)}
@@ -9702,6 +9813,14 @@ document.addEventListener("input",function(e){
 document.addEventListener("change",function(e){
   if(e.target.id==="hw_topic_subject"&&UI.hwForm){hwReadLessonDraft(UI.hwForm);UI.dropKeep=true;render();return}
   var t=e.target;
+  if(t.dataset.prayerBonus&&canEdit()){
+    var sid=t.dataset.student,key=t.dataset.prayerBonus;
+    if(pointsRoster().some(function(st){return st.id===sid&&UI.sel.indexOf(sid)>=0})){
+      var map=UI.prayerTemplate||(UI.prayerTemplate=Object.create(null)),row=map[sid]||(map[sid]={});
+      row[key]=t.checked;UI.dropKeep=true;render();
+    }
+    return;
+  }
   if(t.id==="certr")UI.certReason=t.value;
   if(t.classList&&t.classList.contains("mshj")){UI.mp=Math.max(0,Math.min(MSH.length-1,+t.value|0));store.set("mshp",UI.mp);MSHSCR=true;render();return}
   if(t.id==="hwfile"&&t.files&&t.files.length&&UI.annPick){UI.annPick=false;var af=t.files[0];if(UI.ann&&af){if(af.size>26214400)flash("Файл больше 25 МБ — такой не отправить");else{if(UI.ann.url)URL.revokeObjectURL(UI.ann.url);if(UI.ann.voice){URL.revokeObjectURL(UI.ann.voice.url);UI.ann.voice=null}UI.ann.file=af;UI.ann.url=/^image\//.test(af.type)?URL.createObjectURL(af):null}}render();return}
@@ -9778,7 +9897,7 @@ function route(){
     }
     if(Q.length&&G)save();
     R=r;S=null;G=null;R.err="";UI.sel=[];UI.restore=null;UI.restoreEnc=null;UI.showAll=false;HW=null;HWerr="";STOK=null;PH={};CH=null;THR=null;LP=null;LS=null;ACTD=null;if(!r.chat){UI.seg="hw";UI.chat=null}UI.hwForm=null;UI.subm=null;UI.pins=null;UI.hwOpen=null;UI.pinErr="";UI.pinSid="";render();
-    UI.attSubgroup=undefined;UI.attDay="";UI.pointSubgroup=undefined;UI.pday="";UI.dateGrantConfirm=null;UI.dateAmount="";UI.dateNote="";
+    UI.attSubgroup=undefined;UI.attDay="";UI.pointSubgroup=undefined;UI.pday="";UI.prayerTemplate=null;UI.dateGrantConfirm=null;UI.dateAmount="";UI.dateNote="";
     GATE=null;STOK=r.practice?null:store.get("stok_"+r.slug,null);PTOK=store.get("ptok_"+r.slug,null);
     // «Добавить ещё ребёнка»: показываем выбор имени и код родителя, даже если здесь уже есть сохранённый вход первого ребёнка (или учителя)
     var addKid=!r.practice&&UI.addKid===r.slug;UI.addKid=null;if(addKid){UI.addKidFlow=r.slug;STOK=null;PTOK=null}
