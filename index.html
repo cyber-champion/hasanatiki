@@ -2293,10 +2293,10 @@ var TSAY={t_rug:"Мягкий ковёр — здесь мы садимся за
 var TPOS={t_palm:140,t_pil:330,t_lamp:470,t_rug:600,t_rehal:640,t_fanus:770,t_shelf:930,t_jug:1080};
 TSAY.t_globe="Глобус: земля большая, а знания ещё больше!";TSAY.t_tea="Чай с мятой — для гостей.";TSAY.t_clock="Время учиться — лучшее время.";TSAY.t_quill="Каламом писали Коран и книги знаний.";TSAY.t_map="Карта мира: Аллах создал столько стран!";TSAY.t_bird="Попугай повторяет «Бисмиллях»!";TSAY.t_scope="Смотрим на звёзды и вспоминаем о Создателе.";TSAY.t_pot="Растение растёт, как наши знания.";TSAY.t_kaaba="Макет Каабы — к ней мы поворачиваемся в намазе.";TSAY.t_moon="Лунный светильник светит мягко.";TSAY.t_fount="Фонтан журчит — как в старых дворцах.";TSAY.t_cup="Кубок — за усердие!";TSAY.t_big="Большой шатёр: здесь хватит места всем!";
 TPOS.t_globe=770;TPOS.t_tea=780;TPOS.t_clock=700;TPOS.t_quill=410;TPOS.t_map=470;TPOS.t_bird=330;TPOS.t_scope=1150;TPOS.t_pot=860;TPOS.t_kaaba=960;TPOS.t_moon=1000;TPOS.t_fount=520;TPOS.t_cup=900;TPOS.t_big=600;
-function tentRoom(items,eq,title,own){var has=function(x){return items.indexOf(x)>-1},sh=function(x,svg,lab){if(has(x))return '<g class="ti" data-it="'+x+'">'+svg+'</g>';return own&&shopItemShown(shopItem(x),items)?'<g class="ti ghost" data-it="'+x+'" data-ghost="1"><title>'+lab+'</title>'+svg+'</g>':""};
-  var s='<svg class="troom" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="trw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E7C6"/><stop offset="1" stop-color="#EFD5A4"/></linearGradient><linearGradient id="trf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C08A"/><stop offset="1" stop-color="#D9A86A"/></linearGradient><radialGradient id="trl" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></radialGradient></defs>';
+function tentRoom(items,eq,title,own){var palette=tentPalette(eq&&eq.tent_skin),has=function(x){return items.indexOf(x)>-1},sh=function(x,svg,lab){if(has(x))return '<g class="ti" data-it="'+x+'">'+svg+'</g>';return own&&shopItemShown(shopItem(x),items)?'<g class="ti ghost" data-it="'+x+'" data-ghost="1"><title>'+lab+'</title>'+svg+'</g>':""};
+  var s='<svg class="troom" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="trw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+palette.wall+'"/><stop offset="1" stop-color="'+palette.lining+'"/></linearGradient><linearGradient id="trf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C08A"/><stop offset="1" stop-color="#D9A86A"/></linearGradient><radialGradient id="trl" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></radialGradient></defs>';
   s+='<rect width="1200" height="600" fill="url(#trw)"/>';
-  for(var i=0;i<12;i++)s+='<path d="M'+(i*100)+' 0Q'+(i*100+50)+' 40 '+(i*100+100)+' 0V470H'+(i*100)+'Z" fill="'+(i%2?"#F2DDB4":"#EBCB93")+'" opacity=".55"/>';
+  for(var i=0;i<12;i++)s+='<path d="M'+(i*100)+' 0Q'+(i*100+50)+' 40 '+(i*100+100)+' 0V470H'+(i*100)+'Z" fill="'+(i%2?(palette.stripe||palette.lining):palette.shade)+'" opacity=".55"/>';
   s+='<path d="M0 0H1200V70Q600 150 0 70Z" fill="#C9934F" opacity=".35"/><g stroke="#B88445" stroke-width="3" opacity=".5">'+[150,350,600,850,1050].map(function(x){return '<path d="M600 -10L'+x+' 470"/>'}).join("")+'</g>';
   s+='<rect x="590" y="0" width="20" height="470" rx="6" fill="#8B5A2B"/><ellipse cx="600" cy="230" rx="420" ry="260" fill="url(#trl)"/>';
   s+='<path d="M0 470H1200V600H0Z" fill="url(#trf)"/><g stroke="#C79558" stroke-width="2" opacity=".5"><path d="M0 500H1200M0 540H1200M0 580H1200"/></g>';
@@ -2733,6 +2733,55 @@ function lastClassDay(){
 function attDay(){return UI.attDay||ymd(lastClassDay())}
 function attendanceRoster(){return subgroupMembers(attendanceSubgroup())}
 function pointsRoster(){return subgroupMembers(teacherSubgroup(UI.pointSubgroup))}
+function dateGrantKey(){return G&&ME?"dategrant_"+G.slug+"_"+ME.id:null}
+function vDateGrant(){
+  var pending=store.get(dateGrantKey(),null),confirm=UI.dateGrantConfirm;
+  if(confirm&&confirm.slug!==G.slug)confirm=null;
+  var task=pending||confirm,busy=UI.dateGrantBusy;
+  var h='<div class="sec">🌴 Начислить финики</div>';
+  if(task){
+    var names=task.students.map(function(id){var s=by(id);return s?s.name:"ученик из сохранённого списка"});
+    return h+'<p class="sm">'+(pending?(busy?"Начисляем…":"Проверьте результат начисления."):"Будет начислено")+
+      ' <b>'+pn(task.amount,"финик","финика","фиников")+'</b> каждому · '+esc(names.join(", "))+'.</p>'+
+      (task.note?'<p class="sm mut">'+esc(task.note)+'</p>':'')+'<div class="btns">'+
+      '<button type="button" class="btn pri" data-a="dates-send"'+(busy?" disabled":"")+'>'+
+      (pending?(busy?"Начисляем…":"Проверить и завершить"):"Начислить финики")+'</button>'+
+      (pending?"":'<button type="button" class="btn" data-a="dates-cancel">Назад</button>')+'</div>';
+  }
+  return h+'<div class="grid2"><div class="field"><label for="dates_amount">Фиников каждому</label><input id="dates_amount" type="number" inputmode="numeric" min="1" max="1000" step="1" value="'+esc(UI.dateAmount||"")+'"></div>'+
+    '<div class="field"><label for="dates_note">За что (необязательно)</label><input id="dates_note" type="text" maxlength="60" value="'+esc(UI.dateNote||"")+'"></div></div>'+
+    '<button type="button" class="btn" data-a="dates-preview">Проверить начисление</button>';
+}
+function dateGrantPreview(){
+  var students=pointsRoster().filter(function(s){return UI.sel.indexOf(s.id)>-1}).map(function(s){return s.id});
+  if(!students.length){flash("Сначала выберите учеников");return}
+  if(students.length>200){flash("Выберите до 200 учеников за одно начисление");return}
+  var raw=val("dates_amount"),amount=Number(raw);
+  if(!/^\d+$/.test(raw)||amount<1||amount>1000){flash("Укажите целое число от 1 до 1000");return}
+  UI.dateGrantConfirm={slug:G.slug,request:crypto.randomUUID(),students:students,amount:amount,note:val("dates_note").trim()};
+  UI.dropKeep=true;
+}
+async function dateGrantSend(){
+  if(!canEdit()||!G||!ME||UI.dateGrantBusy)return;
+  var key=dateGrantKey(),slug=G.slug,token=TOK,task=store.get(key,null)||UI.dateGrantConfirm;
+  if(!task||task.slug!==slug)return;
+  store.set(key,task);UI.dateGrantBusy=true;UI.dropKeep=true;render();
+  try{
+    var result=await rpc("teacher_grant_dates",{p_token:token,p_slug:slug,p_request:task.request,p_students:task.students,p_amount:task.amount,p_note:task.note});
+    store.set(key,null);
+    if(PEEK&&PEEK.slug===slug)PEEK.at=0;
+    if(G&&G.slug===slug&&TOK===token){
+      UI.dateGrantConfirm=null;UI.dateAmount="";UI.dateNote="";
+      flash("Начислено по "+pn(result.amount,"финику","финика","фиников")+" · "+pn(result.recipients,"ученик","ученика","учеников"));
+    }
+  }catch(e){
+    if(/^(dates_roster_changed|bad_input|forbidden|not_found)$/.test(e.code||"")){
+      store.set(key,null);
+      if(G&&G.slug===slug&&TOK===token)UI.dateGrantConfirm=null;
+    }
+    if(G&&G.slug===slug&&TOK===token)flash(e.code==="dates_roster_changed"?"Список группы изменился. Выберите учеников заново.":emsg(e));
+  }finally{UI.dateGrantBusy=false;if(G&&G.slug===slug&&TOK===token){UI.dropKeep=true;render()}}
+}
 function pointsJournal(){
   var scope=(teacherSubgroup(UI.pointSubgroup)||{}).id||"";
   return S.log.filter(function(e){return (e.sg||"")===scope});
@@ -2863,7 +2912,7 @@ function vTeacher(){
   if(ts==="b"){
   L=pointsRoster();
   var entries=pointsJournal();
-  h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите рейтинг и учеников, которым хотите начислить баллы.</p>'+subgroupSelect("points-subgroup",(teacherSubgroup(UI.pointSubgroup)||{}).id,"Все рейтинги ученика");
+  h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите учеников, которым хотите начислить баллы или финики.</p>'+subgroupSelect("points-subgroup",(teacherSubgroup(UI.pointSubgroup)||{}).id,"Все рейтинги ученика");
   if(!L.length)h+='<p class="mut">Сначала добавьте учеников во вкладке «🧒 Ученики».</p>';
   else{
     var pd=UI.pday||"",tdy=ymd(new Date());
@@ -2873,6 +2922,7 @@ function vTeacher(){
     h+='</div><div class="sticky"><div class="btns" style="align-items:center">'+S.cats.filter(function(c){return !c.off}).map(function(c){return '<button class="btn '+(c.k==="f"?"dng":"pri")+'" data-a="mass" data-k="'+c.k+'" data-v="'+c.id+'">'+(c.k==="f"?"−":"+")+fp(c.pts)+' '+esc(c.e)+' '+esc(c.name)+'</button>'}).join("")+'<span class="sm mut">Выбрано: <b style="color:var(--tx)">'+UI.sel.length+'</b></span></div></div>';
     h+='<button class="btn sm" data-a="catgo" style="margin:4px 0 6px">⚙️ Настроить кнопки: за что и сколько баллов</button><div class="sec">Другое количество баллов</div><div class="grid2"><div class="field"><label for="amt">Сколько баллов</label><input id="amt" type="number" min="1" max="50" value="'+esc(UI.amt)+'"></div><div class="field"><label for="note">За что (необязательно)</label><input id="note" type="text" maxlength="60" placeholder="Например: рассказал хадис" value="'+esc(UI.note)+'"></div></div><div class="btns"><button class="btn" data-a="mass" data-k="x">⭐ Добавить доп. баллы</button><button class="btn dng" data-a="mass" data-k="f">➖ Снять баллы</button></div>';
   }
+  if(L.length)h+=vDateGrant();
   h+='</div>';
   h+=JOURNAL_BOX(entries);
   return h}
@@ -7486,7 +7536,7 @@ function lsOk(c,id){if(teacherContext())return true;var lk=c==="q"||c==="q29"?"s
 function chkN(c){var k=lsCfg().chk;if(!k)return 0;var n=0;Object.keys(k).forEach(function(x){if(k[x]&&x.indexOf(c+"|")===0)n++});return n}
 function subjLessons(c){if(c==="q29")return LM29.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="q")return LM30.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="ab")return ABLES.map(function(x,i){return [String(i),(i+1)+". "+x.t]});return GC[c]?GC[c].les.map(function(x,i){return [String(i),(i+1)+". "+x.t]}):[]}
 function vSubjCfg(subjects){var cf=lsCfg(),h='<div class="box"><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(isTeen()?" on":"")+'" data-a="teenon" aria-label="Подростковый режим"><i></i></button><b>🧑 Группа подростков (13–15)<small class="mut" style="display:block;font-weight:600">Взрослое оформление уроков и недельные лиги</small></b></div><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(duelsOn()?" on":"")+'" data-a="duelson" aria-label="Дуэли"'+(isTeen()?" disabled":"")+'><i></i></button><b>⚔️ Дуэли между учениками<small class="mut" style="display:block;font-weight:600">'+(isTeen()?"В группе подростков включены всегда":"Ребята вызывают друг друга: 6 вопросов, победителю +10 фиников")+'</small></b></div><h3 style="margin-top:8px">👀 Что видят ученики</h3><p class="sm mut" style="margin:-4px 0 8px">Стрелки ↑ и ↓ меняют порядок предметов у всей группы. Выключенный предмет можно показать с замочком или скрыть. Закрытые уроки отмечены замочком, пройденные остаются открытыми.</p>';
-  h+=citySetting()+tentSetting();
+  h+=citySetting()+tentSetting()+tentSkinsSetting();
   h+='<h3>Занятия дома</h3>'+["home","arabic","print"].map(function(section){
     var on=cf.family?.[section]!==false,label=section==="home"?"Показывать «Занятия дома» на главной":FAMILY_SECTIONS[section][0];
     return '<div class="sjrow"><button type="button" class="sw'+(on?' on':'')+'" data-a="family-setting" data-v="'+section+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(label)+'"><i></i></button><b>'+esc(label)+'</b></div>';
@@ -8258,6 +8308,10 @@ SHOP.push(
 {id:"sc_ora",lv:10,slot:"sc",n:"Оранжевый шарф",c:"d",p:110},{id:"sc_pur",lv:12,slot:"sc",n:"Фиолетовый шарф",c:"d",p:160},{id:"sc_tur",lv:14,slot:"sc",n:"Бирюзовый шарф",c:"d",p:240},{id:"sc_gld",lv:16,slot:"sc",n:"Золотой шарф",c:"d",p:380},{id:"sc_roy",lv:19,slot:"sc",n:"Королевский шарф",c:"d",p:650},{id:"sc_rose",lv:22,slot:"sc",n:"Розовый шарф",c:"d",p:900},{id:"sc_snow",lv:25,slot:"sc",n:"Снежный шарф",c:"d",p:1100},{id:"sc_star",lv:28,slot:"sc",n:"Шарф звёздной ночи",c:"p",p:25},
 {id:"bl_pur",lv:11,slot:"bl",n:"Фиолетовая попона",c:"d",p:200},{id:"bl_ora",lv:13,slot:"bl",n:"Оранжевая попона",c:"d",p:300},{id:"bl_roy",lv:15,slot:"bl",n:"Королевская попона",c:"d",p:450},{id:"bl_emer",lv:17,slot:"bl",n:"Изумрудная попона",c:"d",p:600},{id:"bl_ruby",lv:20,slot:"bl",n:"Рубиновая попона",c:"d",p:800},{id:"bl_dia",lv:24,slot:"bl",n:"Алмазная попона",c:"p",p:18},{id:"bl_blk",lv:27,slot:"bl",n:"Чёрная с золотом попона",c:"d",p:1500},{id:"bl_leg",lv:30,slot:"bl",n:"Попона легенды",c:"p",p:40},
 {id:"t_globe",lv:10,slot:"tent",n:"Глобус",c:"d",p:120},{id:"t_tea",lv:11,slot:"tent",n:"Чайник",c:"d",p:90},{id:"t_clock",lv:12,slot:"tent",n:"Часы",c:"d",p:180},{id:"t_quill",lv:13,slot:"tent",n:"Перо для письма",c:"d",p:140},{id:"t_map",lv:14,slot:"tent",n:"Карта мира",c:"d",p:260},{id:"t_bird",lv:15,slot:"tent",n:"Попугай",c:"d",p:350},{id:"t_scope",lv:17,slot:"tent",n:"Телескоп",c:"d",p:500},{id:"t_pot",lv:18,slot:"tent",n:"Растение в горшке",c:"d",p:300},{id:"t_kaaba",lv:20,slot:"tent",n:"Макет Каабы",c:"p",p:15},{id:"t_moon",lv:22,slot:"tent",n:"Лунный светильник",c:"d",p:700},{id:"t_fount",lv:24,slot:"tent",n:"Фонтан",c:"d",p:1200},{id:"t_cup",lv:26,slot:"tent",n:"Кубок",c:"p",p:22},{id:"t_big",lv:28,slot:"tent",n:"Большой шатёр",c:"d",p:1800});
+SHOP.push(
+  {id:"ts_oasis",lv:1,slot:"tent_skin",n:"Бирюзовый оазис",c:"d",p:60},
+  {id:"ts_sunset",lv:1,slot:"tent_skin",n:"Закат в пустыне",c:"d",p:90},
+  {id:"ts_stars",lv:1,slot:"tent_skin",n:"Звёздная ночь",c:"d",p:140});
 var SLOTN={hat:"🎩 Шапки",sc:"🧣 Шарфы",bl:"🟥 Попоны",tent:"⛺ Для шатра"};
 var TENTIC={t_globe:"🌍",t_tea:"🫖",t_clock:"🕰️",t_quill:"🪶",t_map:"🗺️",t_bird:"🦜",t_scope:"🔭",t_pot:"🪴",t_kaaba:"🕋",t_moon:"🌙",t_fount:"⛲",t_cup:"🏆",t_big:"🏕️",t_rug:"🟥",t_pil:"🛋️",t_lamp:"🏮",t_shelf:"📚",t_rehal:"📖",t_palm:"🌴",t_jug:"🏺",t_fanus:"🪔"};
 var MOSQ=[["Фундамент",30,0],["Стены",50,0],["Дверь и окна",70,0],["Крыша",90,0],["Купол",110,1],["Минарет",140,1],["Место для омовения",170,2]];
@@ -8268,11 +8322,16 @@ function lvOfSid(sid){var st=sid?by(sid):null;return st?lvl(st)[0]:99}
 function eqLv(eq,L){var o={};Object.keys(eq||{}).forEach(function(k){var it=shopItem(eq[k]);if(!(it&&it.lv>L))o[k]=eq[k]});return o}
 function itemsLv(items,L){return (items||[]).filter(function(id){var it=shopItem(id);return !(it&&it.lv>L)})}
 function lvOfPV(p){var d=p&&PV[pvKey(p)],st=d&&d.data&&d.data.students&&d.data.students.filter(function(x){return x.id===p.sid})[0];return st?lvl(st)[0]:99}
-var SLIC={hat:"🎩",sc:"🧣",bl:"🟥"};
+var SLIC={tent_skin:"⛺",hat:"🎩",sc:"🧣",bl:"🟥"};
 function shopSorted(sl){return SHOP.filter(function(x){return x.slot===sl}).sort(function(a,b){return a.lv-b.lv||a.p-b.p})}
+function tentSkinsEnabled(){return !!(S&&S.tentSkins===true)}
+function tentSkinsSetting(){
+  var on=tentSkinsEnabled();
+  return '<div class="sjrow"><button class="sw'+(on?" on":"")+'" type="button" data-a="tent-skins" role="switch" aria-checked="'+on+'" aria-label="Покупка палаток"><i></i></button><b>⛺ Покупка палаток</b></div>';
+}
 function tentExtrasEnabled(){return !S||S.tentExtras!==false}
 function shopItemShown(item,owned){
-  return !!item&&(item.slot!=="tent"||item.lv<10||tentExtrasEnabled()||(owned||[]).indexOf(item.id)>=0);
+  return !!item&&((owned||[]).indexOf(item.id)>=0||(item.slot==="tent_skin"?tentSkinsEnabled():item.slot!=="tent"||item.lv<10||tentExtrasEnabled()));
 }
 function tentSetting(){
   var on=tentExtrasEnabled();
@@ -8332,7 +8391,7 @@ function sabInline(eq,w){return '<svg viewBox="0 0 200 200" width="'+w+'" height
 
 /* --- загрузка и действия --- */
 var HIST={open:"",rows:null,tot:null,busy:false,err:"",key:""};
-var HIST_KIND={chest:"🎁 Сундук",lesson:"📚 Уроки",lesson_bonus:"⏱ Бонус за время в уроках",streak:"🔥 Дни подряд",pray:"🕌 Намаз",mosque_pts:"🕌 Баллы мечети",mosque:"🕌 Мечеть построена",duel:"⚔️ Дуэль",level:"⭐ Новый уровень",surah:"📖 Выученная сура",pray30:"🕌 30 подтверждённых намазов",city_goal:"🏆 Награда за цель города",city_income:"💰 Доход города"};
+var HIST_KIND={teacher_dates:"🌴 Финики от учителя",chest:"🎁 Сундук",lesson:"📚 Уроки",lesson_bonus:"⏱ Бонус за время в уроках",streak:"🔥 Дни подряд",pray:"🕌 Намаз",mosque_pts:"🕌 Баллы мечети",mosque:"🕌 Мечеть построена",duel:"⚔️ Дуэль",level:"⭐ Новый уровень",surah:"📖 Выученная сура",pray30:"🕌 30 подтверждённых намазов",city_goal:"🏆 Награда за цель города",city_income:"💰 Доход города"};
 function histLabel(r){
   var n=String(r.note||""),k=r.kind;
   if(k==="buy"){var it=typeof shopItem==="function"?shopItem(n):null;return "🛍 Покупка: "+(it&&it.n?it.n:n||"вещь")}
@@ -8920,10 +8979,25 @@ function walChip(){
 }
 function rewardHtml(rw){if(!rw)return "";var p=[];if(rw.dates)p.push('<span class="rwd">+'+rw.dates+' <i class=dti></i></span>');if(rw.pearls)p.push('<span class="rwd p">+'+rw.pearls+' 💎</span>');if(rw.chest)p.push('<span class="rwd c">🎁 Сундук!</span>');
   return p.length?'<div class="rwrow">'+p.join("")+'</div>'+(rw.streak?'<p class="sm" style="margin:4px 0 0;color:var(--gold)">🔥 Серия '+pn(rw.streak,"день","дня","дней")+' подряд — бонус +'+rw.sdates+' <i class=dti></i></p>':"")+(rw.chest?'<a class="btn pri" href="#/g/'+encodeURIComponent(G.slug)+'/oasis">🎁 Открыть сундук</a>':""):""}
+var TENT_PALETTES={
+  classic:{cloth:"#F5E6C8",panel:"#E9D3A8",seam:"#C9A36A",flag:"#16A34A",wall:"#F7E7C6",lining:"#EFD5A4",shade:"#EBCB93",stripe:"#F2DDB4"},
+  ts_oasis:{cloth:"#59C4B5",panel:"#167871",seam:"#D5F5D9",flag:"#FFDB87",wall:"#E6F6E9",lining:"#A0DBCF",shade:"#73C1B6"},
+  ts_sunset:{cloth:"#F6A384",panel:"#AA4F61",seam:"#FFDBA5",flag:"#FFC45E",wall:"#FFF1E0",lining:"#F5C4B7",shade:"#DE948D"},
+  ts_stars:{cloth:"#5857A9",panel:"#262759",seam:"#BCB6FF",flag:"#FFE6A0",wall:"#EAE7FF",lining:"#B9B4E4",shade:"#9692CB"}
+};
+function tentPalette(id){return TENT_PALETTES[id]||TENT_PALETTES.classic}
+function tentCanopy(id){
+  var p=tentPalette(id);
+  return '<path d="M40 192L180 44L320 192Z" fill="'+p.cloth+'"/><path d="M180 44L110 192H250Z" fill="'+p.panel+'"/>'+
+    '<path d="M180 44L75 192M180 44L285 192" stroke="'+p.seam+'" stroke-width="3" opacity=".7"/>'+
+    (p===TENT_PALETTES.classic?'':'<path d="M61 170H299M50 181H310" stroke="'+p.seam+'" stroke-width="4" opacity=".8"/>')+
+    '<path d="M180 44v-14" stroke="#8B5A2B" stroke-width="4"/><path d="M180 30l14 6-14 6Z" fill="'+p.flag+'"/><path d="M140 192Q180 120 220 192Z" fill="#6B4423"/>';
+}
+function tentThumbnail(id){return '<span class="shpv sv"><svg viewBox="32 20 296 178" width="78" height="48" aria-hidden="true">'+tentCanopy(id)+'</svg></span>'}
 function tentSvg(items,eq){var has=function(x){return items.indexOf(x)>-1};
   var s='<svg viewBox="0 0 360 230" class="tent" aria-hidden="true"><defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tsk1)"/><stop offset="1" stop-color="var(--tsk2)"/></linearGradient></defs><rect width="360" height="230" fill="url(#tsky)"/><path d="M0 190Q90 176 180 186T360 182V230H0Z" fill="#F2C98A"/>';
   if(has("t_palm"))s+='<g transform="translate(318 186)"><path d="M0 0Q-4-40 2-80" stroke="#8B5A2B" stroke-width="7" fill="none"/><g fill="#3FA557"><path d="M2-80q-30-6-44 10q22-14 44-6Z"/><path d="M2-80q30-8 42 8q-20-12-42-4Z"/><path d="M2-80q-10-24-34-24q22 6 34 24Z"/><path d="M2-80q14-24 36-20q-22 4-36 20Z"/></g><circle cx="-2" cy="-74" r="4" fill="#9A3412"/><circle cx="6" cy="-73" r="4" fill="#9A3412"/></g>';
-  s+='<path d="M40 192L180 44L320 192Z" fill="#F5E6C8"/><path d="M180 44L110 192H250Z" fill="#E9D3A8"/><g stroke="#C9A36A" stroke-width="3" opacity=".6"><path d="M180 44L75 192"/><path d="M180 44L285 192"/></g><path d="M180 44v-14" stroke="#8B5A2B" stroke-width="4"/><path d="M180 30l14 6-14 6Z" fill="#16A34A"/><path d="M140 192Q180 120 220 192Z" fill="#6B4423"/>';
+  s+=tentCanopy(eq&&eq.tent_skin);
   if(has("t_rug"))s+='<g><ellipse cx="180" cy="200" rx="92" ry="14" fill="#9B1C31"/><ellipse cx="180" cy="200" rx="78" ry="9" fill="none" stroke="#F5C542" stroke-width="2" stroke-dasharray="6 4"/></g>';
   if(has("t_pil"))s+='<g><ellipse cx="112" cy="192" rx="18" ry="9" fill="#2563EB"/><ellipse cx="132" cy="196" rx="16" ry="8" fill="#F59E0B"/></g>';
   if(has("t_shelf"))s+='<g transform="translate(236 140)"><rect width="46" height="50" rx="3" fill="#8B5A2B"/><rect x="4" y="22" width="38" height="3" fill="#6B4423"/><g><rect x="6" y="6" width="6" height="15" fill="#16A34A"/><rect x="13" y="8" width="5" height="13" fill="#DC2626"/><rect x="19" y="5" width="7" height="16" fill="#2563EB"/><rect x="27" y="9" width="5" height="12" fill="#F59E0B"/><rect x="6" y="29" width="7" height="16" fill="#7C3AED"/><rect x="14" y="31" width="5" height="14" fill="#0F9488"/><rect x="20" y="28" width="8" height="17" fill="#B45309"/></g></g>';
@@ -8978,7 +9052,10 @@ function vOasis(){
     h+=shopLadder(items)+shopWardNote(items)+'<p class="sm mut">Нажми на вещь — Сабур её примерит. Значок «ур.» — с какого уровня вещь открывается.</p>';
     ["hat","sc","bl"].forEach(function(sl){h+='<h3 class="oash">'+SLOTN[sl]+'</h3><div class="shop">'+'<button class="shopit'+(!eq[sl]?" on":"")+'" data-a="weq" data-k="'+sl+'" data-v=""><span class="shpv">'+(sl==="hat"?"🎓":sl==="sc"?"—":"🟥")+'</span><b>'+(sl==="hat"?"Шапочка учёного":sl==="sc"?"Без шарфа":"Бордовая попона")+'</b><small>'+(!eq[sl]?"надето":"надеть")+'</small></button>'+shopSorted(sl).map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'});
   }else if(tab==="t"){
-    h+='<button class="tentbtn" data-a="wtin" data-v="me">'+tentSvg(itemsV,eq)+'<span>👆 Зайти в шатёр</span></button>'+guestsHtml()+'<h3 class="oash">'+SLOTN.tent+'</h3><div class="shop">'+shopSorted("tent").filter(function(x){return shopItemShown(x,items)}).map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'+shopLadder(items)+shopWardNote(items);
+    var preview=shopItem(UI.wtry),skin=preview&&preview.slot==="tent_skin"?preview.id:eq.tent_skin;
+    h+='<button class="tentbtn" data-a="wtin" data-v="me">'+tentSvg(itemsV,Object.assign({},eq,{tent_skin:skin}))+'<span>👆 Зайти в шатёр</span></button>'+
+      (tentSkinsEnabled()||items.some(function(id){return shopItem(id)?.slot==="tent_skin"})?'<h3 class="oash">⛺ Палатки</h3><div class="shop"><button type="button" class="shopit'+(!eq.tent_skin?" on":"")+'" data-a="weq" data-k="tent_skin" data-v="">'+tentThumbnail("")+'<b>Классическая</b><small>'+(!eq.tent_skin?"выбрана ✓":"установить")+'</small></button>'+
+      shopSorted("tent_skin").filter(function(x){return shopItemShown(x,items)}).map(function(x){return shopCard(x,items,eq)}).join("")+'</div>':"")+guestsHtml()+'<h3 class="oash">'+SLOTN.tent+'</h3><div class="shop">'+shopSorted("tent").filter(function(x){return shopItemShown(x,items)}).map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'+shopLadder(items)+shopWardNote(items);
   }else{
     var mq=w.mosques||0;h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<button class="mqmini" data-a="wmqview" data-v="'+(i+1)+'" aria-label="Открыть мечеть № '+(i+1)+'">'+mosqueMini(i+1)+'</button>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Построй первую — по частям, за финики и жемчужины.</small>')+'</div></div>'+mqBig();
     if(UI.mqdone){h+='<div class="mqdone">'+mosqueSvg(7,UI.mqdone)+'<h3>Ма ша Аллах! Мечеть № '+UI.mqdone+' построена 🎉</h3><button class="btn pri big" data-a="wmqnext">🔨 Строить мечеть № '+(UI.mqdone+1)+'</button></div>';return h+'</div>'}
@@ -8996,13 +9073,13 @@ function mosqueMini(num){var V=MOSV[((num||1)-1)%MOSV.length],o=V.doms[0][3],two
 function chestSvg(){return '<svg viewBox="0 0 100 80" width="86" height="70"><rect x="10" y="34" width="80" height="40" rx="6" fill="#B45309"/><path d="M10 38Q10 12 50 12Q90 12 90 38Z" fill="#D97706"/><rect x="10" y="34" width="80" height="7" fill="#92400E"/><g fill="#FBBF24"><rect x="44" y="30" width="12" height="16" rx="2"/><rect x="18" y="14" width="6" height="58" rx="2" opacity=".85"/><rect x="76" y="14" width="6" height="58" rx="2" opacity=".85"/></g><circle cx="50" cy="40" r="2.4" fill="#92400E"/></svg>'}
 function offerCard(o,i){var ic,t;if(o.k==="d"){ic="<i class=dti></i>";t=o.n+" фиников"}else if(o.k==="p"){ic="💎";t=o.n+(o.n>1?" жемчужины":" жемчужина")}else if(o.k==="c"){ic="🎁";t="Ещё один сундук"}else{var it=shopItem(o.id);ic=it&&it.slot!=="tent"?'<span class="ofsab">'+sabInline((function(){var e={};e[it.slot]=it.id;return e})(),70)+'</span>':(TENTIC[o.id]||"⛺");t=it?it.n:o.id}
   return i<0?'<div class="offer on"><span class="ofic">'+ic+'</span><b>'+t+'</b></div>':'<button class="offer" data-a="wpick" data-v="'+i+'"'+(UI.wbusy?" disabled":"")+'><span class="ofic">'+ic+'</span><b>'+t+'</b><small>Выбрать</small></button>'}
-function shopCard(x,items,eq){var own=items.indexOf(x.id)>-1,on=eq[x.slot]===x.id,poor=x.c==="p"?WAL.pearls<x.p:WAL.dates<x.p,tr=UI.wtry===x.id,need=shopNeed(x),tent=x.slot==="tent";
-  var pv=tent?'<span class="shpv">'+(TENTIC[x.id]||"⛺")+'</span>':'<span class="shpv sv">'+sabInline((function(){var e={};e[x.slot]=x.id;return e})(),58)+'</span>';
+function shopCard(x,items,eq){var own=items.indexOf(x.id)>-1,on=eq[x.slot]===x.id,poor=x.c==="p"?WAL.pearls<x.p:WAL.dates<x.p,tr=UI.wtry===x.id,need=shopNeed(x),tent=x.slot==="tent",skin=x.slot==="tent_skin";
+  var pv=skin?tentThumbnail(x.id):tent?'<span class="shpv">'+(TENTIC[x.id]||"⛺")+'</span>':'<span class="shpv sv">'+sabInline((function(){var e={};e[x.slot]=x.id;return e})(),58)+'</span>';
   var pill=need?'':'<i class="lvb ok">✓ ур. '+x.lv+'</i>';
-  var btn=own?(need?'<small class="lkd">👜 В гардеробе · '+(tent?"поставишь":"наденешь")+' на ур. '+need[0]+'</small>':tent?'<small class="ok">есть в шатре ✓</small>':on?'<small class="ok">надето ✓</small>':'<small>нажми — надеть</small>'):(need?'<small class="lkd">🔒 откроется на ур. '+need[0]+'</small>':'<small>'+cur(x.c,x.p)+'</small>');
+  var btn=own?(need?'<small class="lkd">👜 В гардеробе · '+(tent?"поставишь":"наденешь")+' на ур. '+need[0]+'</small>':tent?'<small class="ok">есть в шатре ✓</small>':on?'<small class="ok">'+(skin?"выбрана":"надето")+' ✓</small>':'<small>'+(skin?"установить":"нажми — надеть")+'</small>'):(need?'<small class="lkd">🔒 откроется на ур. '+need[0]+'</small>':'<small>'+cur(x.c,x.p)+'</small>');
   var act=own?(tent&&!need?"":' data-a="weq" data-k="'+x.slot+'" data-v="'+x.id+'"'):' data-a="wtry" data-v="'+x.id+'"';
   var h='<button class="shopit'+(on?" on":"")+(tr?" try":"")+(own?" own":"")+(need?" locked":"")+'"'+act+'>'+pill+pv+'<b>'+x.n+'</b>'+btn+'</button>';
-  if(tr&&!own)h+='<div class="trybar"><span>'+(tent?"":"Сабур примерил: ")+x.n+' — '+cur(x.c,x.p)+'</span><button class="btn pri sm" data-a="wbuy" data-v="'+x.id+'"'+(need||poor||UI.wbusy?" disabled":"")+'>'+(need?"🔒 Уровень "+need[0]:poor?"Не хватает":"Купить")+'</button></div>'+(need?'<div class="trylock">'+need[1]+' Откроется, когда ты станешь «'+need[2]+'» (уровень '+need[0]+' в рейтинге) — тогда можно будет и купить, и надеть. Пока можно только примерить.</div>':"");
+  if(tr&&!own)h+='<div class="trybar"><span>'+(tent||skin?"":"Сабур примерил: ")+x.n+' — '+cur(x.c,x.p)+'</span><button class="btn pri sm" data-a="wbuy" data-v="'+x.id+'"'+(need||poor||UI.wbusy?" disabled":"")+'>'+(need?"🔒 Уровень "+need[0]:poor?"Не хватает":"Купить")+'</button></div>'+(need?'<div class="trylock">'+need[1]+' Откроется, когда ты станешь «'+need[2]+'» (уровень '+need[0]+' в рейтинге) — тогда можно будет и купить, и надеть. Пока можно только примерить.</div>':"");
   return h}
 function cityGuestsHtml(){
   if(!CLOUD||!S||!S.students)return "";var me=STOK&&STOK.sid;peekLoad();var d=(PEEK&&PEEK.d)||{};
@@ -9096,6 +9173,10 @@ function act(a,b,e){
   if(a==="rank-members"&&canEdit()){UI.tseg="u";go("#/g/"+encodeURIComponent(G.slug)+"/teacher");return}
   if(a==="city-toggle"){
     if(canEdit()){var enabled=!cityGroupEnabled();mut(function(){S.city=enabled});render()}
+    return;
+  }
+  if(a==="tent-skins"){
+    if(canEdit()){var skins=!tentSkinsEnabled();mut(function(){S.tentSkins=skins});render()}
     return;
   }
   if(a==="tent-extras"){
@@ -9412,6 +9493,9 @@ function act(a,b,e){
     case"selall":UI.sel=pointsRoster().map(function(x){return x.id});break;
     case"selno":UI.sel=[];break;
     case"undo":var recentPoints=pointsJournal();if(recentPoints.length){var g0=recentPoints[0].g,ids=recentPoints.filter(function(x){return x.g===g0}).map(function(x){return x.id});mut(function(){ids.forEach(revert)});flash("Отменено: "+pn(ids.length,"запись","записи","записей"))}break;
+    case"dates-preview":if(canEdit())dateGrantPreview();break;
+    case"dates-cancel":UI.dateGrantConfirm=null;UI.dropKeep=true;break;
+    case"dates-send":dateGrantSend();return;
     case"mass":
       var sel=pointsRoster().filter(function(st){return UI.sel.indexOf(st.id)>-1}).map(function(st){return st.id});if(!sel.length){flash("Сначала выберите учеников");break}
       var cc=v?S.cats.filter(function(c){return c.id===v})[0]:null,gid=uid();
@@ -9509,6 +9593,8 @@ document.addEventListener("keydown",function(e){
 document.addEventListener("input",function(e){
   var t=e.target;
   if(t.id==="amt")UI.amt=t.value;
+  if(t.id==="dates_amount")UI.dateAmount=t.value;
+  if(t.id==="dates_note")UI.dateNote=t.value;
   if(t.id==="g_sid")UI.gSid=t.value;
   if(t.id==="pday"){var pv=t.value;UI.pday=/^\d{4}-\d{2}-\d{2}$/.test(pv)&&pv<=ymd(new Date())?pv:"";render()}
   if(/^rew_(ls|lr|lc|la|cd|cm)$/.test(t.id)&&canEdit()){
@@ -9606,7 +9692,7 @@ function route(){
     }
     if(Q.length&&G)save();
     R=r;S=null;G=null;R.err="";UI.sel=[];UI.restore=null;UI.restoreEnc=null;UI.showAll=false;HW=null;HWerr="";STOK=null;PH={};CH=null;THR=null;LP=null;LS=null;ACTD=null;if(!r.chat){UI.seg="hw";UI.chat=null}UI.hwForm=null;UI.subm=null;UI.pins=null;UI.hwOpen=null;UI.pinErr="";UI.pinSid="";render();
-    UI.attSubgroup=undefined;UI.attDay="";UI.pointSubgroup=undefined;UI.pday="";
+    UI.attSubgroup=undefined;UI.attDay="";UI.pointSubgroup=undefined;UI.pday="";UI.dateGrantConfirm=null;UI.dateAmount="";UI.dateNote="";
     GATE=null;STOK=r.practice?null:store.get("stok_"+r.slug,null);PTOK=store.get("ptok_"+r.slug,null);
     // «Добавить ещё ребёнка»: показываем выбор имени и код родителя, даже если здесь уже есть сохранённый вход первого ребёнка (или учителя)
     var addKid=!r.practice&&UI.addKid===r.slug;UI.addKid=null;if(addKid){UI.addKidFlow=r.slug;STOK=null;PTOK=null}
