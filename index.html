@@ -1638,8 +1638,10 @@ function migrate(o){
   o.att=att;o.attPts=[0,1,2,3].indexOf(o.attPts)>-1?o.attPts:1;
   o.surPts=Math.max(0,Math.min(10,o.surPts|0));
   // ls и lr — обычные ставки, lc — число прослушиваний до снижения, la — ставка после порога.
-  var rw=o.rew&&typeof o.rew==="object"?o.rew:{},hf=function(v,d,hi){v=+v;if(!isFinite(v)||v<0)v=d;return Math.min(hi,Math.round(v*2)/2)};
-  o.rew={ls:hf(rw.ls,.5,10),lr:hf(rw.lr,1,10),lc:listenThreshold(rw.lc),la:listenAfterRate(rw.la),cd:isFinite(+rw.cd)&&+rw.cd>=0&&rw.cd!==""&&rw.cd!=null?Math.min(50,Math.round(+rw.cd*2)/2):3.5,cm:isFinite(+rw.cm)&&+rw.cm>=0&&rw.cm!==""&&rw.cm!=null?Math.min(100,Math.round(+rw.cm)):10};
+  var rw=o.rew&&typeof o.rew==="object"?o.rew:{};
+  o.rew={ls:listenRate(rw.ls,.25),lr:listenRate(rw.lr,.5),lc:listenThreshold(rw.lc),la:listenRate(rw.la,.25),
+    cd:isFinite(+rw.cd)&&+rw.cd>=0&&rw.cd!==""&&rw.cd!=null?Math.min(50,Math.round(+rw.cd*2)/2):3.5,
+    cm:isFinite(+rw.cm)&&+rw.cm>=0&&rw.cm!==""&&rw.cm!=null?Math.min(100,Math.round(+rw.cm)):10,rateStep:.25};
   o.v=4;return o;
 }
 var S=null,G=null;           // данные открытой группы и {slug,name,version}
@@ -2801,12 +2803,12 @@ function attTable(L){
 function listenThreshold(value){
   return value!=null&&value!==""&&Number.isFinite(+value)&&+value>=0?Math.min(10000,Math.round(+value)):50;
 }
-function listenAfterRate(value){
-  return value!=null&&value!==""&&Number.isFinite(+value)&&+value>=0?Math.min(10,roundPoints(value)):.25;
+function listenRate(value,fallback){
+  return value!=null&&value!==""&&Number.isFinite(+value)&&+value>=0?Math.min(10,roundPoints(value)):fallback;
 }
 // «Начисления»: баллы дома (читает сервер) и посещения — всё в одном месте, с телефона
 function vRewBox(){
-  var R=S.rew||{ls:.5,lr:1,lc:50,la:.25},H=[0,.5,1,1.5,2,3];
+  var R=S.rew||{ls:.25,lr:.5,lc:50,la:.25},H=[0,.25,.5,1,1.5,2,3];
   var cd=R.cd!=null?R.cd:3.5,cm=R.cm!=null?R.cm:10;
   var sel=function(id,lab,val,opts,off,fmt){opts=opts.slice();if(opts.indexOf(val)<0){opts.push(val);opts.sort(function(a,b){return a-b})}return '<div class="field" style="margin:0 0 10px"><label for="'+id+'">'+lab+'</label><select id="'+id+'">'+opts.map(function(n){return '<option value="'+n+'"'+(n===val?" selected":"")+'>'+(n?fmt(n):off)+'</option>'}).join("")+'</select></div>'};
   var pts=function(n){return "+"+pn(n,"балл","балла","баллов")};
@@ -2816,7 +2818,7 @@ function vRewBox(){
     sel("rew_ls","🎧 За прослушивание суры целиком",R.ls,H,"не начислять",pts)+
     sel("rew_lr","🔁 За повтор суры за чтецом (с паузами)",R.lr,H,"не начислять",pts)+
     '<div class="grid2"><div class="field"><label for="rew_lc">После скольких прослушиваний уменьшать балл</label><input id="rew_lc" type="number" inputmode="numeric" min="0" max="10000" step="1" value="'+listenThreshold(R.lc)+'"></div>'+
-    '<div class="field"><label for="rew_la">Баллы за каждое прослушивание после порога</label><input id="rew_la" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="'+listenAfterRate(R.la)+'"></div></div>'+
+    '<div class="field"><label for="rew_la">Баллы за каждое прослушивание после порога</label><input id="rew_la" type="number" inputmode="decimal" min="0" max="10" step="0.25" value="'+listenRate(R.la,.25)+'"></div></div>'+
     '<p class="mut sm" style="margin:-4px 0 10px">Прослушивания и повторы считают вместе за день. После порога применяется меньшая из ставок, без дневного потолка.</p>'+
     '<div class="sec">🏙️ Город ребёнка</div>'+
     sel("rew_cd","🏗️ Сколько зданий дают 1 финик в день",cd,[0,2,3,3.5,5,7,10],"город не приносит финики",function(n){return String(n).replace(".",",")+" "+(n<5?"здания":"зданий")})+
@@ -9513,8 +9515,8 @@ document.addEventListener("input",function(e){
     var rk=t.id.slice(4),rv=parseFloat(t.value);
     if(Number.isFinite(rv)&&rv>=0){
       if(rk==="lc")rv=listenThreshold(rv);
-      if(rk==="la")rv=listenAfterRate(rv);
-      mut(function(){S.rew=S.rew||{ls:.5,lr:1,lc:50,la:.25};S.rew[rk]=rv});
+      if(rk==="la")rv=listenRate(rv,.25);
+      mut(function(){S.rew=S.rew||{ls:.25,lr:.5,lc:50,la:.25,rateStep:.25};S.rew[rk]=rv});
       flash("Начисление сохранено");
       render();
     }
