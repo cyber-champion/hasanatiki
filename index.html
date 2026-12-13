@@ -1459,7 +1459,7 @@ var TR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh"
 function slugify(s){return String(s||"").toLowerCase().split("").map(function(c){return TR[c]!=null?TR[c]:c}).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)}
 function err(code){var e=new Error(code);e.code=code;return e}
 var ERR={roster_student_unavailable:"Список учеников изменился. Обновите группу и заново проверьте состав.",homework_recipients_changed:"Состав получателей изменился. Проверьте список и подтвердите ещё раз.",homework_recipients_locked:"К заданию уже есть ответы или файлы. Состав получателей сохранён.",shared_student_remove:"У ученика общий профиль. Приостановите его вход в разделе «Группы и подгруппы».",shared_last_group:"У ученика должна остаться хотя бы одна группа с открытым входом.",shared_duplicate_name:"В этой группе уже есть карточка с таким именем. Сначала проверьте её.",shared_existing_data:"В выбранной группе уже есть другая история этого ученика. Изменения отменены.",shared_pair_exists:"Этот профиль уже связан с другой группой.",shared_link_missing:"Обновите страницу, чтобы увидеть актуальные группы.",subgroup_empty:"В этой подгруппе пока нет учеников",subgroup_missing:"Подгруппа больше недоступна. Проверьте состав.",subgroup_has_submissions:"К заданию уже есть ответы. Подгруппа закреплена.",group_saving:"Подождите, пока сохранится состав подгруппы, и повторите.",bad_time:"Выберите время в будущем (не позже чем через год)",student_move_collision:"В новой группе уже есть профиль с этим кодом ученика",transfer_too_large:"В новой группе слишком много записей для переноса",update_required:"Обнови страницу, чтобы играть в дуэли",duel_locked:"Учитель пока не открыл этот предмет",duel_short:"Для дуэли пока мало открытых вопросов",duel_daily:"На сегодня достаточно дуэлей",duel_expired:"Время дуэли вышло. Начни заново",duel_legacy:"Этот вызов создан до обновления. Отправь новый",pending:"Этот соперник ещё не ответил",teen_only:"Учитель ещё не включил дуэли в этой группе",auth:"Нужно войти заново",forbidden:"Нет доступа к этой группе",not_found:"Группа с таким кодом не найдена. Проверьте код у учителя",no_student:"Ученик не найден в группе",bad_login:"Неверный логин или пароль",locked:"Слишком много попыток. Подождите 15 минут",short_password:"Пароль — минимум 6 символов",long_password:"Пароль слишком длинный",slug_taken:"Такой адрес уже занят — придумайте другой",login_taken:"Такой логин уже есть",bad_slug:"Адрес: латинские буквы, цифры и дефис, от 2 символов",bad_login_format:"Логин: от 3 до 32 символов, без пробелов",bad_name:"Введите имя",self_admin:"Нельзя снять права администратора с самого себя",self_delete:"Нельзя удалить самого себя",network:"Нет связи с сервером. Проверьте интернет",too_large:"Данных слишком много — скачайте копию и очистите журнал",exists:"Администратор уже создан — войдите",bad_password:"Старый пароль неверный",bad_input:"Неверные данные",sauth:"Войди в кабинет заново",no_pin:"Учитель ещё не выдал тебе PIN-код",bad_pin:"Неверный PIN-код",accepted:"Это задание уже принято",empty:"Напиши ответ или прикрепи файл",file_too_large:"Файл больше 25 МБ — такой не загрузить",quota:"Хранилище файлов заполнено — удалите старые задания",too_many:"Слишком много файлов",no_upload:"Файл не загрузился — попробуйте ещё раз",upload_failed:"Файл не загрузился — попробуйте ещё раз",no_file:"Файл не найден",bad_image:"Картинка не подошла — выберите другую",slow:"Слишком много сообщений подряд — подожди минутку",push_denied:"Уведомления не разрешены. Включите их: Настройки телефона → Приложения → Хасанатики (или Chrome) → Уведомления",push_wait:"Телефон не показал запрос. Включите уведомления: Настройки телефона → Приложения → Хасанатики → Уведомления, потом нажмите ещё раз",no_push:"Пуш-уведомления ещё не настроены (Кабинет → Пуш-уведомления)"};
-function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
+function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|schema cache/i.test(String(c)))return "Нужно обновить базу: запустите новый setup.sql в Supabase (SQL Editor → Run)";if(c==="tent_extra_off")return "Учитель выключил дополнительные предметы шатра.";if(ERR[c])return ERR[c];try{console.warn("Ошибка сервера:",c)}catch(x){}return "Что-то пошло не так. Попробуйте ещё раз"}
 
 /* ================= связь с базой ================= */
 var TOK=store.get("tok",null),ME=null,ME_LIVE=false,ME_WAIT=!!TOK,AUTH_TASK=null;
@@ -1579,6 +1579,7 @@ function migrate(o){
   o.season=o.season||{};o.season.name=String(o.season.name||"Сезон 1").slice(0,40);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(o.season.end||""))o.season.end=ymd(new Date(Date.now()+60*864e5));
   o.goal=o.goal||{target:1000,prize:""};o.goal.target=Math.max(0,o.goal.target|0);o.goal.prize=String(o.goal.prize||"").slice(0,60);
+  o.goal.pointGoal=normalizePointGoal(o.goal.pointGoal);
   o.defG=o.defG==="f"?"f":o.defG==="x"?"x":"m";
   o.students=(Array.isArray(o.students)?o.students:[]).filter(function(s){return s&&typeof s==="object"});
   o.students.forEach(function(s){
@@ -1596,7 +1597,7 @@ function migrate(o){
     return {id:cid(g.id),name:String(g.name).slice(0,40),students:Array.from(new Set(members)),
       goal:Math.max(0,Number(g.goal)||0),weekday:Number.isInteger(g.weekday)&&g.weekday>=0&&g.weekday<7?g.weekday:null,
       teacher:typeof g.teacher==="string"&&/^[0-9a-f-]{36}$/i.test(g.teacher)?g.teacher:undefined,
-      pts:Math.max(0,Math.min(100000,Number(g.pts)||0)),prize:String(g.prize||"").slice(0,60),
+      pts:Math.max(0,Math.min(100000,Number(g.pts)||0)),prize:String(g.prize||"").slice(0,60),pointGoal:normalizePointGoal(g.pointGoal),
       scores:g.scores&&typeof g.scores==="object"&&!Array.isArray(g.scores)?g.scores:{},
       done:g.done&&typeof g.done==="object"&&!Array.isArray(g.done)?g.done:{},
       history:(Array.isArray(g.history)?g.history:[]).filter(function(h){return h&&/^\d{4}-\d{2}-\d{2}$/.test(h.end)}).slice(0,12).map(function(h){
@@ -1722,6 +1723,32 @@ function camelAv(s){return '<svg viewBox="10 14 144 144" aria-hidden="true">'+sa
 function avh(s,cls){var l=lvl(s),cam=AVCAMEL,inner=cam?camelAv(s):PH[s.id]?'<img alt="" src="'+PH[s.id]+'">':AVM[s.av]?avSvg(avShown(s.av)):esc(s.av||(isTeen()?Array.from(s.name||"?")[0].toUpperCase():""));return '<div class="av'+(cam?" cam":"")+' '+(cls||"")+'" style="--c:'+l[4]+'">'+inner+(cls==="s"?"":'<em>'+l[0]+'</em>')+'</div>'}
 function daysLeft(){return Math.ceil((new Date(S.season.end+"T23:59:59")-new Date())/864e5)}
 function seasonTotal(){return actS().reduce(function(a,s){return a+Math.max(0,tot(s))},0)}
+function normalizePointGoal(raw){
+  raw=raw||{};
+  return {used:Math.max(0,Number(raw.used)||0),saved:Number(raw.saved)||0,
+    start:Math.max(0,Number(raw.start)||0),revision:String(raw.revision||"").slice(0,40)};
+}
+function pointGoalTarget(group){return group?group.pts:S.goal.target}
+function pointGoalBalance(group){
+  var ledger=(group||S.goal).pointGoal||normalizePointGoal();
+  var points=group?subgroupMembers(group).reduce(function(sum,st){return sum+subgroupSeasonPoints(group,st)},0):seasonTotal();
+  return ledger.saved+points-ledger.used;
+}
+function carryPointGoalToSeason(group){
+  var cfg=group||S.goal;
+  var balance=pointGoalBalance(group);
+  var ledger=cfg.pointGoal||normalizePointGoal();
+  ledger.saved=balance;
+  ledger.used=0;
+  cfg.pointGoal=ledger;
+}
+function advancePointGoal(group,priorTarget,priorRevision,target,prize,revision){
+  var config=group||S.goal,ledger=config.pointGoal||normalizePointGoal(),balance=pointGoalBalance(group);
+  if(ledger.revision!==priorRevision||pointGoalTarget(group)!==priorTarget||balance<priorTarget)return;
+  config.pointGoal={used:ledger.used+priorTarget,saved:ledger.saved,start:balance-priorTarget,revision:revision};
+  if(group)group.pts=target;else config.target=target;
+  config.prize=prize;
+}
 function exName(s){return esc(s.name)+(s.ex?'<span class="ex">пример</span>':"")}
 
 /* ---- изменения данных (каждое изменение — операция, её можно повторить поверх свежих данных) ---- */
@@ -1788,6 +1815,8 @@ function endSeason(){
     ["n","q","x"].forEach(function(k){var b=S.students.slice().sort(function(a,c){return c[k]-a[k]})[0];if(b&&b[k]>0)best[k]={name:b.name,v:b[k]}});
     S.hall.unshift({name:S.season.name,end:S.season.end,total:seasonTotal(),target:S.goal.target,prize:S.goal.prize,w:r.slice(0,10).filter(function(s){return tot(s)>0}).map(function(s){return{id:s.id,name:s.name,av:s.av,p:tot(s)}}),best:best});
   }
+  carryPointGoalToSeason(null);
+  S.subgroups.forEach(carryPointGoalToSeason);
   S.students.forEach(function(s){s.n=0;s.q=0;s.x=0;s.f=0});
   S.subgroups.forEach(function(g){g.scores={};g.done={}});
   S.attSeason=uid();
@@ -2142,6 +2171,25 @@ function studentSubgroupRatingsOnly(){return !!(S&&S.subgroupMode&&isKid())}
 function currentRatingSubgroup(groups){
   return groups.find(function(g){return g.id===UI.rankSub})||(studentSubgroupRatingsOnly()?groups[0]:null)||null;
 }
+function ratingPointGoal(group){
+  if(!group&&S.subgroups.some(function(g){return g.pts>0}))return "";
+  var target=pointGoalTarget(group);
+  if(!(target>0))return "";
+  var cfg=group||S.goal, points=Math.max(0,pointGoalBalance(group)), left=Math.max(0,target-points);
+  var ledger=cfg.pointGoal||normalizePointGoal(), percent=Math.min(100,100*points/target);
+  var h='<section class="rkgoal" aria-label="Цель группы"><div><b>🎯 Цель группы'+(group?' · '+esc(group.name):'')+'</b><span>'+fp(points)+' из '+fp(target)+'</span></div>'+
+    '<div class="rkbar" role="progressbar" aria-label="Баллы до цели" aria-valuemin="0" aria-valuemax="'+target+'" aria-valuenow="'+Math.min(points,target)+'"><i style="width:'+percent+'%"></i></div>'+
+    '<small>'+(left?'Осталось набрать '+pn(left,"балл","балла","баллов"):'Цель выполнена!'+(points>target?' В следующую цель перейдут '+pn(points-target,"балл","балла","баллов")+'.':""))+'</small>'+
+    (ledger.start>0?'<small>Из прошлой цели перенесено '+pn(ledger.start,"балл","балла","баллов")+'.</small>':"")+
+    (cfg.prize?'<small>Приз · '+esc(cfg.prize)+'</small>':"");
+  if(!left&&canEdit()){
+    h+='<details data-keep="next-point-goal-'+esc((group?group.id:"all")+"-"+ledger.revision)+'" style="margin-top:10px"><summary class="sm">Следующая цель</summary>'+
+      '<div class="grid2" style="margin:8px 0"><div class="field"><label for="next_goal_points">Новая цель, баллов</label><input id="next_goal_points" type="number" min="1" max="100000" required></div>'+
+      '<div class="field"><label for="next_goal_prize">Приз за новую цель</label><input id="next_goal_prize" type="text" maxlength="60"></div></div>'+
+      '<button type="button" class="btn sm pri" data-a="next-point-goal" data-v="'+esc(group?group.id:"")+'">Начать новую цель</button></details>';
+  }
+  return h+'</section>';
+}
 function vRating(){
   var SG=S.subgroupMode?visibleSubgroups():[];
   var onlySubgroup=studentSubgroupRatingsOnly(),RG=currentRatingSubgroup(SG),dl=daysLeft();
@@ -2152,6 +2200,7 @@ function vRating(){
     var overall=onlySubgroup?"":'<button type="button" class="btn sm'+(RG?"":" pri")+'" data-a="subrank" data-v="$all" aria-pressed="'+!RG+'">Общий · '+actS().length+'</button>';
     h+='<div class="membership-tabs" role="group" aria-label="Выбор рейтинга">'+overall+SG.map(function(g){var on=RG===g;return '<button type="button" class="btn sm'+(on?" pri":"")+'" data-a="subrank" data-v="'+esc(g.id)+'" aria-pressed="'+on+'">'+esc(g.name)+' · '+subgroupMembers(g).length+'</button>'}).join("")+'</div>';
   }
+  h+=ratingPointGoal(RG);
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
   var rp=UI.rper||(isTeen()?"w":"s");if(!RG&&isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🌴 Финики"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
   h+=vRankExplanation(rp,RG);
@@ -2163,9 +2212,6 @@ function vRating(){
   if(RG&&L.every(function(st){return SC(st)===0}))h+='<p class="sm mut">Места появятся после первых начислений.</p>';
   if(m)h+=rkMe(L,SC,m,"баллов за сезон",!RG,!!RG);
   h+=rkStandings(L,SC,!!RG);
-  var subGoals=SG.some(function(g){return g.pts>0});
-  var tg=RG?RG.pts|0:(subGoals?0:S.goal.target|0),gprize=RG?RG.prize:S.goal.prize;
-  if(tg>0){var sum=RG?L.reduce(function(n,st){return n+SC(st)},0):seasonTotal(),gp=Math.min(100,Math.round(sum/tg*100));h+='<div class="rkgoal"><div><b>🎯 Цель группы'+(RG?' · '+esc(RG.name):'')+'</b><span>'+fp(sum)+' из '+tg+'</span></div><div class="rkbar"><i style="width:'+gp+'%"></i></div>'+(gprize?'<small>Приз: '+esc(gprize)+'</small>':"")+'</div>'}
   if(RG&&RG.goal>0){var gdone=L.filter(function(st){return Object.hasOwn(RG.done,st.id)&&RG.done[st.id]===true}).length;h+='<div class="rkgoal"><div><b>✅ Сдали задание · '+esc(RG.name)+'</b><span>'+gdone+' из '+RG.goal+' учеников</span></div><div class="rkbar"><i style="width:'+Math.min(100,100*gdone/RG.goal)+'%"></i></div></div>'}
   h+='<details class="box rklog"><summary><b>Откуда баллы?</b></summary><p class="rkhow" style="margin:6px 0 0">'+(isKid()?'Баллы бывают двух видов: 🕌 в мечети — учитель ставит за занятия, намаз, суры и поведение; 📱 дома — за уроки в приложении и намазы, которые подтвердили родители. Нажми на имя — увидишь, за что баллы.':'Баллы складываются из занятий в мечети (ставите вы) и занятий дома (уроки в приложении, намазы с подтверждением родителей). Нажмите на ученика, чтобы увидеть подробности.')+'</p></details>';
   return h+vDuels()+'<details class="box rklog"'+(canEdit()?" open":"")+'><summary><b>Последние баллы</b></summary>'+logList((RG?S.log.filter(function(e){return entryCountsForSubgroup(e,RG)}):S.log).slice(0,8),false)+'</details>'+vDuelPick();
@@ -2244,7 +2290,7 @@ var TSAY={t_rug:"Мягкий ковёр — здесь мы садимся за
 var TPOS={t_palm:140,t_pil:330,t_lamp:470,t_rug:600,t_rehal:640,t_fanus:770,t_shelf:930,t_jug:1080};
 TSAY.t_globe="Глобус: земля большая, а знания ещё больше!";TSAY.t_tea="Чай с мятой — для гостей.";TSAY.t_clock="Время учиться — лучшее время.";TSAY.t_quill="Каламом писали Коран и книги знаний.";TSAY.t_map="Карта мира: Аллах создал столько стран!";TSAY.t_bird="Попугай повторяет «Бисмиллях»!";TSAY.t_scope="Смотрим на звёзды и вспоминаем о Создателе.";TSAY.t_pot="Растение растёт, как наши знания.";TSAY.t_kaaba="Макет Каабы — к ней мы поворачиваемся в намазе.";TSAY.t_moon="Лунный светильник светит мягко.";TSAY.t_fount="Фонтан журчит — как в старых дворцах.";TSAY.t_cup="Кубок — за усердие!";TSAY.t_big="Большой шатёр: здесь хватит места всем!";
 TPOS.t_globe=770;TPOS.t_tea=780;TPOS.t_clock=700;TPOS.t_quill=410;TPOS.t_map=470;TPOS.t_bird=330;TPOS.t_scope=1150;TPOS.t_pot=860;TPOS.t_kaaba=960;TPOS.t_moon=1000;TPOS.t_fount=520;TPOS.t_cup=900;TPOS.t_big=600;
-function tentRoom(items,eq,title,own){var has=function(x){return items.indexOf(x)>-1},sh=function(x,svg,lab){if(has(x))return '<g class="ti" data-it="'+x+'">'+svg+'</g>';return own?'<g class="ti ghost" data-it="'+x+'" data-ghost="1"><title>'+lab+'</title>'+svg+'</g>':""};
+function tentRoom(items,eq,title,own){var has=function(x){return items.indexOf(x)>-1},sh=function(x,svg,lab){if(has(x))return '<g class="ti" data-it="'+x+'">'+svg+'</g>';return own&&shopItemShown(shopItem(x),items)?'<g class="ti ghost" data-it="'+x+'" data-ghost="1"><title>'+lab+'</title>'+svg+'</g>':""};
   var s='<svg class="troom" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="trw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E7C6"/><stop offset="1" stop-color="#EFD5A4"/></linearGradient><linearGradient id="trf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C08A"/><stop offset="1" stop-color="#D9A86A"/></linearGradient><radialGradient id="trl" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#FFF6D8" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6D8" stop-opacity="0"/></radialGradient></defs>';
   s+='<rect width="1200" height="600" fill="url(#trw)"/>';
   for(var i=0;i<12;i++)s+='<path d="M'+(i*100)+' 0Q'+(i*100+50)+' 40 '+(i*100+100)+' 0V470H'+(i*100)+'Z" fill="'+(i%2?"#F2DDB4":"#EBCB93")+'" opacity=".55"/>';
@@ -2577,6 +2623,7 @@ function vSubgroups(students){
       }).join("")+'</div>':'<p class="sm mut">В этой подгруппе пока нет учеников.</p>';
       h+='<details class="sec-d" data-keep="subgroup-settings-'+esc(current.id)+'"><summary>Название, цель группы и приз</summary>'+
         '<div class="grid2" style="margin-top:8px"><div class="field"><label for="subgroup_name">Название</label><input id="subgroup_name" type="text" maxlength="40" value="'+esc(current.name)+'"></div><div class="field"><label for="subgroup_goal">Цель, учеников за сезон</label><input id="subgroup_goal" type="number" min="0" max="500" value="'+current.goal+'"></div><div class="field"><label for="subgroup_pts">Цель группы, баллов за сезон</label><input id="subgroup_pts" type="number" min="0" max="100000" value="'+(current.pts||0)+'"></div><div class="field"><label for="subgroup_prize">Приз за цель</label><input id="subgroup_prize" type="text" maxlength="60" value="'+esc(current.prize||"")+'"></div></div>'+
+        '<p class="sm mut">Когда цель выполнена, откройте рейтинг подгруппы и выберите «Следующая цель». Там баллы сверх цели перейдут в новый зачёт.</p>'+
         '<button class="btn sm" data-a="subgroup-save" data-v="'+esc(current.id)+'">Сохранить название и цель</button></details>';
     }
   }
@@ -7428,7 +7475,7 @@ function lsOk(c,id){if(teacherContext())return true;var lk=c==="q"||c==="q29"?"s
 function chkN(c){var k=lsCfg().chk;if(!k)return 0;var n=0;Object.keys(k).forEach(function(x){if(k[x]&&x.indexOf(c+"|")===0)n++});return n}
 function subjLessons(c){if(c==="q29")return LM29.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="q")return LM30.list.map(function(n){return [String(n),n+". "+NAMES[n]]});if(c==="ab")return ABLES.map(function(x,i){return [String(i),(i+1)+". "+x.t]});return GC[c]?GC[c].les.map(function(x,i){return [String(i),(i+1)+". "+x.t]}):[]}
 function vSubjCfg(subjects){var cf=lsCfg(),h='<div class="box"><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(isTeen()?" on":"")+'" data-a="teenon" aria-label="Подростковый режим"><i></i></button><b>🧑 Группа подростков (13–15)<small class="mut" style="display:block;font-weight:600">Взрослое оформление уроков и недельные лиги</small></b></div><div class="sjrow" style="border:0;padding-top:0"><button class="sw'+(duelsOn()?" on":"")+'" data-a="duelson" aria-label="Дуэли"'+(isTeen()?" disabled":"")+'><i></i></button><b>⚔️ Дуэли между учениками<small class="mut" style="display:block;font-weight:600">'+(isTeen()?"В группе подростков включены всегда":"Ребята вызывают друг друга: 6 вопросов, победителю +10 фиников")+'</small></b></div><h3 style="margin-top:8px">👀 Что видят ученики</h3><p class="sm mut" style="margin:-4px 0 8px">Стрелки ↑ и ↓ меняют порядок предметов у всей группы. Выключенный предмет можно показать с замочком или скрыть. Закрытые уроки отмечены замочком, пройденные остаются открытыми.</p>';
-  h+=citySetting();
+  h+=citySetting()+tentSetting();
   h+='<h3>Занятия дома</h3>'+["home","arabic","print"].map(function(section){
     var on=cf.family?.[section]!==false,label=section==="home"?"Показывать «Занятия дома» на главной":FAMILY_SECTIONS[section][0];
     return '<div class="sjrow"><button type="button" class="sw'+(on?' on':'')+'" data-a="family-setting" data-v="'+section+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(label)+'"><i></i></button><b>'+esc(label)+'</b></div>';
@@ -8212,12 +8259,20 @@ function itemsLv(items,L){return (items||[]).filter(function(id){var it=shopItem
 function lvOfPV(p){var d=p&&PV[pvKey(p)],st=d&&d.data&&d.data.students&&d.data.students.filter(function(x){return x.id===p.sid})[0];return st?lvl(st)[0]:99}
 var SLIC={hat:"🎩",sc:"🧣",bl:"🟥"};
 function shopSorted(sl){return SHOP.filter(function(x){return x.slot===sl}).sort(function(a,b){return a.lv-b.lv||a.p-b.p})}
+function tentExtrasEnabled(){return !S||S.tentExtras!==false}
+function shopItemShown(item,owned){
+  return !!item&&(item.slot!=="tent"||item.lv<10||tentExtrasEnabled()||(owned||[]).indexOf(item.id)>=0);
+}
+function tentSetting(){
+  var on=tentExtrasEnabled();
+  return '<div class="sjrow"><button class="sw'+(on?' on':'')+'" type="button" data-a="tent-extras" role="switch" aria-checked="'+on+'" aria-label="Дополнительные предметы шатра"><i></i></button><b>⛺ Дополнительные предметы шатра<small class="mut" style="display:block;font-weight:600">Глобус, телескоп, фонтан и другие предметы от 10-го уровня. Купленные вещи остаются в шатре.</small></b></div>';
+}
 function shopLadder(items){
   var L=shopMyLv(),st=STOK?by(STOK.sid):null,cu=LV[Math.min(L,LV.length)-1],nx=LV[L]||null,xp=st?st.xp:0;
   var h='<div class="ladder"><button class="ladbtn" data-a="wlad">🪜 Какой уровень что открывает <span>'+(UI.wlad?"▲":"▼")+'</span></button>';
   if(UI.wlad){
     h+='<p class="sm" style="margin:6px 2px">Сейчас ты — <b>'+cu[1]+' «'+cu[2]+'»</b> (уровень '+cu[0]+').'+(nx?' До уровня '+nx[0]+' «'+nx[2]+'» ещё <b>'+Math.max(0,nx[3]-xp)+'</b> баллов в рейтинге.':' Это высший уровень!')+' Вещь можно <b>купить и надеть</b> с указанного уровня.</p>';
-    for(var l=1;l<=LV.length;l++){var its=SHOP.filter(function(x){return x.lv===l});if(!its.length)continue;var lv=LV[l-1],ok=l<=L;
+    for(var l=1;l<=LV.length;l++){var its=SHOP.filter(function(x){return x.lv===l&&shopItemShown(x,items)});if(!its.length)continue;var lv=LV[l-1],ok=l<=L;
       h+='<div class="ladr'+(ok?" ok":"")+(l===L?" cur":"")+'"><span class="ladl">'+(ok?lv[1]:"🔒")+'<b>Ур. '+l+'</b><small>'+lv[2]+'</small>'+(ok?"":'<em>ещё '+Math.max(0,lv[3]-xp)+'</em>')+'</span><span class="ladi">'+its.map(function(x){var have=items.indexOf(x.id)>-1;return '<span class="ladc'+(have?" have":"")+'">'+(x.slot==="tent"?(TENTIC[x.id]||"⛺"):SLIC[x.slot])+' '+x.n+(have?' ✓':"")+'</span>'}).join("")+'</span></div>'}
   }
   return h+'</div>';
@@ -8319,8 +8374,8 @@ function oasisAct(a,v,k){
   if(a==="wtab"){UI.wtab=v;UI.wtry=null;UI.cin=null;if(v==="city")cityRequest("view");return true}
   if(a==="wopen"){walDo("chest_open",{});return false}
   if(a==="wpick"){var o=WAL&&WAL.offer&&WAL.offer[+v];walDo("chest_pick",{p_idx:+v},function(){if(o)UI.wgot=o;setTimeout(function(){UI.wgot=null;render()},2600)});return false}
-  if(a==="wtry"){UI.wtry=UI.wtry===v?null:v;return true}
-  if(a==="wbuy"){var it=shopItem(v);if(!it)return false;var nd=shopNeed(it);if(nd){flash("🔒 Откроется на уровне "+nd[0]+" «"+nd[2]+"»");return false}walDo("shop_buy",{p_item:v},function(){UI.wtry=null;flash("🎉 "+it.n+" — твоё!")});return false}
+  if(a==="wtry"){if(shopItemShown(shopItem(v),WAL&&WAL.items))UI.wtry=UI.wtry===v?null:v;return true}
+  if(a==="wbuy"){var it=shopItem(v);if(!shopItemShown(it,WAL&&WAL.items))return false;var nd=shopNeed(it);if(nd){flash("🔒 Откроется на уровне "+nd[0]+" «"+nd[2]+"»");return false}walDo("shop_buy",{p_item:v},function(){UI.wtry=null;flash("🎉 "+it.n+" — твоё!")});return false}
   if(a==="weq"){var it2=shopItem(v);var nd2=v&&shopNeed(it2);if(nd2){flash("🔒 Наденешь на уровне "+nd2[0]+" «"+nd2[2]+"» — вещь уже твоя, подожди");return false}walDo("shop_equip",{p_slot:k,p_item:v||""});return false}
   if(a==="wbuild"){var m0=WAL.mosques||0;walDo("mosque_build",{},function(w){if((w.mosques||0)>m0){UI.mqdone=w.mosques;flash("🕌 Ма ша Аллах! Мечеть № "+w.mosques+" построена!")}else flash("🕌 Построено: "+MOSQ[w.mosque-1][0]+"!")});return false}
   if(a==="wmqnext"){UI.mqdone=null;return true}
@@ -8336,6 +8391,8 @@ function oasisAct(a,v,k){
 var CITY_MSG={expand:"Остров стал больше!",income:"Финики из города собраны!",claim:"Награда получена: +5 фиников!",upgrade:"Здание улучшено!",pave:"Дороги заасфальтированы!",build:"Построено!",move:"Здание перенесено",demolish:"Здание снесено",harvest:"Запасы пополнились",offer:"Предложение появилось на рынке",cancel:"Товар вернулся на склад",trade:"Обмен состоялся!",meal:"Жители получили угощение!"},CITY_ERR={city_income_wait:"Пока нечего собирать. Загляни позже.",city_off:"Учитель выключил город в этой группе.",city_occupied:"Здесь уже построено. Выбери другой участок.",city_paved:"Дороги уже заасфальтированы.",city_claimed:"Эту награду уже получили.",city_goal:"Цель ещё не выполнена.",city_maxed:"Уже достигнут предел.",city_pop:"Для этого в городе нужно больше жителей.",city_lessons:"Сначала пройди ещё уроки.",city_harvest:"Для следующей партии пройди новый урок.",city_offer:"Предложение изменилось. Обнови рынок.",city_goods:"На складе пока мало товара.",poor:"На строительство пока не хватает фиников.",bad_input:"Так сделать нельзя. Выбери другой участок."};
 /* озвучка города: только записанные голоса Сабура/Асаль, без голоса телефона */
 var CH={tipJobs:"Нужны рабочие места: построй рынок, мастерскую или пекарню.",tipJoy:"Жителям не хватает радости: парк, баня, фонтан или клумбы.",tipOk:"Жители довольны: работа есть, настроение хорошее. Маша Аллах!",
+  intro:"Чтобы появились жители, построй дом и колодец. Чем больше жилья и воды, тем быстрее вырастет твой город.",
+  growth:"Деревня растёт вместе с тобой. Строй дома и колодцы, улучшай здания, и однажды у тебя будет своя столица.",
   camera:"Крути город пальцем, двумя пальцами приближай и отдаляй. Лодку можно перетаскивать.",camera2:"Покрути город пальцем, чтобы посмотреть со всех сторон. Двумя пальцами можно приближать и отдалять.",
   life0:"Первые мусульманские семьи заселятся, когда в городе будут вода и жильё. Улицы уже есть.",life1:"В городе живут мусульманские семьи. В мечети они смогут собираться на общий намаз.",life2:"В городе живут мусульманские семьи. Они собираются на намаз и изучают Коран в мечети.",
   askWell:"Построй колодец, чтобы у жителей была вода",askHouse:"Построй дом, и в город приедут первые жители",askSpec:"Выбери, что будет производить твой город",askMore:"Строй город дальше",
@@ -8344,17 +8401,23 @@ var CH={tipJobs:"Нужны рабочие места: построй рынок
   goalsDone:"Все цели выполнены и награды получены. Маша Аллах!",goalsInfo:"За каждую цель один раз дают 5 фиников.",goalReady:"Цель выполнена!"},CITY_UPSPEAK=[0,0,"в полтора раза","вдвое","втрое","вчетверо"],CITY_SAY=[];
 function citySpeakBuilding(code,lv){var b=CITY_BUILDINGS[code];if(!b)return [];lv=Math.max(1,Math.min(5,lv|0||1));return [b[1]+". "+b[2]+".",lv>=5?"Уровень 5 из 5. Самый высокий.":"Уровень "+lv+" из 5.",lv>=5?"Улучшено до предела.":"Улучшение: работы и радости "+CITY_UPSPEAK[lv+1]+" больше, дом даёт "+CITY_HCAP[lv+1]+" жителей, колодец и башня — больше воды и жильцов."]}
 function cityVoiceOn(){return store.get("cityvoice","on")!=="off"}
-function cityActor(t){var k;for(k in CITY_MSG)if(CITY_MSG[k]===t)return "asl";return /^Улучшение:|Цель выполнена!|Маша Аллах|Награда получена/.test(t)?"asl":"sab"}
-function citySay(lines){if(!TTSOK||!lines||!cityVoiceOn())return;var a=[].concat(lines).filter(Boolean).map(function(t){return {text:t,actor:cityActor(t),recorded:true}});if(a.length)ttsRead(a)}
+function cityActor(t){var k;for(k in CITY_MSG)if(CITY_MSG[k]===t)return "asl";return t===CH.growth||/^Улучшение:|Цель выполнена!|Маша Аллах|Награда получена/.test(t)?"asl":"sab"}
+function citySay(lines){if(!TTSOK||!lines||!cityVoiceOn())return;var a=[].concat(lines).filter(Boolean).map(function(t){var actor=cityActor(t);return {text:t,actor:actor,role:actor,recorded:true}});if(a.length)ttsRead(a)}
 function cityAuto(lines){if(vOn()&&cityVoiceOn())citySay(lines)}
 function cityVoiceBtn(){if(!TTSOK)return "";var on=cityVoiceOn();return '<p class="city-voice"><button class="btn sm" data-a="cityvoice" aria-pressed="'+on+'">'+(on?"🔊 Голоса города: включены":"🔇 Голоса города: выключены")+'</button></p>'}
 /* Числа и склонения для озвучки фраз «на лету»: склеиваются из записанных слов Сабура (tools/el/city-words.json). Слова без знаков препинания в конце идут без паузы */
 var CITY_U=["","один","два","три","четыре","пять","шесть","семь","восемь","девять","десять","одиннадцать","двенадцать","тринадцать","четырнадцать","пятнадцать","шестнадцать","семнадцать","восемнадцать","девятнадцать"],CITY_T=["","","двадцать","тридцать","сорок","пятьдесят","шестьдесят","семьдесят","восемьдесят","девяносто"],CITY_H=["","сто","двести","триста","четыреста","пятьсот","шестьсот","семьсот","восемьсот","девятьсот"];
 function cityForm(n,a,b,c){var m=n%100,d=n%10;return m>=11&&m<=14?c:d===1?a:d>=2&&d<=4?b:c}
 function cityTri(x,fem){var o=[],h=Math.floor(x/100),r=x%100;if(h)o.push(CITY_H[h]);if(r>=20){o.push(CITY_T[Math.floor(r/10)]);r%=10}if(r){o.push(fem&&r===1?"одна":fem&&r===2?"две":CITY_U[r])}return o}
-function cityNum(n){n=Math.round(+n);if(!(n>=1&&n<=9999))return null;var th=Math.floor(n/1000),o=[];if(th)o=cityTri(th,true).concat([cityForm(th,"тысяча","тысячи","тысяч")]);return o.concat(cityTri(n%1000,false))}
+function cityNum(n){n=Math.round(+n);if(n===0)return ["ноль"];if(!(n>=1&&n<=9999))return null;var th=Math.floor(n/1000),o=[];if(th)o=cityTri(th,true).concat([cityForm(th,"тысяча","тысячи","тысяч")]);return o.concat(cityTri(n%1000,false))}
 function cityPeople(n){n=Math.round(+n);var w=cityNum(n);return w?w.concat([cityForm(n,"житель","жителя","жителей")]):null}
 function cityDates(n){n=Math.round(+n);var w=cityNum(n);return w?w.concat([cityForm(n,"финик","финика","фиников")]):null}
+function cityIncomeWords(rate){
+  var n=Math.floor(rate), decimal=Math.round(rate*10)%10;
+  if(!decimal)return cityDates(Math.round(rate));
+  var whole=n?cityTri(n,true):["ноль"];
+  return whole.concat(cityForm(n,"целая","целых","целых"),cityTri(decimal,true),decimal===1?"десятая":"десятых","финика");
+}
 function cityJoin(){var o=[],i,x;for(i=0;i<arguments.length;i++){x=arguments[i];if(x===null||x===undefined)return [];o=o.concat(x)}return o}
 function csb(lines){if(!TTSOK||!cityVoiceOn()||!lines||!lines.length)return "";CITY_SAY.push(lines);return '<button class="ttsb city-tts" data-a="citysay" data-v="'+(CITY_SAY.length-1)+'" aria-label="Прочитать вслух">🔊</button>'}
 var CITY_BUILDINGS={
@@ -8437,7 +8500,7 @@ function cityRequest(action,code){
 function cityIncome(data,busy){
   var n=+data.income||0,r=+data.income_rate||0;
   if(!r)return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">'+CH.income0+' '+csb(CH.income0)+'</span></div>';
-  return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">Примерно '+String(r).replace(".",",")+' в день. Копятся до двух суток. '+csb(cityJoin("Примерно",cityDates(Math.max(1,Math.round(r))),"в день",CH.income1))+'</span>'+cityButton("income",n?"💰 Собрать +"+n:"Пока копится…",busy||!n)+'</div>';
+  return '<div class="city-income"><b>💰 Город приносит финики</b><span class="sm mut">Примерно '+String(r).replace(".",",")+' в день. Копятся до двух суток. '+csb(cityJoin("Примерно",cityIncomeWords(r),"в день",CH.income1))+'</span>'+cityButton("income",n?"💰 Собрать +"+n:"Пока копится…",busy||!n)+'</div>';
 }
 function cityButton(action,label,disabled,code){
   return '<button class="btn sm'+(action==="build"?' pri':'')+'" data-a="city-action" data-k="'+action+'"'+(code?' data-v="'+esc(code)+'"':"")+(disabled?' disabled':'')+'>'+label+'</button>';
@@ -8766,18 +8829,22 @@ function vCity(){
     if(!state.error&&!state.busy&&!off)cityRequest("view");
     return '<h3 class="oash">🏙️ Мой город</h3>'+(off?'<p class="sm mut">Город откроется, когда появится интернет.</p>':state.error?'<p class="note err">'+esc(state.error)+'</p>'+cityButton("view","Попробовать снова",false):beeWait("Открываем город…"));
   }
+  cityLand(data.land);
   var plots=data.plots,firstEmpty=null;
   for(var i=0;i<CITY_SLOTS;i++)if(!plots[i]){firstEmpty=i;break}
   if(state.slot===null)state.slot=firstEmpty;
-  cityLand(data.land);CITY_LV=data.levels||{};CITY_UP=data.upcost||{};var busy=state.busy||off,nvEl=document.querySelector(".nav");
+  CITY_LV=data.levels||{};CITY_UP=data.upcost||{};var busy=state.busy||off,nvEl=document.querySelector(".nav");
   CITY_ASP=Math.max(.8,(window.innerHeight-(nvEl?nvEl.offsetHeight:60))/Math.max(300,window.innerWidth));
-  var h=cityRankCard(data,plots)+cityVoiceBtn()+cityLandCard(data,busy)+'<p class="sm mut city-hint">'+CH.camera+' '+csb(CH.camera)+'</p>'+cityIncome(data,busy)+cityNeeds(plots,data.population)+cityGoals(plots,data.population,data.paved,data.goals,busy);
+  var guide=document.getElementById("city-guide");
+  var h=cityRankCard(data,plots)+cityVoiceBtn()+
+    '<details class="city-plan" id="city-guide"'+(guide&&guide.open?' open':'')+'><summary>Как вырастить город?</summary><p class="sm">'+CH.intro+' '+csb(CH.intro)+'</p><p class="sm">'+CH.growth+' '+csb(CH.growth)+'</p></details>'+
+    cityLandCard(data,busy)+'<p class="sm mut city-hint">'+CH.camera+' '+csb(CH.camera)+'</p>'+cityIncome(data,busy)+cityNeeds(plots,data.population)+cityGoals(plots,data.population,data.paved,data.goals,busy);
   var owned=Object.values(plots),taken=CITY_BUILDINGS[plots[state.slot]],path="#/g/"+encodeURIComponent(G.slug)+"/suras";
   var life=!data.population?CH.life0:owned.indexOf("mosque")<0?CH.life1:CH.life2;
   h+='<p class="sm mut city-life">👪 '+life+' '+csb(life)+'</p>';
-  var cnt=function(k){return owned.filter(function(x){return x===k}).length},housing=cnt("house")*4+cnt("tower")*12,water=cnt("well")*12,suggested;
+  var cnt=function(k){return owned.filter(function(x){return x===k}).length},capacity=cityCaps(plots),housing=capacity.house,water=capacity.water,suggested;
   if(owned.indexOf("well")<0)suggested=["well"];
-  else if(!cnt("house")&&!cnt("tower"))suggested=["house"];
+  else if(!housing)suggested=["house"];
   else if(!data.specialty)suggested=["bakery","garden"];
   else{
     suggested=(housing>water?["well"]:[]).concat(["mosque","market","school","park","workshop","flowers","bathhouse","library","fountain","madrasa","palms","clinic","tower","university"].filter(function(k){return !cnt(k)}));
@@ -8900,7 +8967,7 @@ function vOasis(){
     h+=shopLadder(items)+shopWardNote(items)+'<p class="sm mut">Нажми на вещь — Сабур её примерит. Значок «ур.» — с какого уровня вещь открывается.</p>';
     ["hat","sc","bl"].forEach(function(sl){h+='<h3 class="oash">'+SLOTN[sl]+'</h3><div class="shop">'+'<button class="shopit'+(!eq[sl]?" on":"")+'" data-a="weq" data-k="'+sl+'" data-v=""><span class="shpv">'+(sl==="hat"?"🎓":sl==="sc"?"—":"🟥")+'</span><b>'+(sl==="hat"?"Шапочка учёного":sl==="sc"?"Без шарфа":"Бордовая попона")+'</b><small>'+(!eq[sl]?"надето":"надеть")+'</small></button>'+shopSorted(sl).map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'});
   }else if(tab==="t"){
-    h+='<button class="tentbtn" data-a="wtin" data-v="me">'+tentSvg(itemsV,eq)+'<span>👆 Зайти в шатёр</span></button>'+guestsHtml()+'<h3 class="oash">'+SLOTN.tent+'</h3><div class="shop">'+shopSorted("tent").map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'+shopLadder(items)+shopWardNote(items);
+    h+='<button class="tentbtn" data-a="wtin" data-v="me">'+tentSvg(itemsV,eq)+'<span>👆 Зайти в шатёр</span></button>'+guestsHtml()+'<h3 class="oash">'+SLOTN.tent+'</h3><div class="shop">'+shopSorted("tent").filter(function(x){return shopItemShown(x,items)}).map(function(x){return shopCard(x,items,eq)}).join("")+'</div>'+shopLadder(items)+shopWardNote(items);
   }else{
     var mq=w.mosques||0;h+='<div class="mqcount"><b>🕌 Построено мечетей: '+mq+'</b><div class="mqrow">'+(mq?Array.apply(null,Array(Math.min(mq,30))).map(function(_,i){return '<button class="mqmini" data-a="wmqview" data-v="'+(i+1)+'" aria-label="Открыть мечеть № '+(i+1)+'">'+mosqueMini(i+1)+'</button>'}).join("")+(mq>30?'<i>+'+(mq-30)+'</i>':""):'<small class="mut">Построй первую — по частям, за финики и жемчужины.</small>')+'</div></div>'+mqBig();
     if(UI.mqdone){h+='<div class="mqdone">'+mosqueSvg(7,UI.mqdone)+'<h3>Ма ша Аллах! Мечеть № '+UI.mqdone+' построена 🎉</h3><button class="btn pri big" data-a="wmqnext">🔨 Строить мечеть № '+(UI.mqdone+1)+'</button></div>';return h+'</div>'}
@@ -9018,6 +9085,14 @@ function act(a,b,e){
   if(a==="rank-members"&&canEdit()){UI.tseg="u";go("#/g/"+encodeURIComponent(G.slug)+"/teacher");return}
   if(a==="city-toggle"){
     if(canEdit()){var enabled=!cityGroupEnabled();mut(function(){S.city=enabled});render()}
+    return;
+  }
+  if(a==="tent-extras"){
+    if(canEdit()){
+      var extras=!tentExtrasEnabled();
+      mut(function(){S.tentExtras=extras});
+      render();
+    }
     return;
   }
   if(a==="city-student"){
@@ -9250,6 +9325,23 @@ function act(a,b,e){
     case"notme":meStudent=null;store.set("me_"+G.slug,null);LP=null;break;
     case"savenow":save();return;
     case"subrank":if(v==="$all"?!studentSubgroupRatingsOnly():visibleSubgroups().some(function(g){return g.id===v}))UI.rankSub=v;break;
+    case"next-point-goal":{
+      if(!canEdit())break;
+      var priorGroup=v?subgroupBy(v):null;
+      if(v&&!priorGroup)break;
+      var priorTarget=pointGoalTarget(priorGroup),nextTarget=Number(val("next_goal_points"));
+      if(!Number.isInteger(nextTarget)||nextTarget<1||nextTarget>100000){flash("Введите новую цель от 1 до 100 000 баллов");break}
+      if(!(priorTarget>0)||pointGoalBalance(priorGroup)<priorTarget){flash("Текущая цель ещё не выполнена");break}
+      var previousGoal=(priorGroup||S.goal).pointGoal||normalizePointGoal();
+      var previousRevision=previousGoal.revision,newRevision=uid(),nextPrize=val("next_goal_prize").trim().slice(0,60);
+      mut(function(){
+        var group=v?subgroupBy(v):null;
+        if(v&&!group)return;
+        advancePointGoal(group,priorTarget,previousRevision,nextTarget,nextPrize,newRevision);
+      });
+      flash("Новая цель установлена");
+      break;
+    }
     case"subgroup-config":if(canEdit()&&subgroupBy(v)){UI.subgroupConfig=v;UI.dropKeep=true}break;
     case"subgroup-add":{
       if(!canEdit())break;
