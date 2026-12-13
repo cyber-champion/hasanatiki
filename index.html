@@ -1470,8 +1470,8 @@ function rpc(fn,args){
   if(!CLOUD)return DEMO.call(fn,args||{});
   if(navigator.onLine===false)return Promise.reject(err("network"));
   var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|wallet_history|oasis_city_peek|listens_stats|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
-  var ctrl=reads.test(fn)||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ctrl.abort()},/^(?:wallet_peek|oasis_city_peek|wallet_get|wallet_history)$/.test(fn)?15000:4200):null;
+  var ctrl=reads.test(fn)||fn==="listen_score_once"||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},fn==="listen_score_once"?12000:/^(?:wallet_peek|oasis_city_peek|wallet_get|wallet_history)$/.test(fn)?15000:4200):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
   if(/^eyJ/.test(CFG.supabaseKey))h.Authorization="Bearer "+CFG.supabaseKey;
   return fetch(String(CFG.supabaseUrl).replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,
@@ -4576,21 +4576,45 @@ function plNext(afterTranslation){
   P.playing=false;P.done=true;plA.src=plFile(P.k,P.a);plRender();
 }
 // засчитать полное прослушивание (только ученику, вошедшему в свой кабинет)
+function plScoreAccount(P){
+  var account=P.credit;
+  return !!(account&&R.view==="group"&&G&&STOK&&!canEdit()&&G.slug===account.slug&&STOK.t===account.token);
+}
+function plScoreTemporary(e){return e.code==="network"||/^http_5/.test(e.code||"")}
 function plCounted(P){
-  var credit=P.credit;
-  if(!credit||R.view!=="group"||!G||!STOK||canEdit()||G.slug!==credit.slug||STOK.t!==credit.token)return;
-  if(R.offline||navigator.onLine===false){
-    P.msg="Прослушано без интернета. Баллы группе начисляются при подключении.";
-    plRender();return;
-  }
-  var slug=G.slug,name=plName(P.k);
-  rpc("listen_score",{p_slug:slug,p_stoken:STOK.t,p_sura:name,p_rep:P.gap>0}).then(function(r){
-    if(G&&G.slug===slug&&STOK&&STOK.t===credit.token&&r&&r.ok&&r.points>0){flash("🎧 +"+pn(r.points,"балл","балла","баллов")+(P.gap>0?" за повторение за чтецом":" за прослушивание суры"));sfx("ok");refreshGroup().then(render)}
-    if(PL!==P)return;
-    if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Прослушивание засчитано. По настройкам группы оно без баллов.";if(HW&&HW.items)HW.items.forEach(function(h){if(h.sura===name&&h.my_listens!=null)h.my_listens++});render()}
-    else P.msg=r&&r.why==="limit"?"На сегодня прослушиваний достаточно":"Это прослушивание не засчитано: запись проиграна слишком быстро";
-    plRender();
-  }).catch(function(){if(PL===P){P.msg="Нет связи — прослушивание не засчитано";plRender()}});
+  if(!plScoreAccount(P))return;
+  plQueueScore(P,{p_slug:G.slug,p_stoken:P.credit.token,p_sura:plName(P.k),p_rep:P.gap>0,p_request:crypto.randomUUID()});
+}
+function plQueueScore(P,args){
+  P.scoreChain=(P.scoreChain||Promise.resolve()).then(async function(){
+    if(!plScoreAccount(P))return;
+    if(P.scoreRetry===args){P.scoreRetry=null;if(PL===P)plRender()}
+    try{
+      var r;
+      try{r=await rpc("listen_score_once",args)}
+      catch(e){
+        if(!plScoreTemporary(e)||navigator.onLine===false)throw e;
+        await new Promise(function(resolve){setTimeout(resolve,900)});
+        if(!plScoreAccount(P))return;
+        r=await rpc("listen_score_once",args);
+      }
+      if(!plScoreAccount(P))return;
+      if(r&&r.ok&&r.points>0){
+        flash("🎧 +"+pn(r.points,"балл","балла","баллов")+(args.p_rep?" за повторение за чтецом":" за прослушивание суры"));
+        sfx("ok");refreshGroup().then(render);
+      }
+      if(r&&r.ok&&HW&&HW.items)HW.items.forEach(function(h){if(h.sura===args.p_sura&&h.my_listens!=null)h.my_listens++});
+      if(PL!==P)return;
+      if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Прослушивание засчитано. По настройкам группы оно без баллов.";render()}
+      else P.msg=r&&r.why==="too_fast"?"Не засчитано: между полными прослушиваниями прошло слишком мало времени":r&&r.why==="limit"?"На сегодня прослушиваний достаточно":"Сервер не принял прослушивание";
+    }catch(e){
+      if(PL!==P)return;
+      if(plScoreTemporary(e)){P.scoreRetry=args;P.msg="Не удалось отправить прослушивание на сервер";}
+      else if(e.code==="sauth"||e.code==="auth")P.msg="Войдите заново, чтобы засчитывать прослушивания";
+      else P.msg="Не удалось засчитать прослушивание. "+emsg(e);
+    }
+    if(PL===P)plRender();
+  });
 }
 function plToggle(on){
   if(!PL||!plA)return;var P=PL;
@@ -4639,7 +4663,7 @@ function plRender(forceFollow){
   h+='<div class="t2">'+status+'</div>';
   if(P.translate&&P.translationWarning)h+='<div class="t2" role="alert">'+esc(P.translationWarning)+'</div>';
   if(P.times!==1||P.heard)h+='<div class="t2" style="margin-top:-6px;color:var(--gold)">🎧 Прослушано '+P.heard+(P.times?" из "+P.times:"")+' раз'+(STOK&&!canEdit()&&P.sent?" · засчитано "+P.sent:"")+'</div>';
-  if(P.msg)h+='<div class="t2" style="margin-top:-6px;color:var(--warn)">'+esc(P.msg)+'</div>';
+  if(P.msg)h+='<div class="t2" role="status" style="margin-top:-6px;color:var(--warn)">'+esc(P.msg)+(P.scoreRetry?' <button type="button" class="btn sm" data-p="retry-score">Повторить отправку</button>':"")+'</div>';
   else if(!canEdit()&&!STOK&&P.times>1)h+='<div class="t2" style="margin-top:-6px">Чтобы учитель видел прослушивания, войдите в свой кабинет ученика</div>';
   h+='<div class="pb"><i style="width:'+Math.round(pos/len*100)+'%"></i></div>';
   if(P.expanded){
@@ -4686,6 +4710,7 @@ document.getElementById("pl").addEventListener("click",function(e){
   if(a==="fold"&&PL){PL.expanded=!PL.expanded;store.set("pl-expanded",PL.expanded);plRender(true)}
   else if(a==="close")plClose();else if(a==="play"){if(PL&&PL.done){PL.done=false;PL.heard=0;PL.clean=true;PL.a=PL.from===1?plFirst(PL.k):PL.from;PL.cnt=0;plPlay()}else plToggle()}
   else if(a==="prev")plStep(-1);else if(a==="next")plStep(1);
+  else if(a==="retry-score"&&PL&&PL.scoreRetry){var retry=PL.scoreRetry;PL.scoreRetry=null;plRender();plQueueScore(PL,retry)}
   else if(a==="slow"&&PL){PL.rate=PL.rate===1?0.75:PL.rate===0.75?0.5:1;if(plA&&!PL.translation)plA.playbackRate=PL.rate;plRender()}
 });
 window.addEventListener("resize",function(){plPos();if(PL)plHi(true)});
