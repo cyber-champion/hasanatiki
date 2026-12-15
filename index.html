@@ -1018,6 +1018,11 @@ button.roster-row:focus-visible{outline:2px solid var(--brand);outline-offset:2p
 .prayer-template-name{justify-content:space-between}.prayer-template-name strong{color:var(--brand)}
 .prayer-template-checks label{font-size:14px;display:flex;align-items:center;gap:6px;min-height:38px}
 .prayer-template-checks input{width:20px;height:20px;accent-color:var(--brand)}
+.rank-breakdown{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+.rank-breakdown th,.rank-breakdown td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+.rank-breakdown th:first-child{text-align:left;overflow-wrap:anywhere}
+.rank-breakdown thead th{vertical-align:bottom;color:var(--mut)}
+.rank-breakdown tbody th{font-weight:600}
 </style>
 <script>(function(){var t="light";try{t=JSON.parse(localStorage.getItem("theme"))||"light"}catch(e){}document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");try{var d=JSON.parse(localStorage.getItem("tod"));if(d)document.documentElement.setAttribute("data-tod",d)}catch(e){}})()</script>
 <link rel="stylesheet" href="family.css">
@@ -2151,7 +2156,7 @@ function groupHeader(){
   return h;
 }
 function tagsOf(s){return '<div class="tags"><span class="tg tn">🕌 Намаз '+fp(s.n)+'</span><span class="tg tq">📖 Коран '+fp(s.q)+'</span><span class="tg tx">⭐ Доп. '+fp(s.x)+'</span><span class="tg ts">📜 Суры '+surCount(s)+'</span>'+(s.f?'<span class="tg tf">⚠️ −'+fp(s.f)+'</span>':"")+'</div>'}
-function vRankExplanation(mode,subgroup){
+function vRankExplanation(mode,subgroup,students){
   var text={
     s:"За сезон складываются баллы за намаз, Коран и дополнительные дела. Снятые баллы вычитаются. При равенстве выше ученик с большим опытом, затем места распределяются по имени.",
     w:"С понедельника. Суммируются записи журнала за неделю, включая начисления, вычеты и отмеченные выученные суры. При равенстве сортировка по имени.",
@@ -2172,7 +2177,17 @@ function vRankExplanation(mode,subgroup){
   }else if(S.subgroupMode&&mode==="d"){
     text.d="Сумма начислений и вычетов с начала дня по всем подгруппам. При равенстве места идут по имени.";
   }
-  return '<details class="rklog" style="margin:0 0 8px" data-keep="rank-explanation-'+mode+'"><summary class="sm mut">Как считается рейтинг?</summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p></details>';
+  var breakdown="";
+  if(mode==="s"&&subgroup&&students.length){
+    breakdown='<table class="rank-breakdown" aria-label="Баллы за сезон · '+esc(subgroup.name)+'">'+
+      '<thead><tr><th scope="col">Ученик</th><th scope="col">Во всех подгруппах</th><th scope="col">Только здесь</th><th scope="col">Итого</th></tr></thead><tbody>'+
+      students.map(function(student){
+        var total=subgroupSeasonPoints(subgroup,student),local=subgroupScore(subgroup,student.id);
+        return '<tr><th scope="row">'+esc(student.name)+'</th><td>'+fp(total-local)+'</td><td>'+fp(local)+'</td><td><b>'+fp(total)+'</b></td></tr>';
+      }).join("")+'</tbody></table>';
+  }
+  return '<details class="rklog" style="margin:0 0 8px" data-keep="rank-explanation-'+mode+'"><summary class="sm mut">'+
+    (breakdown?"Из чего сложились баллы?":"Как считается рейтинг?")+'</summary><p class="sm mut">'+esc(text[mode]||text.s)+'</p>'+breakdown+'</details>';
 }
 
 function visibleSubgroups(){
@@ -2215,7 +2230,7 @@ function vRating(){
   h+=ratingPointGoal(RG);
   if(canEdit()&&S.students.some(function(s){return s.ex}))h+='<div class="box" style="border-color:rgba(251,191,36,.4)"><b>Сейчас в группе примеры учеников.</b><p class="mut sm" style="margin:4px 0 10px">Удалите их и добавьте своих ребят во вкладке «Учитель».</p><button class="btn sm pri" data-a="clearex">Удалить примеры</button></div>';
   var rp=UI.rper||(isTeen()?"w":"s");if(!RG&&isTeen()&&m0w())h+=leagueCard(perScores("w")[meStudent]||0);h+='<div class="seg wide2 rper">'+[["s","🏁 Сезон"],["w","📅 Неделя"],["d","☀️ Сегодня"],["l","🌴 Финики"]].map(function(x){return '<button class="'+(rp===x[0]?"on":"")+'" data-a="rper" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
-  h+=vRankExplanation(rp,RG);
+  h+=vRankExplanation(rp,RG,L);
   if(duAllowed()){duLoad();var dd=duOk(),inc=dd&&dd.list.filter(function(x){return x.verified&&x.b===STOK.sid&&x.b_score==null})[0];if(inc){var io=by(inc.a);h+='<div class="gap1 duban">⚔️ '+esc(io?io.name:"")+' вызывает тебя на дуэль! <button class="btn pri sm" data-a="duplay" data-v="'+inc.id+'">Принять</button></div>'}}
   if(rp!=="s"&&L.length)return h+vRatingPerX(rp,RG);
   if(!L.length)return h+'<div class="box cen"><div class="masbig">'+mas("sab",120)+'</div><h2>Пока нет учеников</h2><p class="mut">'+(canEdit()?"Добавьте ребят во вкладке «Учитель».":"Учитель скоро добавит ребят.")+'</p></div>';
@@ -2969,8 +2984,10 @@ function vTeacher(){
   if(ts==="a")return h+vAttend(attendanceRoster());
   if(ts==="b"){
   L=pointsRoster();
-  var entries=pointsJournal();
-  h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите учеников, которым хотите начислить баллы или финики.</p>'+subgroupSelect("points-subgroup",(teacherSubgroup(UI.pointSubgroup)||{}).id,"Все рейтинги ученика");
+  var entries=pointsJournal(),pointGroup=teacherSubgroup(UI.pointSubgroup);
+  h+='<div class="box"><h2>✅ Отметить баллы</h2><p class="mut sm" style="margin:-6px 0 6px">Выберите учеников, которым хотите начислить баллы или финики.</p>'+subgroupSelect("points-subgroup",pointGroup?.id,"Все рейтинги ученика");
+  if(S.subgroups.length)h+='<p class="mut sm" style="margin:0 0 8px">'+
+    (pointGroup?'Баллы пойдут в рейтинг «'+esc(pointGroup.name)+'».':'Баллы пойдут во все рейтинги каждого выбранного ученика.')+'</p>';
   if(!L.length)h+='<p class="mut">Сначала добавьте учеников во вкладке «🧒 Ученики».</p>';
   else{
     var pd=UI.pday||"",tdy=ymd(new Date());
