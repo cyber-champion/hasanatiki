@@ -2593,7 +2593,7 @@ function rewardGuide(){
     '<li><b>Уроки в приложении.</b> Финик за верный ответ и ещё 2 за звезду. У фиников за уроки есть дневной лимит.</li>'+
     '<li><b>Прослушивание Корана.</b> За суру целиком '+pn(listen,"балл","балла","баллов")+', с паузой от половины аята для повтора за чтецом — '+pn(repeat,"балл","балла","баллов")+
     '. '+(threshold?'После первых '+threshold+' прослушиваний и повторов за день':'При пороге 0 — с первого раза')+
-    ' действуют ставки '+fp(lowerListen)+' и '+pn(lowerRepeat,"балл","балла","баллов")+' соответственно. Прослушивание даёт только баллы.</li>'+
+    ' действуют ставки '+fp(lowerListen)+' и '+pn(lowerRepeat,"балл","балла","баллов")+' соответственно. За каждые 5 засчитанных прослушиваний или повторов добавляется 1 финик сверх баллов.</li>'+
     '</ul>';
 }
 function vRules(){
@@ -3341,22 +3341,29 @@ function addPicked(list){
     if(F.files.length>=(UI.subm?6:12)){F.err="Слишком много файлов";return}
     F.files.push(f)});
 }
-function pickedBlock(F){
+var suraRecordingNames={reading:"Чтение суры",translation:"Смысловой перевод"};
+function dualSuraHomework(body){
+  return /^(?:Выучи|Повтори) наизусть (?:суру «|Аят аль-Курси)/.test(body||"")&&
+    /(?:^|\n)(?:Выучи|Повтори) смысловой перевод /m.test(body||"");
+}
+function pickedBlock(F,dualRecording){
   var h="";if(F.files.length)h+='<div class="fls">'+F.files.map(function(f,i){return '<div class="fl"><div class="fb"><i>'+FICO[fkind(f.type,f.name)]+'</i><span>'+esc(f.name)+'<small>'+fsize(f.size)+' · будет загружен</small></span></div><button class="x" data-a="unpick" data-v="'+i+'" aria-label="Убрать файл">✕</button></div>'}).join("")+'</div>';
   var canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
   h+='<div class="btns" style="margin:8px 0">'+(UI.subm?'<button class="btn sm" data-a="pick" data-v="image/*">📷 Фото</button>':"")+'<button class="btn sm" data-a="pick" data-v="">📎 '+(UI.subm?"Файл":"Прикрепить файлы")+'</button>'+
     (canRec?(REC&&!REC.chat&&!REC.review?'<button class="btn sm dng" data-a="recstop">⏹ Остановить · <span id="rect">0:00</span></button>':
-      '<button class="btn sm" data-a="rec"'+(REC||recRequest?" disabled":"")+'>🎙 Записать голос</button>'):"")+'</div>';
+      dualRecording?Object.entries(suraRecordingNames).map(function(entry){
+        return '<button class="btn sm" data-a="rec" data-v="'+entry[0]+'"'+(REC||recRequest||F.busy?" disabled":"")+'>🎙 '+(entry[0]==="reading"?"Записать суру":"Записать перевод")+'</button>';
+      }).join(""):'<button class="btn sm" data-a="rec"'+(REC||recRequest?" disabled":"")+'>🎙 Записать голос</button>'):"")+'</div>';
   return h;
 }
-function recStart(cb,chat,review){
+function recStart(cb,chat,review,homeworkForm){
   if(REC||recRequest)return;
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){flash("На этом устройстве запись не работает — прикрепите аудиофайл");return}
   var request={review:review||null};recRequest=request;
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
     if(recRequest!==request){stream.getTracks().forEach(function(t){t.stop()});return}
     recRequest=null;
-    if(review&&(!G||G.slug!==review.slug||!canEdit()||!document.getElementById("rvn_"+review.key))){
+    if((homeworkForm&&UI.subm!==homeworkForm)||(review&&(!G||G.slug!==review.slug||!canEdit()||!document.getElementById("rvn_"+review.key)))){
       stream.getTracks().forEach(function(t){t.stop()});render();return;
     }
     var mr;try{mr=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(function(t){t.stop()});flash("На этом устройстве запись не работает — прикрепите файл");render();return}
@@ -3380,7 +3387,7 @@ function recStart(cb,chat,review){
     if(recRequest!==request)return;recRequest=null;
     flash("Нет доступа к микрофону — разрешите его в настройках браузера");render();
   });
-  if(review)render();
+  if(review||homeworkForm)render();
 }
 function recStop(){if(REC&&REC.mr.state!=="inactive")REC.mr.stop()}
 function recCancel(){recRequest=null;if(REC){REC.cancel=true;recStop()}}
@@ -3527,7 +3534,8 @@ function hwCardS(x,role){
     (my.teacher_note?'<div>'+rich(my.teacher_note)+'</div>':"")+reviewVoicePlayer(my.teacher_voice)+'</div>';
   if(my&&!F){if(my.note)h+='<div class="note" style="margin-top:8px"><b>Мой ответ:</b> '+rich(my.note)+'</div>';h+=filesBlock(x.my_files,false)}
   if(F){
-    h+='<div class="form">'+say("asl",x.sura?"Нажми «🎙 Записать голос», прочитай суру «"+esc(x.sura)+"» наизусть, нажми «Остановить» — и «Отправить на проверку».":"Напиши ответ, сфотографируй тетрадь 📷 или запиши голос 🎙 — и нажми «Отправить на проверку».")+'<div class="field"><label for="sub_note">Мой ответ (можно без текста, если есть файл)</label><textarea id="sub_note" maxlength="1000" style="min-height:90px" placeholder="Напиши ответ или прикрепи фото, запись голоса, файл">'+esc(F.note)+'</textarea></div>'+filesBlock(x.my_files,true)+pickedBlock(F)+(F.err?'<p class="note err" style="margin-bottom:10px">'+esc(F.err)+'</p>':"")+
+    var dualRecording=dualSuraHomework(x.body);
+    h+='<div class="form">'+say("asl",dualRecording?"Сначала запиши суру кнопкой «Записать суру». Затем запиши перевод отдельно и отправь обе записи на проверку.":x.sura?"Нажми «🎙 Записать голос», прочитай суру «"+esc(x.sura)+"» наизусть, нажми «Остановить» — и «Отправить на проверку».":"Напиши ответ, сфотографируй тетрадь 📷 или запиши голос 🎙 — и нажми «Отправить на проверку».")+'<div class="field"><label for="sub_note">Мой ответ (можно без текста, если есть файл)</label><textarea id="sub_note" maxlength="1000" style="min-height:90px" placeholder="Напиши ответ или прикрепи фото, запись голоса, файл">'+esc(F.note)+'</textarea></div>'+filesBlock(x.my_files,true)+pickedBlock(F,dualRecording)+(F.err?'<p class="note err" style="margin-bottom:10px">'+esc(F.err)+'</p>':"")+
       '<div class="btns"><button class="btn pri" data-a="subsend"'+(F.busy?" disabled":"")+'>'+(F.busy?esc(F.prog||"Отправляю…"):"📨 Отправить на проверку")+'</button>'+(F.busy?"":'<button class="btn" data-a="subclose">Отмена</button>')+'</div></div>';
   }else if(st!=="accepted")h+='<div class="btns" style="margin-top:10px"><button class="btn '+(st==="sent"?"":"pri")+'" data-a="subopen" data-id="'+x.id+'">'+(st==="sent"?"✏️ Изменить ответ":st==="returned"?"🔁 Исправить и сдать снова":"📨 Сдать задание")+'</button></div>';
   return h+'</div>';
@@ -3625,6 +3633,7 @@ function hwAddLesson(F){
   UI.dropKeep=true;
 }
 function hwLessonBody(body){
+  if(dualSuraHomework(body))body=body.replace("Перевод можно рассказать после чтения в той же записи или написать в поле ответа.","Запиши смысловой перевод отдельно кнопкой «Записать перевод».");
   return String(body||"").split("\n").map(function(line){
     try{
       var url=new URL(line.trim());
@@ -3651,7 +3660,7 @@ function hwSuraPreset(mode,sura,parts){
   var body=read?(repeat?"Повтори наизусть ":"Выучи наизусть ")+name+". Запиши чтение целиком и прикрепи голосовое к заданию.":"";
   if(translate){
     body+=(body?"\n":"")+(repeat?"Повтори":"Выучи")+" смысловой перевод "+target+". "+
-      (read?"Перевод можно рассказать после чтения в той же записи или написать в поле ответа.":"Отправь перевод голосовым или напиши его в поле ответа.");
+      (read?"Запиши смысловой перевод отдельно кнопкой «Записать перевод».":"Отправь перевод голосовым или напиши его в поле ответа.");
   }
   return {mode:mode,parts:parts,sura:read&&!repeat?sura:"",points:10,title:title,body:body};
 }
@@ -3824,7 +3833,21 @@ function hwAct(a,b){
     case"hwdel":rpc("hw_delete",{p_token:TOK,p_slug:G.slug,p_id:id}).then(function(){UI.hwForm=null;UI.confirm=null;UI.dropKeep=true;flash("Задание удалено");return hwLoad()}).catch(function(e){flash(emsg(e));render()});return true;
     case"pick":var fi=document.getElementById("hwfile");if(fi){fi.value="";fi.accept=v||"";fi.multiple=true;fi.click()}return true;
     case"unpick":F=pickForm();if(F)F.files.splice(+v,1);break;
-    case"rec":recStart();return true;
+    case"rec":
+      if(v==="reading"||v==="translation"){
+        var draft=UI.subm;
+        if(!draft||draft.busy||REC||recRequest)return true;
+        draft.note=val("sub_note");
+        var label=suraRecordingNames[v];
+        recStart(function(file){
+          if(UI.subm!==draft)return;
+          var previous=draft.files.findIndex(function(clip){return clip.name.startsWith(label+".")});
+          var clip=new File([file],label+file.name.slice(file.name.lastIndexOf(".")),{type:file.type});
+          if(previous>=0&&clip.size<=26214400)draft.files.splice(previous,1);
+          addPicked([clip]);
+        },false,null,draft);
+      }else recStart();
+      return true;
     case"recstop":recStop();return true;
     case"fopen":fileOpen(id);return true;
     case"fimg":if(FC[id]&&FC[id].url){UI.lbx=id;UI.dropKeep=true}break;
@@ -3843,11 +3866,11 @@ function hwAct(a,b){
       return true;
     case"sout":studentOut();return true;
     case"subopen":if(x){UI.subm={hid:x.id,note:x.my?x.my.note:"",files:[]};UI.dropKeep=true}break;
-    case"subclose":recStop();UI.subm=null;UI.dropKeep=true;break;
+    case"subclose":recCancel();UI.subm=null;UI.dropKeep=true;break;
     case"subsend":
       F=UI.subm;if(!F||F.busy)return true;
       F.note=val("sub_note").trim();
-      if(REC){F.err="Сначала останови запись";break}
+      if(REC||recRequest){F.err="Сначала закончи запись";break}
       var cur=HW.items.filter(function(h){return h.id===F.hid})[0];
       if(!F.note&&!F.files.length&&!(cur&&cur.my_files&&cur.my_files.length)){F.err="Напиши ответ или прикрепи файл";break}
       F.busy=true;F.err="";F.prog="Отправляю…";render();
@@ -4773,13 +4796,22 @@ function plQueueScore(P,args){
         r=await rpc("listen_score_once",args);
       }
       if(!plScoreAccount(P))return;
-      if(r&&r.ok&&r.points>0){
-        flash("🎧 +"+pn(r.points,"балл","балла","баллов")+(args.p_rep?" за повторение за чтецом":" за прослушивание суры"));
-        sfx("ok");refreshGroup().then(render);
+      if(r&&r.ok&&(r.points>0||r.dates>0)){
+        var awards=[];
+        if(r.points>0){
+          awards.push("+"+pn(r.points,"балл","балла","баллов"));
+          refreshGroup().then(render);
+        }
+        if(r.dates>0){
+          awards.push("+"+pn(r.dates,"финик","финика","фиников"));
+          walLoad(true);
+        }
+        flash("🎧 "+awards.join(" · ")+(args.p_rep?" за повторение за чтецом":" за прослушивание суры"));
+        sfx("ok");
       }
       if(r&&r.ok&&HW&&HW.items)HW.items.forEach(function(h){if(h.sura===args.p_sura&&h.my_listens!=null)h.my_listens++});
       if(PL!==P)return;
-      if(r&&r.ok){P.sent++;P.msg=r.points>0?"":"Прослушивание засчитано. По настройкам группы оно без баллов.";render()}
+      if(r&&r.ok){P.sent++;P.msg=r.dates>0?"+1 финик за пять прослушиваний или повторов":r.points>0?"":"Прослушивание засчитано. По настройкам группы оно без баллов.";render()}
       else P.msg=r&&r.why==="too_fast"?"Не засчитано: между полными прослушиваниями прошло слишком мало времени":r&&r.why==="limit"?"На сегодня прослушиваний достаточно":"Сервер не принял прослушивание";
     }catch(e){
       if(PL!==P)return;
@@ -8658,7 +8690,7 @@ function sabInline(eq,w){return '<svg viewBox="0 0 200 200" width="'+w+'" height
 
 /* --- загрузка и действия --- */
 var HIST={open:"",rows:null,tot:null,busy:false,err:"",key:""};
-var HIST_KIND={teacher_dates:"🌴 Финики от учителя",chest:"🎁 Сундук",lesson:"📚 Уроки",lesson_bonus:"⏱ Бонус за время в уроках",streak:"🔥 Дни подряд",pray:"🕌 Намаз",mosque_pts:"⭐ За баллы учителя",mosque:"🕌 Мечеть построена",duel:"⚔️ Дуэль",level:"⭐ Новый уровень",surah:"📖 Выученная сура",pray30:"🕌 30 подтверждённых намазов",city_goal:"🏆 Награда за цель города",city_income:"💰 Доход города"};
+var HIST_KIND={listen_bonus:"🎧 Финик за Коран",teacher_dates:"🌴 Финики от учителя",chest:"🎁 Сундук",lesson:"📚 Уроки",lesson_bonus:"⏱ Бонус за время в уроках",streak:"🔥 Дни подряд",pray:"🕌 Намаз",mosque_pts:"⭐ За баллы учителя",mosque:"🕌 Мечеть построена",duel:"⚔️ Дуэль",level:"⭐ Новый уровень",surah:"📖 Выученная сура",pray30:"🕌 30 подтверждённых намазов",city_goal:"🏆 Награда за цель города",city_income:"💰 Доход города"};
 function histLabel(r){
   var n=String(r.note||""),k=r.kind;
   if(k==="buy"){var it=typeof shopItem==="function"?shopItem(n):null;return "🛍 Покупка: "+(it&&it.n?it.n:n||"вещь")}
