@@ -1038,6 +1038,7 @@ button.roster-row:focus-visible{outline:2px solid var(--brand);outline-offset:2p
 <script src="arabic-pack.js"></script>
 <script src="family-lessons.js"></script>
 <script src="taharat-course.js"></script>
+<script src="taharat-voice.js"></script>
 <script src="lesson-date.js"></script>
 <script>
 (function(){
@@ -1128,7 +1129,7 @@ function playArabicButton(text,label){
   var h='<button class="btn sm" data-a="audio-clip" data-v="'+esc(entry.src)+'">🔊 '+(entry.full?"Полная арабская запись":label||"По-арабски")+'</button>';
   return h+(entry.full?'<details class="sm"><summary>Текст полной записи</summary><p dir="rtl" lang="ar" class="ar">'+esc(entry.full)+'</p></details>':"");
 }
-function vOn(){return TTSOK&&store.get("voice",0)===1}
+function vOn(){return TTSOK&&store.get("voice",LS?.gc==="th"?1:0)===1}
 function asalOn(){return TTSOK&&store.get("voice_asal",1)===1}
 function ttsVoice(role){
   if(TTSV[role])return TTSV[role];
@@ -1173,7 +1174,7 @@ var NOROBOT=true;
 function noRobot(){return NOROBOT&&!!LS&&(LS.ab!=null||LS.gc==="an"||(LS.n!=null&&(LS.n===1||LS.n>=78)))}
 function ttsCancel(){
   TTSRUN++;
-  if(TTSMEDIA){TTSMEDIA.onended=null;TTSMEDIA.onerror=null;TTSMEDIA.pause()}
+  if(TTSMEDIA){TTSMEDIA.onended=null;TTSMEDIA.onerror=null;TTSMEDIA.ontimeupdate=null;TTSMEDIA.onpause=null;TTSMEDIA.pause()}
   if(TTSNATIVE)try{speechSynthesis.cancel()}catch(e){}
 }
 function ttsStop(){ttsCancel();TTSLAST=""}
@@ -1211,8 +1212,16 @@ function asmaVoiceParts(line){
   if(names.length)return names.length===1?[{src:arabicClip(names[0][1])}]:[];
   return [line];
 }
+function taharatAudio(kind,text){
+  var book=window.HASANATIKI_TAHARAT_VOICE?.[kind],entry=book&&Object.hasOwn(book,text)?book[text]:null;
+  if(entry)return {src:entry[0],start:entry[1],end:entry[2]};
+}
 function ttsRead(parts){
-  var lines=parts.flatMap(asmaVoiceParts).map(function(p){return {text:ttsSpeechText(p.text),actor:p.actor,role:p.role,src:p.src,recorded:p.recorded}}).filter(function(p){return p.src||p.text});
+  var lines=parts.flatMap(asmaVoiceParts).map(function(p){
+    var stored=LS?.gc==="th"&&!p.src&&p.actor!=="asl"&&taharatAudio("ru",String(p.text||"").trim());
+    return {text:ttsSpeechText(p.text),actor:p.actor,role:p.role,
+      src:p.src||(stored&&stored.src),start:p.start??(stored&&stored.start),end:p.end??(stored&&stored.end),recorded:p.recorded};
+  }).filter(function(p){return p.src||p.text});
   if(!lines.length)return;
   ttsCancel();abStop();kulievStop();
   var run=TTSRUN,cursor=0;
@@ -1265,7 +1274,8 @@ function ttsRead(parts){
     var player=TTSMEDIA,waiting=true;
     function advance(success){
       if(!waiting||run!==TTSRUN)return;
-      waiting=false;player.onended=null;player.onerror=null;
+      waiting=false;player.onended=null;player.onerror=null;player.ontimeupdate=null;player.onpause=null;
+      if(Number.isFinite(line.end))player.pause();
       if(success)nextPhrase();
       else if(line.src){
         if(lines.length===1){flash("Запись недоступна. Подключитесь к интернету или скачайте материалы.");render()}
@@ -1275,18 +1285,23 @@ function ttsRead(parts){
     var tries=0;
     function begin(url){
       if(!waiting||run!==TTSRUN)return;
+      var range=Number.isFinite(line.start)&&Number.isFinite(line.end);
+      var playbackUrl=range?url+"#t="+line.start+","+line.end:url;
       player.onended=function(){advance(true)};
+      if(range)player.ontimeupdate=player.onpause=function(){
+        if(player.currentTime>=line.end-.02)advance(true);
+      };
       // обрыв загрузки посреди слова: один раз пробуем ещё, и только потом сдаёмся
       player.onerror=function(){
-        if(tries++<1&&url!==src){url=src;setTimeout(function(){if(waiting&&run===TTSRUN){player.src=src;player.play().catch(function(){advance(false)})}},250);return}
+        if(tries++<1&&url!==src){setTimeout(function(){begin(src)},250);return}
         advance(false)};
-      player.src=url;
+      player.src=playbackUrl;
       player.play().catch(function(){advance(false)});
     }
     if(cursor===1)begin(TTSB[src]||src);   // первая реплика — сразу, внутри нажатия (иначе телефон может не дать включить звук)
     else ttsBlob(src).then(begin);
   }
-  lines.slice(0,4).forEach(function(l){if(l.src)ttsBlob(l.src)});
+  new Set(lines.slice(0,4).map(function(l){return l.src})).forEach(function(src){if(src)ttsBlob(src)});
   next();
 }
 /* Файл целиком скачивается до воспроизведения (потоковая загрузка на телефоне иногда рвалась на полуслове — Асаль после Сабура) */
@@ -1314,9 +1329,10 @@ function ttsScreen(questionOnly){
   var box=app.querySelector(".lsnbox,.gcbox,.abbox")||app.querySelector(".lsfs")||app,parts=[],tt=box.querySelectorAll("[data-tts]");
   function add(el){if(el)parts.push({text:el.textContent,actor:ttsActor(el),recorded:box.classList.contains("abbox")})}
   if(tt.length){
-    var ar=box.querySelector(".lsar"),rec=arabicClip(ar&&ar.textContent);
+    var ar=box.querySelector(".lsar"),dua=ar&&LS?.gc==="th"&&taharatAudio("dua",ar.textContent);
+    var rec=ar&&arabicClip(ar.textContent);
     if(LS?.gc==="th")add(box.querySelector(".lstip"));
-    tt.forEach(function(el,i){add(el);if(i===0&&rec)parts.push({src:rec})});
+    tt.forEach(function(el,i){add(el);if(i===0&&(dua||rec))parts.push(dua||{src:rec})});
     return parts;
   }
   if(box.classList.contains("abbox")&&LS&&LS.ab!=null){var at=lsCur();
@@ -5325,10 +5341,10 @@ function offLink(){
   return '<a class="box row off-link" href="#/offline"><span aria-hidden="true">⬇</span><div class="mid"><b>Без интернета</b><div class="sm mut">Скачайте суры и учебные материалы заранее</div></div><span aria-hidden="true">›</span></a>';
 }
 function offCan(){return !!(window.isSecureContext&&window.caches&&siteWorker)}
-function offIsAudio(path){return /^audio\/(?:(?:h|hm)\/\d{6}\.mp3|ab\/recorded\/[a-f0-9]{4}\.wav|voice\/[a-f0-9]{24}\.mp3|voice-demo\/[a-z]+(?:-salam(?:-v2)?)?\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path)}
+function offIsAudio(path){return /^audio\/taharat\/[a-z0-9-]+\.mp3$/.test(path)||/^audio\/(?:(?:h|hm)\/\d{6}\.mp3|ab\/recorded\/[a-f0-9]{4}\.wav|voice\/[a-f0-9]{24}\.mp3|voice-demo\/[a-z]+(?:-salam(?:-v2)?)?\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path)}
 function offMb(bytes){return Math.max(1,Math.round(bytes/1000000))+" МБ"}
 function offCatalogOk(data){
-  return data&&data.version===1&&Array.isArray(data.files)&&data.files.length>0&&data.files.length<20000&&
+  return data&&data.version===1&&Array.isArray(data.files)&&data.files.length>0&&data.files.length<30000&&
     data.files.every(function(f){return Array.isArray(f)&&typeof f[0]==="string"&&/^[a-zA-Z0-9][a-zA-Z0-9_.\/-]*$/.test(f[0])&&!f[0].includes("..")&&Number.isSafeInteger(f[1])&&f[1]>=0})&&
     new Set(data.files.map(function(f){return f[0]})).size===data.files.length;
 }
@@ -7795,9 +7811,12 @@ function vGc(){var c=LS.gc,C=GC[c],x=C.les[LS.i];
   if(LS.step==="learn"){var k=x.c[LS.li],last=LS.li>=x.c.length-1;
     h+='<div class="lscard">'+(LS.li===0&&x.tip?'<p class="lstip">'+esc(x.tip)+'</p>':"")+'<div class="lspic">'+(k[5]?prayFig(k[5]):'<span class="lsem">'+k[0]+'</span>')+'</div><h3 class="lsh" data-tts="1">'+esc(k[1])+'</h3>'+(k[3]?'<p class="lsar" dir="rtl" lang="ar">'+esc(k[3])+'</p>':"")+(k[4]?'<button class="btn lsplay'+(GCP&&GCP.k===k[4]&&GCP.on?" on":"")+'" data-a="gcplay" data-v="'+k[4]+'">'+(GCP&&GCP.k===k[4]&&GCP.on?"⏸ Стоп":"▶ Слушать")+'</button>':"")+'</div>';
     if(k[7])h+='<p class="mut sm">'+esc(k[7])+'</p>';
-    h+=playArabicButton(k[3],c==="an"?"Послушать имя":"");
+    var shortDua=c==="th"&&k[3]&&taharatAudio("dua",k[3]);
+    h+=shortDua?'<button type="button" class="btn sm" data-a="th-dua" data-v="'+esc(k[3])+'">🔊 '+(k[1]==="Ежедневный зикр"?"Послушать зикр":k[1]==="Бисмиллях перед омовением"?"Послушать «Бисмиллях»":"Послушать дуа")+'</button>':playArabicButton(k[3],c==="an"?"Послушать имя":"");
     h+='<div class="say lsay"><div class="who">'+mas("sab",84)+'</div><p data-tts="1">'+esc(k[2])+'</p>'+(TTSOK?'<button class="ttsb" data-a="tts" aria-label="'+(c==="an"?"Послушать значение по-русски":"Прочитать вслух")+'">🔊</button>':"")+'</div>';
-    if(k[6])h+='<p class="mut sm"><a href="'+esc(k[6][1])+'" target="_blank" rel="noopener noreferrer">'+esc(k[6][0])+' ↗</a></p>';
+    if(k[6]&&c==="th")h+='<aside class="note sm" style="margin-top:10px"><b>'+esc(k[6][0])+'</b>'+
+      (k[6][1]?'<p style="margin:4px 0 0">'+esc(k[6][1])+'</p>':"")+'</aside>';
+    else if(k[6])h+='<p class="mut sm"><a href="'+esc(k[6][1])+'" target="_blank" rel="noopener noreferrer">'+esc(k[6][0])+' ↗</a></p>';
     if(canEdit()){var ck0=c+"|"+LS.i,cd0=lsCfg().chk&&lsCfg().chk[ck0];h+='<div class="chkbar"><button class="btn sm'+(cd0?" pri":"")+'" data-a="chk" data-v="'+ck0+'">'+(cd0?"✔ Тексты проверены":"☐ Отметить: тексты проверены")+'</button><button class="btn sm" data-a="lgrid">📋 Все карточки</button></div>'}
     return h+'<div class="lsbtns">'+(LS.li>0?'<button class="btn lsback" data-a="lpv" aria-label="Назад">←</button>':"")+'<button class="btn pri lsgo" data-a="lnx">'+(last?"Проверь себя →":"Понятно! →")+'</button></div></div>'}
   if(LS.step==="intro"&&x.gen&&!QD){qdLoad();return h+'<p class="mut">Загрузка аятов…</p></div>'}
@@ -9585,6 +9604,9 @@ function act(a,b,e){
     if(translation.src!==source)translation.src=source;
     translation.play().catch(function(error){if(error.name==="AbortError")return;flash("Не удалось открыть перевод. Проверьте связь или откройте источник записи.");render()});
     return;
+  }
+  if(a==="th-dua"){
+    var dua=taharatAudio("dua",v);if(dua)ttsRead([dua]);return;
   }
   if(a==="audio-clip"&&offIsAudio(v)){ttsRead([{src:v}]);return}
   if(a==="read-daily"){ttsRead(dailyVoiceParts(b.closest(".dly"),false).map(function(p){return NOROBOT?Object.assign({},p,{recorded:true}):p}));return}

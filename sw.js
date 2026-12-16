@@ -4,7 +4,7 @@ var SHELL_TIMEOUT = 20000;
 var NAV_CACHE_WAIT = 3500;
 var OFF_FILES = "hs-offline-files-v1";
 var OFF_AUDIO = "hs-offline-audio-v1";
-var CORE=["index.html","config.js","voice-pack.js","kryukov-pack.js","ekaterina-pack.js","arabic-pack.js","family-lessons.js","taharat-course.js","lesson-date.js","family.css","q30.json","manifest.webmanifest","offline-pack.json",
+var CORE=["index.html","config.js","voice-pack.js","kryukov-pack.js","ekaterina-pack.js","arabic-pack.js","family-lessons.js","taharat-course.js","taharat-voice.js","lesson-date.js","family.css","q30.json","manifest.webmanifest","offline-pack.json",
   "fonts/nunito.woff","fonts/hafs.woff","fonts/sch.woff","fonts/sch-b.woff","fonts/ruqaa.woff",
   "icon-192.png","icon-512.png","apple-touch-icon.png","app-icons/appearance.js?v=2"].concat(
   ["night","book","pattern","asal","sabur","duo","honey","desert","garden","star","badge"].flatMap(function(id){
@@ -96,7 +96,7 @@ self.addEventListener("fetch", function (e) {
   }
   if (r.method !== "GET" || url.origin !== self.location.origin || !url.href.startsWith(scope)) return;
   var path = url.pathname.slice(new URL(scope).pathname.length);
-  if (/^audio\/(?:(?:(?:h|hm)\/\d{6}|voice\/[a-f0-9]{24}|voice-demo\/[a-z]+(?:-salam(?:-v2)?)?)\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path) || LETTERS.indexOf(path)>=0) {
+  if (/^audio\/(?:(?:(?:h|hm)\/\d{6}|voice\/[a-f0-9]{24}|voice-demo\/[a-z]+(?:-salam(?:-v2)?)?)\.mp3|arabic\/(?:asma|dua)\/[a-z0-9_-]+\.(?:mp3|ogg|mp4))$/.test(path) || /^audio\/taharat\/[a-z0-9-]+\.mp3$/.test(path) || LETTERS.indexOf(path)>=0) {
     e.respondWith(audioResponse(r));
     return;
   }

@@ -62,9 +62,30 @@ assert.deepEqual(new Set([...files.keys()].filter(x=>/^audio\/(?:h|hm)\/\d{6}\.m
 const narration=new Set([...files.keys()].filter(x=>/^audio\/voice\/[a-f0-9]{24}\.mp3$/.test(x)));
 const demos=[...files.keys()].filter(x=>/^audio\/voice-demo\/(bogdan|dmitriy|ekaterina|oksana)-salam-v2\.mp3$/.test(x));
 const arabic=new Set([...files.keys()].filter(x=>/^audio\/arabic\/(asma|dua)\/[a-z0-9_-]+\.(mp3|ogg|mp4)$/.test(x)));
+const taharatAudio=new Set([...files.keys()].filter(x=>/^audio\/taharat\/[a-z0-9-]+\.mp3$/.test(x)));
+if(files.has('taharat-voice.js')){
+  const globals={window:{}};
+  new vm.Script(read('taharat-course.js')).runInNewContext(globals);
+  new vm.Script(read('taharat-voice.js')).runInNewContext(globals);
+  const {HASANATIKI_TAHARAT:course,HASANATIKI_TAHARAT_VOICE:voice}=globals.window;
+  assert.equal(files.get('taharat-voice.js'),Buffer.byteLength(read('taharat-voice.js')));
+  assert.deepEqual(new Set([...Object.values(voice.ru),...Object.values(voice.dua)].map(r=>r[0])),taharatAudio);
+  for(const lesson of course.les){
+    const spoken=[lesson.tip,lesson.orderHint,...lesson.c.flatMap(card=>[card[1],card[2]]),
+      ...lesson.q.flatMap(q=>[q[0],...q[1],q[3]])].filter(Boolean);
+    for(const line of spoken){
+      const range=voice.ru[line];
+      assert.ok(range&&Number.isFinite(range[1])&&range[1]>=0&&range[2]>range[1],'Нет озвучки: '+line);
+    }
+    for(const card of lesson.c){
+      if(card[3])assert.ok(voice.dua[card[3]]?.[0],'Нет арабской записи: '+card[1]);
+      if(card[6])assert.ok(!card[6].some(text=>/^https?:/.test(text)),'Сноска должна быть видна в уроке');
+    }
+  }
+}
 const alphabetPreview='audio/elevenlabs/kryukov-alphabet-sample.mp3';
 assert.ok(files.has(alphabetPreview),'Пробная запись алфавита входит в офлайн-пакет');
-assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length+1+[...files.keys()].filter(x=>/^audio\/(kryukov\/(letters|syl|ru|el|sura|write)|ekaterina(\/el)?)\/[0-9a-fn-]+\.mp3$/.test(x)).length);
+assert.equal([...files.keys()].filter(x=>x.endsWith('.mp3')).length,expected.size+narration.size+taharatAudio.size+demos.length+[...arabic].filter(x=>x.endsWith('.mp3')).length+1+[...files.keys()].filter(x=>/^audio\/(kryukov\/(letters|syl|ru|el|sura|write)|ekaterina(\/el)?)\/[0-9a-fn-]+\.mp3$/.test(x)).length);
 assert.equal([...files.keys()].filter(x=>/^audio\/kryukov\/(letters|syl|ru)\//.test(x)).length,207,'Крюков: 28 букв, 84 слога, 93 фразы и 2 записи для «Заль» и «За»');
 for(const path of ['audio/kryukov/letters/0632-2.mp3','audio/kryukov/ru/94.mp3'])assert.ok(files.has(path),'Запись Алифбы в офлайн-пакете: '+path);
 for(const [v,gl] of [['kryukov','HASANATIKI_KRY'],['ekaterina','HASANATIKI_EKAT']]){if(!files.has(v+'-pack.js'))continue;const g={window:{}};new vm.Script(read(v+'-pack.js')).runInNewContext(g);const ids=new Set(Object.values(g.window[gl]));const pre='audio/'+v+'/el/';assert.deepEqual(ids,new Set([...files.keys()].filter(x=>x.startsWith(pre)).map(x=>x.slice(pre.length,-4))),v+': фразы приложения');assert.equal(files.get(v+'-pack.js'),Buffer.byteLength(read(v+'-pack.js')));}
