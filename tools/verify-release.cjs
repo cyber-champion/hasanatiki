@@ -104,6 +104,36 @@ assert.deepEqual(actualWords,expectedWords);
 assert.deepEqual(actualEnds,verseEnds);
 assert.deepEqual([...mushaf.MSH.find(page=>page[0]===588)],[588,83,5,83,33]);
 
+// A queue repeats the selected range, scores each full pass and stops after the last sura.
+const scored=[];
+const player={PLN:counts,PLSEQ:Object.keys(counts),store:{get:(key,value)=>value},
+  plA:{},plFile:(sura,ayah)=>sura+':'+ayah,plRender(){},plPlay(){},
+  plCounted:p=>scored.push(p.k)};
+vm.runInNewContext([
+  sourceBetween('function plCount(','function plVerseNumber('),
+  sourceBetween('function plFirst(','function plSequenceOpen('),
+  sourceBetween('function plNext(','// засчитать полное прослушивание'),
+].join('\n'),player);
+const settings=player.plRangeSettings('112','114',2,3,2,false);
+assert.equal(settings.from,2);
+assert.equal(settings.to,3);
+const queue={settings,keys:['112','113','114'],index:0};
+player.PL={sequence:queue,rep:1,times:2,translate:false};
+player.plSequenceTrack(player.PL,0);
+const finish=()=>{player.PL.a=player.PL.to;player.plNext()};
+finish();
+assert.equal(player.PL.k,'112');
+finish();
+assert.deepEqual([player.PL.k,player.PL.from,player.PL.to,player.PL.heard],['113',1,5,0]);
+finish();finish();
+assert.equal(player.PL.k,'114');
+finish();finish();
+assert.equal(player.PL.done,true);
+assert.deepEqual(scored,['113','113','114','114']);
+queue.settings.loop=true;
+finish();
+assert.deepEqual([player.PL.k,player.PL.from,player.PL.to,player.PL.done],['112',2,3,false]);
+
 const narration=new Set([...files.keys()].filter(x=>/^audio\/voice\/[a-f0-9]{24}\.mp3$/.test(x)));
 const demos=[...files.keys()].filter(x=>/^audio\/voice-demo\/(bogdan|dmitriy|ekaterina|oksana)-salam-v2\.mp3$/.test(x));
 const arabic=new Set([...files.keys()].filter(x=>/^audio\/arabic\/(asma|dua)\/[a-z0-9_-]+\.(mp3|ogg|mp4)$/.test(x)));

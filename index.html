@@ -390,6 +390,15 @@ div.fb{cursor:default}
 #pl .ib.on{background:var(--gold);color:#241a02}
 #pl{max-height:calc(100dvh - var(--player-bottom,12px) - 12px);overflow-y:auto}
 #pl .pl-options{max-height:min(28dvh,220px);overflow-y:auto;overscroll-behavior-y:contain}
+#pl-sequence{width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:18px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--tx);overflow:auto}
+#pl-sequence::backdrop{background:rgba(10,16,38,.68)}
+#pl-sequence h2{margin:0 0 12px}
+#pl-sequence label:not(.chk){display:grid;gap:4px;margin:0 0 10px;font-size:14px;font-weight:800}
+#pl-sequence select,#pl-sequence input[type=number]{width:100%;min-width:0;min-height:44px}
+#pl-sequence .seq-ayahs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pl-sequence details{margin-bottom:10px}
+#pl-sequence summary{cursor:pointer}
+#pl-sequence .btns{margin-top:12px}
 #pl .pl-fold{min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--soft);color:var(--soft-tx);cursor:pointer;font-size:13px;font-weight:800;flex-shrink:0}
 #pl .x{min-width:40px;min-height:44px;flex-shrink:0}
 #pl.pl-compact{padding:4px 10px 7px;border-radius:18px}
@@ -1021,6 +1030,24 @@ button.roster-row:focus-visible{outline:2px solid var(--brand);outline-offset:2p
 <div class="sky-sparkles" aria-hidden="true"></div>
 <div id="app"><div class="boot-screen" role="status">🐝 Открываем Хасанатики…</div></div>
 <div id="pl" hidden aria-label="Плеер"></div>
+<dialog id="pl-sequence" aria-labelledby="pl-sequence-title">
+  <form>
+    <h2 id="pl-sequence-title">Суры по очереди</h2>
+    <label>С какой суры<select name="first"></select></label>
+    <label>До какой суры включительно<select name="last"></select></label>
+    <label>Повторов каждой суры<input name="times" type="number" min="1" max="100" step="1" inputmode="numeric" required></label>
+    <details>
+      <summary>Аяты первой суры</summary>
+      <div class="seq-ayahs">
+        <label>С аята<select name="from"></select></label>
+        <label>По аят<select name="to"></select></label>
+      </div>
+    </details>
+    <label class="chk"><input name="loop" type="checkbox"> Повторять весь диапазон по кругу</label>
+    <p class="sm mut" style="margin:10px 0 0">Доступны «Аль-Фатиха» и суры 67–114. Полные прослушивания засчитываются по правилам группы.</p>
+    <div class="btns"><button class="btn pri" type="submit">▶ Начать</button><button class="btn sm" type="button" data-sequence-close>Закрыть</button></div>
+  </form>
+</dialog>
 <script src="config.js"></script>
 <script src="voice-pack.js"></script>
 <script src="kryukov-pack.js"></script>
@@ -2545,8 +2572,8 @@ function mshFitBody(){
     p.classList.toggle("full",c.offsetHeight>=(H-44)*.9)})}
 var MSHT={1:"Открывающая Книгу",67:"Власть",68:"Письменная трость",69:"Неизбежное",70:"Ступени",71:"Нух",72:"Джинны",73:"Закутавшийся",74:"Завернувшийся",75:"Воскресение",76:"Человек",77:"Посылаемые",78:"Весть",79:"Вырывающие",80:"Нахмурился",81:"Скручивание",82:"Раскалывание",83:"Обвешивающие",84:"Разверзнется",85:"Башни",86:"Ночной путник",87:"Всевышний",88:"Покрывающее",89:"Заря",90:"Город",91:"Солнце",92:"Ночь",93:"Утро",94:"Раскрытие",95:"Инжир",96:"Сгусток",97:"Могущество",98:"Ясное знамение",99:"Землетрясение",100:"Скачущие",101:"Поражающее",102:"Преумножение",103:"Предвечернее время",104:"Хулитель",105:"Слон",106:"Курайшиты",107:"Мелочь",108:"Изобилие",109:"Неверующие",110:"Помощь",111:"Пальмовые волокна",112:"Очищение веры",113:"Рассвет",114:"Люди"};   // смысл названий сур
 function mshSura(i){return String(MSH[i][1])}
-function mshListen(P){var n=mshSura(UI.mp||0),on=PL&&PL.k===n&&(PL.playing||PL.wait||PL.hold),tr=!!store.get("pltranslate",false);
-  return '<div class="mshls"><button class="btn sm pri" data-a="mshlisten" data-v="'+n+'">'+(on?'⏸ Пауза':PL&&PL.k===n?'▶ Продолжить':'🎧 Слушать суру')+'</button><button class="btn sm'+(tr?' pri':'')+'" data-a="mshtr" title="Читать русский перевод после каждого аята">🌐 Читать перевод'+(tr?' ✓':'')+'</button></div><div class="mshtr sm">'+mshTrBox(mshCur())+'</div>'}
+function mshListen(){var n=mshSura(UI.mp||0),on=PL&&PL.k===n&&(PL.playing||PL.wait||PL.hold),tr=!!store.get("pltranslate",false);
+  return '<div class="mshls"><button class="btn sm pri" data-a="mshlisten" data-v="'+n+'">'+(on?'⏸ Пауза':PL&&PL.k===n?'▶ Продолжить':'🎧 Слушать суру')+'</button><button class="btn sm" data-a="plsequence" data-v="'+n+'" aria-haspopup="dialog">Суры по очереди</button><button class="btn sm'+(tr?' pri':'')+'" data-a="mshtr" title="Читать русский перевод после каждого аята">🌐 Читать перевод'+(tr?' ✓':'')+'</button></div><div class="mshtr sm">'+mshTrBox(mshCur())+'</div>'}
 function mshTrBox(key){   // карточка перевода выбранного/читаемого аята — прилипает к верху экрана
   if(!store.get("pltranslate",false))return "";
   if(!key)return "";
@@ -2578,7 +2605,7 @@ function vMushaf(){
   var P=MSH[i],jz=P[0]===1?"Аль-Фатиха":P[0]<582?"29-й джуз":"30-й джуз",opts="";
   var seen={};MSH.forEach(function(q,k){for(var n=q[1];n<=q[3];n++)if(!seen[n]&&(n===q[1]&&q[2]===1||n>q[1])){seen[n]=1;opts+='<option value="'+k+'"'+(k===i?" selected":"")+'>'+n+'. '+esc(NAMES[n])+' — '+esc(MSHT[n]||"")+'</option>'}});
   return top+'<div class="box mshw"><div class="mshbar"><select class="mshj" aria-label="Перейти к суре">'+opts+'</select><button class="btn sm" data-a="mshp" data-v="j0">Фатиха</button><button class="btn sm" data-a="mshp" data-v="j29">29 джуз</button><button class="btn sm" data-a="mshp" data-v="j30">30 джуз</button>'+(MSHLAND?'':'<button class="btn sm" data-a="mshz" data-v="-1" aria-label="Шрифт меньше">А−</button><button class="btn sm" data-a="mshz" data-v="1" aria-label="Шрифт крупнее">А+</button>')+'<button class="btn sm mshexb'+(store.get("mshexact",false)?' pri':'')+'" data-a="mshexact" title="Строки как в печатном мусхафе (мелкий шрифт)">📐 Как в мусхафе</button><button class="btn sm mshx" data-a="lseg" data-v="l">✕ Меню</button></div>'+tjLeg()+
-    mshListen(P)+'<div class="mshv"><div class="mshk" style="transform:translateX(-100%)">'+mshPane(i+1)+mshPane(i)+mshPane(i-1)+'</div></div>'+
+    mshListen()+'<div class="mshv"><div class="mshk" style="transform:translateX(-100%)">'+mshPane(i+1)+mshPane(i)+mshPane(i-1)+'</div></div>'+
     '<div class="mshnav"><button class="btn sm" data-a="mshp" data-v="-1"'+(i<=0?" disabled":"")+'>→ Назад</button><span><b>Стр. '+P[0]+'</b><small>'+jz+' · '+(i+1)+' из '+MSH.length+'</small></span><button class="btn sm pri" data-a="mshp" data-v="1"'+(i>=MSH.length-1?" disabled":"")+'>Дальше ←</button></div>'+
     '<p class="sm mut cen" style="margin:6px 0 0">Листайте пальцем: влево-вправо, как настоящий мусхаф. Нажмите на цветную букву — откроется правило.</p>'+mshTrans(i)+'</div>'+vTjPop()}
 window.addEventListener("resize",function(){if(document.querySelector(".mshv")){if(mshLand()!==MSHLAND)render();else mshFit()}});
@@ -2596,7 +2623,7 @@ document.addEventListener("click",function(e){   // нажатие на аят: 
   if(MSHDRAG||!e.target.closest)return;var el=e.target.closest(".mshp .mshay[data-ms]");if(!el||e.target.closest("[data-a]"))return;
   var k=el.dataset.ms.split(":");UI.mshsel=el.dataset.ms;
   if(PL&&PL.k===k[0]&&PL.a===+k[1]){plToggle();render();return}
-  plStart(k[0]);if(PL&&+k[1]>0){PL.a=+k[1];plPlay()}render()});
+  plStart(k[0],{at:+k[1]});render()});
 function mshGo(v){var i=UI.mp||0;if(v==="j0")i=0;else if(v==="j29")i=1;else if(v==="j30")i=21;else i+=+v;UI.mp=Math.max(0,Math.min(MSH.length-1,i));store.set("mshp",UI.mp);MSHSCR=true;render()}
 function vSurRating(){
   var L=actS().sort(function(a,b){return surCount(b)-surCount(a)||b.sur.length-a.sur.length}),total=0;L.forEach(function(s){total+=surCount(s)});
@@ -4681,6 +4708,7 @@ function render(){
 var PLDIR="hm";
 var PLN={"1":7,"67":30,"68":52,"69":52,"70":44,"71":28,"72":28,"73":20,"74":56,"75":40,"76":31,"77":50,"78":40,"79":46,"80":42,"81":29,"82":19,"83":36,"84":25,"85":22,"86":17,"87":19,"88":26,"89":30,"90":20,"91":15,"92":21,"93":11,"94":8,"95":8,"96":19,"97":5,"98":8,"99":8,"100":11,"101":11,"102":8,"103":3,"104":9,"105":5,"106":4,"107":7,"108":3,"109":6,"110":3,"111":5,"112":4,"113":5,"114":6};
 var PLK=["1","k"];for(var pi=67;pi<=114;pi++)PLK.push(String(pi));
+var PLSEQ=PLK.filter(function(k){return k!=="k"});
 var PL=null,plA=null,plPre=null,plT=null,plTick=null,plFollowKey="";
 var PLGAPS=[[0,"нет"],[0.5,"½ аята"],[1,"как аят"],[1.5,"1,5 аята"],[2,"2 аята"]];   // пауза после аята — чтобы повторить за чтецом
 function plGapStop(){if(plT){clearTimeout(plT);plT=null}if(plTick){clearInterval(plTick);plTick=null}if(PL){PL.wait=0;PL.hold=false}}
@@ -4702,6 +4730,70 @@ function plFind(t){
 }
 function plBtn(t,label){var k=plFind(t);return k?'<button class="btn sm" data-a="pl" data-v="'+k+'">'+(label||"🎧 Слушать")+'</button>':""}
 function plFirst(k){return (k==="k"||k==="1"||!store.get("plbas",true))?1:0}   // перед сурой — басмала (у Фатихи она первый аят)
+function plBound(value,min,max,fallback){
+  var n=+value;
+  return Number.isInteger(n)?Math.max(min,Math.min(max,n)):fallback;
+}
+function plSavedRange(k){
+  var saved=store.get("pl-ayah-"+k,{})||{},count=plCount(k);
+  var from=plBound(saved.from,1,count,1);
+  return {from:from,to:plBound(saved.to,from,count,count)};
+}
+function plRangeSettings(k,last,from,to,times,loop){
+  var start=PLSEQ.indexOf(k);
+  if(start<0)start=0;
+  var end=Math.max(start,PLSEQ.indexOf(last)),count=plCount(PLSEQ[start]);
+  var firstAyah=plBound(from,1,count,1);
+  return {first:PLSEQ[start],last:PLSEQ[end],from:firstAyah,to:plBound(to,firstAyah,count,count),
+    times:plBound(times,1,100,1),loop:loop===true};
+}
+function plSequenceTrack(P,index){
+  var q=P.sequence,part=q.settings;
+  q.index=index;P.k=q.keys[index];P.from=index===0?part.from:1;P.to=index===0?part.to:plCount(P.k);
+  P.a=P.from===1?plFirst(P.k):P.from;
+  P.cnt=0;P.heard=0;P.clean=true;P.done=false;P.playing=false;
+}
+function plNextTrackIndex(q){
+  if(!q)return -1;
+  return q.index+1<q.keys.length?q.index+1:q.settings.loop?0:-1;
+}
+function plSequenceOpen(k){
+  var dialog=document.getElementById("pl-sequence"),form=dialog.querySelector("form"),f=form.elements;
+  var saved=store.get("pl-sequence",null),start=PLSEQ.includes(k)?k:"1",range=plSavedRange(start);
+  var settings=saved?plRangeSettings(saved.first,saved.last,saved.from,saved.to,saved.times,saved.loop):
+    plRangeSettings(start,start,range.from,range.to,PL&&PL.times||1,false);
+  f.first.innerHTML=plSuraOptions(PLSEQ);
+  plSequenceFields(form,settings);
+  dialog.showModal();
+}
+function plSuraOptions(keys){
+  return keys.map(function(k){return '<option value="'+k+'">'+esc(plTitle(k))+'</option>'}).join("");
+}
+function plSequenceFields(form,settings){
+  var f=form.elements,count=plCount(settings.first),options="";
+  for(var a=1;a<=count;a++)options+='<option value="'+a+'">'+a+'</option>';
+  f.first.value=settings.first;
+  f.last.innerHTML=plSuraOptions(PLSEQ.slice(PLSEQ.indexOf(settings.first)));
+  f.last.value=settings.last;
+  f.from.innerHTML=options;f.from.value=settings.from;
+  f.to.innerHTML=options;f.to.value=settings.to;
+  f.times.value=settings.times;f.loop.checked=settings.loop;
+}
+var plSequenceDialog=document.getElementById("pl-sequence");
+plSequenceDialog.querySelector("[data-sequence-close]").addEventListener("click",function(){plSequenceDialog.close()});
+plSequenceDialog.addEventListener("change",function(e){
+  var form=e.target.form;if(!form||!form.checkValidity())return;
+  var f=form.elements,firstChanged=e.target.name==="first",range=firstChanged?plSavedRange(f.first.value):{from:+f.from.value,to:+f.to.value};
+  if(e.target.name==="to"&&range.from>range.to)range.from=range.to;
+  var settings=plRangeSettings(f.first.value,f.last.value,range.from,range.to,+f.times.value,f.loop.checked);
+  store.set("pl-sequence",settings);plSequenceFields(form,settings);
+});
+plSequenceDialog.addEventListener("submit",function(e){
+  e.preventDefault();
+  var f=e.target.elements,settings=plRangeSettings(f.first.value,f.last.value,+f.from.value,+f.to.value,+f.times.value,f.loop.checked);
+  store.set("pl-sequence",settings);plSequenceDialog.close();
+  plStart(settings.first,{sequence:settings});
+});
 function plStart(k,o){
   kulievStop();ttsCancel();laStop();
   if(!plA){plA=new Audio();plA.preload="auto";
@@ -4735,11 +4827,19 @@ function plStart(k,o){
       navigator.mediaSession.setActionHandler("nexttrack",function(){plStep(1)});
     }catch(e){}}
   }
-  var c=plCount(k),old=PL;o=o||{};
+  var c=plCount(k);o=o||{};
   if(!c)return;
-  var from=o.ayah||1,to=o.ayah||c;
+  var saved=o.hw||o.ayah||o.at?{from:1,to:c}:plSavedRange(k);
+  var from=o.ayah||saved.from,to=o.ayah||saved.to;
   var credit=R.view==="group"&&G&&STOK&&!canEdit()?{slug:G.slug,token:STOK.t}:null;
-  PL={k:k,from:from,to:to,a:o.ayah||plFirst(k),credit:credit,cnt:0,rep:old?old.rep:1,times:o.times||(old&&!old.hw?old.times:1),heard:0,sent:0,hw:o.hw||null,clean:true,rate:old?old.rate:1,gap:store.get("plgap",0),wait:0,hold:false,playing:false,err:"",msg:""};
+  var times=o.times??(o.ayah?1:plBound(store.get("pl-times",1),0,100,1));
+  var rep=store.get("pl-rep",1),rate=store.get("pl-rate",1);
+  PL={k:k,from:from,to:to,a:o.ayah||o.at||(from===1?plFirst(k):from),credit:credit,cnt:0,rep:[1,2,3,5,10].includes(rep)?rep:1,times:times,heard:0,sent:0,hw:o.hw||null,clean:!o.at||o.at===1,rate:[1,0.75,0.5].includes(rate)?rate:1,gap:store.get("plgap",0),wait:0,hold:false,playing:false,err:"",msg:""};
+  if(o.sequence){
+    var q=o.sequence;
+    PL.sequence={settings:q,keys:PLSEQ.slice(PLSEQ.indexOf(q.first),PLSEQ.indexOf(q.last)+1),index:0};
+    PL.times=q.times;plSequenceTrack(PL,0);
+  }
   PL.translate=!!store.get("pltranslate",false);
   PL.expanded=!!store.get("pl-expanded",false);
   plFollowKey="";
@@ -4751,7 +4851,18 @@ function plPlay(){
   P.translation=null;plA.src=plFile(P.k,P.a);plA.playbackRate=P.rate;
   var pr=plA.play();if(pr&&pr.catch)pr.catch(function(){if(PL===P){P.playing=false;plRender()}});
   // заранее подгружаем следующий аят
-  var nx=P.a===0?P.from:P.a+1;if(nx<=P.to){plPre=new Audio();plPre.preload="auto";plPre.src=plFile(P.k,nx)}
+  var nextSura=P.k,nx=P.a===0?P.from:P.a+1;
+  if(nx>P.to){
+    if(P.times===0||P.heard+1<P.times)nx=P.from===1?plFirst(P.k):P.from;
+    else{
+      var index=plNextTrackIndex(P.sequence);
+      if(index>=0){
+        nextSura=P.sequence.keys[index];
+        nx=index===0&&P.sequence.settings.from>1?P.sequence.settings.from:plFirst(nextSura);
+      }else nx=null;
+    }
+  }
+  if(nx!==null){plPre=new Audio();plPre.preload="auto";plPre.src=plFile(nextSura,nx)}
   if("mediaSession" in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({title:plTitle(P.k)+(P.a?" — аят "+plVerseNumber(P):" — басмала"),artist:"Махмуд Халиль аль-Хусари",album:APP,artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
   plRender();
 }
@@ -4812,6 +4923,8 @@ function plNext(afterTranslation){
   else if(P.credit&&P.times>0)P.msg=P.from!==1||P.to!==plCount(P.k)?"Баллы дают только за всю суру с первого аята до конца":"Это прослушивание не засчитано: суру перематывали или пропускали аяты. Послушай целиком без перемотки";
   P.clean=true;P.a=P.from===1?plFirst(P.k):P.from;
   if(P.times===0||P.heard<P.times)return plPlay();
+  var index=plNextTrackIndex(P.sequence);
+  if(index>=0){plSequenceTrack(P,index);return plPlay()}
   P.playing=false;P.done=true;plA.src=plFile(P.k,P.a);plRender();
 }
 // засчитать полное прослушивание (только ученику, вошедшему в свой кабинет)
@@ -4874,7 +4987,12 @@ function plToggle(on){
     return;
   }
   if(on===undefined)on=plA.paused;
-  if(on){PL.done=false;PL.err="";var pr=plA.play();if(pr&&pr.catch)pr.catch(function(){})}else plA.pause();
+  if(on&&P.done){
+    if(P.sequence)plSequenceTrack(P,0);
+    else{P.done=false;P.heard=0;P.clean=true;P.a=P.from===1?plFirst(P.k):P.from;P.cnt=0}
+    return plPlay();
+  }
+  if(on){PL.err="";var pr=plA.play();if(pr&&pr.catch)pr.catch(function(){})}else plA.pause();
   plRender();
 }
 function plStep(d){
@@ -4899,18 +5017,18 @@ function plRender(forceFollow){
     '<button class="x" data-p="close" aria-label="Закрыть плеер">✕</button></div>';
   var status;
   if(P.err)status='<span style="color:var(--err)">'+esc(P.err)+'</span>';
-  else if(P.done)status="Прослушано ✓ Нажмите ▶, чтобы ещё раз";
+  else if(P.done)status=P.sequence?"Очередь прослушана ✓ Нажмите ▶, чтобы начать с первой суры":"Прослушано ✓ Нажмите ▶, чтобы ещё раз";
   else if(P.translation)status="Перевод аята "+plVerseNumber(P)+" · "+(P.translation.range?"Халяф Джафаров":"Сабур");
   else{
     if(P.hold)status="⏸ Пауза. Нажмите ▶, чтобы продолжить";
     else if(P.wait)status="💬 Повтори "+(P.a===0?"басмалу":"аят "+P.a)+"… "+Math.max(1,Math.ceil((P.wait-Date.now())/1000))+" с";
     else if(P.a===0)status="Бисмиллях…";
     else status=(P.k==="k"?"Аят "+plVerseNumber(P):"Аят "+P.a+" из "+c)+(P.rep>1?" · повтор "+(P.cnt+1)+" из "+P.rep:"");
-    status+=" · аль-Хусари";
+    status+=P.sequence?" · сура "+(P.sequence.index+1)+" из "+P.sequence.keys.length+" · повтор "+Math.min(P.times,P.heard+1)+" из "+P.times:" · аль-Хусари";
   }
   h+='<div class="t2">'+status+'</div>';
   if(P.translate&&P.translationWarning)h+='<div class="t2" role="alert">'+esc(P.translationWarning)+'</div>';
-  if(P.times!==1||P.heard)h+='<div class="t2" style="margin-top:-6px;color:var(--gold)">🎧 Прослушано '+P.heard+(P.times?" из "+P.times:"")+' раз'+(STOK&&!canEdit()&&P.sent?" · засчитано "+P.sent:"")+'</div>';
+  if(P.times!==1||P.heard)h+='<div class="t2" style="margin-top:-6px;color:var(--gold)">🎧 Прослушано '+P.heard+(P.times?" из "+P.times:"")+' раз'+(STOK&&!canEdit()&&P.sent?" · засчитано "+P.sent+(P.sequence?" за очередь":""):"")+'</div>';
   if(P.msg)h+='<div class="t2" role="status" style="margin-top:-6px;color:var(--warn)">'+esc(P.msg)+(P.scoreRetry?' <button type="button" class="btn sm" data-p="retry-score">Повторить отправку</button>':"")+'</div>';
   else if(!canEdit()&&!STOK&&P.times>1)h+='<div class="t2" style="margin-top:-6px">Чтобы учитель видел прослушивания, войдите в свой кабинет ученика</div>';
   h+='<div class="pb"><i style="width:'+Math.round(pos/len*100)+'%"></i></div>';
@@ -4918,10 +5036,13 @@ function plRender(forceFollow){
   h+='<div class="ctl"><button class="ib" data-p="prev" aria-label="Предыдущий аят">⏮</button>'+control+'<button class="ib" data-p="next" aria-label="Следующий аят">⏭</button>';
   h+='<span style="flex:1"></span><button class="ib'+(P.rate<1?" on":"")+'" data-p="slow" aria-label="Скорость" title="Скорость: 1× → 0,75× → 0,5×" style="width:auto;padding:0 10px">🐢'+(P.rate<1?'<small style="font-size:12px;margin-left:3px">'+String(P.rate).replace(".",",")+'×</small>':"")+'</button></div>';
   h+='<div class="pl-options" aria-label="Настройки воспроизведения">';
+  h+='<div class="opt"><button class="btn sm" type="button" data-p="sequence" aria-haspopup="dialog">Суры по очереди</button></div>';
+  if(!P.sequence){
   var TL=[1,3,5,7,10,15,20,30,33,40,50,100];if(P.times&&TL.indexOf(P.times)<0){TL.push(P.times);TL.sort(function(a,b){return a-b})}
-  h+='<div class="opt"><span class="sm mut">Суру целиком:</span><select data-p="times" aria-label="Сколько раз прослушать суру">';
+  h+='<div class="opt"><span class="sm mut">'+(P.from===1&&P.to===c?"Суру целиком":"Диапазон аятов")+':</span><select data-p="times" aria-label="Сколько раз воспроизвести">';
   TL.forEach(function(n){h+='<option value="'+n+'"'+(P.times===n?" selected":"")+'>'+pn(n,"раз","раза","раз")+'</option>'});
   h+='<option value="0"'+(P.times===0?" selected":"")+'>без остановки</option></select></div>';
+  }
   h+='<div class="opt"><span class="sm mut">Пауза после аята:</span><select data-p="gap" aria-label="Пауза после аята, чтобы повторить">';
   PLGAPS.forEach(function(g){h+='<option value="'+g[0]+'"'+(P.gap===g[0]?" selected":"")+'>'+g[1]+'</option>'});
   h+='</select></div>';
@@ -4930,7 +5051,7 @@ function plRender(forceFollow){
   h+='<div class="opt"><span class="sm mut">Каждый аят:</span><select data-p="rep" aria-label="Сколько раз повторять аят">';
   [1,2,3,5,10].forEach(function(n){h+='<option value="'+n+'"'+(P.rep===n?" selected":"")+'>'+(n===1?"1 раз":n+" раз"+(n<5?"а":""))+'</option>'});
   h+='</select>';
-  if(c>1){
+  if(c>1&&!P.sequence&&!P.hw){
     o=function(sel){var r="";for(i=1;i<=c;i++)r+='<option value="'+i+'"'+(i===sel?" selected":"")+'>'+i+'</option>';return r};
     h+='<span class="sm mut">аяты с</span><select data-p="from" aria-label="С какого аята">'+o(P.from)+'</select><span class="sm mut">по</span><select data-p="to" aria-label="По какой аят">'+o(P.to)+'</select>';
   }
@@ -4956,22 +5077,24 @@ document.getElementById("pl").addEventListener("click",function(e){
   if(!b&&PL&&!PL.expanded&&!e.target.closest("button,select,input,label,a")){PL.expanded=true;store.set("pl-expanded",true);plRender(true);return}   // тап по свёрнутой плашке — раскрыть со всеми настройками
   if(!b||b.tagName==="SELECT")return;var a=b.dataset.p;
   if(a==="fold"&&PL){PL.expanded=!PL.expanded;store.set("pl-expanded",PL.expanded);plRender(true)}
-  else if(a==="close")plClose();else if(a==="play"){if(PL&&PL.done){PL.done=false;PL.heard=0;PL.clean=true;PL.a=PL.from===1?plFirst(PL.k):PL.from;PL.cnt=0;plPlay()}else plToggle()}
+  else if(a==="close")plClose();else if(a==="play")plToggle();
+  else if(a==="sequence"&&PL)plSequenceOpen(PL.k);
   else if(a==="prev")plStep(-1);else if(a==="next")plStep(1);
   else if(a==="retry-score"&&PL&&PL.scoreRetry){var retry=PL.scoreRetry;PL.scoreRetry=null;plRender();plQueueScore(PL,retry)}
-  else if(a==="slow"&&PL){PL.rate=PL.rate===1?0.75:PL.rate===0.75?0.5:1;if(plA&&!PL.translation)plA.playbackRate=PL.rate;plRender()}
+  else if(a==="slow"&&PL){PL.rate=PL.rate===1?0.75:PL.rate===0.75?0.5:1;store.set("pl-rate",PL.rate);if(plA&&!PL.translation)plA.playbackRate=PL.rate;plRender()}
 });
 window.addEventListener("resize",function(){plPos();if(PL)plHi(true)});
 document.getElementById("pl").addEventListener("change",function(e){
   var t=e.target;if(!PL||!t.dataset||!t.dataset.p)return;var v=parseInt(t.value,10)||1,P=PL;
   if(t.dataset.p==="bas"){store.set("plbas",!!t.checked);if(!t.checked&&P.a===0){P.a=P.from;P.cnt=0;plPlay()}else plRender();return}
     if(t.dataset.p==="translate"){P.translate=t.checked;P.translationWarning="";store.set("pltranslate",P.translate);if(P.translate&&P.k!=="k")qdLoad();return}
-  if(t.dataset.p==="rep"){P.rep=v;P.cnt=0;plRender();return}
+  if(t.dataset.p==="rep"){P.rep=v;P.cnt=0;store.set("pl-rep",v);plRender();return}
   if(t.dataset.p==="gap"){P.gap=parseFloat(t.value)||0;store.set("plgap",P.gap);if(P.wait&&!P.gap){plGapStop();plNext()}else plRender();return}
-  if(t.dataset.p==="times"){P.times=parseInt(t.value,10)||0;P.heard=0;P.done=false;plRender();return}
+  if(t.dataset.p==="times"){P.times=parseInt(t.value,10)||0;if(!P.hw)store.set("pl-times",P.times);P.heard=0;P.done=false;plRender();return}
   if(t.dataset.p==="from"){P.from=v;if(P.to<v)P.to=v}
   if(t.dataset.p==="to"){P.to=v;if(P.from>v)P.from=v}
-  P.a=P.from;P.cnt=0;P.done=false;P.clean=false;plPlay();
+  store.set("pl-ayah-"+P.k,{from:P.from,to:P.to});
+  P.a=P.from;P.heard=0;P.cnt=0;P.done=false;P.clean=true;plPlay();
 });
 function hwListen(x){
   var named=x.sura||x.title?.match(/«([^»]+)»/)?.[1],k=plFind(named)||plFind(x.title);
@@ -4987,7 +5110,7 @@ function hwListen(x){
   return h+'</div>'+translation;
 }
 function vListen(offlinePage){
-  var h=(offlinePage?"":offLink())+'<div class="box"><h2>🎧 Слушать суры</h2><p class="mut sm" style="margin:6px 0 12px">Чтение шейха Махмуда Халиля аль-Хусари — спокойно и чётко, удобно повторять за ним. 🐢 в плеере замедляет чтение. Можно повторять каждый аят по несколько раз.</p><div class="plg">';
+  var h=(offlinePage?"":offLink())+'<div class="box"><h2>🎧 Слушать суры</h2><p class="mut sm" style="margin:6px 0 12px">Чтение шейха Махмуда Халиля аль-Хусари — спокойно и чётко, удобно повторять за ним. 🐢 в плеере замедляет чтение. Можно повторять каждый аят по несколько раз.</p><button class="btn sm" data-a="plsequence" data-v="1" aria-haspopup="dialog" style="margin-bottom:10px">Суры по очереди</button><div class="plg">';
   PLK.forEach(function(k){h+='<button data-a="pl" data-v="'+k+'"'+(PL&&PL.k===k?' class="on"':"")+'><i>'+(PL&&PL.k===k&&PL.playing?"⏸":"▶")+'</i><span>'+esc(k==="k"?AYAT:k+". "+NAMES[k])+'<small>'+(k==="k"?"2:255":pn(PLN[k],"аят","аята","аятов"))+'</small></span></button>'});
   return h+'</div></div>'+vKuliev(1);
 }
@@ -9608,6 +9731,7 @@ function act(a,b,e){
   if(a==="offdownload"){offDownload();return}
   if(a==="offstop"){if(OFF.controller)OFF.controller.abort();return}
   if(a==="offayah"){plStart(v,{ayah:+k});return}
+  if(a==="plsequence"){plSequenceOpen(v);return}
   if(R.view==="offline"&&/^(tjtog|tjr|tjclose|absay)$/.test(a)){if(lessonAct(a,v,k))render();return}
   if(a==="plset"){plAct(k,v);return}
   if(a==="lrec"){LS=null;UI.subm={hid:v,note:"",files:[]};UI.dropKeep=true;go("#/g/"+encodeURIComponent(G.slug)+"/hw");return}
@@ -9640,7 +9764,7 @@ function act(a,b,e){
   if(a==="mshz"){var zz=Math.max(1,Math.min(1.9,(+store.get("mshz",1)||1)+(+v)*.12));store.set("mshz",+zz.toFixed(2));render();return}
   if(a==="mshexact"){store.set("mshexact",!store.get("mshexact",false));render();return}
   if(a==="mshtr"){var tv=!store.get("pltranslate",false);store.set("pltranslate",tv);if(PL){PL.translate=tv;PL.translationWarning="";if(tv&&PL.k!=="k")qdLoad()}else if(tv)qdLoad();render();return}
-  if(a==="mshplay"){var pa=String(v).split(":");UI.mshsel=String(v);plStart(pa[0]);if(PL&&+pa[1]>0){PL.a=+pa[1];plPlay()}render();return}
+  if(a==="mshplay"){var pa=String(v).split(":");UI.mshsel=String(v);plStart(pa[0],{at:+pa[1]});render();return}
   if(a==="lseg"){UI.lseg=v;if(v!=="l"){laStop();LS=null}window.scrollTo(0,0);render();return}
   if(a==="actre"){ACTD=null;render();return}
   if(a==="weak-review"){
