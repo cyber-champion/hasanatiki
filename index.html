@@ -1511,12 +1511,19 @@ function emsg(e){var c=e&&(e.code||e.message);if(/Could not find the function|sc
 /* ================= связь с базой ================= */
 var TOK=store.get("tok",null),ME=null,ME_LIVE=false,ME_WAIT=!!TOK,AUTH_TASK=null;
 var ADMIN_STATUS="";
-function rpc(fn,args){
+var RPC_READS=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|wallet_history|oasis_city_peek|listens_stats|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
+function rpc(fn,args){   // чтения при обрыве или долгом ответе повторяются один раз — мобильный интернет часто «моргает»
+  return rpcOnce(fn,args).catch(function(e){
+    if(!e||e.code!=="network"||navigator.onLine===false||!RPC_READS.test(fn))throw e;
+    return new Promise(function(ok){setTimeout(ok,1200)}).then(function(){return rpcOnce(fn,args)});
+  });
+}
+function rpcOnce(fn,args){
   if(!CLOUD)return DEMO.call(fn,args||{});
   if(navigator.onLine===false)return Promise.reject(err("network"));
-  var reads=/^(?:lesson_date_offer|lesson_date_claim|me|app_info|group_get|admin_list|admin_login_log|listens_get|wallet_get|wallet_peek|wallet_history|oasis_city_peek|listens_stats|parent_view|parent_dash|kid_notes|parent_pray_get|progress_get|progress_group|hw_list|msg_list|msg_threads|push_info|student_activity_get|avatars_get|journal_get|miss_report|taps_report|duel_list)$/;
+  var reads=RPC_READS;
   var ctrl=reads.test(fn)||fn==="listen_score_once"||fn==="oasis_city"&&args&&args.p_action==="view"?new AbortController():null;
-  var timer=ctrl?setTimeout(function(){ctrl.abort()},fn==="listen_score_once"?12000:/^(?:wallet_peek|oasis_city_peek|wallet_get|wallet_history)$/.test(fn)?15000:4200):null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},fn==="listen_score_once"?12000:/^(?:wallet_peek|oasis_city_peek|wallet_get|wallet_history)$/.test(fn)?15000:12000):null;
   var h={"Content-Type":"application/json",apikey:CFG.supabaseKey};
   if(/^eyJ/.test(CFG.supabaseKey))h.Authorization="Bearer "+CFG.supabaseKey;
   return fetch(String(CFG.supabaseUrl).replace(/\/+$/,"")+"/rest/v1/rpc/"+fn,
@@ -1958,8 +1965,10 @@ function poll(){
     G.shared_profiles=r.shared_profiles||{};
     if(r.version!==G.version){var old=S;S=migrate(r.data);G.version=r.version;G.name=r.name;bumpDiff(old,S);cacheGroup(r);render();checkCeleb();phLoad()}
     else if(sharedUpdated)render();
-  }).catch(function(x){if(R===routeRef&&x&&x.code==="network"&&!R.offline){R.offline=true;render()}});
+    POLL_FAILS=0;
+  }).catch(function(x){if(R===routeRef&&x&&x.code==="network"){POLL_FAILS++;if(POLL_FAILS>=2&&!R.offline){R.offline=true;render()}}});
 }
+var POLL_FAILS=0;
 
 /* ================= состояние экрана ================= */
 var R={view:"loading"},INFO=null,ADM=null;
