@@ -3139,6 +3139,7 @@ function avPicker(s){
 }
 function teacherSheet(s){
   var h='<div class="sec" style="color:var(--gold)">Для учителя</div>';
+  h+='<div class="sec">✏️ Имя ученика</div><div class="btns" style="flex-wrap:nowrap;margin-bottom:10px"><input id="rename" type="text" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Имя ученика" value="'+esc(s.name)+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.nextElementSibling.click()}"><button class="btn" data-a="rename" data-id="'+s.id+'">Сохранить</button></div>';
   var groups=S.subgroups.filter(function(g){return subgroupHas(g,s.id)});
   if(groups.length){
     var pointsGroup=teacherSubgroup(UI.pointSubgroup);
@@ -3151,7 +3152,6 @@ function teacherSheet(s){
   ["n","q","x","f"].forEach(function(k){var c=CAT[k];h+='<div>'+c[0]+" "+(k==="x"?"Доп.":c[1])+'<b>'+s[k]+'</b><div class="btns"><button class="btn sm" data-a="dec" data-k="'+k+'" data-id="'+s.id+'" aria-label="Минус">−</button><button class="btn sm" data-a="inc" data-k="'+k+'" data-id="'+s.id+'" aria-label="Плюс">+</button></div></div>'});
   h+='</div><div class="sec">Пол</div><div class="btns" style="align-items:center;margin-bottom:4px"><div class="seg"><button class="'+(s.g!=="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="m">Мальчик</button><button class="'+(s.g==="f"?"on":"")+'" data-a="setg" data-id="'+s.id+'" data-v="f">Девочка</button></div></div><p class="mut sm" style="margin:4px 0 8px">Вместо аватарки у ученика везде его верблюд — в той одежде, что открыта его уровнем.</p>';
   h+='<div class="sec">Отметить суры</div><p class="mut sm" style="margin:-2px 0 6px">'+(S.surPts>0?"За новую суру — +"+pn(S.surPts,"балл","балла","баллов")+" в рейтинг. ":"")+'Чтобы убрать суру, нажмите на неё два раза.</p><input id="surq" type="search" placeholder="Поиск суры по названию или номеру" value="'+esc(UI.surq)+'"><div class="pick" id="surlist">'+surPick(s)+'</div>';
-  h+='<div class="sec">Имя</div><div class="btns" style="flex-wrap:nowrap;margin-bottom:10px"><input id="rename" type="text" maxlength="30" value="'+esc(s.name)+'"><button class="btn" data-a="rename" data-id="'+s.id+'">Сохранить</button></div>';
   h+='<div class="sec">Грамота</div><div class="field"><label for="certr">За что</label><select id="certr">'+certReasons(s).map(function(r){return '<option'+(r===UI.certReason?" selected":"")+'>'+esc(r)+'</option>'}).join("")+'</select></div><div class="btns"><button class="btn" data-a="mkcert" data-id="'+s.id+'">🖼️ Сделать грамоту</button></div>';
   if(UI.certImg&&UI.certFor===s.id)h+='<img class="certimg" alt="Грамота" src="'+UI.certImg+'"><div class="btns"><button class="btn pri" data-a="dlcert" data-id="'+s.id+'">⬇️ Скачать картинку</button></div>';
   if(sharedProfile(s))return h;
