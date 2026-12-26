@@ -19,7 +19,6 @@ const manifest=JSON.parse(read('manifest.webmanifest'));
 for(const [,script] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(script.trim())new vm.Script(script);
 new vm.Script(sw);
 assert.equal(manifest.start_url,'./');
-assert.ok(html.includes('function tjPaint()'));
 assert.ok(html.includes('function lessonAccount()'));
 assert.ok(html.includes('rpc("lesson_done_once"'));
 assert.ok(html.includes('rpc("duel_round_finish"'));
@@ -59,6 +58,52 @@ for(const [sura,d] of Object.entries(quran)){
   });
 }
 assert.deepEqual(new Set([...files.keys()].filter(x=>/^audio\/(?:h|hm)\/\d{6}\.mp3$/.test(x))),expected);
+
+// Check the actual text renderer and both page layouts against the verse data.
+const sourceBetween=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
+const mushaf={QD:quran,esc:s=>s,store:{get:()=>1}};
+vm.runInNewContext([
+  sourceBetween('var MSHL=','var MSHLAND='),
+  'var MSHW={};',
+  sourceBetween('function mshWords(','function mshPaneLand('),
+  sourceBetween('var TJN=','function tjLeg('),
+  sourceBetween('function tjIzh(','function tjGen('),
+].join('\n'),mushaf);
+const withoutTags=s=>s.replace(/<[^>]+>/g,'');
+const actualWords=[];
+const expectedWords=[];
+const verseEnds=[];
+for(const [sura,d] of Object.entries(quran)){
+  d.ar.forEach((verse,index)=>{
+    const ayah=index+1;
+    const words=mushaf.mshWords(sura,ayah).map(({s,e})=>verse.slice(s,e));
+    assert.equal(words.join(' '),verse,`${sura}:${ayah}`);
+    for(const word of words)expectedWords.push(`${sura}:${ayah} ${word}`);
+    verseEnds.push(`${sura}:${ayah}`);
+    assert.equal(withoutTags(mushaf.tjw(verse,d.tj[index])),verse);
+  });
+}
+const actualEnds=[];
+mushaf.MSHV.forEach((verses,page)=>{
+  const lines=mushaf.MSHL[page].filter(line=>Array.isArray(line[0])).flat();
+  const renderWords=segments=>segments.flatMap(([s,a,first,last])=>{
+    const key=`${s}:${a}`;
+    return Array.from({length:last-first+1},(_,i)=>`${key} ${withoutTags(mushaf.mshText(s,a,first+i,first+i))}`);
+  });
+  const words=renderWords(verses);
+  assert.deepEqual([...words],[...renderWords(lines)],`Мусхаф, стр. ${mushaf.MSH[page][0]}`);
+  actualWords.push(...words);
+  for(const [s,a,first,last,end] of verses){
+    if(end)actualEnds.push(`${s}:${a}`);
+    const offsets=mushaf.mshWords(s,a);
+    const text=quran[s].ar[a-1].slice(offsets[first].s,offsets[last].e);
+    assert.equal(withoutTags(mushaf.mshText(s,a,first,last)),text);
+  }
+});
+assert.deepEqual(actualWords,expectedWords);
+assert.deepEqual(actualEnds,verseEnds);
+assert.deepEqual([...mushaf.MSH.find(page=>page[0]===588)],[588,83,5,83,33]);
+
 const narration=new Set([...files.keys()].filter(x=>/^audio\/voice\/[a-f0-9]{24}\.mp3$/.test(x)));
 const demos=[...files.keys()].filter(x=>/^audio\/voice-demo\/(bogdan|dmitriy|ekaterina|oksana)-salam-v2\.mp3$/.test(x));
 const arabic=new Set([...files.keys()].filter(x=>/^audio\/arabic\/(asma|dua)\/[a-z0-9_-]+\.(mp3|ogg|mp4)$/.test(x)));
