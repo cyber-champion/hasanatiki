@@ -2534,13 +2534,14 @@ function mshFitLand(v){
     p.querySelectorAll(".mshl:not(.mshlh):not(.mshlb)").forEach(function(l){var w=l.offsetWidth;nat.push([l,w]);if(w>mx)mx=w});
     p.classList.remove("meas");
     var fs=Math.max(9,Math.min(28,20*inner/mx)),lw=Math.min(inner,Math.round(mx*fs/20*1.03));p.style.fontSize=fs+"px";p.style.setProperty("--lw",lw+"px");var rows=p.querySelectorAll(":scope>.mshl").length||15,tot=window.innerHeight>window.innerWidth?Math.min(avail*1.5,Math.max(0,window.innerHeight-170)):0,rh=tot?tot/Math.max(rows,8):0;if(rows<15&&rh>3*fs)rh=3*fs;p.style.lineHeight=(rh>1.9*fs?rh:1.9*fs).toFixed(1)+"px";p.style.paddingTop=(rows<15&&tot?Math.max(10,(tot-rh*rows)/2):10)+"px";
-    nat.forEach(function(x){var l=x[0],c=l.dataset.sf&&x[1]/mx<.8;if(l.dataset.sf)l.classList.toggle("ctr",!!c);
+    nat.forEach(function(x){var l=x[0],c=l.dataset.sf&&x[1]/mx<.93;l.classList.toggle("ctr",!!c);
       l.style.fontSize="";if(c)return;
       var it=[].slice.call(l.querySelectorAll(".mshwd")),n=it.length;if(n<2)return;
       var f=Math.max(1,Math.min(1.12,lw/(x[1]*fs/20)));if(f>1.005)l.style.fontSize=(fs*f).toFixed(2)+"px";
       var sum=0,tight=0,norm=0,rm=.1*fs*f;
       it.forEach(function(e,k){sum+=e.getBoundingClientRect().width;if(k){if(e.hasAttribute("data-a")||e.parentNode.firstElementChild===e)tight++;else norm++}});
       var g=norm?Math.max(1,(lw-sum-tight*rm)/norm):rm;
+      if(g>.9*fs*f){l.classList.add("ctr");l.style.fontSize="";return}   // в мусхафе короткую строку не растягивают — ставят по центру
       it.forEach(function(e,k){if(!k)return;var first=e.parentNode.firstElementChild===e,m=(e.hasAttribute("data-a")||first)?rm:g;
         if(first)e.parentNode.style.marginInlineStart=m.toFixed(2)+"px";else e.style.marginInlineStart=m.toFixed(2)+"px"})})})}
 function mshPane(i){
@@ -2583,14 +2584,13 @@ var MSHT={1:"Открывающая Книгу",67:"Власть",68:"Письм
 function mshSura(i){return String(MSH[i][1])}
 function mshListen(){var n=mshSura(UI.mp||0),on=PL&&PL.k===n&&(PL.playing||PL.wait||PL.hold),tr=!!store.get("pltranslate",false);
   return '<div class="mshls"><button class="btn sm pri" data-a="mshlisten" data-v="'+n+'">'+(on?'⏸ Пауза':PL&&PL.k===n?'▶ Продолжить':'🎧 Слушать суру')+'</button><button class="btn sm" data-a="plsequence" data-v="'+n+'" aria-haspopup="dialog">Суры по очереди</button><button class="btn sm'+(tr?' pri':'')+'" data-a="mshtr" title="Читать русский перевод после каждого аята">🌐 Читать перевод'+(tr?' ✓':'')+'</button></div><div class="mshtr sm">'+mshTrBox(mshCur())+'</div>'}
-function mshTrBox(key){   // карточка перевода выбранного/читаемого аята — прилипает к верху экрана
-  if(!store.get("pltranslate",false))return "";
+function mshTrBox(key){   // карточка перевода выбранного/читаемого аята — прилипает к верху экрана (всегда, не зависит от озвучки перевода)
   if(!key)return "";
   var k=key.split(":"),D=QD&&QD[k[0]],t=D&&D.ru[k[1]-1];
   return t?'<b>'+esc(NAMES[k[0]])+', аят '+k[1]+'.</b> '+esc(ruT(t)):""}
 function mshCur(){var P=PL;return P&&P.a>0&&(P.playing||P.wait||P.hold)?P.k+":"+P.a:(UI.mshsel||"")}
-function mshTrans(i){
-  if(!store.get("pltranslate",false))return "";
+function mshTrans(i){   // перевод страницы показывается всегда; кнопка «Читать перевод» включает только озвучку
+  if(!QD||!MSHV[i].some(function(x){return QD[x[0]]&&QD[x[0]].ru})){if(typeof qdLoad==="function")qdLoad();return '<div class="mshtl"><b>🌐 Перевод страницы (Э. Кулиев)</b><p class="sm mut">Загружаю перевод…</p></div>'}
   var h='<div class="mshtl"><b>🌐 Перевод страницы (Э. Кулиев)</b>';
   MSHV[i].forEach(function(x){var t=QD[x[0]]&&QD[x[0]].ru[x[1]-1];if(x[1]===1&&x[2]===0)h+='<div class="mshts">Сура '+x[0]+' · '+esc(NAMES[x[0]])+' <span>«'+esc(MSHT[x[0]]||"")+'»</span></div>';h+='<p data-ms="'+x[0]+':'+x[1]+'"><i>'+x[1]+'</i>'+esc(ruT(t||""))+'</p>'});
   return h+'</div>'}
