@@ -1028,6 +1028,22 @@ button.roster-row:focus-visible{outline:2px solid var(--brand);outline-offset:2p
 </head>
 <body>
 <div class="sky-sparkles" aria-hidden="true"></div>
+<canvas id="snowfx" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:none"></canvas>
+<script>/* Снег зимой (декабрь–февраль) во всех режимах дня. Скриптом, а не CSS: CSS-анимации гаснут при «уменьшить движение» */
+(function(){var c=document.getElementById("snowfx");if(!c||!c.getContext)return;var m=new Date().getMonth();if(m!==11&&m!==0&&m!==1)return;
+  var x=c.getContext("2d"),W=0,H=0,R=1,F=[],last=0;c.style.display="block";
+  function size(){R=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;c.width=Math.round(W*R);c.height=Math.round(H*R);x.setTransform(R,0,0,R,0,0);
+    var n=Math.round(Math.min(150,Math.max(50,W*H/6000)));while(F.length<n)F.push(flake(true));F.length=n}
+  function flake(any){var r=1.4+Math.random()*3;return {x:Math.random()*W,y:any?Math.random()*H:-8,r:r,v:18+r*14+Math.random()*12,d:Math.random()*6.28,s:.4+Math.random()*.9,o:.55+Math.random()*.4}}
+  function dark(){var t=document.documentElement.getAttribute("data-tod");return t==="night"||t==="evening"||(!t&&document.documentElement.getAttribute("data-theme")==="dark")}
+  function tick(ts){requestAnimationFrame(tick);if(document.hidden){last=ts;return}var dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
+    x.clearRect(0,0,W,H);var dk=dark();
+    for(var i=0;i<F.length;i++){var f=F[i];f.d+=dt*f.s;f.y+=f.v*dt;f.x+=Math.sin(f.d)*12*dt+4*dt;
+      if(f.y>H+8||f.x>W+8||f.x<-8){F[i]=flake(false);continue}
+      x.beginPath();x.arc(f.x,f.y,f.r,0,6.2832);x.fillStyle="rgba(255,255,255,"+f.o+")";x.fill();
+      if(!dk){x.lineWidth=.8;x.strokeStyle="rgba(110,140,200,"+(f.o*.45)+")";x.stroke()}}}
+  size();window.addEventListener("resize",size);requestAnimationFrame(tick);
+})();</script>
 <div id="app"><div class="boot-screen" role="status">🐝 Открываем Хасанатики…</div></div>
 <div id="pl" hidden aria-label="Плеер"></div>
 <dialog id="pl-sequence" aria-labelledby="pl-sequence-title">
